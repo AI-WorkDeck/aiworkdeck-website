@@ -3,7 +3,6 @@ import { findUserByAccount, findUserById, verifyPassword, PasswordCheckBusy } fr
 import { createSession, sessionCookieOptions, SESSION_COOKIE } from '@/lib/sessions';
 import { gateForUser, SUPPORT_EMAIL } from '@/lib/phone-policy';
 import { reserveAttempt, clientIp } from '@/lib/login-throttle';
-import { grantTrialSafely } from '@/lib/trial';
 import { withTransaction } from '@/lib/db';
 import { bindCircleFirm } from '@/lib/circle-firms';
 import { auditWebsiteLoginFailure } from '@/lib/firm-audit-account';
@@ -68,8 +67,6 @@ export async function POST(request: NextRequest) {
     if (!session) return NextResponse.json({ error: 'invalid_credentials' }, { status: 401 });
     const { token, expiresAt } = session;
     const latestUser = findUserById(user.id) ?? user;
-    // 试用计量 v0.1.1：注册 / 登录时幂等发放（已付费或已有记录则不动；失败不挡登录）
-    grantTrialSafely(user.id);
     const res = NextResponse.json({
       user: { id: latestUser.id, username: latestUser.username, displayName: latestUser.displayName, email: latestUser.email },
       mustBindPhone: gate === 'must_bind',

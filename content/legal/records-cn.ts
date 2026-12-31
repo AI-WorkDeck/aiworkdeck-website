@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type { Locale } from '@/i18n-config';
-import { addDays, CN_AI_LABEL, CN_PRIVACY_NEW_DATE, SITE_ID, SITE_PRIVACY_EFFECTIVE_DATE } from '@/lib/site-config';
-import { aiLabelOn, aiLabelPhase, aiLabelPreviousLink } from './ai-label-cn';
+import { addDays, CN_PRIVACY_NEW_DATE, SITE_ID, SITE_PRIVACY_EFFECTIVE_DATE } from '@/lib/site-config';
+import { aiLabelOn, aiLabelVersionLink } from './ai-label-cn';
 import { mobileAssistantPrivacy } from './mobile-assistant-privacy';
 import type { LegalBlock, LegalDocument } from './types';
 import type { LegalPage } from './version-links';
@@ -58,7 +58,7 @@ const RECORDS: Partial<Record<Locale, CnRecords>> = {
             text: '云端个人助理的安全检查及系统复核记录（含正文的哈希值、来源 IP 地址和客户端 User-Agent 信息；检查日志不含正文，复核单不自动附入聊天正文）另行保存：检查日志 184 天；复核单自处理完毕起 184 天，处理完毕前一直保存。关闭个人助理或注销账户不提前删除。上述保存期限和注销删除安排指在线数据库中的记录。这类记录的详情和工具调用记录，见本站隐私政策第二条和第八条。',
         },
         mobileEffective: '生效日期：{date}',
-        currentLink: '现行版本（适用至 {date}，含当日）',
+        currentLink: '此前版本（适用至 {date}，含当日）',
     },
     en: {
         paragraph: '**Safety-check and tool-call records.** When you use the cloud personal assistant (the "personal assistant" in our mobile apps, which runs in our cloud and saves its conversations to your cloud account), we check questions and answers for content safety, to meet legal obligations and keep the service secure, and keep check logs linked to your account: time, input or output stage, conversation and request identifiers, outcome, risk category, rule version, a hash of the text, a human-review ticket identifier where applicable, source IP address and port, and the client\'s User-Agent string. These check logs do not contain the text of your questions or answers. Questions or answers that match a rule are blocked automatically and referred for human review where needed. A blocked question is not answered; a blocked answer is not shown. Where human review is needed, the system automatically creates a ticket with the relevant check identifiers and results, and the reviewer, time, progress, findings, actions, evidence references and response; chat text is not automatically attached. For some tool calls executed through our servers (including calls from AI, MCP and plugin interfaces), we record the account, time, project identifier where applicable, tool name, plugin identifier where applicable, call source, access type, duration, whether the call succeeded and a hash of the parameters, to keep the service secure and diagnose faults; these records do not contain the raw parameters, question text or file names.',
@@ -80,7 +80,7 @@ const RECORDS: Partial<Record<Locale, CnRecords>> = {
             text: ' Safety-check and system-generated review records for the cloud personal assistant (including a hash of the text, source IP address and the client\'s User-Agent string; check logs do not contain the text, and chat text is not automatically attached to review tickets) are kept separately: check logs for 184 days, and review tickets while open and for 184 days after review is completed. Turning off the assistant or closing your account does not shorten this. These retention periods and deletion arrangements on account closure apply to records in the online database. For details of these records and of tool-call records, see clauses 2 and 8 of this site\'s Privacy Policy.',
         },
         mobileEffective: 'Effective {date}',
-        currentLink: 'Current version (applies up to and including {date})',
+        currentLink: 'Earlier version (applied up to and including {date})',
     },
 };
 
@@ -89,12 +89,11 @@ export function hasCnRecords(lang: Locale): boolean {
     return SITE_ID === 'cn' && !!RECORDS[lang];
 }
 
-/** 旧版链接的文字；日期是旧版适用的最后一天。服务条款和手机隐私政策有标识那次更新时，按那次的生效日算，生效后叫「上一版本」。 */
+/** 旧版链接的文字；日期是旧版适用的最后一天。服务条款和手机隐私政策有标识那次更新时，按那次的文字和生效日。 */
 export function cnCurrentVersionLabel(lang: Locale, page?: LegalPage): string | undefined {
     if (SITE_ID !== 'cn') return undefined;
-    const as = lang === 'zh' || lang === 'zh-hant' ? 'zh' : 'en', later = aiLabelOn(page);
-    if (later && aiLabelPhase() === 'effective') return aiLabelPreviousLink(as);
-    return RECORDS[as]?.currentLink.replace('{date}', addDays(later ? CN_AI_LABEL.effective : CN_PRIVACY_NEW_DATE, -1));
+    const as = lang === 'zh' || lang === 'zh-hant' ? 'zh' : 'en';
+    return aiLabelOn(page) ? aiLabelVersionLink(as) : RECORDS[as]?.currentLink.replace('{date}', addDays(CN_PRIVACY_NEW_DATE, -1));
 }
 
 const insertAfter = (text: string, add: { after: string; text: string }) => text.replace(add.after, () => add.after + add.text);

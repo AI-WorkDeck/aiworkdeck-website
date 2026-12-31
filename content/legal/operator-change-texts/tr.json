@@ -28,8 +28,8 @@
       "withdrawnOn": "Consent withdrawn on {date}."
     },
     "termsUpdate": {
-      "title": "Gizlilik Politikası değişti",
-      "change": "Ne değişti: Gizlilik Politikası artık AI'ın bir dosyada hatırladıklarının nerede saklandığını ve dosyanın adını veya numaralarını içeren kişisel bir alışkanlığın o dosyanın belleğine kaydedildiğini, müvekkiller dışında projenin diğer üyelerinin bunu orada görebildiğini belirtiyor. Ayrıca hangi yapay zekâ modellerinin sunulabileceğine karar vermek için sunucumuzun bir isteğin adresinden ülkenizi veya bölgenizi nasıl bulduğunu da açıklıyor: yalnızca ülke kodu, hesap numaranız ve zaman bilgisiyle birlikte, bellekte en fazla 6 saat tutulur.",
+      "title": "Hizmet Şartları ve Gizlilik Politikası değişti",
+      "change": "Ne değişti: Gizlilik Politikası artık AI'ın bir dosyada hatırladıklarının nerede saklandığını ve dosyanın adını veya numaralarını içeren kişisel bir alışkanlığın o dosyanın belleğine kaydedildiğini, müvekkiller dışında projenin diğer üyelerinin bunu orada görebildiğini belirtiyor. Ayrıca hangi yapay zekâ modellerinin sunulabileceğine karar vermek için sunucumuzun bir isteğin adresinden ülkenizi veya bölgenizi nasıl bulduğunu da açıklıyor: yalnızca ülke kodu, hesap numaranız ve zaman bilgisiyle birlikte, bellekte en fazla 6 saat tutulur. Hizmet Şartları da değişti: yeni kullanıcılara kayıt sırasında verilen Credits yalnızca yapay zekâyı ve kullanıma göre ücretlendirilen diğer hizmetleri denemek içindir; bunlarla özellik, eklenti veya Skill satın alınamaz. Daha önce verilen Credits etkilenmez.",
       "agreeBody": "“Kabul et” seçeneğini seçerseniz yürürlükteki {terms} metnini kabul etmiş ve yeni {privacy} metnini okuduğunuzu onaylamış olursunuz.",
       "declineBody": "Daha sonra da karar verebilirsiniz: yalnızca web sitesinde yeni bir ödeme yapmadan önce kabul etmeniz gerekir. Diğer her şey çalışmaya devam eder.",
       "required": "Web sitesinde ödeme yapmadan önce “Kabul et” seçeneğini seçin. Diğer her şey çalışmaya devam eder.",

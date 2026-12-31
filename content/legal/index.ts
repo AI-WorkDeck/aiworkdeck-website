@@ -8,8 +8,8 @@ import type { Locale } from '@/i18n-config';
 import available from '@/lib/brand-legal.generated.json';
 import { brandTexts } from '@/lib/brand-text';
 import { SITE_ID, SITE_LEGAL_EFFECTIVE_DATE, SITE_PRIVACY_EFFECTIVE_DATE } from '@/lib/site-config';
-import { aiLabelOn, cnCorrections, withAiLabel, withCnMobile, withCnRecords, withCnReturnedContent, withCnTerms, withDeletedBackups } from '@/lib/changes-cn.generated';
-import { withPrivacyAdditions } from '@/lib/operator-change.generated';
+import { aiLabelOn, cnCorrections, withAiLabel, withCnMobile, withCnRecords, withCnReturnedContent, withCnTerms, withDeletedBackups, withWechatPay } from '@/lib/changes-cn.generated';
+import { withFreeCreditRule, withPrivacyAdditions } from '@/lib/operator-change.generated';
 import type { LegalDocument } from './types';
 import { legalShownIn, legalShownNote } from './shown-language';
 
@@ -50,8 +50,8 @@ export const hasLegalDoc = (kind: LegalDocKind): boolean => languagesOf(kind).le
 /** The default brand's new mainland text; it exists in Chinese and English. */
 function withCnChanges(kind: LegalDocKind, doc: LegalDocument, lang: Locale): LegalDocument {
     if (SITE_ID !== 'cn' || (lang !== 'zh' && lang !== 'en')) return doc;
-    if (kind === 'terms') return withAiLabel(kind, withCnTerms(doc, lang), lang);
-    if (kind === 'mobile-privacy') return withAiLabel(kind, withDeletedBackups(withCnMobile(doc, lang), lang), lang);
+    if (kind === 'terms') return withCnTerms(doc, lang);
+    if (kind === 'mobile-privacy') return withWechatPay(withDeletedBackups(withCnMobile(doc, lang), lang), lang);
     const changed = withDeletedBackups(withCnReturnedContent(withCnRecords(doc, lang), lang), lang), corrections = cnCorrections(lang);
     return corrections ? { ...changed, sections: [...changed.sections, corrections] } : changed;
 }
@@ -72,9 +72,11 @@ export async function loadLegalDoc(kind: LegalDocKind, lang: Locale, version: 'n
     // Names in the language of the text, not of the visitor.
     const doc = brandTexts(file.default, language!);
     const dated = { ...doc, effectiveLabel: doc.effectiveLabel || (kind === 'terms' ? SITE_LEGAL_EFFECTIVE_DATE : SITE_PRIVACY_EFFECTIVE_DATE) };
-    const changed = version === 'new' ? withCnChanges(kind, dated, lang) : !beforeLabel ? dated : kind === 'terms' ? withCnTerms(dated, lang) : withDeletedBackups(withCnMobile(dated, lang), lang);
+    const newText = version === 'new' || beforeLabel, changed = newText ? withCnChanges(kind, dated, lang) : dated;
+    const added = newText && kind === 'privacy' ? withPrivacyAdditions(changed, lang) : newText && kind === 'terms' ? withFreeCreditRule(changed, lang) : changed;
     return {
-        doc: version === 'new' && kind === 'privacy' ? withPrivacyAdditions(changed, lang) : changed,
+        // The clause on AI labels comes after every other change, so that `current` is the same text without it.
+        doc: version === 'new' && kind !== 'privacy' && (lang === 'zh' || lang === 'en') ? withAiLabel(kind, added, lang) : added,
         ...(lang === 'zh' || lang === 'en' ? {} : { referenceNotice: LEGAL_REFERENCE_NOTICE[lang] }),
     };
 }

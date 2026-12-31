@@ -74,17 +74,33 @@ function updateDispatch(id: number | null, fields: DispatchFields): void {
   }
 }
 
-let lastAlertAt = -Infinity;
+/** 网关给的错误码：只认短的标识符，且不含 5 位以上的连续数字，免得把号码或验证码带进日志和告警信。 */
+export function safeCode(value: unknown): string {
+  return typeof value === 'string' && /^[\w.:-]{1,64}$/.test(value) && !/\d{5}/.test(value) ? value : 'UNKNOWN_CODE';
+}
 
-/** 两个账号都没发出去：记错误日志，并给维护者发一封信（每小时最多一封）。 */
-function alertResendFailed(id: number | null): void {
-  console.error('[sms-route] 资易补发失败，用户可能收不到验证码: dispatch=%s', id);
-  if (Date.now() - lastAlertAt < ALERT_EVERY_MS) return;
-  lastAlertAt = Date.now();
+const ALERTS = {
+  'gongfu-rejected': ['第二账号没有受理验证码短信，已改走原账号', '第二账号（AWD_SMS_GF）没有受理，已当场改由原账号（AWD_SMS）发出。请检查第二账号的余额与状态。'],
+  'both-rejected': ['两家都没有受理验证码短信', '第二账号（AWD_SMS_GF）和原账号（AWD_SMS）都没有受理，用户看到发送失败，收不到验证码。请检查两个短信账号的余额与状态。'],
+  'resend-failed': ['验证码补发失败', '第二账号（AWD_SMS_GF）没有送达，原账号（AWD_SMS）补发也失败了，用户可能收不到验证码。请检查两个短信账号的余额与状态。'],
+} as const;
+
+/** 每种「情况 + 原因代码」最近一小时发生的时刻，与上一封信的时刻。只在本进程内，重启就从头算。 */
+const occurrences = new Map<string, { at: number[]; mailedAt: number }>();
+
+/** 给维护者发告警信，同一种原因每小时最多一封。不等发信，发信失败也不影响发码。`reason` 只许是原因代码。 */
+export function alertSendFailed(kind: keyof typeof ALERTS, reason: string): void {
+  const now = Date.now(), key = `${kind} ${reason}`;
+  const seen = occurrences.get(key) ?? { at: [], mailedAt: -Infinity };
+  seen.at = [...seen.at.filter(t => now - t < ALERT_EVERY_MS), now];
+  occurrences.set(key, seen);
+  if (now - seen.mailedAt < ALERT_EVERY_MS) return;
+  seen.mailedAt = now;
+  const [subject, text] = ALERTS[kind];
   void sendNotifyMail({
     to: process.env.AWD_COST_ALERT_EMAIL,
-    subject: `[${brandName('zh')}] 验证码补发失败`,
-    text: '第二账号没有送达，原账号补发也失败了，用户可能收不到验证码。请检查两个短信账号的余额与状态。\n',
+    subject: `[${brandName('zh')}] ${subject}`,
+    text: `${text}\n\n原因代码：${reason}\n最近一小时：${seen.at.length} 次（含这一次）\n\n同一种原因一小时最多发一封。\n`,
   });
 }
 
@@ -99,12 +115,14 @@ export interface ReceiptJob {
   stillNeeded: () => boolean;
   /** 用资易补发同一个码。 */
   resend: () => Promise<unknown>;
+  /** 补发失败的原因代码。 */
+  reasonOf: (e: unknown) => string;
 }
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 /** 等回执；明确失败或到点仍未送达就补发。从不抛错。 */
-export async function watchReceipt({ dispatchId, timeoutMs, query, stillNeeded, resend }: ReceiptJob): Promise<void> {
+export async function watchReceipt({ dispatchId, timeoutMs, query, stillNeeded, resend, reasonOf }: ReceiptJob): Promise<void> {
   const startedAt = Date.now();
   const deadline = startedAt + timeoutMs;
   let receipt: Receipt = { status: 'pending', errCode: '' };
@@ -132,8 +150,9 @@ export async function watchReceipt({ dispatchId, timeoutMs, query, stillNeeded, 
   try {
     await resend();
     updateDispatch(dispatchId, { resent: 1, resendResult: 'ok' });
-  } catch {
+  } catch (e) {
     updateDispatch(dispatchId, { resent: 1, resendResult: 'failed' });
-    alertResendFailed(dispatchId);
+    console.error('[sms-route] 资易补发失败，用户可能收不到验证码: dispatch=%s', dispatchId);
+    alertSendFailed('resend-failed', `第二账号 ${receipt.status === 'pending' ? 'TIMEOUT' : safeCode(receipt.errCode)}，原账号 ${reasonOf(e)}`);
   }
 }
