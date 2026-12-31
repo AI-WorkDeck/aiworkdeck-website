@@ -19,7 +19,7 @@ import { bqtLinkedLawyer } from '@/lib/bqt-member';
 import { modelAllowed } from '@/lib/platform-ai/ai-region';
 import { requestRegion } from '@/lib/platform-ai/person-region';
 import { zeroRetentionFilter } from '@/lib/platform-ai/zero-retention';
-import { ensureClosedBlock, noteClosedBlockChecked } from '@/lib/platform-ai/closed-block';
+import { ensureClosedBlock, noteClosedBlockChecked, releasedFor, UNCONFIRMED } from '@/lib/platform-ai/closed-block';
 import { accountOfRow, keyAccountFor, twoAccountMode } from '@/lib/openrouter-account-routing';
 import { queueKeyReplacement } from '@/lib/openrouter-keys';
 import { withQuotaLock } from '@/lib/ai-quota';
@@ -108,6 +108,11 @@ export async function POST(request: NextRequest) {
         }
     }
 
+    // 同一个错误码，提示分两种。文案红线见下面 no_credits 处
+    const upstreamFailed = (e: unknown) => NextResponse.json({ error: 'upstream_failed', message: e instanceof Error && e.message === UNCONFIRMED
+        ? t('平台 AI 的安全设置没有确认成功，暂时不能使用。请过几分钟再试。', 'The security settings for platform AI could not be confirmed, so it cannot be used right now. Please try again in a few minutes.')
+        : t('上游暂时不可用，请稍后重试', 'Upstream service is temporarily unavailable. Please try again later.') }, { status: 502 });
+
     // 同步要等上游，期间这台设备可能已被移除或密码已改：交出 key 之前重新认一次人
     const stillSignedIn = async () => (viaKey ? resolveKeyUser(request, { allowBridge: true }) : await getSessionUser())?.id === user.id;
 
@@ -164,14 +169,11 @@ export async function POST(request: NextRequest) {
             if (!(await stillSignedIn())) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
             if (wrongAccount(existing)) throw new Error('key_account_mismatch');
             // item 302: the key's per-family guardrail must match this request's region before it is handed out
-            if (!(await ensureClosedBlock(existing.orKeyHash, region)).ok) throw new Error('closed_block_unconfirmed');
+            if (!(await ensureClosedBlock(existing.orKeyHash, region)).ok) throw new Error(UNCONFIRMED);
             noteClosedBlockChecked(existing.orKeyHash, region);
             return NextResponse.json({ openrouterKey, provider: 'openrouter', baseUrl: 'https://openrouter.ai/api/v1', limitUsd: state.limitUsd, syncedAt, aiRegion: region });
-        } catch {
-            return NextResponse.json(
-                { error: 'upstream_failed', message: t('上游暂时不可用，请稍后重试', 'Upstream service is temporarily unavailable. Please try again later.') },
-                { status: 502 }
-            );
+        } catch (e) {
+            return upstreamFailed(e);
         }
     }
 
@@ -185,7 +187,7 @@ export async function POST(request: NextRequest) {
     }
 
     try {
-        const state = await syncAiQuota(user.id, mintOpts);
+        const state = await syncAiQuota(user.id, { ...mintOpts, region });
         if (!(await stillSignedIn())) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
         const row = getActiveKeyRow(user.id);
         if (!state.hasKey || !row?.encKey || wrongAccount(row)) {
@@ -194,8 +196,9 @@ export async function POST(request: NextRequest) {
                 { status: 409 }
             );
         }
-        // item 302: a new key starts under the workspace default block; opt it out per family where this region allows
-        if (!(await ensureClosedBlock(row.orKeyHash, region)).ok) throw new Error('closed_block_unconfirmed');
+        // item 302: a new key starts under the workspace default block; opt it out per family where this region allows.
+        // With the retention lock on that was done and read back before the key was started
+        if (!releasedFor(row.orKeyHash, region) && !(await ensureClosedBlock(row.orKeyHash, region)).ok) throw new Error(UNCONFIRMED);
         noteClosedBlockChecked(row.orKeyHash, region);
         return NextResponse.json({
             provider: 'openrouter', baseUrl: 'https://openrouter.ai/api/v1',
@@ -204,10 +207,7 @@ export async function POST(request: NextRequest) {
             syncedAt: new Date().toISOString(),
             aiRegion: region,
         });
-    } catch {
-        return NextResponse.json(
-            { error: 'upstream_failed', message: t('上游暂时不可用，请稍后重试', 'Upstream service is temporarily unavailable. Please try again later.') },
-            { status: 502 }
-        );
+    } catch (e) {
+        return upstreamFailed(e);
     }
 }
