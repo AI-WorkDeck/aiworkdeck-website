@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { maskForReadonly, readonlyAllows } from './admin-readonly';
+import { SITE_ID } from './site-config';
 
 /**
  * 管理后台鉴权：全权限凭据是服务器环境变量 AWD_ADMIN_TOKEN（部署时生成），
@@ -31,15 +32,15 @@ export function verifyAdminToken(candidate: string | undefined): boolean {
 const READONLY_TOKEN_MIN = 16;
 let warnedReadonly = false;
 
-/** 没设、太短，或与另外两个全权限口令之一相同时，只读登录不存在。 */
+/** 只有国内站有只读登录，国际站设了也不认。没设、太短，或与另外两个全权限口令之一相同时，同样不存在。 */
 function getReadonlyToken(): string | undefined {
   const token = process.env.AWD_ADMIN_READONLY_TOKEN?.trim();
   if (!token) return undefined;
   const same = [process.env.AWD_ADMIN_TOKEN, process.env.AWD_ADMIN_RELAY_TOKEN].some(v => v?.trim() === token);
-  if (getAdminToken() && token.length >= READONLY_TOKEN_MIN && !same) return token;
+  if (SITE_ID === 'cn' && getAdminToken() && token.length >= READONLY_TOKEN_MIN && !same) return token;
   if (!warnedReadonly) {
     warnedReadonly = true;
-    console.error(`[admin] AWD_ADMIN_READONLY_TOKEN is ignored: it needs AWD_ADMIN_TOKEN, at least ${READONLY_TOKEN_MIN} characters, and a value different from the other admin tokens`);
+    console.error(`[admin] AWD_ADMIN_READONLY_TOKEN is ignored: it works on the China site only, and needs AWD_ADMIN_TOKEN, at least ${READONLY_TOKEN_MIN} characters, and a value different from the other admin tokens`);
   }
   return undefined;
 }

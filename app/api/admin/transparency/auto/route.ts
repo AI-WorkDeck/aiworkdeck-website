@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { adminDenied, forAdmin, isAdminRequest } from '@/lib/admin';
+import { adminDenied, isAdminRequest } from '@/lib/admin';
 import { collectAutoFigures, remoteOrigin, syncToken } from '@/lib/transparency-auto';
 import { parsePeriod } from '@/lib/transparency';
 
@@ -17,5 +17,5 @@ export async function GET(request: NextRequest) {
         return NextResponse.json({ error: 'bad_request', field: 'period' }, { status: 400 });
     }
     const result = await collectAutoFigures(period, { includeRemote: true });
-    return NextResponse.json(forAdmin(request, { ...result, remoteOrigin: remoteOrigin(), syncConfigured: !!syncToken() }));
+    return NextResponse.json({ ...result, remoteOrigin: remoteOrigin(), syncConfigured: !!syncToken() });
 }

@@ -35,11 +35,11 @@ import { Transparency } from './Transparency';
 import { Notice, SectionHeader, Skeleton } from './ui';
 import { readView, type Scope, type View } from './view';
 
-export function siteClient(site: SiteId, copy: Dictionary['adminSites'], lang: Locale, needLogin: () => void, onReadonly: (text: string) => void) {
+export function siteClient(site: SiteId, copy: Dictionary['adminSites'], lang: Locale, needLogin: () => void, onReadonly: (text: string) => void, readonly = false) {
     const config = siteConfigOf(site);
     const url = (path: string) => site === SITE_ID ? path : `/api/admin/sites/${site}/${path.slice('/api/'.length)}`;
     return {
-        site, config, url, copy, needLogin, locale: LOCALE_META[lang].bcp47,
+        site, config, url, copy, needLogin, readonly, locale: LOCALE_META[lang].bcp47,
         fetch: async (path: string, init?: RequestInit) => {
             const res = await window.fetch(url(path), { ...init, cache: 'no-store' });
             // 只读登录被拒绝时，各页自己不一定会说，这里统一提示
@@ -73,9 +73,9 @@ export function AdminWorkspace({ initial, copy, tooMany, lang }: { initial: View
     const [readonly, setReadonly] = useState(false);
     const [denied, setDenied] = useState('');
     const [menuOpen, setMenuOpen] = useState(false);
-    const needLogin = useCallback(() => setAuthed('no'), []);
+    const needLogin = useCallback(() => { setAuthed('no'); setDenied(''); }, []);
     const clients = useMemo<SiteClients>(() => Object.fromEntries(
-        SITE_IDS.filter(id => !readonly || id === SITE_ID).map(id => [id, siteClient(id, copy, lang, needLogin, setDenied)])), [copy, lang, needLogin, readonly]);
+        SITE_IDS.filter(id => !readonly || id === SITE_ID).map(id => [id, siteClient(id, copy, lang, needLogin, setDenied, readonly)])), [copy, lang, needLogin, readonly]);
 
     const check = useCallback(async () => {
         try {

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /**
  * 只读后台登录：每个后台接口都要归类；只读会话只能读本站，看不到联系方式与姓名；会话不能伪造、不能升级；
- * 登录有记录，失败次数按 IP 限制。
+ * 登录有记录，失败次数按 IP 限制。国际站没有只读登录：配了口令也登不进，也不认只读会话。
  * 全部用编造的数据与口令，不连外部服务。在空目录执行，两站各跑一次（NEXT_PUBLIC_AWD_SITE=cn / intl）：
  *   cd <空目录> && NODE_OPTIONS=--conditions=react-server npx tsx --tsconfig <repo>/tsconfig.json <repo>/scripts/verify-admin-readonly.mts
  */
@@ -11,6 +11,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import ts from 'typescript';
 
 assert.ok(!fs.existsSync('package.json'), 'Run in an empty temporary directory');
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -35,9 +36,13 @@ const loginRoute = await import('@/app/api/admin/login/route');
 // ---------- 编造的数据 ----------
 const db = getDb();
 // 凡是只读登录不该看到的，都带 canary 或用下面两个值；返回里出现就失败
-const REAL_NAME = '甄标记', PHONE = '13812345678';
+const REAL_NAME = '甄标记', PHONE = '13812345678', ADMIN_IP = '203.0.113.9';
+// 不是英文的邮箱、0086 开头的号码
+const ODD_EMAIL = `${REAL_NAME}@example.com`, ODD_PHONE = `0086${PHONE}`;
 const user = (await createUser({ username: 'canaryname', email: 'canarymail@example.invalid', password: 'Synthetic password', displayName: REAL_NAME })).user!;
 fs.writeFileSync('data/users.json', JSON.stringify((JSON.parse(fs.readFileSync('data/users.json', 'utf8')) as object[]).map(u => ({ ...u, phone: PHONE }))));
+const odd = (await createUser({ username: 'canaryodd', email: 'canaryodd@example.invalid', password: 'Synthetic password', displayName: '王小明' })).user!;
+fs.writeFileSync('data/users.json', JSON.stringify((JSON.parse(fs.readFileSync('data/users.json', 'utf8')) as { id: string }[]).map(u => u.id === odd.id ? { ...u, email: ODD_EMAIL, phone: ODD_PHONE } : u)));
 const requestId = submitRequest({ userId: user.id }, { kind: 'refund', details: 'synthetic' }).id;
 const gift = generateGiftCodes({ count: 1, kind: 'recharge', amountCents: 100, createdBy: 'admin' }) as { codes: string[] };
 const TRADE = 'TRADE20261231000099887766', TXN = 'TXN4200001234567890123';
@@ -45,7 +50,8 @@ openReview(db, `order:${TRADE}`, 'payment', { outTradeNo: TRADE, channel: 'wxpay
 db.prepare('UPDATE closed_account_review SET note = ?').run(`已退 ${TXN}`);
 db.prepare("INSERT INTO orders (id, outTradeNo, userId, kind, description, amountCents, status, createdAt, paidAt, transactionId, payerOpenid) VALUES ('order-row-1', ?, ?, 'recharge', 'synthetic', 100, 'paid', ?, ?, ?, 'canary-openid-000000')")
   .run(TRADE, user.id, new Date().toISOString(), new Date().toISOString(), TXN);
-const firmCode = 'READTEST';
+const firmCode = 'READTEST', shortCode = 'QZ';
+createCircleFirm(shortCode, { country: 'CN', name: 'Short Firm', suffix: 'S2' });
 createCircleFirm(firmCode, { country: 'CN', name: 'Synthetic Firm', suffix: 'SF' });
 
 const { blankReportData } = await import('@/lib/transparency');
@@ -55,7 +61,13 @@ const person = { kind: 'individual', displayName: REAL_NAME, organization: 'cana
 insert('developer_profile', { userId: user.id, data: JSON.stringify(person), status: 'pending', version: 1, reviewNote: 'canary-review-note', createdAt: NOW, updatedAt: NOW });
 insert('developer_review', { userId: user.id, version: 1, action: 'submit', note: 'canary-history-note', actor: user.id, snapshot: JSON.stringify(person), createdAt: NOW });
 insert('bqt_user_binding', { userId: user.id, bqtUserId: 'lawyer-1', mobile: PHONE, userName: REAL_NAME, userType: 'lawyer', boundAt: NOW, updatedAt: NOW });
-insert('bqt_consume', { requestNo: 'req-1', userId: user.id, lawyerId: 'lawyer-1', pointsHundredths: 100, cents: 100, service: 'ai', state: 'failed', lastError: `mobile ${PHONE}`, createdAt: NOW, updatedAt: NOW });
+const REF = 'R20261231000077665544', REQUEST = `aw-ai-${REF}`;
+insert('bqt_consume', { requestNo: REQUEST, refId: REF, resolvedBy: `reissued:admin@${ADMIN_IP}`, userId: user.id, lawyerId: 'lawyer-1', pointsHundredths: 100, cents: 100, service: 'ai', state: 'failed', lastError: `mobile ${PHONE}`, createdAt: NOW, updatedAt: NOW });
+db.prepare('UPDATE bqt_settings SET updatedBy = ?').run(`admin@${ADMIN_IP}`);
+insert('bqt_settings_audit', { changedAt: NOW, actor: `admin@${ADMIN_IP}`, field: 'centsPerPoint', oldValue: '1', newValue: '2' });
+insert('telemetry_rollup', { installId: crypto.randomUUID(), date: '2026-12-15', appVersion: '0.98.0', platform: 'darwin', payload: JSON.stringify({ bySkill: { [`${REAL_NAME}的技能`]: 3, 'contract-review': 2 }, byMatterCategory: { 公司治理: 1 } }), receivedAt: NOW });
+fs.writeFileSync('data/quiz-events.jsonl', [{ ev: 'visit', from: `${REAL_NAME}介绍` }, { ev: 'visit', from: 'qcard' }, { ev: 'complete', typeId: 'x', n: REAL_NAME }, { ev: 'share', typeId: 'x', n: ODD_EMAIL }, { ev: 'download', typeId: 'x', n: ODD_PHONE }]
+  .map(e => JSON.stringify({ at: NOW, ...e })).join('\n'));
 const purchase = insert('purchases', { userId: user.id, itemType: 'plugin', itemId: 'synthetic', orderId: 'order-row-1', priceCents: 100, creatorUserId: user.id, creatorShareCents: 70, platformShareCents: 30, createdAt: NOW });
 insert('creator_earnings', { creatorUserId: user.id, purchaseId: purchase.lastInsertRowid, amountCents: 70 });
 db.prepare("UPDATE gift_codes SET note = '给 canary-gift-note', redeemedByUserId = ?, redeemedAt = ?").run(user.id, NOW);
@@ -80,7 +92,7 @@ globalThis.fetch = (async (url: unknown) => { calls.push(String(url)); return up
 type Call = [params: Record<string, string | string[]>, query?: string, body?: unknown];
 const READ: Record<string, Call> = {
   'GET admin/overview': [{}], 'GET admin/quiz': [{}], 'GET admin/summary': [{}, 'marked=0'], 'GET admin/telemetry': [{}, 'from=2026-12-01&to=2026-12-31'],
-  'GET admin/users': [{}], 'GET admin/users/[id]': [{ id: user.id }], 'GET admin/installs': [{}], 'GET admin/charges': [{}],
+  'GET admin/users': [{}], 'GET admin/installs': [{}], 'GET admin/charges': [{}],
   'GET admin/ai': [{}], 'GET admin/costs': [{}], 'GET admin/commerce': [{}], 'GET admin/pricing': [{}],
   'GET admin/developers': [{}], 'GET admin/closed-payments': [{}], 'GET admin/gift-codes': [{}],
   'GET admin/circle-firms': [{}],
@@ -89,12 +101,14 @@ const READ: Record<string, Call> = {
   'GET admin/packs': [{}, 'status=pending'], 'GET admin/packs/[id]': [{ id: 'synthetic' }, 'version=1.0.0'],
   'GET admin/gateway/failed-charges': [{}, 'service=pkulaw&page=1&pageSize=50'],
   'GET admin/account-requests': [{}],
-  'GET admin/transparency': [{}, 'period=2026H2'], 'GET admin/transparency/auto': [{}, 'period=2026H2'],
+  'GET admin/transparency': [{}, 'period=2026H2'],
 };
 const DENY: Record<string, Call> = {
   // 读，但带着用户自己写的正文，或要用能直接兑换的完整律所码
   'GET admin/community': [{}], 'GET admin/account-requests/[id]': [{ id: requestId }], 'GET admin/circle-firms/[code]/users': [{ code: firmCode }],
   'GET admin/feedback': [{}, 'status=new'], 'GET admin/feedback/[id]': [{ id: '1' }], 'GET admin/feedback/[id]/attachments/[attId]': [{ id: '1', attId: '2' }],
+  // 单个用户的联系方式只为看完整的才有；自动取数会带着密钥去问另一站
+  'GET admin/users/[id]': [{ id: user.id }], 'GET admin/transparency/auto': [{}, 'period=2026H2'],
   // 改动与导出
   'PATCH admin/account-requests/[id]': [{ id: requestId }, '', { status: 'done', note: 'x' }],
   'PUT admin/ai': [{}, '', { model: 'x' }], 'POST admin/ai': [{}], 'POST admin/ai/rotate': [{}, '', { userId: user.id }], 'POST admin/ai/reconcile': [{}],
@@ -153,22 +167,90 @@ for (const f of files('app/[lang]/admin').filter(f => !/^\s*['"]use client['"]/m
   assert.ok(!/from '@\/lib\/(db|users|wallet|admin|orders|gift-codes)'|next\/headers|node:fs/.test(source(f)), `${f} reads data on the server`);
 console.log(`ok - ${found.length} admin interfaces classified, no Server Action, no page that reads data itself`);
 
+// ---------- 可读接口返回的文字字段。多出一个就失败：先想清楚它会不会带个人信息，再写到这里 ----------
+// 遮：lib/admin-readonly.ts 按字段名处理（整项不给，或只留开头、结尾）。其余是固定取值、编号、时间、版本，或我们自己写的内容，只按样子遮邮箱和手机号
+const MASKED_FIELDS = 'username displayName bqtName author buyer creator redeemedBy contact contactType organization experience plan snapshot failedSubmissions note reviewNote homepage findings literals fileName lastError email phone mobileMasked actor updatedBy resolvedBy requestNo refId';
+const FIELDS: Record<string, string> = {
+  'admin/overview': 'asOf at category fetchedAt icon id keyMasked keySource lastAttemptAt license model name provider sourceName updatedAt url version',
+  'admin/quiz': 'at date ev from n typeId v',
+  'admin/summary': 'computedAt from inbox month name names to today',
+  'admin/telemetry': 'cohortWeek date from name to version',
+  'admin/users': 'currency group id lastLoginAt lastWorkDay os published registeredAt seenAt version',
+  'admin/installs': 'firstDay id lastDay platform version',
+  'admin/charges': 'name oldestAt',
+  'admin/ai': 'account currentAccount provider retiredAccount role',
+  'admin/costs': 'alertedAt at balanceAt bucket checkHint endsAt expiresAt firstSeenAt gatewayServices id lastAlertError lastBalanceCheckAt lastOp lastSeenAt measuredAt message name nextAlertRetryAt recoveredAt roundId service ts unit',
+  'admin/commerce': 'createdAt creatorUserId itemId itemName name',
+  'admin/pricing': 'endAt fxAsOf op service startAt updatedAt',
+  'admin/developers': 'contactVerification createdAt id name permissions updatedAt userId version',
+  'admin/closed-payments': 'createdAt detail.* handledAt ref',
+  'admin/gift-codes': 'code createdAt feature name redeemedAt',
+  'admin/circle-firms': 'code country createdAt expiresAt name suffix updatedAt',
+  'admin/bqt': 'appIdMasked baseUrl changedAt field newValue oldValue points updatedAt',
+  'admin/bqt/lawyers': 'boundAt expireAt fetchedAt lawyerId points userId userType',
+  'admin/bqt/consumes': 'createdAt lawyerId points resolvedAt resultCode service updatedAt usablePointsAfter userId',
+  'admin/plugins': 'authorId description detail developerStatus file files files.* frontendEntry icon id label lastAt name permission permissions publishedAt reviewedAt rule signature submittedAt updatedAt value version why',
+  'admin/plugins/[id]': 'authorId description detail file files files.* frontendEntry icon id label name permission permissions publishedAt reviewedAt rule signature submittedAt updatedAt value version why',
+  'admin/packs': 'archive authorId id manifestSha256 minAppVersion name platforms publishedAt reviewedAt sha256 signature submittedAt unpackDir updatedAt version',
+  'admin/packs/[id]': 'archive authorId file id manifestSha256 minAppVersion name path platforms publishedAt reviewedAt sha256 signature submittedAt unpackDir updatedAt value version',
+  'admin/gateway/failed-charges': 'firstFailureAt from lastFailureAt op service to userId',
+  'admin/account-requests': 'createdAt id registeredAt termsVersion userId',
+  'admin/transparency': 'caption createdAt id label mime org period publishedAt remarks updatedAt',
+};
+{
+  const config = ts.parseJsonConfigFileContent(ts.readConfigFile(path.join(REPO, 'tsconfig.json'), ts.sys.readFile).config, ts.sys, REPO);
+  const routes = Object.keys(READ).map(name => [name.slice(4), path.join(REPO, 'app/api', name.slice(4), 'route.ts')]);
+  const program = ts.createProgram(routes.map(([, file]) => file), { ...config.options, noEmit: true });
+  const types = program.getTypeChecker();
+  const { TypeFlags: F } = ts;
+  function texts(type: ts.Type, key: string, inside: ts.Type[], out: Set<string>): void {
+    if (type.isUnion()) return type.types.forEach(t => texts(t, key, inside, out));
+    if (type.flags & (F.Any | F.Unknown)) { out.add(`${key}?`); return; }
+    if (type.flags & (F.StringLiteral | F.NumberLike | F.BooleanLike | F.Null | F.Undefined | F.Never)) return;
+    if (type.flags & F.StringLike) { out.add(key); return; }
+    if (inside.includes(type)) return;
+    const next = [...inside, type];
+    if (types.isArrayType(type) || types.isTupleType(type)) return types.getTypeArguments(type as ts.TypeReference).forEach(t => texts(t, key, next, out));
+    for (const index of types.getIndexInfosOfType(type)) texts(index.type, `${key}.*`, next, out);
+    for (const property of types.getPropertiesOfType(type)) texts(types.getTypeOfSymbol(property), property.name, next, out);
+  }
+  for (const [route, file] of routes) {
+    const out = new Set<string>();
+    let answers = 0;
+    (function visit(node: ts.Node): void {
+      if (ts.isCallExpression(node) && node.expression.getText() === 'forAdmin') { answers++; texts(types.getTypeAtLocation(node.arguments[1]), '', [], out); }
+      ts.forEachChild(node, visit);
+    })(program.getSourceFile(file)!);
+    assert.ok(answers > 0, `${route} must pass its answer through forAdmin`);
+    const fields = [...out].filter(f => !MASKED_FIELDS.split(' ').includes(f.replace(/\W+$/, ''))).sort().join(' ');
+    if (process.env.PRINT_FIELDS) console.log(`  '${route}': '${fields}',`);
+    else assert.equal(fields, FIELDS[route], `${route}: its text fields changed. Decide whether the new one is personal, then list or mask it`);
+  }
+  console.log(`ok - every text field of ${routes.length} reading interfaces is listed`);
+}
+
 // ---------- 会话 ----------
 const loginAs = (token: string, headers: Record<string, string> = { 'x-real-ip': '192.0.2.1' }) => loginRoute.POST(new NextRequest('http://localhost/api/admin/login', { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify({ token }) }));
 const warnings: string[] = [];
 console.warn = (...a: unknown[]) => { warnings.push(a.join(' ')); };
-const accepted = await loginAs(READER);
+const mac = (key: string, expires: number) => `ro.${expires}.${crypto.createHmac('sha256', key).update(`awd-admin-readonly-v1:${expires}`).digest('base64url')}`;
+const soon = Date.now() + 3600_000;
+const accepted = intl ? undefined : await loginAs(READER);
+// 国际站登不进，用一个签名正确的旧会话代替
+const session = accepted?.cookies.get('awd_admin') ?? { value: mac(READER, soon) };
+if (accepted) {
 assert.equal(accepted.status, 200);
 assert.deepEqual(await accepted.json(), { ok: true });
 const session = accepted.cookies.get('awd_admin')!;
 assert.ok(session.value && !session.value.includes(READER), 'the session is not the token');
 assert.deepEqual([session.httpOnly, session.sameSite, session.maxAge, session.path], [true, 'strict', 12 * 3600, '/']);
+}
 const full = await loginAs(ADMIN);
 assert.equal(full.cookies.get('awd_admin')?.value, ADMIN, 'the admin session is unchanged');
 assert.equal((await loginAs(`${READER}x`)).status, 401);
 {
   const audit = () => (db.prepare("SELECT detail FROM admin_audit WHERE action = 'admin_login' ORDER BY id").all() as { detail: string }[]).map(r => JSON.parse(r.detail));
-  assert.deepEqual(audit(), [{ role: 'readonly', ip: '192.0.2.1' }, { role: 'full', ip: '192.0.2.1' }], 'both logins are recorded, with the role');
+  assert.deepEqual(audit(), [...(intl ? [] : [{ role: 'readonly', ip: '192.0.2.1' }]), { role: 'full', ip: '192.0.2.1' }], 'the logins are recorded, with the role');
   assert.equal(warnings.length, 1, 'a refused login is logged');
   assert.ok(warnings[0].includes('192.0.2.1') && !warnings[0].includes(READER), 'without what was typed');
   console.log('ok - logins are recorded with the role; a refused one is logged without what was typed');
@@ -194,8 +276,31 @@ const snapshot = () => JSON.stringify({
   files: (fs.readdirSync('data', { recursive: true }) as string[]).filter(f => !f.includes('awd.db') && fs.statSync(`data/${f}`).isFile()).sort().map(f => [f, fs.readFileSync(`data/${f}`, 'base64')]),
 });
 
+// ---------- 国际站：配了也没有只读登录 ----------
+if (intl) {
+  const logged: string[] = [], original = console.error;
+  console.error = (...a: unknown[]) => { logged.push(a.join(' ')); };
+  const res = await loginAs(READER);
+  assert.deepEqual([res.status, await res.json(), res.cookies.get('awd_admin')], [401, { error: 'invalid_token' }, undefined]);
+  const before = snapshot();
+  calls = [];
+  for (const [name, args] of [...Object.entries(READ), ...Object.entries(DENY)]) for (const cookie of [session.value, READER]) {
+    const { status } = await call(name, args, cookie);
+    assert.equal(status, (await call(name, args, undefined)).status, `${name}: the same as without a login`);
+    assert.ok(status >= 400, name);
+  }
+  assert.equal(snapshot(), before);
+  const other = await relayAdmin(new NextRequest('http://localhost/api/admin/sites/cn/admin/users', { headers: { cookie: `awd_admin=${session.value}` } }), 'cn', ['admin', 'users']);
+  assert.equal(other.status, 401, 'nor the other site');
+  assert.deepEqual(calls, []);
+  assert.equal((await call('GET admin/users', [{}], ADMIN)).status, 200, 'the admin login works as before');
+  console.error = original;
+  assert.ok(logged.every(l => !l.includes(READER)), 'the log does not show the value');
+  console.log('ok - on the international site the read-only token does not sign in, and a correctly signed session is nobody');
+}
+
 // ---------- 改动接口：403，没有写入，没有对外请求 ----------
-{
+if (!intl) {
   const before = snapshot();
   calls = [];
   for (const [name, args] of Object.entries(DENY)) {
@@ -216,12 +321,13 @@ const snapshot = () => JSON.stringify({
 const PERSONAL: Record<string, string[]> = {
   'GET admin/overview': [user.username, REAL_NAME, 'canary-draft'],
   'GET admin/users': [user.username, REAL_NAME],
-  'GET admin/users/[id]': [PHONE, 'canarymail@example.invalid'],
+  'GET admin/quiz': [REAL_NAME, ODD_EMAIL, ODD_PHONE], 'GET admin/telemetry': [REAL_NAME],
+  'GET admin/bqt': [ADMIN_IP],
   'GET admin/commerce': [user.username, REAL_NAME],
   'GET admin/developers': [REAL_NAME, 'canary-wechat-id', 'canary-org', 'canary-experience', 'canary-plan', 'canary-review-note', 'canary-history-note'],
   'GET admin/gift-codes': [user.username, 'canary-gift-note', gift.codes[0]],
   'GET admin/closed-payments': [TRADE, TXN],
-  'GET admin/circle-firms': [firmCode],
+  'GET admin/circle-firms': [firmCode, `"${shortCode}"`],
   'GET admin/costs': ['canary-cost-note', PHONE],
   'GET admin/plugins': [user.username, 'canary-wechat', 'canary-home', 'canary-tool-text', 'canary-finding', 'canary-review-note'],
   'GET admin/plugins/[id]': [user.username, 'canary-wechat', 'canary-home', 'canary-tool-text', 'canary-finding', 'canary-review-note'],
@@ -229,11 +335,12 @@ const PERSONAL: Record<string, string[]> = {
   'GET admin/packs/[id]': [user.username, 'canary-pack-note', 'canary-review-note'],
   'GET admin/gateway/failed-charges': [user.username, REAL_NAME],
   'GET admin/transparency': ['canary-receipt.pdf'],
-  ...(intl ? {} : { 'GET admin/bqt/lawyers': [user.username, REAL_NAME], 'GET admin/bqt/consumes': [user.username, REAL_NAME, PHONE] }),
+  'GET admin/bqt/lawyers': [user.username, REAL_NAME], 'GET admin/bqt/consumes': [user.username, REAL_NAME, PHONE, REQUEST, ADMIN_IP],
 };
 // 只读登录看到的值可以与原口令不同的字段；数量、金额、版本不在里面
 const MAY_DIFFER = ['username', 'displayName', 'bqtName', 'author', 'buyer', 'creator', 'redeemedBy', 'contact', 'contactType', 'organization', 'experience', 'plan', 'snapshot',
   'failedSubmissions', 'note', 'reviewNote', 'homepage', 'findings', 'description', 'fileName', 'code', 'ref', 'outTradeNo', 'transactionId', 'email', 'phone', 'lastError', 'readonly'];
+const ALSO: Record<string, string[]> = { 'GET admin/quiz': ['n', 'from'], 'GET admin/telemetry': ['name'], 'GET admin/bqt': ['updatedBy', 'actor'], 'GET admin/bqt/consumes': ['requestNo', 'refId', 'resolvedBy'] };
 const CLOCK = ['computedAt', 'generatedAt', 'now', 'at', 'fetchedAt', 'checkedAt'];
 function differences(a: unknown, b: unknown, key = ''): string[] {
   if (CLOCK.includes(key) || JSON.stringify(a) === JSON.stringify(b)) return [];
@@ -241,22 +348,19 @@ function differences(a: unknown, b: unknown, key = ''): string[] {
   return [...new Set([...Object.keys(a), ...Object.keys(b)])].flatMap(k => differences((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k], Array.isArray(a) ? key : k));
 }
 for (const [name, args] of Object.entries(READ)) { const r = await call(name, args, ADMIN); await r.arrayBuffer(); } // 先跑一遍，建好空目录与缓存
-{
+if (!intl) {
   const dbOnly = () => JSON.stringify(JSON.parse(snapshot()).db);
   const before = dbOnly();
-  let seen = 0;
   for (const [name, args] of Object.entries(READ)) {
     const [mine, theirs] = [await call(name, args, session.value), await call(name, args, ADMIN)];
     assert.equal(mine.status, theirs.status, name);
-    const none = intl && name.includes('admin/bqt'); // 国际站没有包晴天
-    assert.equal(mine.status, none ? 404 : 200, name);
-    if (!none) seen++;
+    assert.equal(mine.status, 200, name);
     const [a, b] = [await mine.text(), await theirs.text()];
     for (const text of PERSONAL[name] ?? []) assert.ok(b.includes(text), `${name}: the admin should still see ${text}`);
     assert.ok(!/canary/i.test(a), `${name} shows something personal: ${a.match(/.{40}canary.{20}/i)?.[0]}`);
-    for (const secret of [PHONE, REAL_NAME, ...Object.values(SECRETS), ADMIN, READER, RELAY, gift.codes[0], TRADE, TXN, firmCode]) assert.ok(!a.includes(secret), `${name} shows ${secret}`);
+    for (const secret of [PHONE, REAL_NAME, ADMIN_IP, REF, `"${shortCode}"`, ...Object.values(SECRETS), ADMIN, READER, RELAY, gift.codes[0], TRADE, TXN, firmCode]) assert.ok(!a.includes(secret), `${name} shows ${secret}`);
     const changed = [...new Set(differences(JSON.parse(a), JSON.parse(b)))];
-    assert.deepEqual(changed.filter(k => !MAY_DIFFER.includes(k)), [], `${name}: only what is masked may differ`);
+    assert.deepEqual(changed.filter(k => ![...MAY_DIFFER, ...(ALSO[name] ?? [])].includes(k)), [], `${name}: only what is masked may differ`);
     assert.equal(changed.includes('readonly'), name === 'GET admin/charges', `${name}: the page asks charges who it is`);
     if (name === 'GET admin/charges') assert.ok(!('readonly' in JSON.parse(b)), 'the admin answer is unchanged');
     assert.equal((await call(name, args, session.value, 'HEAD')).status, mine.status, `HEAD ${name}`);
@@ -264,12 +368,21 @@ for (const [name, args] of Object.entries(READ)) { const r = await call(name, ar
   }
   assert.equal(dbOnly(), before, 'a read changed the database');
   const json = async (name: string) => (await call(name, READ[name], session.value)).json();
-  assert.deepEqual(await json('GET admin/users/[id]'), { email: 'c***@example.invalid', phone: '138****5678' });
-  const listed = (await json('GET admin/users')).users[0];
+  const users = (await json('GET admin/users')).users as Array<{ id: string; username: string; displayName: string; email: string; phone: string; devices: { version: string }[] }>;
+  const listed = users.find(u => u.id === user.id)!, second = users.find(u => u.id === odd.id)!;
+  assert.deepEqual([second.displayName, second.email, second.phone], ['王***', '甄***@example.com', '008****5678']);
   assert.deepEqual([listed.username, listed.displayName, listed.email, listed.phone], ['c***', '甄***', 'c***@example.invalid', '138****5678']);
-  if (!intl) assert.equal(listed.devices[0].version, '0.98.0', 'the desktop version stays');
+  assert.equal(listed.devices[0].version, '0.98.0', 'the desktop version stays');
   assert.ok((await json('GET admin/gift-codes')).codes[0].code === `••••${gift.codes[0].slice(-4)}`);
-  console.log(`ok - ${seen} reading interfaces work; no contact, name, secret or full payment number; counts, amounts and versions as they are; nothing written`);
+  assert.deepEqual((await json('GET admin/circle-firms')).firms.map((f: { code: string }) => f.code), ['••••', '••••']);
+  const quiz = await json('GET admin/quiz');
+  assert.deepEqual([quiz.recent.map((r: { n: string }) => r.n), quiz.sources.map((s: { from: string }) => s.from).sort()], [['0***', '甄***', '甄***'], ['***', 'qcard']]);
+  assert.deepEqual((await json('GET admin/telemetry')).topSkills, [{ name: '***', count: 3 }, { name: 'contract-review', count: 2 }]);
+  const bqt = await json('GET admin/bqt'), [consume] = (await json('GET admin/bqt/consumes')).rows;
+  assert.deepEqual([bqt.settings.updatedBy, bqt.audit[0].actor, consume.resolvedBy, consume.requestNo, consume.refId], ['admin', 'admin', 'reissued:admin', '••••5544', '••••5544']);
+  // 原口令点开看完整的，和以前一样
+  assert.deepEqual(await (await call('GET admin/users/[id]', [{ id: odd.id }], ADMIN)).json(), { email: ODD_EMAIL, phone: ODD_PHONE });
+  console.log(`ok - ${Object.keys(READ).length} reading interfaces work; no contact, name, secret or full payment number; counts, amounts and versions as they are; nothing written`);
 }
 
 // ---------- 用户写什么都不能拖慢打码 ----------
@@ -277,15 +390,26 @@ for (const [name, args] of Object.entries(READ)) { const r = await call(name, ar
   const { maskForReadonly } = await import('@/lib/admin-readonly');
   const mask = (text: string) => maskForReadonly('admin/overview', { text }).text;
   assert.equal(mask('a@example.com+bcd@example.com, x.y+z@mail.example.com'), 'a***@example.com+***@example.com, x***@mail.example.com');
+  for (const [text, masked] of [
+    [ODD_EMAIL, '甄***@example.com'], ['甄标记@示例.中国', '甄***@示例.中国'], ["o'brien@example.com", 'o***@example.com'],
+    [ODD_PHONE, '0086138****5678'], [`手机${ODD_PHONE}，微信同号`, '手机0086138****5678，微信同号'], ['0086-138-1234-5678', '0086-138****5678'], [`+86 ${PHONE}`, '+86 138****5678'], ['00852 9123 4567', '00****4567'],
+    ['2026-12-31T00:00:00.000Z', '2026-12-31T00:00:00.000Z'], ['0.98.0', '0.98.0'],
+  ]) assert.equal(mask(text), masked);
+  // 联系方式的字段：写成什么样都遮，遮过的再遮一次不变
+  const contact = (email: string, phone: string) => maskForReadonly('admin/overview', { email, phone, mobile: phone });
+  for (const [email, phone, e, p] of [
+    [ODD_EMAIL, ODD_PHONE, '甄***@example.com', '138****5678'], ['wang@localhost', '+86 138 1234 5678', 'w***@localhost', '138****5678'], ['not an email', '010-6552-1234', 'n***', '••••1234'],
+    ['c***@example.invalid', '138****5678', 'c***@example.invalid', '138****5678'], ['', '', '', ''],
+  ]) assert.deepEqual(contact(email, phone), { email: e, phone: p, mobile: p });
   const started = Date.now();
-  for (const piece of ['+', 'a', 'a@', 'a.', '1', '+1', '+86 ', '138']) mask(piece.repeat(100_000));
+  for (const piece of ['+', 'a', 'a@', 'a.', '1', '+1', '+86 ', '138', '甄', '甄@', '@甄.', '0086', '00', '001 ']) mask(piece.repeat(30_000));
   assert.ok(Date.now() - started < 3000, `masking long text took ${Date.now() - started} ms`);
   console.log('ok - long text does not slow masking down');
 }
 
 // ---------- 转接：只读登录一律不能走 ----------
-{
-  const remote = intl ? 'cn' : 'intl';
+if (!intl) {
+  const remote = 'intl';
   const relay = (name: string, [params, query = '', body]: Call, cookie: string, extra: Record<string, string> = {}) => {
     const [method, route] = name.split(' ');
     const target = route.replace(/\[(\w+)\]/g, (_, key) => params[key] as string);
@@ -299,8 +423,8 @@ for (const [name, args] of Object.entries(READ)) { const r = await call(name, ar
     ['GET transparency/receipt/[id]', [{ id: 'r1' }]], ['GET admin/sites/cn/admin/overview', [{}]], ['GET admin/something-new', [{}]]];
   for (const [name, args] of paths) await isDenied(await relay(name, args, session.value), `relay ${name}`, 'admin_readonly_other_site');
   assert.deepEqual(calls, [], 'a refused call was relayed');
-  assert.equal((await relay('GET admin/users/[id]', READ['GET admin/users/[id]'], 'nobody')).status, 401);
-  for (const [name, args] of [['GET admin/users/[id]', READ['GET admin/users/[id]']], ['POST admin/pricing', [{}, '', {}]]] as Array<[string, Call]>) {
+  assert.equal((await relay('GET admin/users/[id]', DENY['GET admin/users/[id]'], 'nobody')).status, 401);
+  for (const [name, args] of [['GET admin/users/[id]', DENY['GET admin/users/[id]']], ['POST admin/pricing', [{}, '', {}]]] as Array<[string, Call]>) {
     const res = await relay(name, args, ADMIN);
     assert.deepEqual([res.status, await res.json()], [200, { email: 'canarymail@example.invalid' }], 'the admin still relays, and sees everything');
   }
@@ -312,13 +436,14 @@ for (const [name, args] of Object.entries(READ)) { const r = await call(name, ar
 {
   const attempts = (key?: string) => (db.prepare(`SELECT COUNT(*) AS n FROM login_attempt${key ? ' WHERE key = ?' : ''}`).get(...(key ? [key] : [])) as { n: number }).n;
   const at = (ip: string) => ({ 'x-real-ip': ip });
+  const valid = intl ? [ADMIN] : [ADMIN, READER];
   const fail = async (n: number, headers: Record<string, string>) => { for (let i = 0; i < n; i++) assert.equal((await loginAs(`wrong-${i}`, headers)).status, 401); };
   assert.equal(MAX_IP_FAILURES, 30);
   assert.equal(WINDOW_MS, 15 * 60 * 1000);
 
   // 1 只计失败
   const start = attempts();
-  for (let i = 0; i < 20; i++) for (const token of [ADMIN, READER]) assert.equal((await loginAs(token, at('192.0.2.10'))).status, 200);
+  for (let i = 0; i < 20; i++) for (const token of valid) assert.equal((await loginAs(token, at('192.0.2.10'))).status, 200);
   assert.equal(attempts(), start, 'logins that succeed are not counted');
   await fail(29, at('192.0.2.10'));
   const ok = await loginAs(ADMIN, at('192.0.2.10'));
@@ -333,7 +458,7 @@ for (const [name, args] of Object.entries(READ)) { const r = await call(name, ar
   assert.equal(warnings.length, logged + 3);
   assert.ok(!warnings.some(w => [ADMIN, READER, 'wrong-'].some(t => w.includes(t))), 'the log does not show what was typed');
   assert.equal((await call('GET admin/users', [{}], ADMIN, undefined, at('192.0.2.10'))).status, 200);
-  assert.equal((await call('GET admin/users', [{}], session.value, undefined, at('192.0.2.10'))).status, 200);
+  if (!intl) assert.equal((await call('GET admin/users', [{}], session.value, undefined, at('192.0.2.10'))).status, 200);
   assert.equal((await loginAs(ADMIN, at('192.0.2.11'))).status, 200, 'another address is not affected');
   db.prepare("UPDATE login_attempt SET failedAt = failedAt - ? WHERE key = 'admin:192.0.2.10'").run(WINDOW_MS);
   assert.equal((await loginAs(ADMIN, at('192.0.2.10'))).status, 200, 'open again after 15 minutes');
@@ -373,10 +498,9 @@ for (const [name, args] of Object.entries(READ)) { const r = await call(name, ar
 }
 
 // ---------- 伪造、旧格式、过期、换口令 ----------
+if (!intl) {
 const readStatus = async (cookie: string | undefined, headers = {}) => (await call('GET admin/charges', [{}], cookie, undefined, headers)).status;
 const writeStatus = async (cookie: string | undefined, headers = {}) => (await call('POST admin/marks', DENY['POST admin/marks'], cookie, undefined, headers)).status;
-const mac = (key: string, expires: number) => `ro.${expires}.${crypto.createHmac('sha256', key).update(`awd-admin-readonly-v1:${expires}`).digest('base64url')}`;
-const soon = Date.now() + 3600_000;
 assert.equal(await readStatus(mac(READER, soon)), 200);
 const [, expires, signature] = session.value.split('.');
 for (const [label, cookie] of Object.entries({
@@ -428,4 +552,5 @@ delete process.env.AWD_ADMIN_TOKEN;
 assert.equal(await readStatus(next), 401);
 assert.equal((await loginAs('synthetic-reader-token-2')).status, 503);
 console.log('ok - without the admin token there is no admin area at all');
+}
 assert.equal((await loginRoute.DELETE()).cookies.get('awd_admin')?.maxAge, 0);
