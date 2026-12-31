@@ -1817,8 +1817,8 @@
             "workaround": "Wetsbepalingen worden mogelijk niet als ‘ongeverifieerd’ gemarkeerd wanneer u niet bent ingelogd bij uw [[brand]]-account (de juridische databank wordt dan niet doorzocht), wanneer uw saldo op is, uw aanmelding is verlopen of het netwerk niet werkt, of wanneer de zoekopdracht niets vindt. Controleer wetsbepalingen aan de hand van de originele tekst voordat u erop vertrouwt. De volgende versie vult de meeste ontbrekende markeringen aan, maar vergelijkt de inhoud nog niet met de originele tekst."
           },
           {
-            "what": "Als u begint te typen direct nadat u een bestand hebt geopend of ernaar bent overgeschakeld, of terwijl uw computer traag reageert, worden de eerste letters of zelfs een heel woord mogelijk niet ingevoerd, of komen ze in een ander geopend bestand terecht en worden ze daar automatisch opgeslagen. Er verschijnt geen melding.",
-            "workaround": "Klik na het wisselen van bestand eerst in de tekst en wacht tot u ziet wat u typt voordat u verdergaat. Ontbreekt er iets, controleer dan ook uw andere geopende bestanden. De volgende versie verbetert dit."
+            "what": "Klik na het overschakelen naar een ander geopend bestand eerst in de tekst voordat u typt, en ga verder zodra u uw tekst ziet verschijnen. Als u typt zonder eerst in de tekst te klikken, wordt uw tekst niet ingevoerd en verschijnt er geen melding. In zeldzame gevallen kan de tekst in een ander geopend bestand terechtkomen. De eerste letters kunnen ook wegvallen als u typt direct nadat u een bestand hebt geopend of terwijl uw computer traag reageert.",
+            "workaround": "Ontbreekt er iets, controleer dan ook uw andere geopende bestanden. De volgende versie verbetert dit."
           },
           {
             "what": "Als u naar een ander gesprek overschakelt terwijl de AI een document bewerkt, worden sommige bewerkingen die in de tussentijd zijn gedaan mogelijk niet naar het bestand geschreven, en u krijgt daar niet altijd een melding van.",
@@ -1849,7 +1849,7 @@
             "workaround": "Sla eerst een kopie van het origineel op, sla daarna het bestand op, stel de vraag opnieuw zonder bijlage en controleer het antwoord aan de hand van het origineel."
           },
           {
-            "what": "Als een bestand bijgehouden wijzigingen bevat en u het opslaat nadat AI het heeft gelezen, kunnen zwevende afbeeldingen naast een verwijdering verloren gaan en worden verwijderde voetnoten en eindnoten mogelijk niet meer als verwijderd weergegeven.",
+            "what": "Als een bestand bijgehouden wijzigingen bevat en u het opslaat nadat AI het heeft gelezen, kunnen zwevende afbeeldingen naast een verwijdering verloren gaan en worden verwijderde voetnoten, eindnoten en hele tabelrijen mogelijk niet meer als verwijderd weergegeven.",
             "workaround": "Sla eerst een kopie van het origineel op en controleer deze plaatsen na het opslaan."
           },
           {
