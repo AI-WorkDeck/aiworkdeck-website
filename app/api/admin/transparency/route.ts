@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { isAdminRequest } from '@/lib/admin';
+import { adminDenied, forAdmin, isAdminRequest } from '@/lib/admin';
 import {
     COST_KEYS,
     REVENUE_CHANNELS,
@@ -139,17 +139,17 @@ function withDetail(period: string) {
 
 /** `?period=` 取单期（含凭证与汇总）；不带参数列全部期次（草稿也列——这是后台）。 */
 export async function GET(request: NextRequest) {
-    if (!isAdminRequest(request)) return unauthorized();
+    if (!isAdminRequest(request)) return adminDenied(request, unauthorized());
     const period = request.nextUrl.searchParams.get('period');
     if (!period) {
-        return NextResponse.json({
+        return NextResponse.json(forAdmin(request, {
             reports: listReports().map((r) => ({
                 period: r.period,
                 status: r.status,
                 publishedAt: r.publishedAt,
                 updatedAt: r.updatedAt,
             })),
-        });
+        }));
     }
     try {
         parsePeriod(period);
@@ -160,12 +160,12 @@ export async function GET(request: NextRequest) {
     if (!detail) {
         return NextResponse.json({ report: null, summary: null, receipts: [] });
     }
-    return NextResponse.json(detail);
+    return NextResponse.json(forAdmin(request, detail));
 }
 
 /** 存草稿 / 改内容。状态不动——已发布的期次改了错字不该悄悄下线。 */
 export async function PUT(request: NextRequest) {
-    if (!isAdminRequest(request)) return unauthorized();
+    if (!isAdminRequest(request)) return adminDenied(request, unauthorized());
     let body: Record<string, unknown>;
     try {
         body = await request.json();
@@ -190,7 +190,7 @@ export async function PUT(request: NextRequest) {
 
 /** 发布 / 撤回。 */
 export async function PATCH(request: NextRequest) {
-    if (!isAdminRequest(request)) return unauthorized();
+    if (!isAdminRequest(request)) return adminDenied(request, unauthorized());
     let body: Record<string, unknown>;
     try {
         body = await request.json();
@@ -210,7 +210,7 @@ export async function PATCH(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
-    if (!isAdminRequest(request)) return unauthorized();
+    if (!isAdminRequest(request)) return adminDenied(request, unauthorized());
     const period = request.nextUrl.searchParams.get('period') ?? '';
     try {
         parsePeriod(period);

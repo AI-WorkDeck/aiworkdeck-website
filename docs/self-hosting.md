@@ -46,6 +46,7 @@ This table is complete. `DEPLOY.md` is the log of our own servers; you do not ne
 |---|---|---|---|
 | `NEXT_PUBLIC_AWD_SITE` | required | the build makes the `cn` site | `cn` or `intl` |
 | `AWD_ADMIN_TOKEN` | required | `/zh/admin` is closed | `openssl rand -hex 24`; at least 16 characters |
+| `AWD_ADMIN_READONLY_TOKEN` | optional | no read-only login to `/zh/admin` | `openssl rand -hex 24`; at least 16 characters, different from `AWD_ADMIN_TOKEN` |
 | `AWD_KEY_ENCRYPTION_SECRET` | required | no AI and no stored keys | `openssl rand -hex 32`; never change it later, and keep a copy |
 | `GW_SIGNUP_GRANT_CENTS` | **decide** | **every new account gets 1990, that is ¥19.90 (`cn`) or $19.90 (`intl`), and you pay the AI provider for it** | your choice, in fen or US cents; `0` gives nothing |
 | `GW_SIGNUP_GRANT_START_AT`, `GW_SIGNUP_GRANT_END_AT` | optional | the gift has no start or end | a time such as `2027-01-31T23:59:59+08:00` |

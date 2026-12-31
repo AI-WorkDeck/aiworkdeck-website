@@ -1,6 +1,6 @@
 import { siteConfig } from '@/lib/site-config';
 import { NextRequest, NextResponse } from 'next/server';
-import { isAdminRequest } from '@/lib/admin';
+import { adminDenied, forAdmin, isAdminRequest } from '@/lib/admin';
 import { mailConfigured } from '@/lib/mail-transport';
 import {
     listCostAccounts,
@@ -18,9 +18,9 @@ export const dynamic = 'force-dynamic';
 /** 管理后台「成本台账」：账户清单（含日耗与可用天数推算）+ 近 7 天平台代采明细 + 存储用量。 */
 export async function GET(request: NextRequest) {
     if (!isAdminRequest(request)) {
-        return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+        return adminDenied(request, NextResponse.json({ error: 'unauthorized' }, { status: 401 }));
     }
-    return NextResponse.json({
+    return NextResponse.json(forAdmin(request, {
         accounts: listCostAccounts(),
         gatewayDetail: gatewayCostDetail(),
         gatewayCurrency: siteConfig.currency,
@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
         openrouterSettlement: perRequestSettlementSummary(),
         // dev-board#1926: 平台北大法宝 900001 积分不足最近发生时间、次数与恢复状态
         pkulawCreditsAlert: getPkulawCreditsAlertStatus(),
-    });
+    }));
 }
 
 function badRequest(field: string) {
@@ -43,7 +43,7 @@ function badRequest(field: string) {
  */
 export async function PUT(request: NextRequest) {
     if (!isAdminRequest(request)) {
-        return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+        return adminDenied(request, NextResponse.json({ error: 'unauthorized' }, { status: 401 }));
     }
     let body: Record<string, unknown>;
     try {

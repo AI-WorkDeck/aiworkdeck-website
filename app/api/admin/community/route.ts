@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { isAdminRequest } from '@/lib/admin';
+import { adminDenied, isAdminRequest } from '@/lib/admin';
 import { getDb } from '@/lib/db';
 import { listOpenReports, resolveReport, publicAuthor, getPost } from '@/lib/forum';
 import { listChatSince } from '@/lib/chat';
@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
     if (!isAdminRequest(request)) {
-        return NextResponse.json({ error: 'forbidden' }, { status: 403 });
+        return adminDenied(request, NextResponse.json({ error: 'forbidden' }, { status: 403 }));
     }
 
     const reports = listOpenReports().map(r => {
@@ -71,7 +71,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
     if (!isAdminRequest(request)) {
-        return NextResponse.json({ error: 'forbidden' }, { status: 403 });
+        return adminDenied(request, NextResponse.json({ error: 'forbidden' }, { status: 403 }));
     }
     let body: { action?: unknown; id?: unknown };
     try {

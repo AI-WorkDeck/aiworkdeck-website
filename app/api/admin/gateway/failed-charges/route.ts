@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { isAdminRequest } from '@/lib/admin';
+import { adminDenied, forAdmin, isAdminRequest } from '@/lib/admin';
 import { failedChargeReport, failedChargeCsv } from '@/lib/gateway/failed-charges';
 
 export const dynamic = 'force-dynamic';
@@ -13,7 +13,7 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
  */
 export async function GET(request: NextRequest) {
     if (!isAdminRequest(request)) {
-        return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+        return adminDenied(request, NextResponse.json({ error: 'unauthorized' }, { status: 401 }));
     }
     const q = request.nextUrl.searchParams;
     const service = q.get('service')?.trim() || 'pkulaw';
@@ -36,9 +36,9 @@ export async function GET(request: NextRequest) {
     }
     const pageSize = Math.min(200, Math.max(1, Number(q.get('pageSize')) || 50));
     const page = Math.max(1, Number(q.get('page')) || 1);
-    return NextResponse.json({
+    return NextResponse.json(forAdmin(request, {
         ...report,
         users: report.users.slice((page - 1) * pageSize, page * pageSize),
         pagination: { page, pageSize, totalUsers: report.users.length },
-    });
+    }));
 }

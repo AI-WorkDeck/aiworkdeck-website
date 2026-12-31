@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { isAdminRequest } from '@/lib/admin';
+import { adminDenied, forAdmin, isAdminRequest } from '@/lib/admin';
 import {
   generateGiftCodes,
   listAvailableGiftCodes,
@@ -24,25 +24,25 @@ const PAGE_LIMIT = 200;
  */
 export async function GET(request: NextRequest) {
   if (!isAdminRequest(request)) {
-    return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+    return adminDenied(request, NextResponse.json({ error: 'unauthorized' }, { status: 401 }));
   }
   if (request.nextUrl.searchParams.get('export') === 'available') {
     return NextResponse.json({ codes: listAvailableGiftCodes() });
   }
   const { codes, stats } = listGiftCodes(PAGE_LIMIT);
-  return NextResponse.json({
+  return NextResponse.json(forAdmin(request, {
     codes,
     stats,
     // 列表只有最新 PAGE_LIMIT 行，而 stats 是全表口径：前端要据此提示截断
     pageLimit: PAGE_LIMIT,
     features: listFeatureProducts().map(p => ({ key: p.key, name: p.name })),
-  });
+  }));
 }
 
 /** POST { count, kind, amountCents?, feature?, note } → { codes: string[] } */
 export async function POST(request: NextRequest) {
   if (!isAdminRequest(request)) {
-    return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+    return adminDenied(request, NextResponse.json({ error: 'unauthorized' }, { status: 401 }));
   }
   let body: Record<string, unknown>;
   try {
@@ -73,7 +73,7 @@ export async function POST(request: NextRequest) {
 /** PATCH { code } → 撤销未核销的码 */
 export async function PATCH(request: NextRequest) {
   if (!isAdminRequest(request)) {
-    return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+    return adminDenied(request, NextResponse.json({ error: 'unauthorized' }, { status: 401 }));
   }
   let code: string | null = null;
   try {
