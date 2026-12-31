@@ -205,6 +205,8 @@ const activeFilesBefore = activeFiles();
 
 const issueRecords = () => db.prepare('SELECT id, at, userId, keyId, purpose FROM runtime_token_issue ORDER BY id').all() as { id: number; userId: string }[];
 const issueRecordsBefore = issueRecords();
+const aiCalls = () => db.prepare('SELECT * FROM platform_ai_request ORDER BY rowid').all() as { userId: string; keyId: number | null }[];
+const aiCallsBefore = aiCalls();
 
 // ---- 1. 没有订单、只有试用额度的账户 ----
 assert.ok('deletedAt' in await deleteAccount(plain.id));
@@ -236,6 +238,10 @@ assert.equal(issueRecordsBefore.filter(r => r.userId === author.id).length, 1);
 assert.deepEqual(issueRecords(), SITE === 'intl' ? issueRecordsBefore.filter(r => r.userId !== author.id)
     : issueRecordsBefore.map(r => (r.userId === author.id ? { ...r, userId: '' } : r)));
 ok(SITE === 'intl' ? '签发记录：注销账户的整行删除' : '签发记录：只去掉账户编号，时间、Key 编号、用途不变');
+// 平台 AI 用量：换掉账户编号，清空账户 Key 编号，次数、用量、费用一字不差。别人的都不动
+assert.equal(aiCallsBefore.filter(r => r.userId === author.id && r.keyId !== null).length, 1);
+assert.deepEqual(aiCalls(), aiCallsBefore.map(r => (r.userId === author.id ? { ...r, userId: tomb, keyId: null } : r)));
+ok('平台 AI 用量：账户 Key 编号已清空，次数与费用不变');
 assert.equal(money([tomb]), moneyBefore);
 ok('财务行保留：行数、金额、日期、单号一字不差，只换掉账户编号');
 const order = db.prepare('SELECT payerOpenid, providerRef FROM orders WHERE userId=?').get(tomb) as Record<string, unknown>;
