@@ -102,6 +102,8 @@ const RULES: Rule[] = [
   unlink('or_generation'),
   unlink('postpaid_shadow_event'),
   unlink('postpaid_shadow_meter'),
+  // 平台 AI 用量是从哪把账户 Key 来的（迁移 87）：留着会把同一个人的调用、和签发记录连起来
+  clear('platform_ai_request', 'keyId = NULL', 'keyId IS NOT NULL'),
   // 留存行里的返回内容，以及订单上的付款人 openid（虚拟支付单另存在 providerRef，未付的单还要凭它查单，不动）
   clear('gateway_request', 'responseJson = NULL', 'responseJson IS NOT NULL'),
   clear('orders', 'payerOpenid = NULL', 'payerOpenid IS NOT NULL'),
