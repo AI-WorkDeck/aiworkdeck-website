@@ -8,12 +8,13 @@ import { cnUpdateNote } from '@/lib/changes-cn.generated';
 import { hasLegalDoc, loadLegalDoc } from '@/content/legal';
 import { mobilePrivacyLinks } from '@/content/legal/mobile-privacy-links';
 import { crossSiteUrl, siteConfig } from '@/lib/site-config';
+import { mobileRouteParams } from '@/lib/route-locale';
 
 export default async function MobilePrivacyPage({ params, searchParams }: {
     params: Promise<{ lang: Locale }>;
     searchParams: Promise<{ scope?: string }>;
 }) {
-    const { lang } = await params;
+    const { lang } = await mobileRouteParams(params);
     const { scope } = await searchParams;
     // A brand without a text for the phone app shows its general privacy text.
     const general = scope === 'general' || !hasLegalDoc('mobile-privacy');

@@ -17,3 +17,13 @@ export async function routeParams<P extends { lang: string }>(params: Promise<P>
     if (!isLocale(resolved.lang)) notFound();
     return resolved as P & { lang: Locale };
 }
+
+/**
+ * The same check for a page under `app/mobile-account/[lang]`. That tree is written in English and Simplified Chinese
+ * only, and the middleware skips it, so every other first segment reaches it as `lang`.
+ */
+export async function mobileRouteParams<P extends { lang: string }>(params: Promise<P>): Promise<P & { lang: 'en' | 'zh' }> {
+    const resolved = await params;
+    if (resolved.lang !== 'en' && resolved.lang !== 'zh') notFound();
+    return resolved as P & { lang: 'en' | 'zh' };
+}

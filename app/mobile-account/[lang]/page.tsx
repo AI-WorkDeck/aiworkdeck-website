@@ -10,6 +10,7 @@ import { phoneIsAccount } from '@/lib/phone-policy';
 import { getSessionUser } from '@/lib/sessions';
 import { maskPhoneForName } from '@/lib/users';
 import { mailEnabled } from '@/lib/mail-auth';
+import { mobileRouteParams } from '@/lib/route-locale';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,7 +18,7 @@ export default async function MobileAccountPage({ params, searchParams }: {
     params: Promise<{ lang: Locale }>;
     searchParams: Promise<{ legacyEmail?: string }>;
 }) {
-    const { lang } = await params;
+    const { lang } = await mobileRouteParams(params);
     const copy = mobileAccountCopy(lang);
     const dict = await getDictionary(lang);
     const { legacyEmail } = await searchParams;
