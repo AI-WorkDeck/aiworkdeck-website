@@ -203,7 +203,8 @@ const activeFiles = () => JSON.stringify(['profile-sections.json', 'quiz-results
     (k, v) => (k === 'passwordHash' || k === 'passwordVersion' ? undefined : v));
 const activeFilesBefore = activeFiles();
 
-const issueRecords = db.prepare('SELECT count(*) AS n, count(at) AS at, count(keyId) AS k, count(purpose) AS p FROM runtime_token_issue').get();
+const issueRecords = () => db.prepare('SELECT id, at, userId, keyId, purpose FROM runtime_token_issue ORDER BY id').all() as { id: number; userId: string }[];
+const issueRecordsBefore = issueRecords();
 
 // ---- 1. 没有订单、只有试用额度的账户 ----
 assert.ok('deletedAt' in await deleteAccount(plain.id));
@@ -230,10 +231,11 @@ assert.deepEqual(Object.entries(keptRow).filter(([, v]) => v !== '').map(([k]) =
 assert.match(String(keptRow.username), /^deleted-/);
 ok('AI 出境同意记录原样保留，账户行里没有能认出人的资料');
 const tomb = tombstoneUserId(author.id);
-// 签发记录只去掉账户编号：不删，也不换成能和别的记录连起来的占位值
-assert.deepEqual(db.prepare('SELECT count(*) AS n, count(at) AS at, count(keyId) AS k, count(purpose) AS p FROM runtime_token_issue').get(), issueRecords);
-assert.equal(rows('runtime_token_issue', 'userId', ''), 1);
-assert.equal(rows('runtime_token_issue', 'userId', tomb), 0);
+// 签发记录：国际站整行删除；国内站只去掉账户编号，其余一字不差，也不换成能和别的记录连起来的占位值。别人的都不动
+assert.equal(issueRecordsBefore.filter(r => r.userId === author.id).length, 1);
+assert.deepEqual(issueRecords(), SITE === 'intl' ? issueRecordsBefore.filter(r => r.userId !== author.id)
+    : issueRecordsBefore.map(r => (r.userId === author.id ? { ...r, userId: '' } : r)));
+ok(SITE === 'intl' ? '签发记录：注销账户的整行删除' : '签发记录：只去掉账户编号，时间、Key 编号、用途不变');
 assert.equal(money([tomb]), moneyBefore);
 ok('财务行保留：行数、金额、日期、单号一字不差，只换掉账户编号');
 const order = db.prepare('SELECT payerOpenid, providerRef FROM orders WHERE userId=?').get(tomb) as Record<string, unknown>;
