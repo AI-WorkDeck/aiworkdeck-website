@@ -35,7 +35,8 @@ try{
  const conversation=target.items.find(c=>c.title==='Copy conversation');assert.equal(conversation.messages[0].fileId,copy.id);assert.equal(conversation.messages[1].copiedHistory,true);
  assert.equal(after.settings.find(s=>s.key==='conversations:temporary-project').value.items[0].messages[1].copiedHistory,undefined);
  await page.select('#project-select',targetId);await page.waitForFunction(()=>document.querySelector('#project-select').selectedOptions[0].textContent==='Formal case');
- await page.click('[data-action="history"]');await page.click(`[data-conversation="${conversation.id}"]`);await page.waitForSelector('[data-apply][disabled]');assert.match(await page.$eval('[data-apply]',e=>e.textContent),/历史副本/);
+ // The project picker changes at once; the project's conversations are listed when the switch has finished.
+ await page.waitForSelector(`[data-conversation="${conversation.id}"]`);await page.click('[data-action="history"]');await page.click(`[data-conversation="${conversation.id}"]`);await page.waitForSelector('[data-apply][disabled]');assert.match(await page.$eval('[data-apply]',e=>e.textContent),/历史副本/);
  const out=process.env.AWD_BROWSER_TEST_OUTPUT||path.join(os.tmpdir(),'1656-browser');await fs.mkdir(out,{recursive:true});await page.screenshot({path:path.join(out,'copied-history.png')});
  console.log('PASS default project, formal target, cancel, empty selection, atomic rollback, retry without duplicates, copied file references, preserved originals, read-only proposals');
 }finally{await browser.close();await new Promise(r=>server.close(r));await fs.rm(profile,{recursive:true,force:true})}

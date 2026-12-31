@@ -86,8 +86,10 @@
   "web-workbench/source-manifest.json": 1,
   "web-workbench/src/storage.js": 1,
   "web-workbench/vendor/core/frontend/src/composables/zetaOfficeReviewHover.js": 1,
+  "web-workbench/vendor/core/frontend/src/utils/docxAppProps.js": 2,
   "web-workbench/vendor/core/frontend/src/utils/insightMatch.js": 2,
   "web-workbench/vendor/core/frontend/src/utils/reviewGrouping.js": 2,
-  "web-workbench/vendor/core/frontend/src/zetaoffice/public/office_thread.js": 9
+  "web-workbench/vendor/core/frontend/src/zetaoffice/public/office_thread.js": 9,
+  "web-workbench/vendor/core/frontend/src/zetaoffice/public/zeta.js": 5
  }
 }

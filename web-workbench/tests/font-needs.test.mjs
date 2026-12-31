@@ -5,8 +5,8 @@ import assert from 'node:assert/strict';
 import JSZip from 'jszip';
 import {createDocument} from '../src/docx.js';
 import {docxFontFamilies,fontCategoriesFor,fontCategoriesForFile,ALL_FONT_CATEGORIES} from '../src/font-needs.js';
-import {mapFontSelection,mapFontRequests} from '../scripts/asset-representations.mjs';
-import fs from 'node:fs/promises';
+import {SCRIPT_FONT_CATEGORIES} from '../src/font-transport.js';
+import {BUNDLED_FONTS} from '../vendor/core/frontend/src/zetaoffice/bundled-fonts.js';
 
 async function docx({fontTable=[],themeEa=null,runFont=null,text='第一条 合同双方'}={}){
  const zip=await JSZip.loadAsync(await createDocument([text]));
@@ -29,15 +29,24 @@ test('fonts named anywhere in the document map to their category, never to a sub
  assert.ok((await docxFontFamilies(await docx({fontTable:['Microsoft YaHei']}))).includes('Microsoft YaHei'));
  assert.deepEqual(fontCategoriesFor([['microsoft  yahei','FANGSONG']]),['sans','fangsong'],'case and spacing insensitive');
 });
-test('unreadable bytes load every font rather than render with the wrong one',async()=>{
- assert.deepEqual(await fontCategoriesForFile({bytes:new Uint8Array([1,2,3])}),[...ALL_FONT_CATEGORIES]);
+test('unreadable bytes load every Chinese font rather than render with the wrong one',async()=>{
+ assert.deepEqual(await fontCategoriesForFile({bytes:new Uint8Array([1,2,3])}),['sans','serif','kai','fangsong']);
 });
-test('the editor transform filters bundled fonts by ?fonts= and leaves the list intact without it',async()=>{
- const src=await fs.readFile(new URL('../vendor/core/frontend/src/zetaoffice/editor-main.js',import.meta.url),'utf8');
- const out=mapFontSelection(mapFontRequests(src));
- assert.match(out,/const __fontCategories = q\.get\('fonts'\) == null \? null :/);
- assert.match(out,/\]\.filter\(f => __fontCategories == null \|\| __fontCategories\.includes\(f\.category\)\),\n {4}\/\/ 本机字体/);
- assert.throws(()=>mapFontSelection(out.replace('  fontUrls: [\n','  fonts: [\n')),/fontUrls anchor/);
+test('Korean fonts load only for Korean text, whatever the font table lists',async()=>{
+ assert.deepEqual(await fontCategoriesForFile({bytes:await docx({fontTable:['바탕'],text:'제1조 계약'})}),['sans','kr','kr-serif']);
+ assert.deepEqual(await fontCategoriesForFile({bytes:await docx({fontTable:['맑은 고딕','仿宋'],text:'제1조 계약'})}),['sans','kr'],'no Chinese text: no Chinese font');
+ assert.deepEqual(await fontCategoriesForFile({bytes:await docx({fontTable:['바탕','微软雅黑']})}),['sans'],'Chinese text only: no Korean font');
+});
+test('the theme font of another script does not count',async()=>{
+ const zip=await JSZip.loadAsync(await docx());
+ zip.file('word/theme/theme1.xml','<a:theme><a:ea typeface=""/><a:font script="Hang" typeface="바탕"/><a:font script="Hant" typeface="標楷體"/><a:font script="Hans" typeface="仿宋"/></a:theme>');
+ const names=async()=>docxFontFamilies(await zip.generateAsync({type:'uint8array'}));
+ assert.ok((await names()).includes('仿宋'));assert.ok(!(await names()).includes('標楷體'));
+ zip.file('word/settings.xml','<w:settings><w:themeFontLang w:val="en-US" w:eastAsia="zh-TW"/></w:settings>');
+ assert.ok((await names()).includes('標楷體'));assert.ok(!(await names()).includes('仿宋'));
+});
+test('every bundled font is either chosen per document or loaded with all of them',()=>{
+ assert.deepEqual([...ALL_FONT_CATEGORIES,...SCRIPT_FONT_CATEGORIES].sort(),BUNDLED_FONTS.map(f=>f.category).sort());
 });
 test('a new document is plain body text in the base font; only the sample gets a heading',async()=>{
  const read=async(bytes,name)=>(await JSZip.loadAsync(bytes)).file(name).async('string');

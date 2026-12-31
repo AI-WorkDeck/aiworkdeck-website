@@ -18,7 +18,6 @@ import {fontCategoriesForFile,ALL_FONT_CATEGORIES} from './font-needs.js';
 import {downloadFont,registerFonts} from './late-fonts.js';
 import {docxPreview} from './docx-preview.js';
 import {createDocument,validateDocx,downloadFile} from './docx.js';
-import {hasEmbeddedFiles} from './embedded-files.js';
 import {streamChat} from './chat.js';
 import {runDocumentAgent} from './agent-runner.js';
 import {countLiteralMatches,validateProposal} from './proposal.js';
@@ -142,8 +141,8 @@ function sessionState(s){
  const labels={dirty:t('尚未保存','Unsaved'),saving:t('正在保存','Saving'),saved:t('已保存','Saved'),loading:t('正在打开','Opening'),error:t('保存未完成','Not saved'),empty:t('无打开文档','No document')};
  $('#save-button').innerHTML=icon(s.status==='saved'?'check':'save')+`<span>${labels[s.status]||''}</span>`;
  $('#save-button').dataset.status=s.status;$('#status-text').textContent=labels[s.status]||'';
- const err=$('#save-error');err.hidden=s.status!=='error';if(s.status==='error')err.querySelector('span').textContent=errorText({message:s.error});
  $('#format-note').hidden=!s.readOnly;
+ const err=$('#save-error');err.hidden=s.status!=='error';if(s.status==='error')err.querySelector('span').textContent=errorText({message:s.error});
  const active=$('#tabs .tab.active');if(active)active.classList.toggle('dirty',s.dirty);
 }
 function currentFile(){return state.files.find(f=>f.id===state.activeId)}
@@ -353,7 +352,7 @@ async function importFiles(files,retrySaved=null){
  if(importing||state.busy||activeAgentRun){toast(t('当前操作完成后，请重新选择文件。','Please select files again after the current operation finishes.'));return}
  const job={controller:new AbortController()};importing=job;importRetry=null;
  $('#file-input').value='';$('#project-select').disabled=true;$('#editor-container').inert=true;
- let index=0,saved=retrySaved,failure=null,readOnly=false;const started=Date.now(),added=[];
+ let index=0,saved=retrySaved,failure=null;const started=Date.now(),added=[];
  const slow=setInterval(()=>{if(Date.now()-started>10000)$('#import-safety').textContent=t('仍在处理，请保持此页面打开。云盘文件可能需要先下载到本机；原文件不会被更改。','Still working. Keep this page open. Cloud-drive files may need downloading first; the original stays unchanged.')},1000);
  try{
   // Save every file before opening one: opening can take long or hang, and what is saved survives a refresh.
@@ -374,13 +373,13 @@ async function importFiles(files,retrySaved=null){
    added.push(saved.id);
   }}catch(e){failure=e}
   if(saved){
-   importStatus('opening',saved,added.length-1,files.length);readOnly=await hasEmbeddedFiles(saved.bytes);
+   importStatus('opening',saved,added.length-1,files.length);
    state.tabs=[...new Set([...state.tabs,...added])];
    try{if(state.booting||state.previewing)await previewImported(saved);else{await rememberTabs();await openFile(saved.id)}saved=null}catch(e){if(!failure){index--;throw e}saved=null}
   }
   if(failure)throw failure;
   $('#import-status').dataset.phase='complete';$('#import-title').textContent=t(`已导入 ${files.length} 份文档`,`Imported ${files.length} document(s)`);
-  $('#import-detail').textContent=state.engineFailed?$('#prep-error-text').textContent:readOnly?projectText.embeddedReadOnly:state.previewing?t('已保存到此浏览器。现在可以阅读，编辑器准备好后即可编辑。','Saved in this browser. You can read it now and edit it once the editor is ready.'):t('已保存到此浏览器，文档已打开，可以开始编辑。','Saved in this browser. The document is open and ready to edit.');
+  $('#import-detail').textContent=state.engineFailed?$('#prep-error-text').textContent:!state.previewing&&state.session?.readOnly?projectText.embeddedReadOnly:state.previewing?t('已保存到此浏览器。现在可以阅读，编辑器准备好后即可编辑。','Saved in this browser. You can read it now and edit it once the editor is ready.'):t('已保存到此浏览器，文档已打开，可以开始编辑。','Saved in this browser. The document is open and ready to edit.');
   // Replace the 'still working' note; the success box then gets out of the way of the page.
   $('#import-safety').textContent=t('在此浏览器本地导入，原文件未上传、未改变。','Imported locally in this browser; the original file was not uploaded or changed.');
   setTimeout(()=>{if($('#import-status').dataset.phase==='complete')$('#import-status').hidden=true},IMPORT_DONE_VISIBLE_MS);

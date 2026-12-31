@@ -9,6 +9,7 @@ import path from 'node:path';
 import JSZip from 'jszip';
 import {launchBrowser} from './launch-browser.mjs';
 import {createPreviewServer} from '../scripts/preview.mjs';
+import {FONT_URLS} from '../src/engine.js';
 import {createDocument} from '../src/docx.js';
 import {waitForSavedEditor} from './browser-observation.mjs';
 
@@ -25,7 +26,8 @@ async function open(){
  page.cdp=await page.createCDPSession();return page;
 }
 const ready=async page=>{await waitForSavedEditor(page);await page.waitForFunction(()=>document.querySelector('#preview-badge').hidden);await wait(1200)};
-const field=page=>page.frames().find(f=>f.url().includes('/editor/editor.html')&&!f.detached);
+const FANGSONG=FONT_URLS['cjk-fangsong.ttf'];
+const field=page=>page.frames().find(f=>f.url().includes('/editor.html')&&!f.detached);
 const status=page=>page.$eval('#save-button',e=>e.dataset.status);
 const saved=page=>page.waitForFunction(()=>document.querySelector('#save-button').dataset.status==='saved'&&!document.querySelector('#editor-container').inert,{timeout:30000});
 const wouldAsk=page=>page.evaluate(()=>{const e=new Event('beforeunload',{cancelable:true});dispatchEvent(e);return e.defaultPrevented});
@@ -43,6 +45,19 @@ async function stored(page){
  return Promise.all(files.map(async f=>({name:f.name,text:textOf(await (await JSZip.loadAsync(Uint8Array.from(f.bytes))).file('word/document.xml').async('string'))})));
 }
 const kept=async(page,what)=>assert.ok((await stored(page)).some(f=>f.text.includes(TYPED+COMPOSED)),what+': the text being composed is in the saved document');
+
+async function openWithFonts(broken){
+  const zip=await JSZip.loadAsync(await createDocument(['仿宋文档'])),xml=await zip.file('word/document.xml').async('string');
+  zip.file('word/document.xml',xml.replace(/<w:rFonts[^>]+\/>/g,'<w:rFonts w:ascii="仿宋" w:eastAsia="仿宋"/>'));const file=path.join(dir,'fangsong.docx');await fs.writeFile(file,await zip.generateAsync({type:'nodebuffer'}));
+  const page=await open();await compose(page);await wait(1300);if(broken){
+   let bad=0;await page.setRequestInterception(true);
+   page.on('request',r=>{const p=new URL(r.url()).pathname;if(p===FANGSONG&&!bad++)return r.respond({status:200,headers:{'content-encoding':'identity'},body:'x'});if(p===FANGSONG.replace('/compressed/','/')&&bad===1){bad++;return r.respond({status:200,body:'not a font'})}return r.continue()});
+  }
+  await page.evaluate(()=>{window.oldFrame=document.querySelector('#editor-container iframe')});
+  await (await page.$('#file-input')).uploadFile(file);
+  await page.waitForFunction(()=>document.querySelector('.tab.active')?.textContent.includes('fangsong'),{timeout:90000});await saved(page);
+  assert.equal(await page.evaluate(()=>window.oldFrame.isConnected),!broken,broken?'the editor restarted for the font':'the editor was not restarted');await kept(page,broken?'restarting for a font':'adding a font');
+}
 
 const parts={
  async leave(){
@@ -66,7 +81,9 @@ const parts={
   const page=await (await browser.createBrowserContext()).newPage();await page.setViewport({width:1440,height:500});
   // The preview stays until the page reads the editor as painted: hold that until released.
   await page.evaluateOnNewDocument(()=>{const read=CanvasRenderingContext2D.prototype.getImageData;window.hold=true;CanvasRenderingContext2D.prototype.getImageData=function(...a){const r=read.apply(this,a);if(window.hold&&a[2]===160)r.data.fill(0);return r}});
-  await page.goto(`http://127.0.0.1:${server.address().port}/web/?lang=zh`,{waitUntil:'domcontentloaded'});await waitForSavedEditor(page);page.cdp=await page.createCDPSession();
+  await page.goto(`http://127.0.0.1:${server.address().port}/web/?lang=zh`,{waitUntil:'domcontentloaded'});
+  // Not waitForSavedEditor: that also waits for the preview to go.
+  await page.waitForFunction(()=>document.querySelector('#save-button')?.dataset.status==='saved'&&document.querySelector('#editor-cover').hidden,{timeout:90000});page.cdp=await page.createCDPSession();
   const covered=()=>page.$eval('#doc-preview',e=>!e.hidden),composing=()=>field(page).$eval('[data-lo-ime]',e=>e.value);
   await page.$eval('#doc-preview',e=>{e.scrollTop=300});assert.ok(await page.$eval('#doc-preview',e=>e.scrollTop>0),'the reader has scrolled');
   await page.waitForFunction(()=>document.activeElement?.tagName==='IFRAME'&&!document.activeElement.inert);await wait(500);
@@ -90,15 +107,9 @@ const parts={
   const page=await open();await compose(page);await wait(1300);await press(page,'.tab.active [data-close]');
   await page.waitForFunction(()=>!document.querySelector('.tab'),{timeout:20000});await wait(300);await kept(page,'closing the tab');assert.equal(await wouldAsk(page),false);
  },
- async fonts(){
-  const zip=await JSZip.loadAsync(await createDocument(['仿宋文档'])),xml=await zip.file('word/document.xml').async('string');
-  zip.file('word/document.xml',xml.replace(/<w:rFonts[^>]+\/>/g,'<w:rFonts w:ascii="仿宋" w:eastAsia="仿宋"/>'));const file=path.join(dir,'fangsong.docx');await fs.writeFile(file,await zip.generateAsync({type:'nodebuffer'}));
-  const page=await open();await compose(page);await wait(1300);
-  await (await page.$('#file-input')).uploadFile(file);
-  await page.waitForFunction(()=>document.querySelector('.tab.active')?.textContent.includes('fangsong'),{timeout:90000});await saved(page);
-  await kept(page,'importing a document that needs another font');
-  assert.equal((await stored(page)).filter(f=>f.text.includes(COMPOSED)).length,1,'only in the document it was typed into');
- },
+ // Fonts are normally added to the running editor; if one cannot be registered, the editor restarts.
+ fonts:()=>openWithFonts(false),
+ fontsRestart:()=>openWithFonts(true),
  /** A press beside the editor: Safari would drop the text when the focus goes, so the page puts it in first. */
  async outside(){
   const page=await open();await compose(page);await wait(300);

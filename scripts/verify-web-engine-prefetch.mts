@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const { WEB_ENGINE_PREFETCH_URLS, shouldPrefetchWebEngine } = await import('@/lib/web-engine-prefetch');
-const manifest = JSON.parse(fs.readFileSync('web-workbench/asset-manifest.json', 'utf8'));
+const { publishedAssets } = await import('@/web-workbench/scripts/published-names.mjs');
+const manifest = publishedAssets(JSON.parse(fs.readFileSync('web-workbench/asset-manifest.json', 'utf8')));
 for (const url of WEB_ENGINE_PREFETCH_URLS) {
     const rel = url.replace('/web/editor/', '');
     // Fonts are served Brotli-compressed under compressed/<name>; the manifest keys them by name.

@@ -17,15 +17,21 @@
 // browser) can drive it the same way the host will.
 
 import { attachReviewBalloons } from '../composables/zetaOfficeReviewBalloons.js'
+import { bundledFontsFor } from './bundled-fonts.js'
 import { attachReviewHover } from '../composables/zetaOfficeReviewHover.js'
+import { attachCommentShading } from '../composables/zetaOfficeCommentShading.js'
 let reviewBalloons = null
 let reviewHover = null
+let commentShading = null
 
 import { startEditorEndpoint } from '../composables/zetaOfficeEditorEndpoint.js'
 import { attachDocumentLinkClicks } from '../composables/zetaOfficeLinkClick.js'
+import { placeCaretAtDrop } from '../composables/zetaOfficeEvidenceDrop.js'
+import { attachSelectionDrag } from '../composables/zetaOfficeSelectionDrag.js'
 import { attachImeOverlay } from '../composables/zetaOfficeImeOverlay.js'
 import { attachWritingAssistance } from '../composables/zetaOfficeCompletion.js'
 import { attachSemanticWritingPanel } from '../composables/semanticWritingPanel.js'
+import { loadGuestEditorDictionary } from './guestLocale.js'
 import { attachInlineReview } from '../composables/zetaOfficeInlineReview.js'
 // 光标邻域半径的单一出处：宿主侧 matchEntityAt 用同一个默认值做窗口截取，
 // 两边不一致会让「实体名明明就在光标上却匹配不到」（纯数据模块，不带 Vue/uni）。
@@ -86,6 +92,9 @@ function pickTransport() {
 // Runtime-configurable asset locations (query string), so the same bundle works
 // against the CDN LOWA in dev and a self-hosted bundle in the packaged app.
 const q = new URLSearchParams(location.search)
+// The app locale's editor dictionary for self-drawn panels; resolves long before the engine boots and they attach.
+let guestEditorDictionary = null
+if (q.get('applang')) loadGuestEditorDictionary(q.get('applang')).then(d => { guestEditorDictionary = d })
 const VERIFY = q.get('verify') === '1'
 
 // ---- 深浅主题（dev-board#273）----------------------------------------------
@@ -93,6 +102,18 @@ const VERIFY = q.get('verify') === '1'
 // 切换主题时经 lo-relay 推 {type:'set-theme'}。页面底色走 class，引擎的
 // AppBackground 走 set_app_theme 命令——executor 就绪前先记账，ready 后补一发。
 let currentTheme = q.get('theme') === 'dark' ? 'dark' : 'light'
+// Theme skins (patrol 1205-1610): the host's set-theme carries the skin's --awd-* overrides for the current
+// mode; they go inline on <html>, over this page's own token table. {} or none restores the defaults.
+let skinTokenKeys = []
+const SKIN_VALUE = /^[^;{}<>]{1,200}$/
+function applySkinTokens(tokens) {
+  const style = document.documentElement.style
+  for (const key of skinTokenKeys) style.removeProperty(key)
+  skinTokenKeys = []
+  for (const [key, value] of Object.entries(tokens && typeof tokens === 'object' ? tokens : {})) {
+    if (/^--awd-[a-z0-9-]+$/.test(key) && typeof value === 'string' && SKIN_VALUE.test(value)) { style.setProperty(key, value); skinTokenKeys.push(key) }
+  }
+}
 let themeExecutor = null
 function applyTheme(theme) {
   currentTheme = theme === 'dark' ? 'dark' : 'light'
@@ -201,11 +222,17 @@ try {
 // 拖拽永远收不到 dragover/drop——那条路只有合成事件能走到。本页过去没有任何
 // 拖拽处理，drop 被浏览器默认拒绝：用户把文件拖到画布上松手，什么都不发生。
 // 这里代收：dragover 放行（否则光标一直是「禁止」）、drop 把载荷经 lo-relay
-// 转发给宿主。锚点语义不变——锚点=文档内已选中的文字，与松手位置无关。
+// 转发给宿主。有选中文字时锚点仍是选区、与松手位置无关；没有选区时先把光标挪到
+// 松手处再转发，宿主在那里插入可见锚点文字建链（dev-board#1887）。
+let dropExecutor = null
 try {
   document.addEventListener('dragover', (e) => {
     e.preventDefault()
-    try { if (e.dataTransfer) e.dataTransfer.dropEffect = 'link' } catch (err) { /* ignore */ }
+    try {
+      if (e.dataTransfer) {
+        e.dataTransfer.dropEffect = e.dataTransfer.effectAllowed === 'copy' ? 'copy' : 'link'
+      }
+    } catch (err) { /* ignore */ }
   }, true)
   document.addEventListener('drop', (e) => {
     e.preventDefault()
@@ -214,8 +241,14 @@ try {
       const dt = e.dataTransfer
       payload = dt ? (dt.getData('application/x-checkba-file') || dt.getData('text/checkba-file-json') || '') : ''
     } catch (err) { payload = '' }
-    try { hostTransport.send({ __lo: 'lo-relay', type: 'evidence-drop', payload }) }
-    catch (err) { console.error('[zeta-editor] evidence-drop relay failed:', err) }
+    const relay = () => {
+      try { hostTransport.send({ __lo: 'lo-relay', type: 'evidence-drop', payload }) }
+      catch (err) { console.error('[zeta-editor] evidence-drop relay failed:', err) }
+    }
+    placeCaretAtDrop({
+      canvas: document.getElementById('qtcanvas'), clientX: e.clientX, clientY: e.clientY,
+      execute: dropExecutor ? (action, params) => dropExecutor.executeCommand(action, params) : null,
+    }).catch(() => false).then(relay)
   }, true)
 } catch (e) { console.error('[zeta-editor] drop hook failed:', e) }
 
@@ -223,6 +256,7 @@ try {
 // AI command — see installModifyListener in office_thread.js). The host only
 // needs an edge to debounce-save on, so throttle the relay to 1/500ms.
 let inlineReview = null
+let selectionDrag = null
 let lastModifiedRelay = 0
 function relayCommentRequest(documentSeq) {
   try {
@@ -232,21 +266,63 @@ function relayCommentRequest(documentSeq) {
 }
 function relayModified(d) {
   if (!d || !d.cmd) return
+  if (d.cmd === 'structure_changed') {
+    try { hostTransport.send({ __lo: 'lo-relay', type: 'structure-changed', documentSeq: d.documentSeq }) } catch (e) { /* ignore */ }
+    return
+  }
+  if (d.cmd === 'save-snapshot') {
+    // The first edit after this export must reach the host even if the previous
+    // edit was within the ordinary 500 ms throttle window.
+    lastModifiedRelay = 0
+    try { hostTransport.send({ __lo: 'lo-relay', type: 'save-snapshot', saveSnapshotId: d.saveSnapshotId }) } catch (e) { /* ignore */ }
+    return
+  }
+  // Ctrl+Z or "Reject Change" handled by the engine itself never passes the executor (dev-board#2793)
+  if (d.cmd === 'undone') {
+    try { hostTransport.send({ __lo: 'lo-relay', type: 'changes-withdrawn' }) } catch (e) { /* ignore */ }
+    return
+  }
+  // a Calc cell holds typed input the model does not have yet, or no longer does (dev-board#2825)
+  if (d.cmd === 'cell-edit') {
+    try { hostTransport.send({ __lo: 'lo-relay', type: 'cell-edit', editing: d.editing === true, documentSeq: d.documentSeq }) } catch (e) { /* ignore */ }
+    return
+  }
   if (d.cmd === 'comment-request') { relayCommentRequest(d.documentSeq); return }
   // 原生「导出为 PDF」入口被 worker 拦下（dev-board#886）：宿主取字节并下载
   if (d.cmd === 'export-pdf-request') {
     try { hostTransport.send({ __lo: 'lo-relay', type: 'export-pdf-request', source: d.source || '' }) } catch (e) { /* ignore */ }
     return
   }
-  if (d.cmd === 'sel_changed') { relaySelection(); return }
+  if (d.cmd === 'sel_changed') { selectionDrag?.refreshSelection(); relaySelection(); return }
   if (d.cmd !== 'modified') return
   reviewBalloons?.documentChanged()
   reviewHover?.documentChanged()
+  commentShading?.documentChanged()
   inlineReview?.documentChanged()
   const now = Date.now()
   if (now - lastModifiedRelay < 500) return
   lastModifiedRelay = now
   try { hostTransport.send({ __lo: 'lo-relay', type: 'modified' }) } catch (e) { /* ignore */ }
+}
+
+// Only real input resets the save idle window; toolbar reads and thumbnails do not.
+let lastInteractionRelay = 0
+for (const event of ['keydown', 'pointerdown', 'wheel']) {
+  document.addEventListener(event, e => {
+    if (!e.isTrusted) return
+    try { hostTransport.send({ __lo: 'lo-relay', type: 'user-input' }) } catch (_) {}
+    if (Date.now() - lastInteractionRelay < 100) return
+    lastInteractionRelay = Date.now()
+    try { hostTransport.send({ __lo: 'lo-relay', type: 'interaction' }) } catch (_) {}
+  }, { capture: true, passive: true })
+}
+// Mouse button state for the host's autosave (dev-board#2196): the engine drops mouse moves while an
+// export runs, so a drag that overlaps one loses its whole selection. Not throttled: one per press/release.
+for (const event of ['pointerdown', 'pointerup', 'pointercancel']) {
+  document.addEventListener(event, e => {
+    if (!e.isTrusted) return
+    try { hostTransport.send({ __lo: 'lo-relay', type: 'pointer', down: event === 'pointerdown' }) } catch (_) {}
+  }, { capture: true, passive: true })
 }
 
 // (自建工具栏) 光标/选区动了 → 宿主重读 get_ui_state 刷新激活态。两个来源：
@@ -257,6 +333,7 @@ let lastSelectionRelay = 0
 let selectionTimer = 0
 function relaySelection() {
   reviewBalloons?.cursorMoved()
+  commentShading?.cursorMoved()
   const now = Date.now()
   const since = now - lastSelectionRelay
   if (since < 150) {
@@ -278,13 +355,67 @@ function relaySelection() {
 // 工具栏激活态刷新贵得多（要过一次 worker 往返）。
 let insightSub = false
 let insightExecutor = null
+let activeOverlay = null
 let lastCursorRelay = 0
 let cursorInFlight = false
+
+// 宿主的审阅面板浮在画布右侧（dev-board#2533）：Writer 的右键菜单画在画布里，画布铺满时
+// 靠近面板右键，菜单就画到面板底下去了。宿主告诉本页右侧被盖住多宽，画布让出这一条，
+// 引擎按可见宽度摆菜单。改画布尺寸要等引擎空闲（导入导出或编辑途中不改，见下方 executeWithReview）。
+let coverRight = 0
+function setCoverRight(px) {
+  const width = Math.max(0, Math.min(Math.round(Number(px) || 0), Math.max(0, window.innerWidth - 240)))
+  coverRight = width
+  const apply = () => {
+    if (coverRight !== width) return
+    document.documentElement.style.setProperty('--awd-cover-right', width + 'px')
+  }
+  const idle = insightExecutor && typeof insightExecutor.whenIdle === 'function' ? insightExecutor.whenIdle() : null
+  if (idle && typeof idle.then === 'function') idle.then(apply, apply)
+  else apply()
+}
+// Round-4 Bug #13: idle-gated bottom clearance so the floating 审 N pill sits below the canvas rather than over .docx text.
+let coverBottom = 0
+function setCoverBottom(px) {
+  const height = Math.max(0, Math.min(Math.round(Number(px) || 0), 64))
+  if (coverBottom === height) return
+  coverBottom = height
+  const apply = () => {
+    if (coverBottom !== height) return
+    document.documentElement.style.setProperty('--awd-cover-bottom', height + 'px')
+  }
+  const idle = insightExecutor && typeof insightExecutor.whenIdle === 'function' ? insightExecutor.whenIdle() : null
+  if (idle && typeof idle.then === 'function') idle.then(apply, apply)
+  else apply()
+}
 
 try {
   hostTransport.subscribe((msg) => {
     if (!msg || msg.__lo !== 'lo-relay') return
-    if (msg.type === 'set-theme') { applyTheme(msg.theme); return }
+    if (msg.type === 'set-theme') { applyTheme(msg.theme); applySkinTokens(msg.tokens); return }
+    if (msg.type === 'cover-right') { setCoverRight(msg.px); return }
+    if (msg.type === 'focus-editor') {
+      try { window.focus() } catch (_) {}
+      try { activeOverlay?.focus?.() } catch (_) {}
+      return
+    }
+    if (msg.type === 'paint-sync') {
+      const id = msg.id
+      const settleMs = Math.max(0, Math.min(180, Number(msg.settleMs) || 0))
+      const reply = () => {
+        try { hostTransport.send({ __lo: 'lo-relay', type: 'paint-sync-ack', id }) } catch (_) {}
+      }
+      const runFrames = () => {
+        if (typeof requestAnimationFrame === 'function') {
+          requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(reply)))
+        } else {
+          setTimeout(reply, 0)
+        }
+      }
+      if (settleMs > 0) setTimeout(runFrames, settleMs)
+      else runFrames()
+      return
+    }
     if (msg.type !== 'insight-sub') return
     insightSub = !!msg.enabled
   })
@@ -351,6 +482,9 @@ loadSystemFonts().then((systemFonts) => startEditorEndpoint({
   zetaJsUrl: q.get('zeta') || './zeta.js',
   workerScriptUrl: q.get('worker') || './office_thread.js',
   houseProfileUrl: q.get('house') || './house-default.js',
+  initialDocument: q.get('initialDocument') === '1',
+  // 首帧就用宿主主题，不先露 LibreOffice 默认灰底（dev-board#2363）
+  appTheme: currentTheme,
   // Default to the CJK fonts served next to the page — one per Chinese typeface
   // category (黑体类 sans / 宋体类 serif / 楷体 / 仿宋), baked by
   // desktop/scripts/fetch-lowa-assets.js. bootZetaOffice skips any that 404
@@ -360,10 +494,9 @@ loadSystemFonts().then((systemFonts) => startEditorEndpoint({
   // family = the name LibreOffice registers (list_fonts diagnostic) — the
   // boot's fontconfig alias rules point 宋体/黑体/楷体/仿宋/… at these.
   fontUrls: [
-    { url: './cjk.ttc', family: 'Noto Sans SC', category: 'sans' },
-    { url: './cjk-serif.otf', family: 'Noto Serif SC', category: 'serif' },
-    { url: './cjk-kai.ttf', family: '霞鹜文楷', category: 'kai' },
-    { url: './cjk-fangsong.ttf', family: '朱雀仿宋（预览测试版）', category: 'fangsong' },
+    // Bundled fonts (see bundled-fonts.js); ?fonts= lets a host boot with only the categories a
+    // document needs (web version). Absent = all of them, unchanged for desktop.
+    ...bundledFontsFor(q.get('fonts')),
     // 本机字体排在随包字体之后（无 category，不参与别名目标；其族名会让 boot
     // 跳过同名别名规则，真字体不被 assign 劫持到随包字体上）。
     ...systemFonts,
@@ -384,25 +517,63 @@ loadSystemFonts().then((systemFonts) => startEditorEndpoint({
 })).then((endpoint) => {
   if (engineFailed) { endpoint.dispose(); return }
   let semanticWriting = null
-  reviewBalloons = attachReviewBalloons({ canvas: document.getElementById('qtcanvas'), execute: (a,p) => endpoint.executor.executeCommand(a,p), transport: hostTransport, locale: q.get('uilang') || 'zh' })
-  reviewHover = attachReviewHover({ canvas: document.getElementById('qtcanvas'), execute: (a,p) => endpoint.executor.executeCommand(a,p), locale: q.get('uilang') || 'zh' })
+  reviewBalloons = attachReviewBalloons({ canvas: document.getElementById('qtcanvas'), execute: (a,p) => endpoint.executor.executeCommand(a,p), transport: hostTransport, locale: q.get('uilang') || 'zh', dictionary: guestEditorDictionary })
+  reviewHover = attachReviewHover({ canvas: document.getElementById('qtcanvas'), execute: (a,p) => endpoint.executor.executeCommand(a,p), locale: q.get('uilang') || 'zh', dictionary: guestEditorDictionary })
+  commentShading = attachCommentShading({ canvas: document.getElementById('qtcanvas'), execute: (a,p) => endpoint.executor.executeCommand(a,p) })
   // A layout result can arrive while the host has already started another UNO
   // command. Never resize the Qt canvas during import/export or an edit.
   const executeWithReview = endpoint.executor.executeCommand.bind(endpoint.executor)
+  // 格式刷（dev-board#2165）：引擎不给画布设光标，开着时由本页换成刷子光标（editor.html
+  // 的 .lo-format-painter 规则）。状态以 worker 回包为准：get_ui_state / ui_command 都带 formatPainter。
+  const syncFormatPainterCursor = (res) => {
+    if (res && typeof res.formatPainter === 'boolean') document.documentElement.classList.toggle('lo-format-painter', res.formatPainter)
+    return res
+  }
   endpoint.executor.executeCommand = async (action, params, callOpts) => {
     if (['capture_writing_context', 'accept_writing_suggestion'].includes(action) && semanticWriting?.isComposing())
       return { success: false, available: false, reason: 'composing', error: 'composing', message: '请先完成当前输入，再生成或采用建议。' }
-    if (/^(get_|list_)/.test(action) || action === 'capture_writing_context' || action === 'set_review_balloons' || (action === 'set_revision_view' && !params?.mode)) return executeWithReview(action, params, callOpts)
+    if (action === 'get_cursor_rect') {
+      const r = await executeWithReview(action, params, callOpts)
+      if (params?.selectionRects === true || r?.collapsed) selectionDrag?.updateFromCursorRaw(r)
+      return r
+    }
+    if (action === 'set_review_balloons') {
+      const r = await executeWithReview(action, params, callOpts)
+      commentShading?.viewChanged()
+      return syncFormatPainterCursor(r)
+    }
+    if (/^(get_|list_)/.test(action) || action === 'stash_selection_for_drag' || action === 'capture_writing_context' || (action === 'set_revision_view' && !params?.mode)) return syncFormatPainterCursor(await executeWithReview(action, params, callOpts))
     reviewBalloons.suspend(action)
     reviewHover.suspend()
-    try { return await executeWithReview(action, params, callOpts) }
-    finally { reviewBalloons.resume(); reviewHover.resume() }
+    commentShading.suspend(action)
+    try {
+      const res = await executeWithReview(action, params, callOpts)
+      if (action === 'set_selection' || action === 'select_paragraph' || action === 'find_navigate') {
+        selectionDrag?.refreshSelection(20)
+      }
+      return syncFormatPainterCursor(res)
+    }
+    finally { reviewBalloons.resume(); reviewHover.resume(); commentShading.resume() }
   }
 
   console.log('[zeta-editor] endpoint ready — serving host over transport')
   insightExecutor = endpoint.executor
+  dropExecutor = endpoint.executor
   themeExecutor = endpoint.executor
   applyTheme(currentTheme)
+  let overlay = null
+  let writingAssistance = null
+  selectionDrag = attachSelectionDrag({
+    canvas: document.getElementById('qtcanvas'),
+    execute: (action, params) => endpoint.executor.executeCommand(action, params),
+    whenIdle: () => endpoint.executor.whenIdle(),
+    onAfterDrop: () => {
+      overlay?.focus()
+      overlay?.reposition()
+      relaySelection()
+    },
+    onLog: (m) => { console.log('[zeta-editor]', m); if (VERIFY) vlog(m) },
+  })
   attachDocumentLinkClicks({
     canvas: document.getElementById('qtcanvas'),
     execute: (action, params) => endpoint.executor.executeCommand(action, params),
@@ -418,8 +589,6 @@ loadSystemFonts().then((systemFonts) => startEditorEndpoint({
   // in the document (Qt5-WASM gives the canvas no IME). Commits at the LO cursor
   // via the same verified path as agent commands. Attached in BOTH webview and
   // verify modes — local typing is a real-user need, not just a verification one.
-  let overlay = null
-  let writingAssistance = null
   try {
     overlay = attachImeOverlay({
       canvas: document.getElementById('qtcanvas'),
@@ -437,21 +606,29 @@ loadSystemFonts().then((systemFonts) => startEditorEndpoint({
       sendCommand: (action, params) => endpoint.executor.executeCommand(action, params),
       // 覆盖层每做完一个移动光标的动作就报一声，宿主据此刷新工具栏激活态
       onCursorMoved: (event) => { relaySelection(); writingAssistance?.cursorMoved(event); semanticWriting?.cursorMoved(event); inlineReview?.cursorMoved() },
-      onCommitted: (text) => { writingAssistance?.committed(text); semanticWriting?.committed(text); inlineReview?.committed(text) },
+      onCommitted: (text) => { if (text) hostTransport.send({ __lo: 'lo-relay', type: 'input-committed' }); writingAssistance?.committed(text); semanticWriting?.committed(text); inlineReview?.committed(text) },
       onAssistanceKey: (event) => writingAssistance?.keydown(event) || false,
       onCommentRequested: () => relayCommentRequest(),
+      onSaveRequested: () => hostTransport.send({ __lo: 'lo-relay', type: 'save-request' }),
+      onError: (message, code, refused) => hostTransport.send({ __lo: 'lo-relay', type: 'input-error', message, code, refused }),
       onLog: (m) => { console.log('[zeta-editor]', m); if (VERIFY) vlog(m) },
     })
+    activeOverlay = overlay
+    // 宿主只在输入法组字之外给引擎换新（R-086）：组字开合报给宿主，别把候选窗里的字连引擎一起丢了。
+    overlay.element.addEventListener('compositionstart', () => hostTransport.send({ __lo: 'lo-relay', type: 'ime-composing', composing: true }))
+    // each update says the composition is still open (#2657 finding 7: the host takes one silent for 15 s as ended)
+    overlay.element.addEventListener('compositionupdate', () => hostTransport.send({ __lo: 'lo-relay', type: 'ime-composing', composing: true }))
+    overlay.element.addEventListener('compositionend', () => hostTransport.send({ __lo: 'lo-relay', type: 'ime-composing', composing: false }))
     writingAssistance = attachWritingAssistance({
       canvas: document.getElementById('qtcanvas'), input: overlay.element,
       execute: (action, params) => endpoint.executor.executeCommand(action, params),
       transport: hostTransport, focus: overlay.focus, language: q.get('uilang') || 'zh-CN',
     })
     semanticWriting = attachSemanticWritingPanel({ canvas: document.getElementById('qtcanvas'), input: overlay.element,
-      transport: hostTransport, focus: overlay.focus })
+      transport: hostTransport, focus: overlay.focus, language: q.get('uilang') || 'zh-CN', dictionary: guestEditorDictionary?.semanticWriting })
     inlineReview = attachInlineReview({ canvas: document.getElementById('qtcanvas'), input: overlay.element,
-      execute: (action, params) => endpoint.executor.executeCommand(action, params), transport: hostTransport, language: q.get('uilang') || 'zh-CN' })
-    window.addEventListener('pagehide', () => { writingAssistance.destroy(); semanticWriting.destroy(); inlineReview.destroy(); reviewBalloons?.destroy(); reviewHover?.destroy() }, { once: true })
+      execute: (action, params) => endpoint.executor.executeCommand(action, params), transport: hostTransport, language: q.get('uilang') || 'zh-CN', dictionary: guestEditorDictionary?.reviewBall, onReserveBottom: setCoverBottom })
+    window.addEventListener('pagehide', () => { selectionDrag?.destroy(); writingAssistance.destroy(); semanticWriting.destroy(); inlineReview.destroy(); reviewBalloons?.destroy(); reviewHover?.destroy(); commentShading?.destroy() }, { once: true })
   } catch (e) { console.error('[zeta-editor] IME overlay failed:', e); if (VERIFY) vlog('IME overlay failed: ' + (e && e.message || e)) }
   // 触控板捏合缩放。Chromium 把捏合报成 ctrlKey + wheel；**不拦下来**浏览器就去
   // 缩放整个 webview 页面——LO 自己的工具栏跟着一起放大、画布重采样发糊，而且
@@ -504,5 +681,6 @@ loadSystemFonts().then((systemFonts) => startEditorEndpoint({
   if (VERIFY) vlog('boot failed: ' + reason)
   // boot 挂了（WASM/CDN 拉不到、防火墙拦截、字体加载失败）必须告诉宿主：
   // 否则 'ready' 永远不来，宿主的进度条会一直走下去，用户看不到任何原因。
-  try { hostTransport.send({ __lo: 'lo-relay', type: 'boot-failed', message: reason }) } catch (err) { /* ignore */ }
+  // code：没有 WebGL 时是 EDITOR_NO_WEBGL（dev-board#2491），宿主据此显示只读预览、封住保存。
+  try { hostTransport.send({ __lo: 'lo-relay', type: 'boot-failed', message: reason, code: (e && e.code) || '' }) } catch (err) { /* ignore */ }
 })

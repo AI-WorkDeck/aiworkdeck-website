@@ -10,12 +10,13 @@ import http from 'node:http';
 import {fileURLToPath} from 'node:url';
 import {build} from 'vite';
 import {launchBrowser} from './launch-browser.mjs';
+import {brandPlugin,readBrand} from '../scripts/brand.mjs';
 import {createPreviewServer} from '../scripts/preview.mjs';
-import {observeEditorResources,waitForSavedEditor} from './browser-observation.mjs';
+import {closeAllTabs,observeEditorResources,waitForSavedEditor} from './browser-observation.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const out=path.resolve(process.env.BOOT_TEST_OUTPUT||path.join(root,'test-results/cold-start'));
 await fs.mkdir(out,{recursive:true});const built=await fs.mkdtemp(path.join(os.tmpdir(),'awd-boot-ui-'));
-await build({configFile:false,root,base:'/web/',logLevel:'error',build:{outDir:built,emptyOutDir:true,target:'es2022'}});
+await build({configFile:false,root,base:'/web/',logLevel:'error',plugins:[brandPlugin(await readBrand(root))],build:{outDir:built,emptyOutDir:true,target:'es2022'}});
 const fallback=createPreviewServer({mockAI:true});
 const server=http.createServer(async(req,res)=>{
  const pathname=new URL(req.url,'http://localhost').pathname;
@@ -28,6 +29,7 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.
 let browser,page;const evidence={realEngine:true,realModel:false,acceleratedHostClock:true,delayedRealReady:true,webResources:[],steps:[]};
 try{
  browser=await launchBrowser({executablePath:process.env.PUPPETEER_EXECUTABLE_PATH||'/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',headless:'new',protocolTimeout:180000,args:['--disable-dev-shm-usage']});
+ await closeAllTabs(browser,origin+'/web/?lang=en');
  page=await browser.newPage();await page.setViewport({width:1440,height:1000});
  await page.setRequestInterception(true);page.on('request',r=>new URL(r.url()).origin===origin?r.continue():r.abort());
  evidence.console=[];page.on('console',m=>{if(m.type()==='error')evidence.console.push(m.text())});page.on('pageerror',e=>evidence.console.push(e.message));
@@ -48,15 +50,15 @@ try{
  assert.equal(await page.$eval('#editor-cover',e=>e.dataset.bootStatus),'slow');
  await page.screenshot({path:path.join(out,'02-real-stage.png')});
  await page.evaluate(()=>{window.releaseBoot=true;window.dispatchEvent(new MessageEvent('message',window.heldReady))});
- await waitForSavedEditor(page);assert.equal(await page.$eval('#cover-retry',e=>e.hidden),true);
+ await page.waitForFunction(()=>document.querySelector('#editor-cover').hidden);await page.click('.tree-row [data-file]');await waitForSavedEditor(page);assert.equal(await page.$eval('#cover-retry',e=>e.hidden),true);
  const dir=new URL('../vendor/core/frontend/src/composables/',import.meta.url);
  const relay=(await fs.readFile(new URL('zetaOfficeRelay.js',dir),'utf8')).replace(/^export /gm,'');const host=(await fs.readFile(new URL('useZetaOfficeWebview.js',dir),'utf8')).replace(/^import .*\n/gm,'').replace(/^export /gm,'');
  await page.evaluate(`(()=>{${relay}\n${host}\nwindow.bootEditor=createIframeEditorExecutor(document.querySelector('#editor-container iframe'));})()`);
  const text=await page.evaluate(()=>window.bootEditor.executeCommand('get_document_text',{__agent:true}));assert.equal(text.success,true);assert.match(JSON.stringify(text),/30 days/);
  await page.screenshot({path:path.join(out,'03-late-ready-opened.png')});evidence.steps.push('slow warning retains same iframe and offers refresh','real boot milestones remain visible while waiting','late real ready opens persisted sample and hides retry');
  // Terminal UI is tested separately, with no engine substitution or big asset load.
- const failPage=await browser.newPage();await failPage.setViewport({width:1440,height:1000});
- await failPage.setRequestInterception(true);failPage.on('request',r=>new URL(r.url()).pathname==='/web/editor/editor.html'?r.respond({status:200,contentType:'text/html',headers:{'Cross-Origin-Embedder-Policy':'require-corp'},body:'<!doctype html><title>Silent startup fixture</title>'}):r.continue());
+ await closeAllTabs(browser,origin+'/web/?lang=en');const failPage=await browser.newPage();await failPage.setViewport({width:1440,height:1000});
+ await failPage.setRequestInterception(true);failPage.on('request',r=>new URL(r.url()).pathname.endsWith('/editor.html')?r.respond({status:200,contentType:'text/html',headers:{'Cross-Origin-Embedder-Policy':'require-corp'},body:'<!doctype html><title>Silent startup fixture</title>'}):r.continue());
  await failPage.evaluateOnNewDocument(()=>{if(window!==window.top)return;const schedule=window.setTimeout.bind(window);window.setTimeout=(fn,ms,...args)=>schedule(fn,ms===180000?30:ms===600000?120:ms,...args)});
  await failPage.goto(origin+'/web/?lang=en',{waitUntil:'domcontentloaded'});await failPage.waitForFunction(()=>document.querySelector('#editor-cover').dataset.bootStatus==='error');
  assert.match(await failPage.$eval('#cover-detail',e=>e.textContent),/ten minutes/);assert.equal(await failPage.$eval('#cover-retry',e=>e.hidden),false);assert.equal(await failPage.$('#editor-container iframe'),null);

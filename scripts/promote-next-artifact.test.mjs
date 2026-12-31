@@ -151,7 +151,7 @@ JS
   const files = {'package.json': '{"name":"fixture"}\n', 'package-lock.json': '{"lockfileVersion":3}\n', 'next.config.ts': 'export default {}\n',
     'scripts/seed.mjs': "import fs from 'fs';fs.mkdirSync('data',{recursive:true});fs.appendFileSync('data/seeded','1');\n",
     'scripts/web-install-artifact.mjs': "import fs from 'fs';const [stage,id]=process.argv.slice(2);fs.mkdirSync('.web-releases',{recursive:true});fs.renameSync(stage,'.web-releases/'+id);fs.symlinkSync('../.web-releases/'+id,'public/.web-next');fs.renameSync('public/.web-next','public/web');\n",
-    'scripts/web-rollback-artifact.mjs': fs.readFileSync(path.join(repo, 'scripts/web-rollback-artifact.mjs'), 'utf8'),
+    ...Object.fromEntries(['web-rollback-artifact.mjs', 'web-release-files.mjs'].map(name => ['scripts/' + name, fs.readFileSync(path.join(repo, 'scripts', name), 'utf8')])),
     'lib/brand.ts': '//\n', 'content.txt': 'old\n', '.gitignore': '*.generated.json\n/node_modules\n/.next/\n/.next-old/\n/.node_modules-old/\n/.promote/\n/data/*\n.env*.local\n/public/web/\n/.web-releases/\n'};
   for (const [name, text] of Object.entries(files)) write(path.join(app, name), text);
   sh('git', ['add', '-A'], app); sh('git', ['commit', '-qm', 'prev'], app, gitEnv);
@@ -170,6 +170,9 @@ JS
   write(path.join(app, 'data/awd.db'), 'db');
   write(path.join(app, '.web-releases/old/index.html'), 'old-web');
   write(path.join(app, '.web-releases/old/assets/old-aaa.js'), 'old-asset');
+  // 带嵌入文件保护的版本才能作退回目标（dev-board#2999）
+  write(path.join(app, '.web-releases/old/editor/office_thread.js'), 'readOnlyModel');
+  write(path.join(app, '.web-releases/old/release-manifest.json'), '{"files":{"editor/office_thread.js":{}}}');
   fs.mkdirSync(path.join(app, 'public'), {recursive: true});
   fs.symlinkSync('../.web-releases/old', path.join(app, 'public/web'));
 
@@ -292,6 +295,20 @@ test('rollback warns and still completes full rollback on same-name hashed asset
     assert.equal(s.at('public/web/assets/old-aaa.js'), 'old-asset', 'old hashed asset must not be overwritten');
     assert.equal(fs.existsSync(path.join(s.app, 'public/web/assets/only-new.js')), false, 'pre-flight failure must not partially copy');
     assert.match(s.at('.promote/state'), /phase=rolled-back/);
+  } finally { s.cleanup(); }
+});
+
+test('rollback never switches to a web release that loses embedded files', {skip: !linux && 'needs Linux'}, () => {
+  const s = sandbox();
+  try {
+    write(path.join(s.app, '.web-releases/old/editor/office_thread.js'), 'worker before the protection');
+    ok(s.run('prepare'), 'prepare');
+    ok(s.run('activate'), 'activate');
+    const rb = s.run('rollback');
+    assert.notEqual(rb.status, 0);
+    assert.match(rb.stderr, /没有嵌入文件保护，不切换/);
+    assert.equal(s.at('public/web/index.html'), 'new-web');
+    assert.match(s.at('.promote/state'), /phase=rollback-incomplete/);
   } finally { s.cleanup(); }
 });
 

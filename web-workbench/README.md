@@ -14,21 +14,36 @@ npm run build
 npm run preview
 ```
 
-Open the printed localhost URL in current Chrome or Edge. The asset preparation script downloads exact pinned files and rejects SHA-256 or length mismatches. No credentials are needed to build or edit documents. The production AI endpoints are separate website services; local preview has AI disabled. Tests optionally use an explicitly labeled synthetic response and never imply a live model call.
+Open the printed localhost URL in current Chrome or Edge. The asset preparation script downloads exact pinned files, applies the pinned `soffice.js` patch and font line-height step, and rejects SHA-256 or length mismatches. No credentials are needed to build or edit documents. The production AI endpoints are separate website services; local preview has AI disabled. Tests optionally use an explicitly labeled synthetic response and never imply a live model call.
 
 `npm test` runs storage, version binding and SSE parser tests. `npm run test:browser` needs Microsoft Edge at the default macOS path, or `PUPPETEER_EXECUTABLE_PATH` pointing to Chrome/Edge. It uses a separate temporary browser profile, synthetic documents and random localhost port. Browser tests start their browser with `launchBrowser` from `tests/launch-browser.mjs`, which also stops it when the test is killed or times out (`npm run test:browser-cleanup-browser`).
 
-After building, `node tests/build-output.mjs` verifies the actual source archive against working sources and pinned vendor hashes. `node tests/runtime-browser.mjs` checks immediate runtime consumption, full-font readiness, explicit delivery failures and canceled transfers using the real built iframe. `node tests/fonts-browser.mjs` verifies four complete font families, original-font fallback, Chinese input, saved reload and actual DOCX download. Browser tests use local assets; they do not establish production latency or HTTP/2 behavior.
+After building, `node tests/build-output.mjs` verifies the actual source archive against working sources and pinned vendor hashes. `node tests/runtime-browser.mjs` checks immediate runtime consumption, full-font readiness, explicit delivery failures and canceled transfers using the real built iframe. `node tests/fonts-browser.mjs` verifies complete fonts, original-font fallback, Chinese input, saved reload and actual DOCX download. Browser tests use local assets; they do not establish production latency or HTTP/2 behavior.
 
 `npm run test:undo-layout-browser` checks that undoing an AI run leaves the page where it was, at the same zoom and without a dark strip above it. It needs `npm run build` and `PUPPETEER_EXECUTABLE_PATH`.
 
+`npm run test:resize-paint-browser` checks that the page is painted again at once when the editor area changes height. Same requirements.
+
 `npm run test:width-change-browser` checks that a new window width or zoom, which the engine counts as an edit, does not block undoing an AI run, mark the document unsaved, ask before leaving or stop a running AI, while a real edit still blocks the undo. Parts can be named: `undo refuse unsaved whileWorking`.
 
-`npm run test:late-fonts-browser` checks that fonts a document needs are added to the running editor without a restart, with nothing typed lost, and covers a failed download and the restart fallback. `npm run test:embedded-objects-browser` checks documents with embedded files (see below): read-only, nothing written back, the download is the original, also for files already stored in the browser. `npm run test:short-document-browser` checks that blank and one-line documents can be edited within seconds of a reload.
+`npm run test:late-fonts-browser` checks that fonts a document needs are added to the running editor without a restart, with nothing typed lost, and covers a failed download and the restart fallback. `npm run test:embedded-objects-browser` checks documents with embedded files (see below). `npm run test:short-document-browser` checks that blank and one-line documents can be edited within seconds of a reload.
 
 `npm run test:firefox-browser` opens, types, saves and reopens a document in a released Firefox (`FIREFOX_PATH`, default `/usr/bin/firefox`), and checks that an open that never finishes offers a retry which returns to that document, that unsent AI text stays with its own document, that several chosen files are all saved before one is opened and any not yet read are named after a refresh, and that without WebGL (graphics acceleration off) the page keeps the read-only preview and says why it cannot edit. `ONLY=<start of a part's name>` runs one part. CI runs it after the build. Each step prints and has its own limit; a failure leaves a screenshot and the console log in `ARTIFACT_DIR`. In Firefox the page does without `Atomics.waitAsync`, sends no resize before the first document is loaded, and never reads the editor canvas; `src/firefox.js`, `scripts/runtime-transform.mjs` and `swapPreview` say why.
 
-`node tests/progress-browser.mjs` checks the loading overlay under local network throttling, holds the real ready event to verify the initialization stage, and checks failure/retry, reduced motion and the desktop download link. Progress measures decoded content of six main resources (WASM, data and all four fonts), using totals derived from hash-verified build inputs. It does not describe wire bytes or include later JS/metadata requests. A single backpressured stream preserves immediate WASM compilation without a second retained body. Unknown/mismatched totals and initialization are indeterminate; resource completion never displays 100%. Native editor ready switches to indeterminate document opening; subsequent document operations hide the startup meter. No 100% completion screen is shown while a saved document is still being read or opened. Existing three-minute warning and ten-minute failure limits remain in force.
+`node tests/progress-browser.mjs` checks the loading overlay under local network throttling, holds the real ready event to verify the initialization stage, and checks failure/retry, reduced motion and the desktop download link. Progress measures decoded content of six main resources (WASM, data and the four Chinese fonts; the Korean and small script fonts are not counted), using totals derived from hash-verified build inputs. It does not describe wire bytes or include later JS/metadata requests. A single backpressured stream preserves immediate WASM compilation without a second retained body. Unknown/mismatched totals and initialization are indeterminate; resource completion never displays 100%. Native editor ready switches to indeterminate document opening; subsequent document operations hide the startup meter. No 100% completion screen is shown while a saved document is still being read or opened. Existing three-minute warning and ten-minute failure limits remain in force.
+
+### Moving to a newer desktop release
+
+```
+npm run sync:core                 # the latest published release
+npm run sync:core -- v0.99.0      # that release
+npm run sync:core -- v0.99.0 --repo DIR   # read it from a local clone of the desktop repository
+npm test && npm run build
+```
+
+The command replaces `vendor/core`, `source-manifest.json`, `asset-manifest.json` and `src/engine.js`, and updates the release, commit and engine named in `UPSTREAM.md`. It takes the engine and fonts that the desktop release pins, and writes nothing when a hash does not match or when a file in `vendor/core` was edited by hand. Keep website changes out of `vendor/core`: they belong in the build-time transforms in `scripts/`, which stop the build when the code they attach to is gone.
+
+The engine is served from `editor/lowa/<engine version>/`, so new engine bytes always get a new address. The installer refuses different bytes at an address already in use and keeps the previous release's engine and fonts for pages that are still open.
 
 ## Deployment contract
 
@@ -36,7 +51,7 @@ Serve the generated directory at `/web/` on the same origin as the website API. 
 
 The browser calls GET `/api/web/capabilities?lang=zh|en`, POST `/api/web/chat` (SSE), and GET `/api/web/requests/:requestId?lang=zh|en` using same-origin credentials. AI uses the website account's paid available balance. Cancellation stops receiving; it does not promise zero cost or cancel server settlement. Unknown charges remain unknown until a receipt is obtained. No completion request is automatically repeated.
 
-This engine loses files embedded in a document (an Excel sheet, a PDF…) when it saves. `src/embedded-files.js` therefore looks into the DOCX package before opening it: if there is an embedded file anywhere, or the package cannot be judged, the document opens read-only. The build adds the matching rule to the editor worker (`mapReadOnlyLoad` in `scripts/runtime-transform.mjs`). Nothing is written back and the download is the stored original.
+The engine keeps files embedded in a document (an Excel sheet, a PDF…) when it saves. Where it cannot write one back, such as in a footnote, it opens the document read-only and says so (`readOnlyReason` of `load_document`): the page then writes nothing back and the download is the stored original.
 
 Documents and chat history are stored in this browser's IndexedDB. Downloads are the portable backup.
 
@@ -44,7 +59,7 @@ Local data is partitioned per website account. The workbench asks `/api/auth/me`
 
 ## Source and notices
 
-The build emits `source.zip` from an explicit allowlist and `source-manifest.json` with the upstream editor provenance. It never includes `.env`, `.cache`, `node_modules`, generated output, test results or the private website backend. Keep the public source download and notices available with deployments. The base editor snapshot and explicitly recorded backports are verified against their distributed file hashes before building.
+The build emits `source.zip` from an explicit allowlist and `source-manifest.json` with the upstream editor provenance. It never includes `.env`, `.cache`, `node_modules`, generated output, test results or the private website backend. Keep the public source download and notices available with deployments. The vendored editor files are verified against their recorded hashes before building.
 
 The shell's semantic tokens are in `src/tokens.css`, based on the website's approved palette. This release provides a light shell with responsive side panels; it does not claim a separately verified dark theme or full mobile Office feature parity.
 
@@ -52,7 +67,7 @@ The shell's semantic tokens are in `src/tokens.css`, based on the website's appr
 
 `editor/compressed/` contains Brotli-encoded representations, while the original font paths remain raw and pinned. Serve each compressed response with `Content-Encoding: br` and its decoded font MIME type from `representation-manifest.json`. Do not apply that header to the retained original files or compress an already Brotli-encoded response again. Next headers and the preview server implement this contract; an upstream static-file proxy must do so as well. Release inventory hashes describe bytes on disk/on the wire; representation decoded hashes describe the original font bytes delivered to the editor. Deployment verification must check both separately. The runtime already requires Brotli support for its WASM/data resources.
 
-`src/runtime-transport.js` starts consuming WASM through `WebAssembly.compileStreaming` and data through `arrayBuffer()` while the four complete fonts load. Once both runtime responses and all fonts are ready, the pinned engine receives the compiled module and decoded package through its existing `instantiateWasm` and synchronous `getPreloadedPackage` hooks. The package length must match the engine's own metadata. The adapter releases its references after handoff and aborts outstanding fetches on failure/disposal. Native compilation already in progress cannot be interrupted, so late results are ignored. No HTML preload, homepage prewarming, font subset or delayed font registration is used. Fonts and aliases still enter MEMFS at `onRuntimeInitialized`, before native main. This scheduling candidate needs production HTTP/2 comparison; local tests do not promise a ten-second cold start.
+`src/runtime-transport.js` starts consuming WASM through `WebAssembly.compileStreaming` and data through `arrayBuffer()` while the complete fonts chosen for the document load. Once both runtime responses and all fonts are ready, the pinned engine receives the compiled module and decoded package through its existing `instantiateWasm` and synchronous `getPreloadedPackage` hooks. The package length must match the engine's own metadata. The adapter releases its references after handoff and aborts outstanding fetches on failure/disposal. Native compilation already in progress cannot be interrupted, so late results are ignored. No HTML preload, homepage prewarming, font subset or delayed font registration is used. Fonts and aliases still enter MEMFS at `onRuntimeInitialized`, before native main. This scheduling candidate needs production HTTP/2 comparison; local tests do not promise a ten-second cold start.
 
 ## Direct document editing
 
@@ -64,9 +79,11 @@ Native edits are read back and saved through the IndexedDB version check. Stop p
 
 `node tests/agent-editor-browser.mjs` checks native tools against real LOWA with local assets and no model. `node tests/agent-ui-browser.mjs` exercises the full UI using explicitly synthetic SSE and real editing/storage. `node tests/agent-live-browser.mjs` defaults to a dry-run plan; opt-in live acceptance requires a dedicated account, explicit per-run spend limit and authorization flags. It makes no automatic retries and never treats fixture tests as evidence of real AI success.
 
-`node tests/event-freeze-browser.mjs` checks that the page survives the first event sent to the engine while a worker is allocating memory. `src/event-guard.js` holds the address it relies on; a new `soffice.wasm` needs a new address, and `npm test` fails until it has one.
+`node tests/event-freeze-browser.mjs` checks that the page survives the first event sent to the engine while a worker is allocating memory, and that the engine is not holding its call queue while it waits. The engine does this itself since 24.2.8-zh-r10 (emscripten#28186), so the page adds no protection of its own. The test needs two addresses inside `soffice.wasm`; `tests/engine-locks.mjs` holds them with the hash of the file they were read from and how to read them again. `npm test` fails when the engine changes until that is done.
 
-`node tests/ime-preedit-browser.mjs` checks the real built DOCX iframe using Chromium CDP composition: visible native preedit text/caret, selection and horizontal scrolling, Chinese text commit, save and reload. Requests are restricted to local read-only preview resources; it makes no AI calls. This verifies browser composition handling, not a physical operating-system IME. The selected upstream patch and base snapshot are recorded separately in `source-manifest.json` and `UPSTREAM.md`.
+`agent-ui-browser.mjs` is not part of CI: the editor needs WebGL, which headless browsers on CI runners may not have (the test stops at once with "this browser has no WebGL"). It is run on the Mac mini before each release, with Chrome and Edge: `npm run build`, then `PUPPETEER_EXECUTABLE_PATH=<Chrome or Edge> node tests/agent-ui-browser.mjs`. Without WebGL (graphics acceleration off) the workbench shows the read-only preview with a message to turn graphics acceleration on or use the desktop app, instead of a blank editor.
+
+`node tests/ime-preedit-browser.mjs` checks the real built DOCX iframe using Chromium CDP composition: visible native preedit text/caret, selection and horizontal scrolling, Chinese text commit, save and reload. Requests are restricted to local read-only preview resources; it makes no AI calls. This verifies browser composition handling, not a physical operating-system IME.
 
 `npm run test:caret-box-browser` checks that this box sits under the caret and leaves the line being typed readable, and that the size menu works. The box is placed by `scripts/ime-caret-transform.mjs`, which changes the pinned editor while building. The system candidate window itself is not visible to the test.
 

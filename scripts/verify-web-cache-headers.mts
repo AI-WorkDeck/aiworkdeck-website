@@ -12,21 +12,15 @@
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import nextConfig from '@/next.config';
 import { config as middlewareConfig } from '@/middleware';
 
 type HeaderRule = { source: string; headers: Array<{ key: string; value: string }> };
 
-function matchSource(pattern: string, pathname: string): boolean {
-  if (pattern === pathname) return true;
-  // Convert Next.js :param* wildcard and :param single-segment tokens into a regex.
-  const escaped = pattern
-    .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
-    .replace(/\/:[a-zA-Z0-9_]+\*$/, '(?:/.*)?')
-    .replace(/:[a-zA-Z0-9_]+\*/g, '.*')
-    .replace(/:[a-zA-Z0-9_]+/g, '[^/]+');
-  return new RegExp(`^${escaped}$`).test(pathname);
-}
+// Next's own matcher, so patterns such as `:font([\\w-]+\\.ttc)` mean here what they mean on the server.
+const { pathToRegexp } = createRequire(import.meta.url)('next/dist/compiled/path-to-regexp') as { pathToRegexp: (path: string, keys: unknown[], options: object) => RegExp };
+const matchSource = (pattern: string, pathname: string): boolean => pathToRegexp(pattern, [], { strict: true, sensitive: false, delimiter: '/' }).test(pathname);
 
 function resolveHeaders(rules: HeaderRule[], pathname: string): Record<string, string> {
   const out: Record<string, string> = {};
@@ -54,6 +48,9 @@ const IMMUTABLE = 'public, max-age=31536000, immutable';
 const LONG_TERM_WEB_ALLOWLIST = new Set([
   '/web/assets/:path*',
   '/web/editor/assets/:path*',
+  '/web/editor/v/:id([a-f0-9]{16})/:path*',
+  '/web/editor/lowa/:id([a-f0-9]{16})/:path*',
+  '/web/editor/compressed/:font([\\w-]+-[a-f0-9]{12}\\.(?:ttf|otf|ttc))',
 ]);
 for (const rule of rules) {
   if (!rule.source.startsWith('/web')) continue;
@@ -71,6 +68,12 @@ const immutablePaths = [
   '/web/assets/index-cfJr_POW.js',
   '/web/assets/index-a4DUhsE-.css',
   '/web/editor/assets/editor-CTHG5cm5.js',
+  '/web/editor/v/2889388ca21d8b2c/editor.html',
+  '/web/editor/v/2889388ca21d8b2c/office_thread.js',
+  '/web/editor/v/2889388ca21d8b2c/assets/editor-CTHG5cm5.js',
+  '/web/editor/lowa/3c6b92b7988f1561/soffice.wasm',
+  '/web/editor/lowa/3c6b92b7988f1561/soffice.data.js.metadata',
+  '/web/editor/compressed/cjk-kai-0123456789ab.ttf',
 ];
 
 for (const p of immutablePaths) {
@@ -87,10 +90,16 @@ assert.equal(resolveHeaders(rules, '/web/editor/lowa/soffice.wasm')['content-enc
 assert.equal(resolveHeaders(rules, '/web/editor/lowa/soffice.wasm')['content-type'], 'application/wasm');
 assert.equal(resolveHeaders(rules, '/web/editor/lowa/soffice.data')['content-encoding'], 'br');
 assert.equal(resolveHeaders(rules, '/web/editor/lowa/soffice.data')['content-type'], 'application/octet-stream');
-for (const font of ['cjk.ttc', 'cjk-serif.otf', 'cjk-kai.ttf', 'cjk-fangsong.ttf']) {
+const FONT_TYPES: Record<string, string> = { ttf: 'font/ttf', otf: 'font/otf', ttc: 'font/collection' };
+assert.equal(resolveHeaders(rules, '/web/editor/lowa/3c6b92b7988f1561/soffice.wasm')['content-encoding'], 'br');
+assert.equal(resolveHeaders(rules, '/web/editor/lowa/3c6b92b7988f1561/soffice.wasm')['content-type'], 'application/wasm');
+assert.equal(resolveHeaders(rules, '/web/editor/lowa/3c6b92b7988f1561/soffice.data')['content-encoding'], 'br');
+assert.equal(resolveHeaders(rules, '/web/editor/lowa/3c6b92b7988f1561/soffice.data')['content-type'], 'application/octet-stream');
+assert.equal(resolveHeaders(rules, '/web/editor/lowa/3c6b92b7988f1561/soffice.js')['content-encoding'], undefined);
+for (const font of ['cjk.ttc', 'cjk-serif.otf', 'cjk-kai.ttf', 'cjk-fangsong.ttf', 'cjk-sans-faces.ttc', 'cjk-thai.ttf', 'cjk-kai-0123456789ab.ttf', 'cjk-sans-faces-0123456789ab.ttc']) {
   const h = resolveHeaders(rules, `/web/editor/compressed/${font}`);
   assert.equal(h['content-encoding'], 'br', `${font}: br preserved`);
-  assert.equal(h['content-type'], font.endsWith('.ttf') ? 'font/ttf' : 'font/otf', `${font}: MIME preserved`);
+  assert.equal(h['content-type'], FONT_TYPES[font.split('.').pop()!], `${font}: MIME`);
 }
 
 // 3. All unversioned / unhashed /web paths (including current unversioned engine & fonts) must revalidate (no-cache).

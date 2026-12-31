@@ -29,7 +29,7 @@ CI 用 `release-manifest.json` 记录提交、Node 版本、引擎版本及每�
 
 - `public/web` 在服务器首次安装前应不存在；后续由安装器管理为符号链接。已有普通目录会拒绝覆盖，先按维护流程备份与迁移，不能 `rm -rf` 掩盖冲突。
 - `/web/` 及编辑器保持同域，`COOP: same-origin`、`COEP: require-corp` 和允许本地 WASM/worker 的路径级 CSP 生效。勿修改全站隔离策略。
-- manifest 标注 `br` 的 `soffice.wasm`/`soffice.data` 必须响应 `Content-Encoding: br`；wasm 类型为 `application/wasm`。不要再次压缩这些字节。此版本不把带固定路径的 wasm/data 标作永久缓存。
+- manifest 标注 `br` 的 `soffice.wasm`/`soffice.data` 必须响应 `Content-Encoding: br`；wasm 类型为 `application/wasm`。不要再次压缩这些字节。编辑器的文件按内容取名（见「地址与保留」），这些地址用永久缓存；其他地址仍每次向服务器确认，不标作永久缓存。
 - `/web/` 不得被 locale 或国际站 geo 规则转到其他域。`/api/web/*` 应沿用现有 `/api` 无缓存、不缓冲 SSE 代理与足够读取超时。CN、国际、美国 Host 分别验证；不复制跨 Host Cookie。
 - 新 Web AI 默认关闭，验收后才设置 `WEB_AI_ENABLED=1` 并更新 PM2 环境；保持现有服务器 `OPENROUTER_API_KEY` 配置，密钥只在服务端。国际站在地区允许时由 `anthropic/claude-opus-5.5` 回答（条件、上限见 `web-ai-contract.md`；设了 `WEB_AI_MODEL` 就只用那一个，可作回退）；其余情况固定模型 `qwen/qwen3-235b-a22b-2507`，最多 2048 输出 tokens，供应商价格上限为输入 $1/M、输出 $2/M，最终以 API 实现的校验为准。不接受浏览器覆盖模型/费用/账号。
 - AI 资格、预留和结算必须通过 `verify-web-ai` 在 cn/intl 的隔离数据库测试。开发验证总预算人民币 100 元不代表产品免费额度；不修改 Skill AI 的既有补贴规则。无资格、缺少配置、未启用和未确认的用量都不能显示成功或假零费用。
@@ -39,28 +39,60 @@ CI 用 `release-manifest.json` 记录提交、Node 版本、引擎版本及每�
 
 1. 审阅 PR、所有相关 CI、真实浏览器编辑/导出/刷新、AI 请求及账目证据。合并后只从 `master` 手动执行现有「CI 与手动部署」workflow，目标默认 `both`。PR/push 仅检查并上传产物，不部署。
 2. 本次 run 构建一次 Web 产物；部署 job 下载、验证整体摘要，通过已固定主机公钥的现有 SSH key 上传。没有新增凭据或发布服务。
-3. 在任何新 Next 构建和重启之前，先以 `git pull --ff-only` 准备 checkout 并断言 HEAD 等于本次 commit；安装器校验每个文件和固定资产，再保留上一版 `assets/`、`editor/assets/` 的哈希文件，将完整目录移入 `.web-releases/`，通过 rename 原子切换 `public/web` 链接并记录 `.web-previous`。重试同一已安装产物不会覆盖回滚指针。安装失败不会进入新官网构建/重启，因此不会先公开新 CTA 再补编辑器。
+3. 在任何新 Next 构建和重启之前，先以 `git pull --ff-only` 准备 checkout 并断言 HEAD 等于本次 commit；安装器校验每个文件和固定资产，再把线上那一版提供的 `assets/`、`editor/` 文件只增不覆盖地补进新目录（规则见「地址与保留」），将完整目录移入 `.web-releases/`，通过 rename 原子切换 `public/web` 链接并记录 `.web-previous`。重试同一已安装产物不会覆盖回滚指针。退回之后再次发布同一个编号也能成功：先核对两份清单一致，再用新校验过的副本替换原目录，原目录里为旧页面保留的文件一并带过去；清单不一致则拒绝。安装失败不会进入新官网构建/重启，因此不会先公开新 CTA 再补编辑器。
 4. 在 Web 已就绪后才运行原有 Next 构建换入与服务器特有依赖流程。远端导出 `AWD_WEB_RELEASE_SHA`，npm prebuild 门禁确保 checkout、产物提交和审核提交一致。国际站 opaque 脚本即使再次 pull 遇到 master 前进，也会在 Next 构建/重启之前失败。国内站重启前 unset 该变量；国际脚本完成后再以空值更新 PM2，避免运行时残留旧发布 SHA。新 API 必须兼容仍打开的协议 v1 客户端。
-5. 原有首页/registry/数据库健康检查之后，校验三个 Host 的 `/web/`、editor HTML、实际发布提交、隔离头和引擎 MIME/encoding。健康检查不自动调用收费 AI。仍须浏览器实际验收 `crossOriginIsolated`、手动编辑、保存、导出，以及经批准的受控 AI 路径。
+5. 原有首页/registry/数据库健康检查之后，校验三个 Host 的 `/web/`、实际发布提交、隔离头和编辑器的每个文件（见「健康检查」）。健康检查不自动调用收费 AI。仍须浏览器实际验收 `crossOriginIsolated`、手动编辑、保存、导出，以及经批准的受控 AI 路径。
 
-安装失败会保留旧链接。PM2 重启或线上健康检查失败时，workflow 失败并沿用既有告警行为，不自动假报已发布或无限重试收费操作。新静态资源安装至 Next 重启之间，旧进程仍保留旧文件扫描结果；已加载页面引用的旧哈希资源已保留。首次安装时旧官网尚无新 CTA，新官网首次重启之前产物和同提交门禁均已通过。后续 Web 升级时，若用户在这段构建窗口刷新 `/web/`，新 HTML 引用的新哈希可能暂时 404；若构建失败应回滚 Web 链接。要消除此后续升级窗口，需要把激活移至 Next postbuild/PM2 前，或另行部署 Nginx 静态 alias，不能仅凭文件原子切换宣称全程无中断。PM2 重启窗口也沿用官网既有可用性限制。
+安装失败会保留旧链接。PM2 重启或线上健康检查失败时，workflow 失败并沿用既有告警行为，不自动假报已发布或无限重试收费操作。新静态资源安装至 Next 重启之间，旧进程仍保留旧文件扫描结果；已打开的页面引用的文件全部保留。首次安装时旧官网尚无新 CTA，新官网首次重启之前产物和同提交门禁均已通过。后续 Web 升级时，若用户在这段构建窗口刷新 `/web/`，新 HTML 引用的新哈希可能暂时 404；若构建失败应回滚 Web 链接。要消除此后续升级窗口，需要把激活移至 Next postbuild/PM2 前，或另行部署 Nginx 静态 alias，不能仅凭文件原子切换宣称全程无中断。PM2 重启窗口也沿用官网既有可用性限制。
 
-## 回滚与保留
+## 地址与保留
+
+编辑器的文件都按内容取名，由构建算出（`web-workbench/scripts/published-names.mjs`），不靠人手改版本号：
+
+| 地址（在 `/web/editor/` 下） | 内容 | 什么时候变 |
+|---|---|---|
+| `v/<编号>/` | 编辑器页面、`office_thread.js`、`zeta.js`、`house-default.js` 等脚本 | 其中任一文件变 |
+| `lowa/<编号>/` | 引擎 | 引擎任一文件变 |
+| `compressed/<字体名>-<编号>.ttf` 等，及同名的未压缩文件 | 字体 | 该字体变 |
+
+每一版脚本里写死了自己那一版的引擎和字体地址，所以只改脚本时用户不会重新下载引擎和字体。构建和发布前的校验（`web-artifact.mjs verify`）会报错的情况：内容变了但名字没变；脚本里写的引擎或字体地址对应的文件不存在或内容不符；编辑器目录里有不属于这三类的文件。
+
+发布、连续发布、退回用同一条规则（`scripts/web-release-files.mjs`）：**即将上线的那一版，先补齐当前线上那一版提供的全部 `assets/` 和 `editor/` 文件，包括它从更早版本继承来的；只增加，不覆盖，不删除。** 因此发布 A 之后又发布 B、C，或从 B 退回 A，仍开着的旧页面都能取到自己那一版的字体、脚本和引擎。两个文件同名（按内容取的名）而内容不同时，安装和退回都会停下，线上不变。
+
+补齐用硬链接，不多占空间；但换过的旧引擎和旧字体会一直随新版本保留。需要清理时另行审查，确认没有仍开着的旧页面再做，不在发布脚本里自动执行。`.web-releases/` 下的旧目录照前述规则清理，不影响已补进线上版本的文件。
+
+## 上线顺序与退回下限
+
+按此顺序上线，安装器会检查前两项，不满足就拒绝安装：
+
+1. PR #375：旧引擎打开含嵌入文件的文档时只读，防止保存时删掉嵌入文件（dev-board#2999）。
+2. PR #376：给带版本的引擎地址加压缩传输头。退回到旧版后，已打开的新页面靠它继续加载引擎。
+3. 本次换引擎的版本（PR #370）。
+
+**只允许退到 PR #375 或更新的版本。** 更早的版本在保存时会删掉嵌入文件；`web-rollback-artifact.mjs` 和 `promote-next-artifact.sh` 的自动回滚都会检查目标版本，不符合就拒绝切换。不要手动改 `public/web` 链接绕过。
+
+## 健康检查
+
+`scripts/web-check-files.mjs ORIGIN HOST MANIFEST [--full]` 逐个请求该版本编辑器需要的文件，与 `release-manifest.json` 比对。引擎、引擎数据清单、`office_thread.js`、字体等任何一个缺失、内容不对或传输头不对，都会失败。
+
+- 服务器重启后在本机用 `--full` 核对每个文件的完整内容；不通过则自动回滚。
+- `scripts/web-healthcheck.sh` 从外面检查时，超过 2 MB 的文件只核对响应头和长度，不核对内容。
+- 不发 AI 请求，不需要登录。
+
+## 回滚
 
 在经过批准的 Actions 维护操作中执行回滚，不依赖开发者本机 SSH。官网 Next 按 `scripts/deploy-build-swap.sh` 保留的 `.next-old` 回滚；Web 原子指回 `.web-previous` 对应目录，然后重启该站 PM2：
 
 ```sh
 # 已进入正确站点根目录；确认 .web-previous 指向预期上一版后运行。
-# 脚本会先把新版独有的带哈希 assets/ 与 editor/assets/ 文件只增不覆盖地补入旧目录
-# （同名内容不同则中止且不切链），再原子切回 public/web 软链。
+# 脚本先核对目标不早于 PR #375，再把当前线上版的文件只增不覆盖地补入目标目录
+# （按内容取的名字相同而内容不同则中止且不切链），最后原子切换 public/web 软链。
 test -d .web-previous
 node scripts/web-rollback-artifact.mjs .web-previous
 # 按原有流程恢复 .next-old，再 pm2 restart <该站进程> --update-env。
 ```
 
 只回滚 Web 时 API 必须继续兼容 v1。账本/数据库不随静态或 Next 回滚而回退，未结算请求保留对账记录。首次安装没有上一版 Web，不能宣称可回滚到不存在的编辑器。
-
-当前固定路径编辑器依赖要求新旧 `asset-manifest.json` 完全一致；引擎/字体变化会拒绝安装，需另行改为版本化 editor URL 并重新验证，防止旧会话混用不兼容引擎。应用代码哈希资源逐版保留，不自动清理。后续容量维护应保留当前、上一版和仍可能被打开页面引用的资源；删除历史目录必须另行审查，不在本 MVP 发布脚本中隐式执行。
 
 ## 独立的真实 AI 验证（当前未执行，预留人民币 2 元）
 
@@ -101,6 +133,8 @@ Host、客户端地址链及原始 scheme 传给 Next。代理缓存与二次 gz
 5. 回滚只移除本次新增 include 文件（及本次新增的单行引用，如果有）；重新 `nginx -t`，通过后 `nginx -s reload`，等待 3 秒并验证原路由。不要覆盖 vhost、删除其他 include 或重启整个服务。
 
 ## 0.76.0 发布：固定隐藏元数据的公开副本
+
+> 编辑器升到 0.99.0 起，产物不再包含 `.encodings.json`。第一次发布该版本后，按本节末尾的规则删除两区这条精确 alias 和对应副本；若回滚到更早的版本，再恢复。
 
 2026-11-03 实测：官方 Web 清单包含 `editor/lowa/.encodings.json`（50 字节），但 Next 的静态文件处理不公开该点号文件，原 URL 落入页面路由并返回 500。两区只为 `/web/editor/lowa/.encodings.json` 增加精确 Nginx `location =`，没有放开其他隐藏文件。该规则直接读取当前站点 `public/web-encoding-0760.json` 的公开副本：
 

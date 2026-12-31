@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import {createIframeEditorExecutor,iframeTransport} from '../vendor/core/frontend/src/composables/useZetaOfficeWebview.js';
 import {validateProposal} from './proposal.js';
-import {AgentEditor} from './agent-editor.js';
-import {hasEmbeddedFiles} from './embedded-files.js';
+import {AgentEditor,editRevision} from './agent-editor.js';
+import {SCRIPT_FONT_CATEGORIES} from './font-transport.js';
 import {sameDocument} from './same-document.js';
 
 export function documentText(result){
@@ -17,8 +17,8 @@ export class EditorSession{
   this.fonts=fonts;
   this.agent=new AgentEditor(this);
   this.store=store;this.onState=onState;this.onBusy=onBusy;this.file=null;this.dirty=false;this.generation=0;this.loading=false;this.queue=Promise.resolve();this.recoveryBytes=null;this.savedRevision=null;this.exported=null;this.edited=false;this.viewChangedAt=0;this.unverified=false;this.changes=0;
-  /** The open document has embedded files, which this engine loses on saving: nothing in it may change or be written back. */
-  this.readOnly=false;
+  /** Why the engine opened the document read-only: saving would lose something in it. Nothing may change or be written back. */
+  this.readOnly='';
   this.frame=document.createElement('iframe');this.frame.title=language==='en'?'Document editor':'文档编辑器';this.frame.allow='clipboard-read; clipboard-write';
   this.onBoot=onBoot;this.bootPhase='resources';this.bootSlow=false;this.bootSettled=false;this.disposed=false;
   this.ready=new Promise((resolve,reject)=>{this.resolveBoot=resolve;this.rejectBoot=reject});
@@ -89,8 +89,8 @@ export class EditorSession{
    this.detachInput=()=>{document.removeEventListener('pointerdown',this.pressedOutside,true);for(const type of ['input','compositionend','paste','cut','drop'])doc.removeEventListener(type,this.inputChanged,true);doc.removeEventListener('keydown',this.inputKey,true);for(const [type,listener] of gestures)doc.removeEventListener(type,listener,true)};
   };
   this.frame.addEventListener('load',this.attachInput);
-  this.frame.src=`/web/editor/editor.html?lowa=/web/editor/lowa/&uilang=${language==='en'?'en-US':'zh-CN'}${fonts?`&fonts=${encodeURIComponent(fonts.join(','))}`:''}`;container.append(this.frame);
-  this.widthObserver=globalThis.ResizeObserver&&new ResizeObserver(()=>{this.viewChangedAt=Date.now()});this.widthObserver?.observe(this.frame);
+  this.frame.src=`${__EDITOR_PAGE__}?uilang=${language==='en'?'en-US':'zh-CN'}${fonts?`&fonts=${encodeURIComponent([...fonts,...SCRIPT_FONT_CATEGORIES].join(','))}`:''}`;container.append(this.frame);
+  this.widthObserver=globalThis.ResizeObserver&&new ResizeObserver(()=>{this.viewChangedAt=Date.now();this.paintSoon()});this.widthObserver?.observe(this.frame);
   this.reportBoot();
  }
  reportBoot(){this.onBoot({status:this.bootSlow?'slow':'loading',phase:this.bootPhase,...(this.bootProgress?{progress:this.bootProgress}:{})})}
@@ -100,8 +100,8 @@ export class EditorSession{
   if(error){this.rejectBoot(Error(error));this.onBoot({status:error==='EDITOR_DISPOSED'?'disposed':'error',phase:this.bootPhase,error});this.releaseFrame()}
   else{this.onBoot({status:'ready',phase:this.bootPhase});this.resolveBoot()}
  }
- releaseFrame(){if(this.disposed)return;this.disposed=true;this.composing=false;clearTimeout(this.timer);clearTimeout(this.suspectTimer);this.widthObserver?.disconnect();this.detachInput?.();this.frame.removeEventListener('load',this.attachInput);this.unsubscribe?.();this.executor.dispose();this.frame.remove()}
- emit(status,error=null){this.status=status;this.error=error;this.onState({status,error,file:this.file,dirty:!!(this.dirty||this.composing),readOnly:!!this.file&&this.readOnly})}
+ releaseFrame(){if(this.disposed)return;this.disposed=true;this.composing=false;clearTimeout(this.timer);clearTimeout(this.suspectTimer);clearTimeout(this.paintTimer);this.widthObserver?.disconnect();this.detachInput?.();this.frame.removeEventListener('load',this.attachInput);this.unsubscribe?.();this.executor.dispose();this.frame.remove()}
+ emit(status,error=null){this.status=status;this.error=error;this.onState({status,error,file:this.file,dirty:!!(this.dirty||this.composing),readOnly:!!this.file&&!!this.readOnly})}
  scheduleSave(edited=true){if(this.loading||!this.file||this.readOnly)return;this.markDirty(edited);this.saveSoon()}
  /** Does not cut short a word still being composed, unlike save(). */
  saveSoon(){clearTimeout(this.timer);if(this.agent?.current?.unknown)return;this.timer=setTimeout(()=>this.run(()=>this.flush()).catch(()=>{}),900)}
@@ -158,7 +158,7 @@ export class EditorSession{
   }
  }
  async readRevision(){
-  const {revision}=await this.exec('get_document_text',{__agent:true,maxParagraphs:1});
+  const revision=editRevision(await this.exec('get_document_text',{__agent:true,maxParagraphs:1}));
   if(!Number.isSafeInteger(revision))throw Error('INCOMPLETE_DOCUMENT');return revision;
  }
  async flush(){
@@ -208,27 +208,29 @@ export class EditorSession{
  async show(file){if(this.file?.id!==file?.id)this.agent?.switched();return this.run(async()=>{
   clearTimeout(this.timer);
   await this.flush();
+  // Not atRisk: a gesture or a composition is settled elsewhere and must not keep this loop going.
   while(this.dirty||this.unverified)await this.flush();
   if(this.file?.id===file?.id){if(!file){this.frame.hidden=true;this.emit('empty')}return;}
   this.loading=true;
   try{
    if(!file){this.file=null;this.savedRevision=null;this.frame.hidden=true;this.emit('empty');return}
    this.frame.hidden=false;this.emit('loading');
-   const readOnly=await hasEmbeddedFiles(file.bytes);
-   await this.exec('load_document',{name:file.name,bytes:Array.from(file.bytes),authorName:'Web user',readOnly});
-   this.file=file;this.readOnly=readOnly;this.dirty=this.unverified=false;this.edited=false;this.exported=null;this.generation=0;this.recoveryBytes=null;
+   const loaded=await this.exec('load_document',{name:file.name,bytes:Array.from(file.bytes),authorName:'Web user'});
+   this.file=file;this.readOnly=loaded.readOnlyReason||'';this.dirty=this.unverified=false;this.edited=false;this.exported=null;this.generation=0;this.recoveryBytes=null;
    await this.exec('set_chrome',{all:false});
    await this.exec('set_zoom',{value:fitZoom(this.frame.clientWidth)});
    await this.exec('set_revision_view',{mode:'all'});
    this.savedRevision=await this.readRevision();
    clearTimeout(this.suspectTimer);this.suspected=this.composing=this.typed=false;
-   this.emit('saved');if(!readOnly)void this.rememberOpened();
+   this.emit('saved');if(!this.readOnly)void this.rememberOpened();
   }catch(e){this.file=null;this.savedRevision=null;this.dirty=this.unverified=false;this.recoveryBytes=null;this.frame.hidden=true;this.emit('error',e.message);throw e}finally{this.loading=false}
  },{busy:true})}
+ /** A new size clears the canvas, and the engine queues the paint behind other idle work: seconds of black. Ask for it at once. */
+ paintSoon(){clearTimeout(this.paintTimer);this.paintTimer=setTimeout(()=>{if(this.file&&!this.loading&&!this.disposed)this.exec('set_chrome',{repaint:true}).catch(()=>{})},50)}
  /** After a reload: lays the window out again and paints it until the bars that went have given their place to the page. */
  async repaint(){this.frame.contentWindow?.dispatchEvent(new Event('resize'));for(let i=0;i<6;i++){await this.exec('set_chrome',{repaint:true});await new Promise(r=>setTimeout(r,100))}}
- assertWritable(){if(this.readOnly)throw Error('FORMAT_READ_ONLY')}
- command(action,params={}){this.agent?.invalidate();return this.run(async()=>{if(!this.file)throw Error('NO_DOCUMENT');this.assertWritable();const r=await this.exec(action,params);this.markDirty();await this.flush();return r},{busy:true})}
+ // Runs on a read-only file too: the engine refuses what would change it.
+ command(action,params={}){this.agent?.invalidate();return this.run(async()=>{if(!this.file)throw Error('NO_DOCUMENT');const r=await this.exec(action,params);if(!this.readOnly)this.markDirty();await this.flush();return r},{busy:true})}
  snapshot(){return this.run(async()=>{
   if(!this.file)throw Error('NO_DOCUMENT');
   await this.flush();
@@ -241,7 +243,7 @@ export class EditorSession{
  apply(proposal,selectionText){this.agent?.invalidate();return this.run(async()=>{
   await this.flush();
   if(!this.file)throw Error('STALE_PROPOSAL');
-  this.assertWritable();
+  if(this.readOnly)throw Error('FORMAT_READ_ONLY');
   const before=await this.readText();
   const validation=validateProposal(proposal,{fileId:this.file.id,version:this.file.version,text:before,selectionText});
   if(!validation.ok)throw Error('STALE_PROPOSAL');

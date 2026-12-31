@@ -7,7 +7,7 @@ import path from 'node:path';
 import http from 'node:http';
 import {launchBrowser} from './launch-browser.mjs';
 import {createPreviewServer} from '../scripts/preview.mjs';
-import {waitForSavedEditor} from './browser-observation.mjs';
+import {closeAllTabs,waitForSavedEditor} from './browser-observation.mjs';
 const out=path.resolve(process.env.PROGRESS_TEST_OUTPUT||'test-results/progress');
 await fs.mkdir(out,{recursive:true});
 const fallback=createPreviewServer();
@@ -19,6 +19,7 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.
 let browser;const evidence={localOnly:true,realEngine:true,realModel:false,downloadBytesPerSecond:8*1024*1024,steps:[]};
 try{
  browser=await launchBrowser({executablePath:process.env.PUPPETEER_EXECUTABLE_PATH||'/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',headless:'new',protocolTimeout:180000,args:['--disable-dev-shm-usage']});
+ await closeAllTabs(browser,origin+'/web/?lang=zh');
  const page=await browser.newPage();await page.setViewport({width:1440,height:1000});
  await page.setRequestInterception(true);page.on('request',r=>new URL(r.url()).origin===origin?r.continue():r.abort());
  const cdp=await page.createCDPSession();await cdp.send('Network.enable');await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:30,downloadThroughput:evidence.downloadBytesPerSecond,uploadThroughput:evidence.downloadBytesPerSecond});
@@ -62,13 +63,13 @@ try{
  assert.equal(await page.$eval('#boot-progress',e=>e.getAttribute('aria-valuenow')),null);
  assert.equal(await page.$eval('#boot-progress-label',e=>e.textContent),'正在打开文档');
  await page.screenshot({path:path.join(out,'03a-document-reading-zh.png')});await page.evaluate(()=>window.releaseTabs());
- await waitForSavedEditor(page);assert.equal(await page.$eval('#boot-progress',e=>e.hidden),true);
+ await page.waitForFunction(()=>document.querySelector('#editor-cover').hidden);await page.click('.tree-row [data-file]');await waitForSavedEditor(page);assert.equal(await page.$eval('#editor-cover',e=>e.hidden),true);
  await page.screenshot({path:path.join(out,'03-document-ready-zh.png')});
  evidence.progress=await page.evaluate(()=>({events:window.progressEvents,ui:window.progressUI}));
  assert.ok(evidence.progress.ui.every(p=>p.percent!=='100'));assert.equal(await page.$eval('#boot-progress-live',e=>e.textContent),'');
  evidence.steps.push('throttled decoded resource progress increases monotonically','all six resources complete before indeterminate engine stage','held real ready never shows 100','delayed IndexedDB read after engine ready remains indeterminate document opening','real document opens and saves then hides startup meter and clears live announcement');
  await page.close();
- const failure=await browser.newPage();await failure.setViewport({width:1440,height:1000});await failure.setRequestInterception(true);
+ await closeAllTabs(browser,origin+'/web/?lang=en');const failure=await browser.newPage();await failure.setViewport({width:1440,height:1000});await failure.setRequestInterception(true);
  failure.on('request',r=>new URL(r.url()).origin!==origin?r.abort():r.url().endsWith('/soffice.wasm')?r.respond({status:404,body:''}):r.continue());
  await failure.goto(origin+'/web/?lang=en',{waitUntil:'domcontentloaded'});
  await failure.waitForFunction(()=>document.querySelector('#editor-cover').dataset.bootStatus==='error');

@@ -9,22 +9,23 @@ import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {launchBrowser} from './launch-browser.mjs';
 import JSZip from 'jszip';
-import {mapReadOnlyLoad} from '../scripts/runtime-transform.mjs';
+import {mapKeepView} from '../scripts/runtime-transform.mjs';
 import {mapCaretLineHeight} from '../scripts/ime-caret-transform.mjs';
 import {brandEditor,readBrand} from '../scripts/brand.mjs';
 import {createPreviewServer} from '../scripts/preview.mjs';
 import {createDocument} from '../src/docx.js';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const assetRoot=path.resolve(process.env.AWD_EDITOR_ASSET_ROOT||path.join(root,'../public/web/editor'));
-await fs.access(path.join(assetRoot,'editor.html'));
+const versions=await fs.readdir(path.join(assetRoot,'v'));assert.equal(versions.length,1);const pageFolder=path.join(assetRoot,'v',versions[0]);
+await fs.access(path.join(pageFolder,'editor.html'));
 const assetManifest=JSON.parse(await fs.readFile(path.join(root,'asset-manifest.json'),'utf8'));
 const representations=JSON.parse(await fs.readFile(path.join(assetRoot,'../representation-manifest.json'),'utf8'));
 const out=path.resolve(process.env.AWD_AGENT_TEST_OUTPUT||path.join(root,'test-results/agent-editor-native'));
 await fs.mkdir(out,{recursive:true});
 const profile=await fs.mkdtemp(path.join(os.tmpdir(),'awd-agent-editor-'));
 const evidence={assetRoot,realModel:false,synthetic:true,steps:[],errors:[],started:new Date().toISOString(),sourceHashes:{}};
-const nativeHash=createHash('sha256').update(await fs.readFile(path.join(assetRoot,'office_thread.js'))).digest('hex');
-assert.equal(nativeHash,createHash('sha256').update(brandEditor(mapCaretLineHeight(mapReadOnlyLoad(await fs.readFile(path.join(root,'vendor/core/frontend/src/zetaoffice/public/office_thread.js'),'utf8'))),await readBrand(root))).digest('hex'),'the pinned worker plus the build\'s own changes');
+const nativeHash=createHash('sha256').update(await fs.readFile(path.join(pageFolder,'office_thread.js'))).digest('hex');
+assert.equal(nativeHash,createHash('sha256').update(brandEditor(mapKeepView(mapCaretLineHeight(await fs.readFile(path.join(root,'vendor/core/frontend/src/zetaoffice/public/office_thread.js'),'utf8'))),await readBrand(root))).digest('hex'),'the pinned worker plus the build\'s own changes');
 evidence.nativeWorkerHash=nativeHash;
 for(const name of ['editor.js','agent-editor.js','agent-contract.js'])evidence.sourceHashes[name]=createHash('sha256').update(await fs.readFile(path.join(root,'src',name))).digest('hex');
 const server=createPreviewServer({testSupport:true});
@@ -48,9 +49,13 @@ server.on('request',async(req,res)=>{
    res.setHeader('Content-Type','text/html');res.end('<!doctype html><meta charset="utf-8"><title>Native agent synthetic fixture</title><style>iframe{width:100%;height:920px;border:0}body{margin:0}</style><div id="editor"></div>');return;
   }
   const name=url.pathname.slice('/agent-test/'.length);
-  if(!['editor.js','agent-editor.js','agent-contract.js','proposal.js','storage.js','embedded-files.js','same-document.js','jszip.js'].includes(name)){res.writeHead(404);res.end();return}
-  let source=name==='jszip.js'?await fs.readFile(path.join(root,'node_modules/jszip/dist/jszip.min.js'),'utf8')+'\nexport default window.JSZip;':(await fs.readFile(path.join(root,'src',name),'utf8')).replace("from 'jszip'","from './jszip.js'");
-  if(name==='editor.js')source=source.replace('../vendor/core/frontend/src/composables/useZetaOfficeWebview.js','/test-support/useZetaOfficeWebview.js');
+  // same-document.js imports jszip by name, which a browser cannot resolve without the bundler
+  if(name==='jszip.js'){res.setHeader('Content-Type','text/javascript');res.end(await fs.readFile(path.join(root,'node_modules/jszip/dist/jszip.min.js'),'utf8')+'\n;export default window.JSZip;');return}
+  if(!['editor.js','agent-editor.js','agent-contract.js','proposal.js','storage.js','same-document.js','engine.js','font-transport.js','load-progress.js'].includes(name)){res.writeHead(404);res.end();return}
+  let source=await fs.readFile(path.join(root,'src',name),'utf8');
+  if(name==='editor.js')source=`const __EDITOR_PAGE__='/web/editor/v/${versions[0]}/editor.html';\n`+source;
+  source=source.replaceAll('../vendor/core/frontend/src/composables/','/test-support/');
+  if(name==='same-document.js')source=source.replace("from 'jszip'","from '/agent-test/jszip.js'");
   res.setHeader('Content-Type','text/javascript');res.end(source);
  }catch(error){res.writeHead(500);res.end('Fixture error')}
 });

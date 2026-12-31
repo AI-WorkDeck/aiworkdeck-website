@@ -60,5 +60,5 @@ test('fonts this boot does not request stay out of the total, so the bar can rea
  assert.equal(events[0].total,12);assert.equal(events[0].completed,3);
  for(const name of ['wasm','data','sans'])await track(new Response(new Uint8Array(4)),name).arrayBuffer();
  assert.equal(events.at(-1).loaded,12);assert.equal(events.at(-1).completed,6);assert.equal(events.at(-1).reliable,true);
- assert.deepEqual(skippedFonts('?fonts=sans,serif'),['cjk-kai.ttf','cjk-fangsong.ttf']);assert.deepEqual(skippedFonts('?lowa=x'),[]);
+ assert.deepEqual(skippedFonts('?fonts=sans,serif'),['cjk-kai.ttf','cjk-fangsong.ttf']);assert.deepEqual(skippedFonts('?uilang=zh'),[]);
 });

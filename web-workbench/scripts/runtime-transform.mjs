@@ -18,26 +18,17 @@ export function mapRuntimeTransport(code, transportModule) {
   // Firefox takes long to set up the worker's first frame. A resize handled meanwhile makes the page and the worker
   // wait for each other for good. openInEditor sends one after the document is loaded, so this early one can go.
   replace("        resizeCanvas(true)\n","        if (isFirefox) { lastWidth = canvas.clientWidth; lastHeight = canvas.clientHeight } else resizeCanvas(true)\n");
-  replace("        log('soffice.js loaded", "        guardEvents(globalThis)\n        log('soffice.js loaded");
-  return `import {startRuntimeTransport, enginePrelude, isFirefox, guardEvents} from ${JSON.stringify(transportModule)};\n` + code;
+  return `import {startRuntimeTransport, enginePrelude, isFirefox} from ${JSON.stringify(transportModule)};\n` + code;
 }
 
-/** The editor worker's copy of the rule in src/embedded-files.js: a document loaded with `readOnly` opens in the
- *  engine's own read-only mode, and the worker refuses every command that is not on the list below. */
-export function mapReadOnlyLoad(code) {
+/** Undoing an AI run loads the document again: with keepView the zoom, the cursor and the place on screen stay as they were. */
+export function mapKeepView(code) {
   const replace = (before, after) => {
-    if (code.split(before).length !== 2) throw Error('Expected pinned worker block: ' + before);
+    if (code.split(before).length !== 2) throw Error('Expected pinned load block: ' + before);
     code = code.replace(before, () => after);
   };
-  replace("      try { stream.closeInput(); } catch (e) {}\n      const loaded = desktop.loadComponentFromURL(url, '_default', 0, []);",
-    "      try { stream.closeInput(); } catch (e) {}\n      const loaded = desktop.loadComponentFromURL(url, '_default', 0, [mkProp('ReadOnly', !!p.readOnly)]);");
-  replace("      const args = [mkProp('InputStream', stream2)];",
-    "      const args = [mkProp('InputStream', stream2), mkProp('ReadOnly', !!p.readOnly)];");
-  replace('      const previous = xModel;\n      xModel = loaded;',
-    '      const previous = xModel;\n      xModel = loaded;\n      readOnlyModel = p.readOnly ? loaded : null;');
-  // Undoing an AI run loads the document again: with keepView the zoom, the cursor and the place on screen stay as they were.
-  replace("    const bytes = Array.from(new Int8Array(u8.buffer, u8.byteOffset, u8.byteLength));\n\n    // Retarget",
-    "    const bytes = Array.from(new Int8Array(u8.buffer, u8.byteOffset, u8.byteLength));\n    let view = null;\n    if (p.keepView) try { view = ctrl.getViewData(); } catch (e) { log('load_document: view not kept: ' + errStr(e)); }\n\n    // Retarget");
+  replace("    // Retarget the worker's model/controller onto a freshly-loaded component.\n",
+    "    let view = null;\n    if (p && p.keepView) try { view = ctrl.getViewData(); } catch (e) { log('load_document: view not kept: ' + errStr(e)); }\n    // Retarget the worker's model/controller onto a freshly-loaded component.\n");
   replace("        catch (e) { log('load_document: previous model close failed: ' + errStr(e)); }\n      }",
     "        catch (e) { log('load_document: previous model close failed: ' + errStr(e)); }\n      }\n      if (view) try { returnToPlace(view); } catch (e) {\n        log('load_document: view not restored: ' + errStr(e));\n        try { ctrl.getViewCursor().gotoStart(false); } catch (e2) {}\n      }");
   // Paints the whole window now. Without it a reload can leave the status bar or the previous page on screen: the engine
@@ -66,20 +57,6 @@ function returnToPlace(data) {
   anyUser(true);
   try { xModel.setViewData(stored); ctrl.attachFrame(ctrl.getFrame()); } finally { anyUser(false); }
 }
-let readOnlyModel = null;
-function readOnlyAllows(action, params) {
-  if (action === 'ui_command') return ['select_all', 'page_up', 'page_down', 'line_start', 'line_end', 'line_start_sel',
-    'line_end_sel', 'word_left', 'word_right', 'word_left_sel', 'word_right_sel'].includes(params && params.name);
-  // find_text_locations leaves bookmarks in the open copy only: the page never writes this document back.
-  return /^(get_|list_|goto)/.test(action) || ['load_document', 'find_text_locations', 'set_selection', 'collapse_selection',
-    'select_paragraph', 'move_cursor', 'set_zoom', 'set_chrome', 'set_app_theme', 'set_revision_view', 'set_review_balloons',
-    'set_host_context_menu', 'cancel'].includes(action);
-}
-
-function execCommand(reqId, action, params) {
-  if (readOnlyModel && readOnlyModel === xModel && !readOnlyAllows(action, params)) {
-    post('result', { reqId: reqId, result: { success: false, code: 'FORMAT_READ_ONLY', message: 'FORMAT_READ_ONLY' } });
-    return;
-  }`);
+function execCommand(reqId, action, params) {`);
   return code;
 }

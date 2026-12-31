@@ -1,9 +1,10 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// The engine counts a new window width or zoom as an edit. It is not one: undoing an AI run, the "unsaved" mark,
+// An engine may count a new window width or zoom as an edit. It is not one: undoing an AI run, the "unsaved" mark,
 // and a running AI must not mind; leaving may ask until the comparison is done. A real edit, however small, must still
 // stop the undo and must never be lost by leaving. Synthetic AI only.
 import assert from 'node:assert/strict';
+import JSZip from 'jszip';
 import {launchBrowser} from './launch-browser.mjs';
 import {createPreviewServer} from '../scripts/preview.mjs';
 
@@ -32,6 +33,12 @@ async function open(viewport=desktop){
 }
 const width=page=>page.$eval('#editor-container iframe',e=>e.clientWidth);
 const versions=page=>page.evaluate(()=>new Promise(resolve=>{const o=indexedDB.open('ai-workdeck-web-workbench:guest');o.onsuccess=()=>{const q=o.result.transaction('files').objectStore('files').getAll();q.onsuccess=()=>{o.result.close();resolve(q.result.map(f=>f.version).join())}}}));
+/** How many letters X the stored document has: the example has none. */
+const letters=async page=>{
+ const bytes=await page.evaluate(()=>new Promise(resolve=>{const o=indexedDB.open('ai-workdeck-web-workbench:guest');o.onsuccess=()=>{const q=o.result.transaction('files').objectStore('files').getAll();q.onsuccess=()=>{o.result.close();resolve(q.result.map(f=>Array.from(new Uint8Array(f.bytes))))}}}));
+ const texts=await Promise.all(bytes.map(async b=>[...(await (await JSZip.loadAsync(Uint8Array.from(b))).file('word/document.xml').async('string')).matchAll(/<w:t(?:\s[^>]*)?>([^<]*)/g)].map(m=>m[1]).join('')));
+ return texts.join('').split('X').length-1;
+};
 const click=(page,selector)=>page.$eval(selector,e=>e.click());
 /** An edit the page gets no key press for, as from the editor's own menus. */
 const native=(page,action,params)=>page.evaluate(async(action,params)=>{
@@ -104,13 +111,14 @@ async function stop(name,working){
 async function leave(name,compare){
  const page=await open();let asked=0;page.on('dialog',d=>{asked++;return d.dismiss()});
  // The browser only asks on a page that was used, and a click changes nothing.
- await page.click('#save-button');await wait(1200);const before=await versions(page);
+ await page.click('#save-button');await wait(1200);const before=await versions(page);assert.equal(await letters(page),0);
  await page.evaluate(compare=>{
   window.wouldAsk=()=>{const e=new Event('beforeunload',{cancelable:true});dispatchEvent(e);return e.defaultPrevented};
   if(compare)window.onExport=compare;
  },compare);
  await page.setViewport({...desktop,width:1000});
- if(compare){await page.waitForFunction(()=>window.exportSeen,{timeout:15000})}
+ // A letter right after the new width is compared before anything is called unsaved: that comparison is held, failed or lost.
+ if(compare){await insert(page);await page.waitForFunction(()=>window.exportSeen,{timeout:15000})}
  const lost=compare==='fail'||compare==='timeout';
  if(lost)await page.waitForFunction(()=>document.querySelector('#save-button').dataset.status==='error',{timeout:15000});else await insert(page);
  const risk=await page.evaluate(()=>wouldAsk());
@@ -119,8 +127,8 @@ async function leave(name,compare){
  const stayed=await page.evaluate(()=>{window.onExport=null;const held=window.heldExport;window.heldExport=null;held?.();return !!window.wouldAsk}).catch(()=>false);
  if(lost)await click(page,'#save-button');
  let settled=false;if(stayed)settled=await page.waitForFunction(()=>document.querySelector('#save-button').dataset.status==='saved'&&!wouldAsk(),{timeout:15000}).then(()=>true,()=>false);
- const after=await versions(page),ok=risk&&stayed&&settled&&after!==before;
- console.log(`${ok?'ok  ':'FAIL'} ${name}: would ask ${risk}, asked ${asked}, still here ${stayed}, settled ${settled}, versions ${before} -> ${after}`);if(!ok)failures.push(name);
+ const after=await versions(page),typed=compare==='hold'?2:1,kept=await letters(page).catch(()=>-1),ok=risk&&stayed&&settled&&after!==before&&kept===typed;
+ console.log(`${ok?'ok  ':'FAIL'} ${name}: would ask ${risk}, asked ${asked}, still here ${stayed}, settled ${settled}, letters stored ${kept} of ${typed}, versions ${before} -> ${after}`);if(!ok)failures.push(name);
  await page.browserContext().close();
 }
 const parts={

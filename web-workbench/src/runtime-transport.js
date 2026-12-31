@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import {trackResourceResponse} from './load-progress.js';
 export {enginePrelude, isFirefox} from './firefox.js';
-export {guardEvents} from './event-guard.js';
 
 // Start consuming both bodies while the complete fonts load. The pinned runtime
 // later consumes these results through its Emscripten hooks; no preload cache.

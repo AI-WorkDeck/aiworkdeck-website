@@ -33,7 +33,7 @@ try{
    window.testEditor=createIframeEditorExecutor(document.querySelector('#editor-container iframe'));
   });
   const command=async(action,params={})=>{const value=await page.evaluate((a,p)=>window.testEditor.executeCommand(a,p),action,params);assert.equal(value.success,true,action+': '+value.message);return value};
-  const frame=page.frames().find(candidate=>candidate.url().includes('/editor/editor.html'));
+  const frame=page.frames().find(candidate=>candidate.url().includes('/editor.html'));
   const at=await page.$eval('#editor-container iframe',node=>{const box=node.getBoundingClientRect();return {left:box.left,top:box.top,width:box.width,height:box.height}});
   const cdp=await page.createCDPSession();
   // The engine's own caret, in CSS pixels of the editor page. Its y is the top of the line.

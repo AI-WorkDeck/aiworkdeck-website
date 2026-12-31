@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import {validateToolCall,AGENT_LIMITS} from './agent-contract.js';
+/** One number that moves with every edit: the engine's revision follows the text only, its edit count formatting too. */
+export function editRevision({revision,editGen=0}){return revision+editGen}
 const byteLength=value=>new TextEncoder().encode(typeof value==='string'?value:JSON.stringify(value)).length;
 const bodyText=paragraphs=>paragraphs.map(p=>p.text).join('\n');
 const fail=code=>Object.assign(new Error(code),{code});
@@ -41,9 +43,9 @@ export class AgentEditor{
   const paragraphs=[];let start=0,revision;
   for(;;){
    const result=await this.native(run,'get_document_text',{startParagraph:start,maxParagraphs:500});
-   if(!Number.isSafeInteger(result.revision))throw fail('INCOMPLETE_DOCUMENT');
-   if(revision!==undefined&&revision!==result.revision)throw fail('DOCUMENT_CHANGED');
-   revision=result.revision;
+   const current=editRevision(result);if(!Number.isSafeInteger(current))throw fail('INCOMPLETE_DOCUMENT');
+   if(revision!==undefined&&revision!==current)throw fail('DOCUMENT_CHANGED');
+   revision=current;
    if(!Array.isArray(result.paragraphs))throw fail('INCOMPLETE_DOCUMENT');
    paragraphs.push(...result.paragraphs.map(p=>({index:p.index,text:String(p.text??'')})));
    if(byteLength(bodyText(paragraphs))>48000)throw fail('DOCUMENT_TOO_LARGE');
@@ -148,9 +150,10 @@ export class AgentEditor{
      result={edits};
     }
     // Search bookmarks are document state too. Save them through the same CAS,
-    // but never call generic command() or re-enter the session queue.
+    // but never call generic command() or re-enter the session queue. The engine counts some reads as edits:
+    // without a write of its own the run leaves it to the content comparison whether there is anything to save.
     run.revision=await this.session.readRevision();this.identity(run);
-    if(run.revision!==this.session.savedRevision)this.session.markDirty();
+    if(run.revision!==this.session.savedRevision)this.session.markDirty(attemptedWrite);
     await this.session.flush();this.identity(run);
     if(this.session.dirty)throw fail('DOCUMENT_CHANGED');
     run.version=this.session.file.version;run.generation=this.session.generation;
@@ -403,8 +406,14 @@ export class AgentEditor{
   this.identity(run);
   if(run.unknown)throw fail('UNKNOWN_NATIVE_OUTCOME');
   clearTimeout(this.session.timer);
-  await this.session.flush();
-  if(this.session.file.version!==run.version||await this.session.readRevision()!==run.revision)throw fail('CHECKPOINT_CONFLICT');
+  // A new width can move the revision a moment later, just after the save has compared. Let the save compare again: it
+  // moves the run along if nothing changed, and stores a new version if something did.
+  for(let tries=0;;tries++){
+   await this.session.flush();
+   if(this.session.file.version!==run.version)throw fail('CHECKPOINT_CONFLICT');
+   if(await this.session.readRevision()===run.revision)break;
+   if(tries===2)throw fail('CHECKPOINT_CONFLICT');
+  }
   this.identity(run);
   const s=this.session,file=s.file;
   s.loading=true;

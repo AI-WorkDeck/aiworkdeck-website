@@ -1,9 +1,10 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import JSZip from 'jszip';
-// What a new export of an untouched document may differ in: when it was made, how long it was open, the zoom on screen.
+// What a new export of an untouched document may differ in: when and by whom it was made, how often it was exported,
+// how long it was open, the zoom on screen (dev-board#2794). Every other part and property counts as a change.
 const VIEW={
- 'docProps/core.xml':/<dcterms:modified\b[^>]*>[^<]*<\/dcterms:modified>/g,
+ 'docProps/core.xml':/<dcterms:modified\b[^>]*>[^<]*<\/dcterms:modified>|<cp:revision\b[^>]*>[^<]*<\/cp:revision>|<cp:lastModifiedBy\b[^>]*>[^<]*<\/cp:lastModifiedBy>/g,
  'docProps/app.xml':/<TotalTime>[^<]*<\/TotalTime>/g,
  'word/settings.xml':/(?<=<w:zoom\b[^>]*) w:percent="[^"]*"/g,
 };
