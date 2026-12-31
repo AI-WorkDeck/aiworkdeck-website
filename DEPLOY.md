@@ -1597,7 +1597,7 @@ ssh -i ~/.ssh/id_ed25519 root@39.97.39.231 'cd /www/wwwroot/www.aiworkdeck.com/n
 ### 上游不在时的兜底页
 
 重启那一两秒（以及进程真的崩掉时）nginx 默认给的是白底 `502 Bad Gateway`。
-`deploy/nginx/` 下三个文件是兜底：`unavailable.conf`（片段）、`503.html`、`503.json`。
+`deploy/nginx/` 下四个文件是兜底：`unavailable.conf`（片段）、`503.html`、`503.json`、`unfinished.json`。
 
 **这是兜底不是维护开关**：没有任何标志位要人去设、去清，也就不存在「部署挂在半路、
 站点永远停在维护页」这种状态；上游一活过来自动恢复。
@@ -1605,8 +1605,21 @@ ssh -i ~/.ssh/id_ed25519 root@39.97.39.231 'cd /www/wwwroot/www.aiworkdeck.com/n
 **只管 nginx 自己产生的 502 / 503 / 504**（连不上、断开、读超时），GET、POST、PUT、PATCH、DELETE 一视同仁。
 官网进程自己返回的状态码（包括它自己的 405 和 503 JSON）原样透传，片段不碰。
 
-有一点要知道：官网已经收下一个 POST、处理到一半时断开或超时，客户端拿到的也是这个 503，
-但操作可能已经做了。nginx 不会替客户端重发；客户端要自动重发会扣费的请求，必须带幂等键。
+「没收下」和「收下了没做完」分开回：
+
+| 情况 | 状态码 | `Retry-After` | `/api/` 正文 | 页面正文 |
+|---|---|---|---|---|
+| 连不上上游，或 nginx 自己限流 | 503 | 15 | `503.json` | `503.html` |
+| 上游已收下请求，之后断开 | 503 | 不带 | `unfinished.json` | `503.html` |
+| 超时 | 504 | 不带 | `unfinished.json` | `503.html` |
+| 桌面端的 AI 对话（`/api/account/ai/v1/chat/completions`）已收下后断开或超时 | 409 | 不带 | `unfinished.json` | — |
+
+后两种操作可能已经做了，所以不能带 `Retry-After`：那等于告诉客户端可以放心重发，付款、AI 对话可能做两次。
+AI 对话单独回 409，是因为桌面端收到任何 5xx 都会换一个新编号重发（已经装在用户电脑上的版本也是），AI 会再答一遍、再扣一次费；
+409 它不重发、也不换模型。回答已经开始往外发才断开的，响应头早已发出，nginx 改不了，客户端看到的是中途断线。
+nginx 不会替客户端重发；客户端要自动重发会扣费的请求，必须带幂等键。
+`unfinished.json` 的 `error` 仍是 `service_unavailable`，因为官网和网页版按这个码显示译文；要分辨「可能已经处理」，看有没有 `Retry-After`。
+官网表单显示的仍是「服务正在更新，请稍后重试」，不会显示 `unfinished.json` 里的 `message`（见 `lib/api-result.ts`）。
 
 #### 安装
 
@@ -1615,13 +1628,13 @@ ssh -i ~/.ssh/id_ed25519 root@39.97.39.231 'cd /www/wwwroot/www.aiworkdeck.com/n
 | 国内站 | `/www/server/panel/vhost/nginx/extension/www.aiworkdeck.com/awd-unavailable.conf` | 宝塔 vhost 的 `extension/www.aiworkdeck.com/*.conf` |
 | 国际站 | `/opt/aiworkdeck/nginx-conf/awd-unavailable.conf` | `workdeck.ai` 和 `aiworkdeck.us` 两个 vhost |
 
-`503.html`、`503.json` 两台都在 `/www/wwwroot/awd-maintenance/`。换过机器或面板后路径可能变，
+`503.html`、`503.json`、`unfinished.json` 两台都在 `/www/wwwroot/awd-maintenance/`。换过机器或面板后路径可能变，
 先查实际生效的是哪个文件：`nginx -T 2>/dev/null | grep -E 'configuration file .*awd-unavailable'`。
 
 先从本机传到临时位置：
 
 ```bash
-scp deploy/nginx/unavailable.conf deploy/nginx/503.html deploy/nginx/503.json root@<host>:/root/
+scp deploy/nginx/unavailable.conf deploy/nginx/503.html deploy/nginx/503.json deploy/nginx/unfinished.json root@<host>:/root/
 ```
 
 再在服务器上备份、安装。备份不能放在国内站的 `extension` 目录里，那里的 `*.conf` 都会被加载：
@@ -1630,8 +1643,8 @@ scp deploy/nginx/unavailable.conf deploy/nginx/503.html deploy/nginx/503.json ro
 F=<上表里这台机器的片段路径>
 B=/root/backup/awd-unavailable-$(date +%Y%m%d-%H%M%S); mkdir -p "$B" && echo "$B"
 cp -p "$F" /www/wwwroot/awd-maintenance/503.html /www/wwwroot/awd-maintenance/503.json "$B"/
-cp /root/503.html /root/503.json /www/wwwroot/awd-maintenance/
-cp /root/unavailable.conf "$F"
+cp /root/503.html /root/503.json /root/unfinished.json /www/wwwroot/awd-maintenance/
+cp /root/unavailable.conf "$F"      # 静态文件先到位，再换片段
 nginx -t && nginx -s reload      # nginx -t 不过就不要 reload，直接走下面的退回
 ```
 
@@ -1666,17 +1679,27 @@ done
 
 ```bash
 cp /root/unavailable.conf "$F" && nginx -t && nginx -s reload
-grep -c __awd_503_probe "$F"     # 应当是 0
+grep -c __awd_503_probe "$F" || true     # 应当是 0（计数为 0 时 grep 的退出码是 1，所以加 || true）
 curl -sS -o /dev/null -w '%{http_code}\n' "$SITE/api/auth/captcha-config"   # 应当是 200
+```
+
+死端口只能核对「连不上」这一种；「收下后断开」和「超时」由下面的回归脚本在本机和 CI 里核对，线上不去制造。
+
+都对了再清掉临时文件（退回只用备份目录，不用它们）：
+
+```bash
+rm /root/unavailable.conf /root/503.html /root/503.json /root/unfinished.json
 ```
 
 #### 退回
 
 ```bash
-cp -p "$B/awd-unavailable.conf" "$F"      # B 是上面备份时打印的目录
+cp -p "$B/$(basename "$F")" "$F"      # B 是上面备份时打印的目录，F 是片段路径
 cp -p "$B/503.html" "$B/503.json" /www/wwwroot/awd-maintenance/
 nginx -t && nginx -s reload
 ```
+
+第一次装时没有旧的 `unfinished.json` 可备份；退回后它留在目录里没有影响，旧片段不会用到。
 
 #### 改这个片段之前
 
@@ -1687,7 +1710,10 @@ nginx -t && nginx -s reload
 而静态文件只接受 GET / HEAD，POST 会变成 **405** 加 nginx 自己的 HTML 错误页。指向普通 URI 时
 nginx 会在内部改用 GET 去取兜底文件。
 
-**`error_page` 那行的 `=503` 不能省。** 不带状态码时响应会变成静态文件的 **200**——实测踩到，
+**`recursive_error_pages on` 不能删。** 删了以后 AI 对话那条 409 的正文会变成 nginx 自带的 HTML 页。
+它对整个 `server` 生效，但只影响「错误页自己又出错」的情况；以后在这两个站的 `server` 里加别的 `error_page` 时要想到它。
+
+**`error_page` 那两行的 `=503`、`=504` 不能省。** 不带状态码时响应会变成静态文件的 **200**——实测踩到，
 后果是实打实的：官网表单侧 `res.ok` 为 true，登录表单会把这张兜底页当成登录成功直接跳转；
 搜索引擎也会把它当正文收录。
 

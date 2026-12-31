@@ -7,6 +7,8 @@
  *   NGINX_BIN=/path/to/nginx node scripts/verify-nginx-unavailable.mjs
  *
  * 守的是：重启那几秒里 POST（登录、付款、AI 对话）也要拿到 503 + 503.json，不是 nginx 的 405 错误页；
+ * 上游已经收下请求才断开或超时的，不能带 Retry-After，正文要说明可能已经处理；
+ * 桌面端的 AI 对话在后两种情况下不能是任何 5xx（桌面端会换新编号重发，再扣一次费）；
  * 上游在的时候，它自己的响应（含 405、503）一个字节都不改。
  *
  * 只监听 127.0.0.1 的随机端口，配置与日志都在临时目录，不碰本机已有的 nginx，不需要 sudo。
@@ -24,17 +26,26 @@ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const snippet = path.resolve(process.argv[2] || path.join(repo, 'deploy/nginx/unavailable.conf'));
 const nginx = process.env.NGINX_BIN || 'nginx';
 const json = fs.readFileSync(path.join(repo, 'deploy/nginx/503.json'), 'utf8');
+const unfinished = fs.readFileSync(path.join(repo, 'deploy/nginx/unfinished.json'), 'utf8');
 const html = fs.readFileSync(path.join(repo, 'deploy/nginx/503.html'), 'utf8');
 
-// --- 假上游：/api/status/<码> 照码回；/api/close 收下请求就断开；/api/hang 收下不回 ----------------
+// --- 假上游：/api/status/<码> 照码回；…/close 收下请求就断开；…/hang 收下不回；…/stream 发出一段就断开 ----------------
+const chat = '/api/account/ai/v1/chat/completions';
 const hits = {};
 const upstream = http.createServer((req, res) => {
   const chunks = [];
   req.on('data', (c) => chunks.push(c));
   req.on('end', () => {
-    hits[req.url] = (hits[req.url] || 0) + 1;
-    if (req.url.endsWith('/close')) return req.socket.destroy();
-    if (req.url.endsWith('/hang')) return;
+    const key = `${req.method} ${req.url}`;
+    hits[key] = (hits[key] || 0) + 1;
+    // 对话接口的路径是固定的，用查询参数选哪一种
+    if (/[/?]close$/.test(req.url)) return req.socket.destroy();
+    if (/[/?]hang$/.test(req.url)) return;
+    if (/[/?]stream$/.test(req.url)) {
+      res.writeHead(200, { 'Content-Type': 'text/event-stream' });
+      res.write('data: 1\n\n');
+      return setTimeout(() => req.socket.destroy(), 200);
+    }
     const status = Number(req.url.match(/status\/(\d+)/)?.[1] || 200);
     res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'X-Upstream': 'yes', Allow: 'GET', 'Retry-After': '7', 'Cache-Control': 'private' });
     res.end(JSON.stringify({ error: 'from_upstream', method: req.method, url: req.url, bytes: Buffer.concat(chunks).length }));
@@ -62,14 +73,19 @@ http {
   client_body_temp_path body; proxy_temp_path proxy; fastcgi_temp_path f; uwsgi_temp_path u; scgi_temp_path s;
   proxy_next_upstream error timeout invalid_header http_500 http_503 http_404;
   proxy_http_version 1.1; proxy_set_header Connection ""; proxy_read_timeout 1s;
+  upstream failover { server 127.0.0.1:${deadPort}; server 127.0.0.1:${upstreamPort} backup; }
+  map $args $chat_upstream { default 127.0.0.1:${upstreamPort}; down 127.0.0.1:${deadPort}; }
+  limit_req_zone $server_port zone=one:1m rate=1r/m;
   server {
     listen 127.0.0.1:${port};
     include unavailable.conf;
     location ^~ /live/ { proxy_pass http://127.0.0.1:${upstreamPort}/; }
     location ^~ /api/status/ { proxy_pass http://127.0.0.1:${upstreamPort}; }
-    location = /api/close { proxy_pass http://127.0.0.1:${upstreamPort}; }
-    location = /api/hang { proxy_pass http://127.0.0.1:${upstreamPort}; }
-    location ^~ /api/ { proxy_pass http://127.0.0.1:${deadPort}; proxy_request_buffering off; }
+    location ~ ^/(api|page)/(close|hang|stream)$ { proxy_pass http://127.0.0.1:${upstreamPort}; }
+    location = ${chat} { proxy_pass http://$chat_upstream; }
+    location = /api/failover/close { proxy_pass http://failover; }
+    location = /api/limited { limit_req zone=one; proxy_pass http://127.0.0.1:${upstreamPort}/status/200; }
+    location /api/ { proxy_pass http://127.0.0.1:${deadPort}; proxy_request_buffering off; }
     location / { proxy_pass http://127.0.0.1:${deadPort}; }
     location ~ \\.(js|css)$ { try_files $uri @proxy; }
     location @proxy { proxy_pass http://127.0.0.1:${deadPort}; }
@@ -90,34 +106,38 @@ const ask = (method, url, { body, to = port, connection = agent } = {}) => new P
   const req = http.request({ host: '127.0.0.1', port: to, path: url, method, agent: connection, headers: body ? { 'Content-Length': body.length } : {} }, (res) => {
     const chunks = [];
     res.on('data', (c) => chunks.push(c));
-    res.on('end', () => ok({ status: res.statusCode, headers: res.headers, body: Buffer.concat(chunks).toString() }));
+    // close 在正常收完和中途被切断时都会来；res.complete 分得出是哪一种
+    res.on('error', () => {});
+    res.on('close', () => ok({ status: res.statusCode, headers: res.headers, body: Buffer.concat(chunks).toString(), complete: res.complete }));
   });
-  req.on('error', fail);
+  // 请求体没发完就先收到响应时，写端可能报 EPIPE / ECONNRESET：响应已经到了，以响应为准
+  req.on('error', (e) => { if (!req.res) fail(e); });
   req.end(body);
 });
 
+const methods = ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'];
 const failures = [];
 const check = (name, fn) => { try { fn(); } catch (e) { failures.push(`${name}: ${e.message.split('\n')[0]}`); } };
-const kind = (b) => (b === json ? '503.json' : b === html ? '503.html' : b === '' ? '(empty)' : JSON.stringify(b.replace(/\s+/g, ' ').slice(0, 60)));
-async function unavailable(method, url, want, options) {
+const kind = (b) => (b === json ? '503.json' : b === unfinished ? 'unfinished.json' : b === html ? '503.html' : b === '' ? '(empty)' : JSON.stringify(b.replace(/\s+/g, ' ').slice(0, 60)));
+async function unavailable(method, url, want, options, { status, retryAfter } = { status: 503, retryAfter: '15' }) {
   const r = await ask(method, url, options);
   const h = r.headers;
   console.log(`${method.padEnd(7)} ${url.padEnd(24)} ${r.status} | ${h['content-type']} | Retry-After ${h['retry-after']} | ${h['cache-control']} | ${kind(r.body)}`);
   const name = `${method} ${url}`;
-  check(name, () => assert.strictEqual(r.status, 503));
-  check(name, () => assert.strictEqual(h['content-type'], want === json ? 'application/json' : 'text/html'));
-  check(name, () => assert.strictEqual(h['retry-after'], '15'));
+  check(name, () => assert.strictEqual(r.status, status));
+  check(name, () => assert.strictEqual(h['content-type'], want === html ? 'text/html' : 'application/json'));
+  check(name, () => assert.strictEqual(h['retry-after'], retryAfter));
   check(name, () => assert.strictEqual(h['cache-control'], 'no-store'));
   check(name, () => assert.ok(r.body === (method === 'HEAD' ? '' : want), `body is ${kind(r.body)}`));
 }
 
 try {
   for (let i = 0; ; i++) {
-    try { await ask('GET', '/live/up'); break; } catch (e) { if (i > 50) throw e; await new Promise((ok) => setTimeout(ok, 100)); }
+    try { await ask('GET', '/live/up'); break; } catch (e) { if (child.exitCode !== null || child.signalCode !== null) throw new Error('nginx 没起来就退出了'); if (i > 50) throw e; await new Promise((ok) => setTimeout(ok, 100)); }
   }
   console.log(`${version}  ${path.relative(repo, snippet)}\n\n[1] 上游不在`);
   const form = Buffer.from('{"password":"x"}');
-  for (const method of ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS']) {
+  for (const method of methods) {
     const options = ['POST', 'PUT', 'PATCH'].includes(method) ? { body: form } : {};
     for (const url of ['/api/auth/login', '/api/x?next=/zh']) await unavailable(method, url, json, options);
     for (const url of ['/', '/zh/account', '/x/app.js']) await unavailable(method, url, html, options);
@@ -125,10 +145,39 @@ try {
   // 大请求体没读完就回了响应，nginx 会关掉这条连接，所以不用共享的那条
   await unavailable('POST', '/api/large', json, { body: Buffer.alloc(900_000, 'a'), connection: false });
 
-  console.log('\n[2] 上游收下请求后断开（502）或超时（504）：同一张兜底页，而且请求只发给上游一次');
-  for (const url of ['/api/close', '/api/hang']) {
-    await unavailable('POST', url, json, { body: form });
-    check(url, () => assert.strictEqual(hits[url], 1, `upstream got it ${hits[url]} times`));
+  // 限流的 503 没有打到上游，也算「没收下」
+  await ask('POST', '/api/limited', { body: form });
+  await unavailable('POST', '/api/limited', json, { body: form });
+
+  console.log('\n[2] 上游已经收下请求才断开（503）或超时（504），AI 对话是 409：不带 Retry-After，而且只发给上游一次');
+  const accepted = [];
+  for (const method of methods) {
+    const options = { connection: false, ...(['POST', 'PUT', 'PATCH'].includes(method) ? { body: form } : {}) };
+    for (const [dir, want] of [['/api', unfinished], ['/page', html]]) {
+      accepted.push([method, `${dir}/close`, want, options, { status: 503 }]);
+      accepted.push([method, `${dir}/hang`, want, options, { status: 504 }]);
+    }
+  }
+  // 第一个地址连不上、换到第二个才收下：$upstream_bytes_sent 是 "0, 81" 这种形式
+  accepted.push(['POST', '/api/failover/close', unfinished, { body: form, connection: false }, { status: 503 }]);
+  await Promise.all(accepted.map((a) => unavailable(...a)));
+  for (const [method, url] of accepted) {
+    check(`${method} ${url}`, () => assert.strictEqual(hits[`${method} ${url}`], 1, `upstream got it ${hits[`${method} ${url}`]} times`));
+  }
+
+  // 桌面端的 AI 对话：连不上照旧 503；收下之后断开或超时是 409，不能是任何 5xx
+  await unavailable('POST', `${chat}?down`, json, { body: form });
+  for (const how of ['close', 'hang']) {
+    const url = `${chat}?${how}`;
+    await unavailable('POST', url, unfinished, { body: form, connection: false }, { status: 409 });
+    check(url, () => assert.strictEqual(hits[`POST ${url}`], 1, `upstream got it ${hits[`POST ${url}`]} times`));
+  }
+
+  // 流式回答已经开始：状态码早发出去了，只能断开，不能把兜底页接在后面
+  for (const url of ['/api/stream', '/page/stream', `${chat}?stream`]) {
+    const r = await ask('POST', url, { body: form, connection: false });
+    console.log(`POST    ${url.padEnd(24)} ${r.status} | ${JSON.stringify(r.body)} | ${r.complete ? '正常结束' : '中途断开'}`);
+    check(url, () => assert.deepStrictEqual([r.status, r.body, r.complete], [200, 'data: 1\n\n', false]));
   }
 
   console.log('\n[3] 上游在：它自己的响应原样透传');
@@ -146,12 +195,18 @@ try {
   }
   console.log(failures.some((f) => f.includes('/api/status/')) ? '有差异' : '16 个状态码 × 6 种方法，与直连上游相同（含上游自己的 405 与 503）');
 
-  // 内部地址不对外：直接访问不能拿到兜底页
-  const inner = await ask('GET', '/__awd_unavailable/api/x');
-  check('/__awd_unavailable/', () => assert.ok(inner.body !== json, 'reachable from outside'));
+  // 内部地址不对外
+  for (const url of ['/__awd_unavailable/api/x', '/__awd_unavailable/x', '/__awd_unfinished/api/x', '/__awd_unfinished/x', `/__awd_unfinished${chat}`]) {
+    for (const method of ['GET', 'POST']) {
+      const inner = await ask(method, url);
+      check(`${method} ${url}`, () => assert.strictEqual(inner.status, 404, `reachable from outside, got ${inner.status}`));
+    }
+  }
 } finally {
-  const gone = new Promise((ok) => child.once('exit', ok));
-  child.kill('SIGQUIT');
+  // 已经退出的进程不会再发 exit 事件，等它会一直挂住
+  const running = child.exitCode === null && child.signalCode === null;
+  const gone = running && new Promise((ok) => child.once('exit', ok));
+  if (running) child.kill('SIGQUIT');
   agent.destroy();
   upstream.closeAllConnections();
   upstream.close();
