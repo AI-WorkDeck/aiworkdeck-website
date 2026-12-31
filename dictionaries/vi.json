@@ -1907,6 +1907,10 @@
           {
             "what": "Nếu ngăn Word của bạn đã mở từ trước ngày 30 tháng 12, hãy đóng rồi mở lại trước khi lấy tệp từ máy tính khác.",
             "workaround": "Trong ngăn cũ như vậy, bấm lại khi đang truyền có thể khiến phí truyền bị tính lần thứ hai; khoản phí cho lần không được lưu sẽ tự động được hoàn lại sau 7 ngày."
+          },
+          {
+            "what": "Với một số ít tệp có thay đổi được theo dõi, trình soạn thảo ngày càng chậm khi bạn bấm vào phần văn bản, gõ chữ hoặc dùng AI, thậm chí có thể không phản hồi trong vài phút. Lưu rồi mở lại cũng không khắc phục được, và trong tệp sẽ có thêm các dấu trang ẩn; phần văn bản và các thay đổi được theo dõi không bị ảnh hưởng.",
+            "workaround": "Sau khi mở tệp như vậy, trước hết hãy bấm “Xem xét” và chọn “Bản sửa đổi trong bong bóng chú thích” trong mục “Chế độ xem đánh dấu”, rồi mới bấm vào phần văn bản hoặc gõ chữ. Nếu cửa sổ đủ rộng, tùy chọn này hiển thị ngay trên thanh công cụ. Mỗi lần mở tệp đều phải chọn lại. Nếu trình soạn thảo đã không phản hồi, hãy đợi vài phút, đừng buộc đóng, và khi hoạt động trở lại thì lưu trước tiên."
           }
         ]
       },

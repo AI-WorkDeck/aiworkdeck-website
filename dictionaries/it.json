@@ -1939,6 +1939,10 @@
           {
             "what": "Se il riquadro di Word è aperto da prima del 30 dicembre, lo chiuda e lo riapra prima di prelevare un file da un altro computer.",
             "workaround": "In un riquadro vecchio di questo tipo, fare di nuovo clic durante un trasferimento può comportare un secondo addebito del trasferimento; quello non salvato viene rimborsato automaticamente dopo 7 giorni."
+          },
+          {
+            "what": "Con alcuni singoli file che contengono revisioni, l'editor diventa sempre più lento quando si fa clic nel testo, si digita o si usa l'IA, e può persino non rispondere per diversi minuti. Salvare e riaprire il file non risolve il problema e nel file si aggiungono segnalibri invisibili; il testo e le revisioni non ne risentono.",
+            "workaround": "Dopo aver aperto un file di questo tipo, faccia prima clic su «Revisione» e scelga «Revisioni nei fumetti» in «Vista revisioni», prima di fare clic nel testo o digitare. Se la finestra è abbastanza larga, questa opzione compare direttamente nella barra degli strumenti. Va scelta di nuovo a ogni apertura. Se l'editor non risponde già più, attenda qualche minuto, non ne forzi la chiusura e salvi appena riprende a rispondere."
           }
         ]
       },

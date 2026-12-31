@@ -1907,6 +1907,10 @@
           {
             "what": "Jika anak tetingkap Word anda telah terbuka sejak sebelum 30 Disember, tutup dan buka semula sebelum menarik fail daripada komputer lain.",
             "workaround": "Dalam anak tetingkap lama sebegitu, mengklik sekali lagi semasa pemindahan mungkin mengenakan caj pemindahan buat kali kedua; caj yang failnya tidak disimpan akan dipulangkan secara automatik selepas 7 hari."
+          },
+          {
+            "what": "Bagi beberapa fail tertentu yang mempunyai perubahan yang dijejaki, editor menjadi semakin perlahan apabila anda mengklik di dalam teks, menaip atau menggunakan AI, malah mungkin tidak bertindak balas selama beberapa minit. Menyimpan dan membuka semula fail tidak membetulkannya, dan penanda halaman yang tidak kelihatan akan ditambahkan pada fail; teks dan perubahan yang dijejaki tidak terjejas.",
+            "workaround": "Selepas membuka fail seperti ini, klik “Semak” dahulu dan pilih “Semakan dalam belon” di bawah “Paparan penanda”, sebelum mengklik di dalam teks atau menaip. Jika tetingkap cukup lebar, pilihan ini dipaparkan terus pada bar alat. Pilihan ini perlu dipilih semula setiap kali fail dibuka. Jika editor sudah tidak bertindak balas, tunggu beberapa minit, jangan tutup secara paksa, dan simpan dahulu sebaik sahaja editor pulih."
           }
         ]
       },

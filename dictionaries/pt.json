@@ -1947,6 +1947,10 @@
           {
             "what": "Se o seu painel do Word está aberto desde antes de 30 de dezembro, feche-o e abra-o novamente antes de puxar um arquivo de outro computador.",
             "workaround": "Em um painel antigo como esse, clicar novamente durante uma transferência pode cobrar a transferência uma segunda vez; a que não foi salva é reembolsada automaticamente após 7 dias."
+          },
+          {
+            "what": "Em alguns poucos arquivos com alterações controladas, o editor fica cada vez mais lento quando você clica no texto, digita ou usa a IA, e pode até parar de responder por vários minutos. Salvar e reabrir não resolve, e marcadores invisíveis são adicionados ao arquivo; o texto e as alterações controladas não são afetados.",
+            "workaround": "Depois de abrir um arquivo assim, clique primeiro em “Revisão” e escolha “Revisões em balões” em “Exibição de marcações”, antes de clicar no texto ou digitar. Se a janela for larga o suficiente, essa opção aparece diretamente na barra de ferramentas. É preciso escolhê-la de novo a cada vez que abrir o arquivo. Se o editor já parou de responder, espere alguns minutos, não force o fechamento e salve assim que ele voltar a responder."
           }
         ]
       },
