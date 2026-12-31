@@ -5,6 +5,8 @@
  * lib/changes-cn.generated.ts, which leads here for the default brand and to changes-cn-none.ts for every other one.
  */
 export { cnCurrentVersionLabel, withCnRecords } from './records-cn';
+export { withDeletedBackups } from './deleted-backups';
+export { withWechatPay } from './wechat-pay';
 export { cnFaq, withCnMobile, withCnReturnedContent, withCnTerms } from './returned-content-cn';
 export { cnCorrections, cnUpdateNote } from './update-note-cn';
 export { aiModels } from './ai-models-cn';

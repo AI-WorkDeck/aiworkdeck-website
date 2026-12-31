@@ -97,12 +97,12 @@ console.log('\n[1] 鉴权与未发放形状');
   assert.strictEqual(b.granted, false);
   assert.strictEqual(b.status, 'none');
   assert.strictEqual(b.policy, 'min_of_days_or_calls');
-  assert.strictEqual(b.remainingDays, 14);
-  assert.strictEqual(b.remainingCalls, 80);
+  assert.strictEqual(b.remainingDays, 0);
+  assert.strictEqual(b.remainingCalls, 0);
   assert.strictEqual(b.trialStartedAt, null);
   assert.strictEqual(b.trialEndsAt, null);
   assert.strictEqual(b.region, siteConfig.id);
-  ok('未发放：granted:false / status:none / 14 天 80 次 / 时间字段 null');
+  ok('未发放：granted:false / status:none / 剩余 0 / 时间字段 null');
 
   const r = await (await postTurn(alice, turn())).json();
   assert.strictEqual(r.counted, false);
@@ -110,24 +110,20 @@ console.log('\n[1] 鉴权与未发放形状');
   ok('未发放时上报 → 200 counted:false（不是错误）');
 }
 
-console.log('\n[2] 发放幂等');
-{
-  assert.strictEqual(trial.grantTrial(aliceId), true);
-  const first = (await (await getTrial(alice)).json()) as ReturnType<typeof trial.getTrialBalance>;
-  assert.strictEqual(trial.grantTrial(aliceId), false, '二次发放必须是空操作');
-  const again = (await (await getTrial(alice)).json()) as ReturnType<typeof trial.getTrialBalance>;
-  assert.strictEqual(again.trialStartedAt, first.trialStartedAt);
-  assert.strictEqual(first.granted, true);
-  assert.strictEqual(first.status, 'active');
-  assert.strictEqual(first.remainingDays, 14);
-  assert.strictEqual(first.remainingCalls, 80);
-  assert.strictEqual(Date.parse(first.trialEndsAt!) - Date.parse(first.trialStartedAt!), 14 * 86_400_000);
-  ok('发放：active、trialEndsAt = start + 14 天；重复发放不改时间');
+/** A trial from before 2027-01: nobody gets a new one, those who have one keep it. */
+function oldTrial(accountId: string) {
+  const now = new Date();
+  db.prepare("INSERT INTO trial_balance (accountId, status, daysQuota, callsQuota, callsUsed, trialStartedAt, trialEndsAt, region, updatedAt) VALUES (?, 'active', 14, 80, 0, ?, ?, ?, ?)")
+    .run(accountId, now.toISOString(), new Date(now.getTime() + 14 * 86_400_000).toISOString(), siteConfig.id, now.toISOString());
+}
 
-  // 注册赠额（gift 账本行）不影响发放资格
+console.log('\n[2] 已有的试用照旧');
+{
+  oldTrial(aliceId);
+  const first = (await (await getTrial(alice)).json()) as ReturnType<typeof trial.getTrialBalance>;
+  assert.deepStrictEqual([first.granted, first.status, first.remainingDays, first.remainingCalls], [true, 'active', 14, 80]);
+  ok('已有的试用：active、剩余 14 天 80 次');
   gift(giftId);
-  assert.strictEqual(trial.grantTrial(giftId), true, '注册赠额用户也要拿到试用');
-  ok('有注册赠额（gift）的新用户照常发放');
 }
 
 console.log('\n[3] 计次幂等；awaiting_input 算 1 次');
@@ -171,7 +167,7 @@ console.log('\n[3] 计次幂等；awaiting_input 算 1 次');
 
 console.log('\n[4] 80 次先到 → exhausted_calls，409 trial_exhausted');
 {
-  trial.grantTrial(bobId);
+  oldTrial(bobId);
   db.prepare('UPDATE trial_balance SET callsUsed = 79 WHERE accountId = ?').run(bobId);
   const last = await (await postTurn(bob, turn())).json();
   assert.strictEqual(last.counted, true, '第 80 次照常计');
@@ -195,7 +191,7 @@ console.log('\n[4] 80 次先到 → exhausted_calls，409 trial_exhausted');
 
 console.log('\n[5] 14 天先到 → expired_days，409 trial_expired');
 {
-  trial.grantTrial(carolId);
+  oldTrial(carolId);
   const past = new Date(Date.now() - 1000).toISOString();
   db.prepare('UPDATE trial_balance SET callsUsed = 5, trialEndsAt = ? WHERE accountId = ?').run(past, carolId);
   const b = await (await getTrial(carol)).json();
@@ -215,7 +211,7 @@ console.log('\n[5] 14 天先到 → expired_days，409 trial_expired');
   ok('终态一经落库不回退');
 
   // remainingDays 向上取整
-  trial.grantTrial(daveId);
+  oldTrial(daveId);
   const soon = new Date(Date.now() + 36 * 3_600_000).toISOString();
   db.prepare('UPDATE trial_balance SET trialEndsAt = ? WHERE accountId = ?').run(soon, daveId);
   assert.strictEqual((await (await getTrial(dave)).json()).remainingDays, 2);
@@ -233,7 +229,7 @@ console.log('\n[6] 有 Credits 的账户不受试用拦截');
 
 if (siteConfig.currency === 'CNY') {
   console.log('\n[7] Pro 付款 → converted，不再计次、不拦截');
-  trial.grantTrial(payerId);
+  oldTrial(payerId);
   const payer = keyOf(payerId);
   await postTurn(payer, turn());
   createOrder({ id: 'TRIAL-PRO', outTradeNo: 'TRIAL-PRO', description: 'Pro', amount: 14900, status: 'pending', userId: payerId, kind: 'subscription', skuId: 'pro_monthly', channel: siteConfig.paymentChannel, currency: siteConfig.currency });
@@ -245,26 +241,28 @@ if (siteConfig.currency === 'CNY') {
   const r = await (await postTurn(payer, turn())).json();
   assert.strictEqual(r.counted, false);
   assert.strictEqual(trial.trialBlockReason(payerId), null);
-  assert.strictEqual(trial.grantTrial(payerId), false);
-  ok('converted：counted:false、不拦截、不再发放');
+  ok('converted：counted:false、不拦截');
 
-  // 没试用过直接付费：无 trial 行（fulfill 跳过 INSERT）；已付费 → grantTrial 拒绝
+  // 没试用过直接付费：无 trial 行（fulfill 跳过 INSERT）
   const fresh = crypto.randomUUID();
   createOrder({ id: 'TRIAL-PRO-2', outTradeNo: 'TRIAL-PRO-2', description: 'Pro', amount: 14900, status: 'pending', userId: fresh, kind: 'subscription', skuId: 'pro_monthly', channel: siteConfig.paymentChannel, currency: siteConfig.currency });
   settleOrderPaid('TRIAL-PRO-2', { transactionId: 'tx-trial-pro-2' });
-  assert.strictEqual(trial.grantTrial(fresh), false);
   const t = trial.getTrialBalance(fresh);
   assert.deepStrictEqual([t.status, t.granted], ['none', false]);
-  ok('未试用直接付费 → 无 trial 行（skip）；之后不发放');
+  ok('未试用直接付费 → 无 trial 行（skip）');
 }
 
-console.log('\n[8] 真付过钱的账户不发放');
+console.log('\n[8] 新账户没有试用');
 {
-  const paid = crypto.randomUUID();
-  db.prepare(`INSERT INTO entitlements (userId, feature, orderId, createdAt) VALUES (?, 'clipboard.unlimited', 'GIFT', ?)`).run(paid, createdAt);
-  assert.strictEqual(trial.grantTrial(paid), false);
-  assert.strictEqual(trial.getTrialBalance(paid).status, 'none');
-  ok('有有效权益 → 不发放');
+  const users = await import('@/lib/users');
+  const { POST } = await import('@/app/api/auth/login/route');
+  const { user } = await users.createUser({ username: 'trial-new', displayName: 'x', email: 'trial-new@test.local', password: 'made-up-password' });
+  users.bindPhone(user!.id, '13900000000'); // 大陆站没有手机号就登录不了
+  const login = await POST(new NextRequest('http://localhost/api/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ account: 'trial-new@test.local', username: 'trial-new', password: 'made-up-password' }) }));
+  assert.strictEqual(login.status, 200, '登录成功');
+  assert.strictEqual(db.prepare('SELECT 1 FROM trial_balance WHERE accountId = ?').get(user!.id), undefined);
+  assert.deepStrictEqual([trial.getTrialBalance(user!.id).status, trial.trialBlockReason(user!.id)], ['none', null]);
+  ok('登录不再发放试用，也不因此被拦');
 }
 
 console.log(`\n全部通过：${checked} 项`);

@@ -1593,6 +1593,480 @@ console.log('\n[31] 企查查 / Tushare / 法宝的成功路径：按次计费�
     pkulawMode = 'ok';
     clearPkulawToolCache();
     ok(`法宝回 200 但没有成功结果（${Object.keys(NO_RESULT_BODIES).length} 种正文）：502、不扣费、不记成功，同键重试只扣一次`);
+
+    // =========================================================================
+    // [31a] 北大法宝 900001 积分不足监控、内部告警去重、恢复与白话提示（dev-board#1926）
+    // =========================================================================
+    {
+        const { fakeMail } = await import('./fake-mail.mjs');
+        const pkulawCreditsMod = await import('@/lib/gateway/pkulaw-credits');
+        const costLedgerMod = await import('@/lib/cost-ledger');
+        const {
+            isPkulawCreditsExhausted,
+            getPkulawCreditsAlertStatus,
+            waitForPkulawNotifications,
+            resetPkulawAlertStateForTests,
+            recordPkulawCreditsExhausted,
+            AUDIT_EXHAUSTED,
+            AUDIT_RECOVERED,
+        } = pkulawCreditsMod;
+        const { GET: adminCostsGET } = await import('@/app/api/admin/costs/route');
+
+        const prevAlertEmail = process.env.AWD_COST_ALERT_EMAIL;
+        const prevAdminToken = process.env.AWD_ADMIN_TOKEN;
+        process.env.AWD_COST_ALERT_EMAIL = 'ops@test.local';
+        process.env.AWD_ADMIN_TOKEN = 'test-admin-token-1926';
+        const mailMock = await fakeMail();
+
+        // 拦截 pkulaw-account/mcp 的免费余额查询（在 vendorHandlers['apim-gateway.pkulaw.com'] 之上按路径区分）
+        const origPkulawHandler = vendorHandlers['apim-gateway.pkulaw.com'];
+        let balanceCalls = 0;
+        let mockBalancePayload: Record<string, unknown> = { availablePoints: 0 };
+        let mockBalanceStatus = 200;
+        vendorHandlers['apim-gateway.pkulaw.com'] = (url, init) => {
+            if (url.includes('/pkulaw-account/mcp')) {
+                balanceCalls++;
+                if (mockBalanceStatus !== 200) {
+                    return new Response('upstream error', { status: mockBalanceStatus });
+                }
+                return Response.json({
+                    jsonrpc: '2.0',
+                    id: 'bal-1',
+                    result: { structuredContent: mockBalancePayload },
+                });
+            }
+            return origPkulawHandler(url, init);
+        };
+
+        try {
+            resetPkulawAlertStateForTests();
+            getDb().prepare('DELETE FROM admin_audit WHERE action IN (?, ?)').run(AUDIT_EXHAUSTED, AUDIT_RECOVERED);
+            getDb().prepare("DELETE FROM cost_account WHERE service = 'pkulaw'").run();
+            getDb().prepare("DELETE FROM cost_snapshot WHERE service = 'pkulaw'").run();
+
+            // 普通法条/案例正文偶发数字 900001 不误判
+            assert.strictEqual(
+                isPkulawCreditsExhausted(JSON.stringify({
+                    jsonrpc: '2.0',
+                    id: '1',
+                    result: { content: [{ type: 'text', text: '（2026）京01民终900001号民事判决书' }] },
+                }), 200),
+                false,
+                '普通检索结果里的案号数字 900001 不得误判为积分不足'
+            );
+
+            // 1) MCP isError=true 携带 900001 → 返回脱敏后的 MCP isError 包（200, units=0, 0 扣费）、记账并发一次内部提醒
+            const SECRET_QUERY = '机密客户合同纠纷关键词-TOP-SECRET-1926';
+            const parseSanitizedErrorText = (raw: string): string => {
+                const msg = JSON.parse(raw) as { result?: { isError?: boolean; content?: { type?: string; text?: string }[] } };
+                assert.strictEqual(msg.result?.isError, true, '必须保持 MCP isError=true，以便桌面端触发 [pkulaw_unavailable] 与未核实标注');
+                const text = msg.result?.content?.[0]?.text ?? '';
+                assert.ok(text.length > 0);
+                assertSafeMessage(text);
+                assert.ok(!/900001|MCP|mcp\.pkulaw\.com/.test(text), '不把内部码或第三方充值页甩给平台用户');
+                return text;
+            };
+            pkulawRaw = JSON.stringify({
+                jsonrpc: '2.0',
+                id: '1',
+                result: {
+                    isError: true,
+                    content: [{
+                        type: 'text',
+                        text: 'Error from MCP server: {"code":900001,"message":"法宝 MCP 积分不足，请前往https://mcp.pkulaw.com/console进行积分充值"}',
+                    }],
+                },
+            });
+            balBefore = getBalance(userId);
+            res = await gatewayPOST(
+                gwReq('pkulaw', 'search_article', { args: { text: SECRET_QUERY } }, apiKey, newIdem(), 'zh-CN'),
+                gwParams('pkulaw', 'search_article')
+            );
+            assert.strictEqual(res.status, 200);
+            body = await res.json();
+            assert.strictEqual(body.billing.units, 0);
+            assert.strictEqual(body.billing.chargedCents, 0, '900001 一分不扣');
+            assert.ok(parseSanitizedErrorText(body.data.raw).includes('未扣费'), '中文提示应说清本次未扣费');
+            assert.strictEqual(getBalance(userId), balBefore, '900001 余额不变');
+            await waitForPkulawNotifications();
+
+            assert.strictEqual(mailMock.mails.length, 1, '首笔 900001 应发出 1 封内部提醒');
+            const firstMailText = `${mailMock.mails[0].subject}\n${mailMock.mails[0].text}`;
+            assert.ok(firstMailText.includes('900001'), '内部提醒应写明 900001');
+            assert.ok(!firstMailText.includes(SECRET_QUERY), '内部提醒严禁带用户检索内容');
+            assert.ok(!firstMailText.includes('test-pku-token'), '内部提醒严禁带密钥');
+
+            // 2) 同轮再次命中（无 isError 标记的 200 正文 + JSON-RPC error + SSE）→ 均不扣费、累计次数、不重复发信
+            const variants: { label: string; raw: string; lang?: string }[] = [
+                {
+                    label: 'no-isError-200',
+                    raw: JSON.stringify({
+                        jsonrpc: '2.0',
+                        id: '1',
+                        result: { content: [{ type: 'text', text: '{"code":900001,"message":"法宝 MCP 积分不足"}' }] },
+                    }),
+                    lang: 'en-US',
+                },
+                {
+                    label: 'jsonrpc-error',
+                    raw: JSON.stringify({ jsonrpc: '2.0', id: '1', error: { code: 900001, message: '积分不足' } }),
+                },
+                {
+                    label: 'sse-900001',
+                    raw: 'event: message\ndata: ' + JSON.stringify({
+                        jsonrpc: '2.0',
+                        id: '1',
+                        result: { isError: true, content: [{ type: 'text', text: '{"code":900001,"message":"积分不足"}' }] },
+                    }) + '\n\n',
+                },
+            ];
+            for (const v of variants) {
+                pkulawRaw = v.raw;
+                balBefore = getBalance(userId);
+                res = await gatewayPOST(
+                    gwReq('pkulaw', 'get_article', { args: { title: SECRET_QUERY, number: '1' } }, apiKey, newIdem(), v.lang),
+                    gwParams('pkulaw', 'get_article')
+                );
+                assert.strictEqual(res.status, 200, `${v.label} 应返回脱敏后的 MCP 错误包`);
+                body = await res.json();
+                assert.strictEqual(body.billing.units, 0, `${v.label} 计量为 0`);
+                assert.strictEqual(body.billing.chargedCents, 0, `${v.label} 不扣费`);
+                const msgText = parseSanitizedErrorText(body.data.raw);
+                if (v.lang === 'en-US') {
+                    assert.ok(/not charged/i.test(msgText), '英文提示应说清未扣费');
+                }
+                assert.strictEqual(getBalance(userId), balBefore, `${v.label} 余额不变`);
+            }
+            await waitForPkulawNotifications();
+            assert.strictEqual(mailMock.mails.length, 1, '同一轮不反复发送提醒邮件');
+
+            const statusActive = getPkulawCreditsAlertStatus();
+            assert.strictEqual(statusActive.active, true);
+            assert.strictEqual(statusActive.count, 4);
+            assert.strictEqual(statusActive.totalCount, 4);
+            assert.ok(statusActive.lastSeenAt && statusActive.alertedAt);
+
+            // 后台 /api/admin/costs 可见最近发生时间、次数与提醒已发出状态，且账目不含用户检索词/密钥
+            const adminRes = await adminCostsGET(new NextRequest('https://test.local/api/admin/costs', {
+                headers: { cookie: `awd_admin=${process.env.AWD_ADMIN_TOKEN}` },
+            }));
+            assert.strictEqual(adminRes.status, 200);
+            const adminJson = await adminRes.json();
+            assert.strictEqual(adminJson.pkulawCreditsAlert.active, true);
+            assert.strictEqual(adminJson.pkulawCreditsAlert.count, 4);
+            assert.ok(adminJson.pkulawCreditsAlert.lastSeenAt && adminJson.pkulawCreditsAlert.alertedAt);
+            assert.strictEqual(adminJson.accounts.find((a: { service: string }) => a.service === 'pkulaw').alerting, true);
+            const auditDump = JSON.stringify(getDb().prepare('SELECT detail FROM admin_audit WHERE action = ?').all(AUDIT_EXHAUSTED));
+            assert.ok(!auditDump.includes(SECRET_QUERY) && !auditDump.includes('test-pku-token'), '审计记录不含检索词和密钥');
+
+            // 3) 复核必须改 #1 & #2：单次检索成功（含用尽前发出后才返回的成功、以及积分临界时便宜检索成功/贵检索 900001 交替 10 次）
+            //    均不得判定为「已恢复」，不得刷屏发信
+            pkulawRaw = null;
+            res = await gatewayPOST(
+                gwReq('pkulaw', 'get_article', { args: { title: '民法典', number: '509' } }, apiKey, newIdem()),
+                gwParams('pkulaw', 'get_article')
+            );
+            assert.strictEqual(res.status, 200);
+            await waitForPkulawNotifications();
+            assert.strictEqual(getPkulawCreditsAlertStatus().active, true, '单次检索成功不得误判为已恢复');
+            assert.strictEqual(
+                (getDb().prepare('SELECT COUNT(*) AS c FROM admin_audit WHERE action = ?').get(AUDIT_RECOVERED) as { c: number }).c,
+                0,
+                '单次检索成功不得写已恢复记录'
+            );
+            assert.strictEqual(mailMock.mails.length, 1, '单次检索成功不得发已恢复邮件');
+
+            for (let i = 0; i < 10; i++) {
+                pkulawRaw = JSON.stringify({
+                    jsonrpc: '2.0',
+                    id: `osc-fail-${i}`,
+                    result: { isError: true, content: [{ type: 'text', text: '{"code":900001,"message":"法宝 MCP 积分不足"}' }] },
+                });
+                const rFail = await gatewayPOST(
+                    gwReq('pkulaw', 'search_article', { args: { text: `临界测试-${i}` } }, apiKey, newIdem()),
+                    gwParams('pkulaw', 'search_article')
+                );
+                assert.strictEqual(rFail.status, 200);
+                pkulawRaw = null;
+                const rOk = await gatewayPOST(
+                    gwReq('pkulaw', 'get_article', { args: { title: '民法典', number: String(510 + i) } }, apiKey, newIdem()),
+                    gwParams('pkulaw', 'get_article')
+                );
+                assert.strictEqual(rOk.status, 200);
+            }
+            await waitForPkulawNotifications();
+            assert.strictEqual(getPkulawCreditsAlertStatus().active, true, '交替成功/失败 10 次期间仍保持同一故障轮');
+            assert.strictEqual(mailMock.mails.length, 1, '交替成功/失败 10 次不得连发告警或恢复邮件');
+            assert.strictEqual(
+                (getDb().prepare('SELECT COUNT(*) AS c FROM admin_audit WHERE action = ?').get(AUDIT_RECOVERED) as { c: number }).c,
+                0
+            );
+
+            // 4) 真恢复必须靠免费余额查询确认高于提醒底线；故障期间最多每小时查一次；充值后没人检索也能自动消红条；平时 60s 定时器不查
+            const tick = (costLedgerMod as { tickPkulawCreditsMonitor?: (nowMs?: number) => Promise<unknown> }).tickPkulawCreditsMonitor;
+            assert.strictEqual(typeof tick, 'function', 'cost-ledger 必须导出 tickPkulawCreditsMonitor 供 60 秒定时器调用');
+            const t0 = Date.parse(getPkulawCreditsAlertStatus().firstSeenAt!);
+            const MIN = 60_000;
+            const HOUR = 60 * MIN;
+            balanceCalls = 0;
+
+            // 未满 1 小时：不查余额
+            await tick!(t0 + 30 * MIN);
+            assert.strictEqual(balanceCalls, 0, '故障未满 1 小时不得发起额外余额查询');
+            assert.strictEqual(getPkulawCreditsAlertStatus().active, true);
+
+            // 满 1 小时，查到余额仍为 0（<= 0）：查 1 次，不结束本轮，不发已恢复邮件
+            mockBalancePayload = { availablePoints: 0 };
+            await tick!(t0 + 61 * MIN);
+            await waitForPkulawNotifications();
+            assert.strictEqual(balanceCalls, 1, '故障满 1 小时最多查一次余额');
+            assert.strictEqual(getPkulawCreditsAlertStatus().active, true, '余额为 0 不能结束本轮');
+            assert.strictEqual(mailMock.mails.length, 1);
+
+            // 距上次查余额不足 1 小时：不重复查
+            await tick!(t0 + 90 * MIN);
+            assert.strictEqual(balanceCalls, 1, '故障期间每小时最多查一次余额');
+
+            // 再满 1 小时，余额虽 > 5000 但账户冻结：不算恢复
+            mockBalancePayload = { availablePoints: 9000, status: 'FROZEN' };
+            await tick!(t0 + 122 * MIN);
+            await waitForPkulawNotifications();
+            assert.strictEqual(balanceCalls, 2);
+            assert.strictEqual(getPkulawCreditsAlertStatus().active, true, '账户冻结时有余额也不算恢复');
+            assert.strictEqual(mailMock.mails.length, 1);
+
+            // 再满 1 小时，充值且未冻结（8000 > 5000），即使没人检索也自动关闭故障轮、消红条并发 1 封「已恢复」
+            mockBalancePayload = { availablePoints: 8000, status: 'NORMAL' };
+            await tick!(t0 + 183 * MIN);
+            await waitForPkulawNotifications();
+            assert.strictEqual(balanceCalls, 3);
+            const recoveredStatus = getPkulawCreditsAlertStatus();
+            assert.strictEqual(recoveredStatus.active, false, '免费余额查询高于底线后红条自动消失');
+            assert.ok(recoveredStatus.recoveredAt);
+            assert.strictEqual(
+                (getDb().prepare('SELECT COUNT(*) AS c FROM admin_audit WHERE action = ?').get(AUDIT_RECOVERED) as { c: number }).c,
+                1,
+                '真恢复后写 1 条 pkulaw_credits_recovered'
+            );
+            assert.strictEqual(mailMock.mails.length, 2, '真恢复后发 1 封已恢复邮件');
+            assert.ok(mailMock.mails[1].subject.includes('已恢复'));
+
+            // 平时（无活跃故障）60 秒定时器不再查余额（保持平时仅每天一次 cron）
+            await tick!(t0 + 300 * MIN);
+            assert.strictEqual(balanceCalls, 3, '平时无故障时 60 秒定时器不得查余额');
+
+            // 4b) 第二次复核必改：余额回到底线以下（3000 或正好 5000，> 0 且未冻结）即结束本轮、撤红条但不发「已恢复」；
+            //     之后再次用完：6 小时内仍限频（含 1..124 临界交替），跨过 6 小时则在半小时内发出新提醒
+            getDb().prepare('DELETE FROM admin_audit WHERE action IN (?, ?)').run(AUDIT_EXHAUSTED, AUDIT_RECOVERED);
+            resetPkulawAlertStateForTests();
+            mailMock.mails.length = 0;
+            const tLowBase = Date.parse('2026-12-31T00:00:00.000Z');
+            for (const [idx, lowPoints] of [[0, 3000], [1, 5000]] as const) {
+                const tRound = tLowBase + idx * 10 * HOUR;
+                recordPkulawCreditsExhausted('search_article', new Date(tRound).toISOString());
+                await waitForPkulawNotifications();
+                assert.strictEqual(mailMock.mails.length, idx + 1, `第 ${idx + 1} 次用完应发 1 封提醒`);
+                assert.strictEqual(getPkulawCreditsAlertStatus().active, true);
+
+                // 余额回到 lowPoints（<= 5000 且 > 0、未冻结）：结束本轮撤红条，但不发「已恢复」邮件
+                mockBalancePayload = { availablePoints: lowPoints, status: 'NORMAL' };
+                await tick!(tRound + 61 * MIN);
+                await waitForPkulawNotifications();
+                assert.strictEqual(getPkulawCreditsAlertStatus().active, false, `余额回到 ${lowPoints}（>0 未冻结）应结束本轮并撤红条`);
+                assert.strictEqual(mailMock.mails.length, idx + 1, `余额 ${lowPoints} 未高于底线 5000，不得发「已恢复」邮件`);
+            }
+            // 余额落在 1..124 临界区间：6 小时内交替再次用完，不重复发「用完」
+            const tBorder = tLowBase + 10 * HOUR; // 上一封发于 tBorder
+            recordPkulawCreditsExhausted('search_article', new Date(tBorder + 2 * HOUR).toISOString());
+            await waitForPkulawNotifications();
+            assert.strictEqual(mailMock.mails.length, 2, '6 小时内再次用完不得发第二封');
+            mockBalancePayload = { availablePoints: 50, status: 'NORMAL' };
+            await tick!(tBorder + 3 * HOUR + 5 * MIN);
+            await waitForPkulawNotifications();
+            assert.strictEqual(getPkulawCreditsAlertStatus().active, false, '余额 50 > 0 结束本轮，不发已恢复');
+            assert.strictEqual(mailMock.mails.length, 2);
+
+            // 跨过 6 小时后再次用完：半小时内发出新「用完」提醒（即时发出，且定时器推进 30 分钟内必达）
+            const tAfter6h = tBorder + 6 * HOUR + 5 * MIN;
+            recordPkulawCreditsExhausted('search_article', new Date(tAfter6h).toISOString());
+            await waitForPkulawNotifications();
+            await tick!(tAfter6h + 15 * MIN);
+            await waitForPkulawNotifications();
+            assert.strictEqual(mailMock.mails.length, 3, '充回 5000 以下后跨过 6 小时再用完，必须在半小时内发出新提醒');
+            assert.ok(mailMock.mails[2].subject.includes('900001'));
+
+            // 恢复本段末尾状态供第 5 步使用
+            const tFirstAlert = Date.parse(getPkulawCreditsAlertStatus().alertedAt!);
+            mockBalancePayload = { availablePoints: 8000, status: 'NORMAL' };
+            await tick!(tFirstAlert + 61 * MIN);
+            await waitForPkulawNotifications();
+            assert.strictEqual(getPkulawCreditsAlertStatus().active, false);
+            assert.strictEqual(mailMock.mails.length, 4);
+
+            // 5) 跨轮 6 小时限频：同一站 6 小时内最多一封「用完」；超过 6 小时后新一轮恢复发信
+            // 距上一封告警仅 3.5 小时发生新一轮 900001 → 开启新一轮记录，但不发第二封「用完」
+            recordPkulawCreditsExhausted('search_article', new Date(tFirstAlert + 3.5 * HOUR).toISOString());
+            await waitForPkulawNotifications();
+            const round2 = getPkulawCreditsAlertStatus();
+            assert.strictEqual(round2.active, true);
+            assert.strictEqual(round2.count, 1);
+            assert.strictEqual(round2.alertedAt, null, '6 小时限频内的新一轮不得发送第二封「用完」');
+            assert.strictEqual(mailMock.mails.length, 4, '6 小时内同一站最多 1 封「用完」');
+
+            // 限频内通过余额查询恢复：因本轮未发过「用完」，不发多余的「已恢复」
+            mockBalancePayload = { availablePoints: 8000 };
+            await tick!(tFirstAlert + 4.6 * HOUR);
+            await waitForPkulawNotifications();
+            assert.strictEqual(getPkulawCreditsAlertStatus().active, false);
+            assert.strictEqual(mailMock.mails.length, 4, '未发过「用完」的轮次恢复时不发多余的「已恢复」');
+
+            // 超过 6 小时后再次 900001 → 允许发新一封「用完」
+            recordPkulawCreditsExhausted('search_article', new Date(tFirstAlert + 6 * HOUR + 2 * MIN).toISOString());
+            await waitForPkulawNotifications();
+            const round3 = getPkulawCreditsAlertStatus();
+            assert.strictEqual(round3.active, true);
+            assert.ok(round3.alertedAt, '超过 6 小时后应发出新一封「用完」');
+            assert.strictEqual(mailMock.mails.length, 5);
+
+            // 5b) 顺手改验证：记录写库失败时，pkulaw.ts:273（首调 900001）与 :287（tools/list 900001）均兜底返回脱敏 200（0 扣费），不变成 502
+            getDb().prepare('DELETE FROM admin_audit WHERE action IN (?, ?)').run(AUDIT_EXHAUSTED, AUDIT_RECOVERED);
+            resetPkulawAlertStateForTests();
+            getDb().exec(`
+                CREATE TRIGGER test_block_pkulaw_audit
+                BEFORE INSERT ON admin_audit
+                WHEN NEW.action = '${AUDIT_EXHAUSTED}'
+                BEGIN
+                    SELECT RAISE(ABORT, 'simulated_audit_write_failure');
+                END;
+            `);
+            try {
+                // 路径 A：首次 tools/call 返回 900001（pkulaw.ts:273）
+                pkulawRaw = JSON.stringify({
+                    jsonrpc: '2.0',
+                    id: '1',
+                    result: { isError: true, content: [{ type: 'text', text: '{"code":900001,"message":"法宝 MCP 积分不足"}' }] },
+                });
+                balBefore = getBalance(userId);
+                const rFirst = await gatewayPOST(
+                    gwReq('pkulaw', 'search_article', { args: { text: '写库失败兜底A' } }, apiKey, newIdem(), 'zh-CN'),
+                    gwParams('pkulaw', 'search_article')
+                );
+                assert.strictEqual(rFirst.status, 200, '写库失败时首调 900001 不得变成 502');
+                const bFirst = await rFirst.json();
+                assert.strictEqual(bFirst.billing.chargedCents, 0);
+                parseSanitizedErrorText(bFirst.data.raw);
+                assert.strictEqual(getBalance(userId), balBefore);
+
+                // 路径 B：首次 tools/call 返回 Unknown tool，紧接着 tools/list 返回 900001（pkulaw.ts:287）
+                clearPkulawToolCache();
+                const prevHandlerForList = vendorHandlers['apim-gateway.pkulaw.com'];
+                vendorHandlers['apim-gateway.pkulaw.com'] = (url, init) => {
+                    const reqBody = JSON.parse(String(init?.body ?? '{}')) as { method?: string };
+                    if (reqBody.method === 'tools/list') {
+                        return Response.json({ jsonrpc: '2.0', id: '2', error: { code: 900001, message: '积分不足' } });
+                    }
+                    return Response.json({
+                        jsonrpc: '2.0',
+                        id: '1',
+                        result: { isError: true, content: [{ type: 'text', text: 'Unknown tool: search_law_articles' }] },
+                    });
+                };
+                try {
+                    const rList = await gatewayPOST(
+                        gwReq('pkulaw', 'search_article', { args: { text: '写库失败兜底B' } }, apiKey, newIdem(), 'zh-CN'),
+                        gwParams('pkulaw', 'search_article')
+                    );
+                    assert.strictEqual(rList.status, 200, '写库失败时 tools/list 900001 不得变成 502');
+                    const bList = await rList.json();
+                    assert.strictEqual(bList.billing.chargedCents, 0);
+                    parseSanitizedErrorText(bList.data.raw);
+                    assert.strictEqual(getBalance(userId), balBefore);
+                } finally {
+                    vendorHandlers['apim-gateway.pkulaw.com'] = prevHandlerForList;
+                    clearPkulawToolCache();
+                }
+            } finally {
+                getDb().exec('DROP TRIGGER IF EXISTS test_block_pkulaw_audit');
+                pkulawRaw = null;
+            }
+
+            // 6) 复核必须改 #3：首封发信失败带退避由 60 秒定时器补发（不随每次 900001 轰炸），以及服务重启后补发
+            getDb().prepare('DELETE FROM admin_audit WHERE action IN (?, ?)').run(AUDIT_EXHAUSTED, AUDIT_RECOVERED);
+            resetPkulawAlertStateForTests();
+            mailMock.mails.length = 0;
+            mailMock.attempts.length = 0;
+            mailMock.replies.push('busy', 'busy', 'busy');
+
+            const tRetry0 = Date.parse('2026-12-30T01:00:00.000Z');
+            // 连续命中 5 次 900001，但首封失败后进入 60s 退避，只尝试发信 1 次，不轰炸 5 次
+            for (let i = 0; i < 5; i++) {
+                recordPkulawCreditsExhausted('get_article', new Date(tRetry0 + i * 1000).toISOString());
+                await waitForPkulawNotifications();
+            }
+            assert.strictEqual(mailMock.attempts.length, 1, '发信失败进入退避后，连续命中 900001 不得每次都重打发信接口');
+            assert.strictEqual(mailMock.mails.length, 0);
+            assert.strictEqual(getPkulawCreditsAlertStatus().alertedAt, null, '发信失败时 alertedAt 为空（后台红条显示尚未发出）');
+
+            // 退避未到（30s）：定时器不提前重试
+            await tick!(tRetry0 + 30_000);
+            assert.strictEqual(mailMock.attempts.length, 1, '退避窗口内不提前重试');
+
+            // 满 60s 且发信恢复：无人检索也能由 60s 定时器补发成功（满足 10 分钟内收到）
+            mailMock.replies.length = 0;
+            await tick!(tRetry0 + 61_000);
+            await waitForPkulawNotifications();
+            assert.strictEqual(mailMock.mails.length, 1, '60 秒定时器应在退避到期后补发成功');
+            assert.ok(getPkulawCreditsAlertStatus().alertedAt, '补发成功后更新 alertedAt（后台红条显示提醒已发出）');
+
+            // 模拟发信前服务重启：库里有未发信的活跃轮次（alertedAt=null, nextAlertRetryAt=null），内存态已清空，无人检索
+            getDb().prepare('DELETE FROM admin_audit WHERE action IN (?, ?)').run(AUDIT_EXHAUSTED, AUDIT_RECOVERED);
+            resetPkulawAlertStateForTests();
+            mailMock.mails.length = 0;
+            const tRestart = Date.parse('2026-12-30T09:00:00.000Z');
+            getDb()
+                .prepare('INSERT INTO admin_audit (ts, action, detail) VALUES (?, ?, ?)')
+                .run(
+                    new Date(tRestart).toISOString(),
+                    AUDIT_EXHAUSTED,
+                    JSON.stringify({
+                        roundId: 'restart-round-1',
+                        firstSeenAt: new Date(tRestart).toISOString(),
+                        lastSeenAt: new Date(tRestart).toISOString(),
+                        count: 1,
+                        lastOp: 'search_article',
+                        alertedAt: null,
+                        recoveredAt: null,
+                    })
+                );
+            await tick!(tRestart + 60_000);
+            await waitForPkulawNotifications();
+            assert.strictEqual(mailMock.mails.length, 1, '服务重启后即使无人检索，60 秒定时器也应补发出未发告警');
+            assert.ok(getPkulawCreditsAlertStatus().alertedAt);
+
+            // 核对 instrumentation.ts 已接入 60s 定时器，且 CostLedger.tsx 红条区分提醒已发出/尚未发出
+            const repoRoot = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+            const instSrc = fs.readFileSync(path.join(repoRoot, 'instrumentation.ts'), 'utf-8');
+            assert.ok(instSrc.includes('tickPkulawCreditsMonitor'), 'instrumentation.ts 60s 定时器必须挂载 tickPkulawCreditsMonitor');
+            const ledgerUiSrc = fs.readFileSync(path.join(repoRoot, 'app/[lang]/admin/CostLedger.tsx'), 'utf-8');
+            assert.ok(ledgerUiSrc.includes('提醒已发出') && ledgerUiSrc.includes('提醒尚未发出'), '后台红条必须写明「提醒已发出 / 尚未发出」');
+
+            // 清理回干净状态，免影响后续用例
+            getDb().prepare('DELETE FROM admin_audit WHERE action IN (?, ?)').run(AUDIT_EXHAUSTED, AUDIT_RECOVERED);
+            getDb().prepare("DELETE FROM cost_account WHERE service = 'pkulaw'").run();
+            getDb().prepare("DELETE FROM cost_snapshot WHERE service = 'pkulaw'").run();
+            resetPkulawAlertStateForTests();
+            ok('法宝 900001 监控：不误报恢复、免费余额查询验证恢复（故障每小时≤1次/平时不查）、6小时跨轮限频、60s定时器带退避补发与重启补发');
+        } finally {
+            vendorHandlers['apim-gateway.pkulaw.com'] = origPkulawHandler;
+            pkulawRaw = null;
+            pkulawStatus = 200;
+            mailMock.stop();
+            if (prevAlertEmail === undefined) delete process.env.AWD_COST_ALERT_EMAIL;
+            else process.env.AWD_COST_ALERT_EMAIL = prevAlertEmail;
+            if (prevAdminToken === undefined) delete process.env.AWD_ADMIN_TOKEN;
+            else process.env.AWD_ADMIN_TOKEN = prevAdminToken;
+        }
+    }
 }
 
 // ===========================================================================
@@ -1903,7 +2377,7 @@ console.log('\n[33] 注册赠额：reward 批次 + 24 个月到期 + 只发一�
     assert.strictEqual(lots[0].pool, 'reward', '赠额必须落 reward 批次，绝不能是 topup');
     assert.strictEqual(lots[0].expiresAt, rewardExpiryFrom(nowIso), 'reward 批次带 24 个月到期日');
     assert.ok(lots[0].expiresAt !== null, '赠额批次必须有到期日');
-    assert.strictEqual(lots[0].sourceKind, 'gift', '流水类别是 gift');
+    assert.strictEqual(lots[0].sourceKind, 'signup_free', '批次来源是新用户免费额度');
     assert.strictEqual(lots[0].refOrderId, signupGrantRef(newbie), '幂等键落在批次上');
     const gifts = getDb()
         .prepare("SELECT * FROM wallet_ledger WHERE userId = ? AND kind = 'gift'")
