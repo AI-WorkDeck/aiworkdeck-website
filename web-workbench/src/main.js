@@ -13,6 +13,7 @@ import {consentLocales} from './consent-locales.js';
 import {deletedLocales} from './deleted-locales.js';
 import {storageLow} from './storage-space.js';
 import {EditorSession,fitZoom} from './editor.js';
+import {bootWithAssetFallback,createCdnThroughputMonitor,readAssetOrigin} from './asset-origin.js';
 import {isFirefox} from './firefox.js';
 import {fontCategoriesForFile,ALL_FONT_CATEGORIES} from './font-needs.js';
 import {downloadFont,registerFonts} from './late-fonts.js';
@@ -250,7 +251,15 @@ async function swapPreview(){
  $('#prep-bar').classList.remove('indeterminate');$('#prep-text').textContent=t('编辑器已就绪','Editor ready');$('#prep-fill').style.width='100%';setTimeout(()=>{if(!state.previewing)$('#prep-bar').hidden=true},1500);
  sendQueued();
 }
-function newSession(){const session=new EditorSession({container:$('#editor-container'),store:state.store,onState:sessionState,onBusy:setBusy,onBoot:bootState,language,fonts:state.fonts});session.frame.addEventListener('load',()=>session.frame.contentWindow?.addEventListener('blur',noteLeave));return session}
+function newSession(assetOrigin=state.assetOrigin||''){const session=new EditorSession({container:$('#editor-container'),store:state.store,onState:sessionState,onBusy:setBusy,onBoot:s=>{if(s.status==='error'&&assetOrigin)return;bootState(s)},language,fonts:state.fonts,assetOrigin});session.frame.addEventListener('load',()=>session.frame.contentWindow?.addEventListener('blur',noteLeave));return session}
+async function bootSession(){
+ const result=await bootWithAssetFallback({
+  assetOrigin:state.assetOrigin||'',
+  startSession:origin=>{state.session=newSession(origin);return state.session},
+  onFallback:()=>{state.assetOrigin='';prepPct=0;prepLabel='';renderPrep(0)},
+ });
+ state.session=result.session;state.assetOrigin=result.assetOrigin;
+}
 let shownZoom=0;
 /** After every load, nudges the engine to lay out its window again: it opens with a dark strip above the menu. */
 function layOut(){state.session.frame.contentWindow?.dispatchEvent(new Event('resize'))}
@@ -279,12 +288,16 @@ async function ensureFonts(file){
  state.booting=true;prepLabel=t('正在加载这份文档的字体…','Loading fonts for this document…');renderPrep();
  try{
   let fonts;
-  try{fonts=await Promise.all(missing.map(downloadFont))}
+  const cdnAbort=typeof AbortController==='function'?new AbortController():null;
+  const fontMonitor=state.assetOrigin?createCdnThroughputMonitor({onSlow:()=>{state.assetOrigin='';cdnAbort?.abort()}}):null;
+  const onFontCdnFallback=()=>{state.assetOrigin='';fontMonitor?.dispose();cdnAbort?.abort()};
+  try{fonts=await Promise.all(missing.map(c=>downloadFont(c,state.assetOrigin||'',{cdnSignal:cdnAbort?.signal,throughputMonitor:fontMonitor,onCdnFallback:onFontCdnFallback})))}
   catch{toast(t('字体没有下载成功，先用其他字体显示，文档内容不变。重新打开文档可再试。','The fonts did not download, so other fonts are shown; the document itself is unchanged. Open it again to retry.'));return}
+  finally{fontMonitor?.dispose()}
   const added=await registerFonts(state.session,fonts);
   state.fonts=ALL_FONT_CATEGORIES.filter(c=>missing.includes(c)||state.fonts.includes(c));
   // Last resort: restart the editor with every font needed so far (the engine itself is cached).
-  if(!added){state.session.dispose();state.session=newSession();await state.session.ready}
+  if(!added){state.session.releaseFrame();await bootSession()}
  }finally{state.booting=false;prepLabel=t('正在打开文档','Opening your document');renderPrep()}
 }
 /** Fonts of the other open tabs, fetched into the browser cache while nothing else is going on. */
@@ -293,7 +306,7 @@ function prefetchFonts(){
  (window.requestIdleCallback??(f=>setTimeout(f,2000)))(async()=>{try{
   const wanted=new Set();
   for(const id of state.tabs)if(id!==state.activeId)for(const c of await fontCategoriesForFile(await state.store.getFile(id)))if(!state.fonts.includes(c))wanted.add(c);
-  for(const c of wanted)await downloadFont(c);
+  for(const c of wanted)await downloadFont(c,state.assetOrigin||'',{onCdnFallback:()=>{state.assetOrigin=''}});
  }catch{/* fetched again when the document is opened */}});
 }
 async function openFile(id){if(activeAgentRun)return;if(state.busy||id===state.activeId)return;let f=await state.store.getFile(id);if(!f)return;if(state.engineFailed)return previewImported(f);
@@ -793,6 +806,7 @@ function hasWebGL(){
  return false;
 }
 async function start(){
+ state.assetOrigin=readAssetOrigin();
  afterCleared();
  void refreshCapabilities();
  const noWebGL=!hasWebGL(),unsupported=!window.isSecureContext||!window.crossOriginIsolated||typeof SharedArrayBuffer==='undefined'||noWebGL;
@@ -817,8 +831,7 @@ async function start(){
  state.fonts=await fontCategoriesForFile(firstFile);
  if(firstFile)await showPreview(firstFile);
  if(unsupported){if(state.previewing){state.booting=false;previewFailed(noWebGL?'EDITOR_NO_WEBGL':'EDITOR_UNSUPPORTED');return}if(noWebGL)throw Error(projectText.noWebGL);throw Error(t('浏览器无法启用文档编辑器。请使用最新版 Edge 或 Chrome，并确认站点的跨源隔离配置。','The editor needs a current Edge or Chrome browser and correctly configured cross-origin isolation.'))}
- state.session=newSession();
- render();await state.session.ready;state.booting=false;
+ render();await bootSession();state.booting=false;
  const tabs=await state.store.getSetting('tabs:'+state.projectId);state.tabs=(tabs?.tabs||[]).filter(id=>state.files.some(f=>f.id===id));const active=state.tabs.includes(tabs?.activeId)?tabs.activeId:state.tabs.at(-1);
  if(active)await openFile(active);else{await state.session.show(null);setBusy(false);render()}
  await swapPreview();

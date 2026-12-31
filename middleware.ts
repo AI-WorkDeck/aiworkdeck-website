@@ -13,6 +13,7 @@ import Negotiator from 'negotiator';
 import { SITE_ID } from '@/lib/site-config';
 import { isWishPath, WISH_URL } from '@/lib/wish-link';
 import { isOffered } from '@/lib/features';
+import { getWebAssetOrigin, webEditorCsp, webShellCsp } from '@/lib/web-asset-origin';
 
 export function resolveRequestLocale(request: NextRequest): string {
     const cookieLang = request.cookies.get(LANG_COOKIE)?.value;
@@ -169,7 +170,35 @@ export function middleware(request: NextRequest) {
     if (optIn) return optIn;
 
     if (LOCALE_FREE_PAGES.some(p => pathname === p || pathname.startsWith(`${p}/`))) {
-        return NextResponse.next();
+        const response = NextResponse.next();
+        const isWebShell = pathname === '/web' || pathname === '/web/' || pathname === '/web/index.html';
+        const isWebEditor = pathname.startsWith('/web/editor/');
+        // Only overwrite CSP for the local workbench shell & editor iframe; leave /web/remote to next.config.ts
+        // so its cloud-backend connect-src allowlist is preserved.
+        if (isWebShell || isWebEditor) {
+            const assetOrigin = getWebAssetOrigin();
+            response.headers.set(
+                'Content-Security-Policy',
+                isWebEditor ? webEditorCsp(assetOrigin) : webShellCsp(assetOrigin),
+            );
+            if (isWebShell) {
+                if (assetOrigin) {
+                    response.headers.set('Server-Timing', `awd-asset-origin;desc="${assetOrigin}"`);
+                    response.cookies.set('awd_web_asset_origin', assetOrigin, {
+                        path: '/web',
+                        sameSite: 'lax',
+                    });
+                } else if (request.cookies.has('awd_web_asset_origin')) {
+                    response.headers.set('Server-Timing', 'awd-asset-origin;desc=""');
+                    response.cookies.set('awd_web_asset_origin', '', {
+                        path: '/web',
+                        maxAge: 0,
+                        sameSite: 'lax',
+                    });
+                }
+            }
+        }
+        return response;
     }
 
     // Pages the brand leaves out (lib/features.ts): show the site's own 404 page.
@@ -229,11 +258,12 @@ export function middleware(request: NextRequest) {
 // 被 locale 重定向后爬虫只能拿到 307（`/sitemap.xml` 从前就是 307 → `/zh/sitemap.xml` → 404）。
 // og.png 其实已被下面的图片扩展名规则兜住，仍显式列出——它是分享卡片的唯一图源，
 // 将来有人改那条扩展名正则时，这一行是提醒。
-// /web/assets/、/web/editor/、/web/licenses/ 为网页版静态子资源，直接跳过中间件，避免大文件
-// 每次穿过 Edge/Node 中间件；入口 /web 与 /web/ 仍经过中间件，保证 ?site=intl 跨站 cookie 正常落盘。
+// /web/assets/、/web/editor/assets/、/web/editor/lowa/、/web/editor/compressed/、/web/licenses/
+// 为网页版静态大文件与哈希资源，直接跳过中间件；入口 /web、/web/ 与 /web/editor/editor.html 仍经过
+// 中间件，保证 ?site=intl 跨站 cookie 落盘与运行时 WEB_ASSET_ORIGIN CSP 生效（无需重编 Next）。
 export const config = {
     matcher: [
-        '/((?!api|_next/static|_next/image|\\.well-known/|web/assets/|web/editor/|web/licenses/|favicon.ico|robots.txt|sitemap.xml|llms.txt|og.png|.*\\.(?:svg|png|jpg|jpeg|gif|webp|mp4|webm)$).*)',
+        '/((?!api|_next/static|_next/image|\\.well-known/|web/assets/|web/editor/assets/|web/editor/lowa/|web/editor/compressed/|web/licenses/|favicon.ico|robots.txt|sitemap.xml|llms.txt|og.png|.*\\.(?:svg|png|jpg|jpeg|gif|webp|mp4|webm)$).*)',
         '/.well-known/security.txt',
         '/api/admin/:path*',
         '/api/community/:path*',

@@ -6,6 +6,8 @@
 // 仿宋, FangSong, 仿宋_GB2312… to it.
 import JSZip from 'jszip';
 import {fetchFontBytes} from './font-transport.js';
+import {getAssetBundle} from './asset-bundle-state.js';
+import {webEditorAssetUrl} from './asset-origin.js';
 import {LATE_FONT_FAMILIES} from './late-font-families.js';
 
 const FILES={sans:'cjk.ttc',serif:'cjk-serif.otf',kai:'cjk-kai.ttf',fangsong:'cjk-fangsong.ttf'};
@@ -13,7 +15,25 @@ const FILES={sans:'cjk.ttc',serif:'cjk-serif.otf',kai:'cjk-kai.ttf',fangsong:'cj
  *  carrier looks up more made-up names than that. */
 const FLUSH_LOOKUPS=300;
 
-export const downloadFont=async category=>({category,bytes:await fetchFontBytes('/web/editor/compressed/'+FILES[category])});
+export const downloadFont=async(category,assetOrigin='',options={})=>{
+ const bundle=getAssetBundle();
+ const fileName=FILES[category];
+ const dir=bundle.compressedDir||'/web/editor/compressed/';
+ return {
+  category,
+  bytes:await fetchFontBytes(webEditorAssetUrl(`${dir}${fileName}`,assetOrigin),()=>{},{
+   expected:bundle.files?.[fileName]||null,
+   allowSameOriginFallback:true,
+   cdnSignal:options?.cdnSignal,
+   onCdnFallback:options?.onCdnFallback,
+   connectTimeoutMs:options?.connectTimeoutMs,
+   idleTimeoutMs:options?.idleTimeoutMs,
+   slowWindowMs:options?.slowWindowMs,
+   minBytesPerSec:options?.minBytesPerSec,
+   throughputMonitor:options?.throughputMonitor||null,
+  }),
+ };
+};
 
 /** `fonts`: [{category,bytes}]. Stored, not compressed: it never leaves this page. */
 export async function fontCarrier(fonts){

@@ -3,6 +3,17 @@ import path from "node:path";
 import type { NextConfig } from "next";
 
 /**
+ * Keep build-time /web CSP headers strictly same-origin regardless of any
+ * build-environment WEB_ASSET_ORIGIN value. Runtime CDN origins are written
+ * per-request in `middleware.ts` (including empty string to guarantee clean rollback).
+ */
+const WEB_SHELL_SAME_ORIGIN_CSP =
+  "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob:; frame-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'";
+
+const WEB_EDITOR_SAME_ORIGIN_CSP =
+  "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob:; frame-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'";
+
+/**
  * Hosts of the brand being built, for the CSP. Read inside headers(), which runs at build time only: `next start`
  * loads this file on the server too, where the generated brand values may not exist.
  */
@@ -137,7 +148,7 @@ const nextConfig: NextConfig = {
       {
         source: "/web/:path*",
         headers: [
-          { key: "Content-Security-Policy", value: "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob:; frame-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'" },
+          { key: "Content-Security-Policy", value: WEB_SHELL_SAME_ORIGIN_CSP },
           { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
           { key: "Cross-Origin-Embedder-Policy", value: "require-corp" },
           { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
@@ -148,7 +159,7 @@ const nextConfig: NextConfig = {
       // Limit that permission to the editor iframe and its workers, never the IDE or login.
       {
         source: "/web/editor/:path*",
-        headers: [{ key: "Content-Security-Policy", value: "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob:; frame-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'" }],
+        headers: [{ key: "Content-Security-Policy", value: WEB_EDITOR_SAME_ORIGIN_CSP }],
       },
       // Content-hashed Vite bundles (old hashes are retained across releases by scripts/web-install-artifact.mjs).
       {
@@ -192,6 +203,7 @@ const nextConfig: NextConfig = {
           { key: "Content-Encoding", value: "br" },
         ],
       },
+      // Versioned engine & compressed font sets (/web/editor/lowa/<setId>/* and /web/editor/compressed/<setId>/*).
       // The next editor puts the engine version into the address. This release does not use these addresses itself:
       // after a rollback to it, pages opened before the rollback still load that engine from them.
       {
@@ -212,6 +224,13 @@ const nextConfig: NextConfig = {
       // Everything in this folder is Brotli (web-workbench/scripts/asset-representations.mjs).
       ...[["ttf", "font/ttf"], ["otf", "font/otf"], ["ttc", "font/collection"]].map(([extension, type]) => ({
         source: `/web/editor/compressed/:font([\\w-]+\\.${extension})`,
+        headers: [
+          { key: "Content-Encoding", value: "br" },
+          { key: "Content-Type", value: type },
+        ],
+      })),
+      ...[["ttf", "font/ttf"], ["otf", "font/otf"], ["ttc", "font/collection"]].map(([extension, type]) => ({
+        source: `/web/editor/compressed/:version/:font([\\w-]+\\.${extension})`,
         headers: [
           { key: "Content-Encoding", value: "br" },
           { key: "Content-Type", value: type },

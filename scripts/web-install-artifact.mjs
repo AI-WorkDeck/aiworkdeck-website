@@ -3,6 +3,7 @@
 // Run from the website checkout after verifying/extracting the CI archive.
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 const [stagedDirectory, releaseId, expectedRevision] = process.argv.slice(2);
 if (!stagedDirectory || !/^[a-f0-9]{40}-[a-f0-9]{16}$/.test(releaseId || '') || !/^[a-f0-9]{40}$/.test(expectedRevision || '')) throw Error('Usage: web-install-artifact.mjs STAGED_DIR SHA-DIGEST16 SHA');
@@ -27,10 +28,42 @@ if (previous === release) {
   console.log(`Release ${releaseId} already installed; restart PM2 to finish retry`);
   process.exit(0);
 }
+const sha256File = async (filePath) => createHash('sha256').update(await fs.readFile(filePath)).digest('hex');
+async function listRegularFiles(baseDir, prefix = '') {
+  const out = [];
+  let entries;
+  try { entries = await fs.readdir(baseDir, {withFileTypes: true}); }
+  catch (error) { if (error.code === 'ENOENT') return out; throw error; }
+  for (const entry of entries) {
+    const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+    const full = path.join(baseDir, entry.name);
+    if (entry.isSymbolicLink()) throw Error(`Unexpected symlink in preserved asset tree: ${rel}`);
+    if (entry.isDirectory()) out.push(...await listRegularFiles(full, rel));
+    else if (entry.isFile()) out.push(rel);
+  }
+  return out;
+}
 if (previous) {
-  const oldManifest = JSON.parse(await fs.readFile(path.join(previous, 'asset-manifest.json'), 'utf8'));
-  const newManifest = JSON.parse(await fs.readFile(path.join(stage, 'asset-manifest.json'), 'utf8'));
-  if (JSON.stringify(oldManifest) !== JSON.stringify(newManifest)) throw Error('Engine/font change needs versioned editor URLs and separate migration review');
+  // Verify no existing engine/font URL changes bytes behind the same address,
+  // and retain previous versioned (and legacy unversioned) engine/font sets
+  // add-only so open tabs and CDN edges keep reaching the older generation.
+  for (const tree of ['editor/lowa', 'editor/compressed']) {
+    const prevFiles = await listRegularFiles(path.join(previous, tree));
+    for (const rel of prevFiles) {
+      const src = path.join(previous, tree, rel);
+      const dst = path.join(stage, tree, rel);
+      try {
+        await fs.access(dst);
+        if (await sha256File(src) !== await sha256File(dst)) {
+          throw Error(`Engine/font bytes changed behind the same address: ${tree}/${rel}. Give the new set a new versioned path`);
+        }
+      } catch (error) {
+        if (error.code !== 'ENOENT') throw error;
+        await fs.mkdir(path.dirname(dst), {recursive: true});
+        await fs.copyFile(src, dst, fs.constants.COPYFILE_EXCL);
+      }
+    }
+  }
   // Retain hashes referenced by already-open IDE and editor HTML. Never overwrite
   // a new asset with old bytes, including in the unlikely event of a collision.
   for (const relative of ['assets', 'editor/assets']) {

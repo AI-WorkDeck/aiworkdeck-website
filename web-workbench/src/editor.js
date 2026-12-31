@@ -3,6 +3,8 @@
 import {createIframeEditorExecutor,iframeTransport} from '../vendor/core/frontend/src/composables/useZetaOfficeWebview.js';
 import {validateProposal} from './proposal.js';
 import {AgentEditor} from './agent-editor.js';
+import {getAssetBundle} from './asset-bundle-state.js';
+import {CDN_BOOT_STALL_TIMEOUT_MS,isVersionedWebAssetPath,webEditorAssetUrl} from './asset-origin.js';
 import {hasEmbeddedFiles} from './embedded-files.js';
 import {sameDocument} from './same-document.js';
 
@@ -13,8 +15,10 @@ export function documentText(result){
 /** W29: 90 % on desktop; on narrow screens zoom so an A4 page (about 820 px wide at 100 %, with margins) fits the frame. */
 export function fitZoom(width){if(!(width>0)||width>=760)return 90;return Math.max(30,Math.min(90,Math.floor((width-24)/8.2)))}
 export class EditorSession{
- constructor({container,store,onState,onBusy,onBoot=()=>{},language='zh',fonts=null}){
+ constructor({container,store,onState,onBusy,onBoot=()=>{},language='zh',fonts=null,assetOrigin='',cdnStallTimeoutMs=CDN_BOOT_STALL_TIMEOUT_MS}){
   this.fonts=fonts;
+  this.assetOrigin=assetOrigin;
+  this.cdnStallTimeoutMs=cdnStallTimeoutMs;
   this.agent=new AgentEditor(this);
   this.store=store;this.onState=onState;this.onBusy=onBusy;this.file=null;this.dirty=false;this.generation=0;this.loading=false;this.queue=Promise.resolve();this.recoveryBytes=null;this.savedRevision=null;this.exported=null;this.edited=false;this.viewChangedAt=0;this.unverified=false;this.changes=0;
   /** The open document has embedded files, which this engine loses on saving: nothing in it may change or be written back. */
@@ -27,6 +31,13 @@ export class EditorSession{
   void this.ready.catch(()=>{});
   this.slowBootTimer=setTimeout(()=>{if(!this.bootSettled){this.bootSlow=true;this.reportBoot()}},180000);
   this.finalBootTimer=setTimeout(()=>this.finishBoot('EDITOR_BOOT_TIMEOUT'),600000);
+  this.cdnWatchdogTimer=null;
+  this.armCdnWatchdog=()=>{
+   if(!this.assetOrigin||this.bootSettled||!(this.cdnStallTimeoutMs>0))return;
+   clearTimeout(this.cdnWatchdogTimer);
+   this.cdnWatchdogTimer=setTimeout(()=>this.finishBoot('EDITOR_CDN_TIMEOUT'),this.cdnStallTimeoutMs);
+  };
+  this.armCdnWatchdog();
   this.executor=createIframeEditorExecutor(this.frame,{onReady:()=>this.finishBoot()});
   this.unsubscribe=iframeTransport(this.frame).subscribe(m=>{
    if(m?.__lo!=='lo-relay'||this.disposed)return;
@@ -34,13 +45,17 @@ export class EditorSession{
     const previous=this.bootProgress;
     if(m.version!==1||typeof m.reliable!=='boolean'||!Number.isSafeInteger(m.total)||m.total<=0||!Number.isSafeInteger(m.loaded)||m.loaded<0||m.loaded>m.total||!Number.isInteger(m.completed)||m.completed<0||m.completed>6)return;
     if(previous&&(m.total!==previous.total||m.loaded<previous.loaded||m.completed<previous.completed||!previous.reliable&&m.reliable))return;
+    const advanced=!previous||m.loaded>previous.loaded||m.completed>previous.completed;
     this.bootProgress={loaded:m.loaded,total:m.total,reliable:m.reliable,completed:m.completed};
-    this.bootPhase=m.completed===6?'starting':'resources';this.reportBoot();
+    this.bootPhase=m.completed===6?'starting':'resources';
+    if(m.completed===6){clearTimeout(this.cdnWatchdogTimer);this.cdnWatchdogTimer=null}else if(advanced)this.armCdnWatchdog();
+    this.reportBoot();
    }
    if(m.type==='boot-log'&&!this.bootSettled){
     // Only known milestones become product copy; raw engine logs/URLs stay out
     // of the UI. These are stages, never a fabricated download percentage.
     const msg=String(m.msg||'');
+    if(/^soffice\.js loaded/.test(msg)){clearTimeout(this.cdnWatchdogTimer);this.cdnWatchdogTimer=null}else{this.armCdnWatchdog()}
     const phase=/^CJK font fetched:/.test(msg)?'fonts':/^soffice\.js loaded/.test(msg)?'starting':/^(thread port ready|UI ready|MEMFS injected )/.test(msg)?'opening':null;
     const phases=['resources','fonts','starting','opening'];
     if(!this.bootProgress&&phase&&phases.indexOf(phase)>phases.indexOf(this.bootPhase)){this.bootPhase=phase;this.reportBoot()}
@@ -89,18 +104,22 @@ export class EditorSession{
    this.detachInput=()=>{document.removeEventListener('pointerdown',this.pressedOutside,true);for(const type of ['input','compositionend','paste','cut','drop'])doc.removeEventListener(type,this.inputChanged,true);doc.removeEventListener('keydown',this.inputKey,true);for(const [type,listener] of gestures)doc.removeEventListener(type,listener,true)};
   };
   this.frame.addEventListener('load',this.attachInput);
-  this.frame.src=`/web/editor/editor.html?lowa=/web/editor/lowa/&uilang=${language==='en'?'en-US':'zh-CN'}${fonts?`&fonts=${encodeURIComponent(fonts.join(','))}`:''}`;container.append(this.frame);
+  const bundle=getAssetBundle();
+  const lowaDir=bundle.lowaDir||'/web/editor/lowa/';
+  const effectiveOrigin=assetOrigin&&isVersionedWebAssetPath(lowaDir)?assetOrigin:'';
+  const lowaBase=webEditorAssetUrl(lowaDir,effectiveOrigin);
+  this.frame.src=`/web/editor/editor.html?lowa=${encodeURIComponent(lowaBase)}&uilang=${language==='en'?'en-US':'zh-CN'}${fonts?`&fonts=${encodeURIComponent(fonts.join(','))}`:''}${bundle.setId?`&set=${encodeURIComponent(bundle.setId)}`:''}${effectiveOrigin?`&assets=${encodeURIComponent(effectiveOrigin)}`:''}`;container.append(this.frame);
   this.widthObserver=globalThis.ResizeObserver&&new ResizeObserver(()=>{this.viewChangedAt=Date.now()});this.widthObserver?.observe(this.frame);
   this.reportBoot();
  }
  reportBoot(){this.onBoot({status:this.bootSlow?'slow':'loading',phase:this.bootPhase,...(this.bootProgress?{progress:this.bootProgress}:{})})}
  finishBoot(error){
   if(this.bootSettled)return;
-  this.bootSettled=true;clearTimeout(this.slowBootTimer);clearTimeout(this.finalBootTimer);
+  this.bootSettled=true;clearTimeout(this.slowBootTimer);clearTimeout(this.finalBootTimer);clearTimeout(this.cdnWatchdogTimer);
   if(error){this.rejectBoot(Error(error));this.onBoot({status:error==='EDITOR_DISPOSED'?'disposed':'error',phase:this.bootPhase,error});this.releaseFrame()}
   else{this.onBoot({status:'ready',phase:this.bootPhase});this.resolveBoot()}
  }
- releaseFrame(){if(this.disposed)return;this.disposed=true;this.composing=false;clearTimeout(this.timer);clearTimeout(this.suspectTimer);this.widthObserver?.disconnect();this.detachInput?.();this.frame.removeEventListener('load',this.attachInput);this.unsubscribe?.();this.executor.dispose();this.frame.remove()}
+ releaseFrame(){if(this.disposed)return;this.disposed=true;this.composing=false;clearTimeout(this.timer);clearTimeout(this.suspectTimer);clearTimeout(this.cdnWatchdogTimer);this.widthObserver?.disconnect();this.detachInput?.();this.frame.removeEventListener('load',this.attachInput);this.unsubscribe?.();this.executor.dispose();this.frame.remove()}
  emit(status,error=null){this.status=status;this.error=error;this.onState({status,error,file:this.file,dirty:!!(this.dirty||this.composing),readOnly:!!this.file&&this.readOnly})}
  scheduleSave(edited=true){if(this.loading||!this.file||this.readOnly)return;this.markDirty(edited);this.saveSoon()}
  /** Does not cut short a word still being composed, unlike save(). */
