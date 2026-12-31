@@ -348,7 +348,7 @@ await check('Q24: turn tag is stored per call and turn-cost sums only the caller
   const cost=async(token:string|null,tag:string)=>turnCostRoute(new Request(`https://www.aiworkdeck.com/api/account/ai/turn-cost?tag=${encodeURIComponent(tag)}`,{headers:token?{Authorization:`Bearer ${token}`}:{}}));
   const b=user(),tok=issueRuntimeToken(b.id,accountRequest(b)),tag='0123456789abcdef0123456789abcdef';
   const ids=[randomUUID(),randomUUID()];
-  for(const id of ids){const r=await chat(tagged(tok,tag,id));assert.equal(r.status,200);assert.equal(requestRow(b.id,id)?.state,'settled');assert.equal(requestRow(b.id,id)?.turnTag,tag);}
+  for(const id of ids){const r=await chat(tagged(tok,tag,id));assert.equal(r.status,200);assert.equal(requestRow(b.id,id)?.state,'settled');assert.equal(requestRow(b.id,id)?.turnTag,tag);assert.equal(requestRow(b.id,id)?.keyId,b.keyId,'the call records which account key it came from');}
   const charged=1;assert.ok(ids.every(id=>Number(requestRow(b.id,id)!.chargeExact)<1),'shown as the smallest amount, never as free');
   const ok=await (await cost(tok,tag)).json();
   assert.deepEqual(ok,{code:0,data:{cents:charged,currency:'CNY',calls:2,pending:0,subscriptionCents:0,walletCents:charged,bqtCents:0}});
