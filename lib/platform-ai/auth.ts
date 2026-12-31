@@ -51,7 +51,7 @@ function alertNotRecorded(e: unknown): void {
     to: process.env.AWD_COST_ALERT_EMAIL,
     subject: `[${brandName('zh')}] AI 令牌的签发记录写不进去`,
     text: `${SITE_ID} 站：签发记录（runtime_token_issue 表）写不进去，这段时间不发新令牌，用户领取时看到「暂时不可用」。已经领到的令牌照常能用。请检查官网的数据库和磁盘空间。\n\n错误代码：${code}\n\n恢复前一小时最多发一封。\n`,
-  }).then(sent => { if (!sent) alertedAt = -Infinity; });
+  }).then(sent => { if (!sent) alertedAt = -Infinity; }).catch(() => { alertedAt = -Infinity; });
 }
 /** Records of issued tokens are kept for 12 months. */
 export function purgeRuntimeTokenIssues(now = new Date()): number {
