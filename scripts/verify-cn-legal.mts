@@ -10,6 +10,7 @@ import { i18n } from '@/i18n-config';
 import type { LegalDocument } from '@/content/legal/types';
 import { loadLegalDoc } from '@/content/legal';
 import { brandTexts } from '@/lib/brand-text';
+import { CONTENT_CHECK_MODEL } from '@/lib/platform-ai/content-check';
 import { AI_MODELS_ABROAD, AI_MODELS_MAINLAND, aiModels, aiModelsPath } from '@/content/legal/ai-models-cn';
 import { BAILIAN_CHAT_MODELS } from '@/lib/platform-ai/config';
 import { CN_ADDED, CN_FAQ_LOCAL, CN_FAQ_RETENTION, CN_FAQ_TRAINING, CN_TERMS_CHANGES, cnFaq, RETURNED_CONTENT } from '@/content/legal/returned-content-cn';
@@ -19,13 +20,15 @@ import { CLIENT_VERSION } from '@/content/legal/client-version';
 import { privacyNotice } from '@/content/legal/privacy-notice';
 import { longDate } from '@/lib/long-date';
 import { legalShownIn, legalShownNote } from '@/content/legal/shown-language';
-import { checkAiLabelDates, cnAnnouncement } from '@/content/legal/ai-label-cn';
+import { checkAiLabelDates } from '@/content/legal/ai-label-cn';
+import { cnAnnouncements } from '@/content/legal/later-updates-cn';
+import { checkModelCheckDates } from '@/content/legal/model-check-cn';
 import { cnCorrections, cnUpdateNote } from '@/content/legal/update-note-cn';
 import { FREE_CREDIT_RULE, withFreeCreditRule } from '@/content/legal/free-credit-rule';
 import { withPrivacyAdditions } from '@/content/legal/privacy-additions';
 import { versionLinks } from '@/content/legal/version-links';
 import { communityFaq } from '@/lib/community-faq';
-import { addDays, CLIENT_VERSION_FROM, CLIENT_VERSION_PUBLISHED_DATE, CN_AI_LABEL, CN_LEGAL_PUBLISHED_DATE, CN_PRIVACY_NEW_DATE, FREE_CREDIT_RULE_DATE, MATTER_MEMORY_DATE, SITE_ID, WECHAT_PAY_DATE, WECHAT_PAY_PUBLISHED_DATE } from '@/lib/site-config';
+import { addDays, CLIENT_VERSION_FROM, CLIENT_VERSION_PUBLISHED_DATE, CN_AI_LABEL, CN_LEGAL_PUBLISHED_DATE, CN_MODEL_CHECK, CN_PRIVACY_NEW_DATE, FREE_CREDIT_RULE_DATE, MATTER_MEMORY_DATE, SITE_ID, WECHAT_PAY_DATE, WECHAT_PAY_PUBLISHED_DATE } from '@/lib/site-config';
 
 const cn = SITE_ID === 'cn';
 // The pages are read here outside Next, where this guard would refuse to load.
@@ -36,10 +39,10 @@ const part = (d: LegalDocument, where: string) => JSON.stringify(where === 'high
 const count = (d: LegalDocument, where: string, text: string) => part(d, where).split(JSON.stringify(text).slice(1, -1)).length - 1;
 const rows = (d: LegalDocument, where: string) => d.sections.find(s => s.id === where)!.blocks.flatMap(b => b.type === 'table' ? b.rows : []);
 
-const labelDates = { ...CN_AI_LABEL };
-checkAiLabelDates(labelDates);
-// The clause on AI labels (dev-board#3046): without its dates nothing of it shows; the rest of this file checks that state.
-Object.assign(CN_AI_LABEL, { published: '', effective: '' });
+const laterDates = [CN_AI_LABEL, CN_MODEL_CHECK].map(d => ({ ...d }));
+checkAiLabelDates(); checkModelCheckDates();
+// The later updates (dev-board#3046): without their dates nothing of them shows; the first part of this file checks that state.
+for (const d of [CN_AI_LABEL, CN_MODEL_CHECK]) Object.assign(d, { published: '', effective: '' });
 
 for (const lang of i18n.locales) {
     // The brand's own texts. The international ones exist in Chinese and English; every other language shows one of these.
@@ -170,6 +173,33 @@ for (const lang of i18n.locales) {
     assert.ok(/2026/.test(change.retention) && /24/.test(change.retention) && /Model Studio|百炼|百煉/.test(change.retention) && change.retention.split('\n\n').length === 2, `${lang}: retention`);
     assert.equal(a('training').href, aiModelsPath(lang)); assert.ok(a('training').linkLabel);
 }
+// What the pages show at a given time.
+const realNow = Date.now, at = (iso: string, ms = 0) => { Date.now = () => Date.parse(iso) + ms; };
+const kinds = ['terms', 'privacy', 'mobile-privacy'] as const;
+// What the pages themselves show, so that a page which asks for the wrong text or label is noticed.
+const pages = {
+    terms: await import('@/app/[lang]/legal/terms/page'), 'terms/current': await import('@/app/[lang]/legal/terms/current/page'),
+    'mobile-privacy': await import('@/app/[lang]/legal/mobile-privacy/page'), 'mobile-privacy/current': await import('@/app/[lang]/legal/mobile-privacy/current/page'),
+    'app terms': await import('@/app/mobile-account/[lang]/terms/page'), 'app terms/current': await import('@/app/mobile-account/[lang]/terms/current/page'),
+    'app privacy': await import('@/app/mobile-account/[lang]/privacy/page'), 'app privacy/current': await import('@/app/mobile-account/[lang]/privacy/current/page'),
+    privacy: await import('@/app/[lang]/legal/privacy/page'), 'privacy/current': await import('@/app/[lang]/legal/privacy/current/page'),
+    updates: await import('@/app/[lang]/updates/page'), 'ai-models': await import('@/app/[lang]/legal/ai-models/page'),
+};
+for (const [name, page] of Object.entries(pages)) assert.equal((page as { dynamic?: string }).dynamic, 'force-dynamic', `${name}: rendered for every request, or it would stay as it was at build time`);
+interface Shown { doc: LegalDocument; notice?: string; referenceNotice?: string }
+const shows = async (name: Exclude<keyof typeof pages, 'updates' | 'ai-models'>, lang: (typeof i18n.locales)[number], scope?: string): Promise<Shown | 'none'> => {
+    try {
+        const element = await (pages[name].default as (p: object) => Promise<{ props: Shown }>)({ params: Promise.resolve({ lang }), searchParams: Promise.resolve({ scope }) });
+        return { doc: element.props.doc, notice: element.props.notice, referenceNotice: element.props.referenceNotice };
+    } catch (e) { if (/NEXT_HTTP_ERROR_FALLBACK;404|NEXT_NOT_FOUND/.test(String((e as { digest?: string }).digest))) return 'none'; throw e; }
+};
+const names = Object.keys(pages).filter(n => n !== 'updates' && n !== 'ai-models') as Exclude<keyof typeof pages, 'updates' | 'ai-models'>[];
+const all = async (lang: (typeof i18n.locales)[number]) => ({
+    docs: Object.fromEntries(await Promise.all(kinds.flatMap(k => (['new', 'current'] as const).map(async v => [`${k} ${v}`, await loadLegalDoc(k, lang, v)] as const)))),
+    notes: kinds.map(k => cnUpdateNote(k, lang)), links: kinds.map(k => versionLinks(k, lang)), announcement: cnAnnouncements(lang)[0] ?? null,
+    pages: Object.fromEntries(await Promise.all(names.map(async n => [n, await shows(n, lang)] as const))) as Record<string, Shown>,
+    general: await shows('app privacy/current', lang, 'general'),
+});
 // The update with the clause on AI labels, by Beijing time: nothing before its publication, then a notice period, then in force.
 {
     const [published, effective] = ['2027-01-11', '2027-01-20'];
@@ -184,31 +214,6 @@ for (const lang of i18n.locales) {
     const loading = import(new URL('../content/legal/ai-label-cn.ts?wrong-dates', import.meta.url).href);
     await (cn ? assert.rejects(loading, /CN_AI_LABEL/, 'wrong dates are refused when the module is loaded') : loading);
 
-    const realNow = Date.now, at = (iso: string, ms = 0) => { Date.now = () => Date.parse(iso) + ms; };
-    const kinds = ['terms', 'privacy', 'mobile-privacy'] as const;
-    // What the pages themselves show, so that a page which asks for the wrong text or label is noticed.
-    const pages = {
-        terms: await import('@/app/[lang]/legal/terms/page'), 'terms/current': await import('@/app/[lang]/legal/terms/current/page'),
-        'mobile-privacy': await import('@/app/[lang]/legal/mobile-privacy/page'), 'mobile-privacy/current': await import('@/app/[lang]/legal/mobile-privacy/current/page'),
-        'app terms': await import('@/app/mobile-account/[lang]/terms/page'), 'app terms/current': await import('@/app/mobile-account/[lang]/terms/current/page'),
-        'app privacy': await import('@/app/mobile-account/[lang]/privacy/page'), 'app privacy/current': await import('@/app/mobile-account/[lang]/privacy/current/page'),
-        updates: await import('@/app/[lang]/updates/page'),
-    };
-    for (const [name, page] of Object.entries(pages)) assert.equal((page as { dynamic?: string }).dynamic, 'force-dynamic', `${name}: rendered for every request, or it would stay as it was at build time`);
-    interface Shown { doc: LegalDocument; notice?: string; referenceNotice?: string }
-    const shows = async (name: Exclude<keyof typeof pages, 'updates'>, lang: (typeof i18n.locales)[number], scope?: string): Promise<Shown | 'none'> => {
-        try {
-            const element = await (pages[name].default as (p: object) => Promise<{ props: Shown }>)({ params: Promise.resolve({ lang }), searchParams: Promise.resolve({ scope }) });
-            return { doc: element.props.doc, notice: element.props.notice, referenceNotice: element.props.referenceNotice };
-        } catch (e) { if (/NEXT_HTTP_ERROR_FALLBACK;404|NEXT_NOT_FOUND/.test(String((e as { digest?: string }).digest))) return 'none'; throw e; }
-    };
-    const names = Object.keys(pages).filter(n => n !== 'updates') as Exclude<keyof typeof pages, 'updates'>[];
-    const all = async (lang: (typeof i18n.locales)[number]) => ({
-        docs: Object.fromEntries(await Promise.all(kinds.flatMap(k => (['new', 'current'] as const).map(async v => [`${k} ${v}`, await loadLegalDoc(k, lang, v)] as const)))),
-        notes: kinds.map(k => cnUpdateNote(k, lang)), links: kinds.map(k => versionLinks(k, lang)), announcement: cnAnnouncement(lang),
-        pages: Object.fromEntries(await Promise.all(names.map(async n => [n, await shows(n, lang)] as const))) as Record<string, Shown>,
-        general: await shows('app privacy/current', lang, 'general'),
-    });
     const set = (dates: { published: string; effective: string }) => Object.assign(CN_AI_LABEL, dates);
     const added = {
         zh: { app: '移动应用、微信小程序、Office 插件', adult: '仅面向年满十八周岁的成年专业用户', paid: '有效订阅或已开通的按量使用权限', training: '我们不将个人助理的提问、回答及项目摘要用于模型训练。' },
@@ -288,6 +293,108 @@ for (const lang of i18n.locales) {
         assert.equal(html.includes('《服务条款》和《移动端隐私政策》更新'), there, `updates at ${iso}`);
     }
     Date.now = realNow;
-    set(labelDates as { published: string; effective: string });
+    set({ published: '', effective: '' });
+}
+// The update on the model check of the phone assistant: the same three phases, only the listed places, and never mixed up with the other update.
+{
+    const [published, effective] = ['2027-01-06', '2027-01-07'];
+    assert.throws(() => checkModelCheckDates({ published, effective: published }), /CN_MODEL_CHECK.*晚于/);
+    assert.throws(() => checkModelCheckDates({ published, effective: '' }), /同时填写/);
+    assert.throws(() => checkModelCheckDates({ published: CN_LEGAL_PUBLISHED_DATE, effective }), /不能早于/);
+    checkModelCheckDates({ published, effective });
+    // Published after the paragraph on what the AI remembers in a matter, also when that date moves.
+    for (const memory of [MATTER_MEMORY_DATE, WECHAT_PAY_DATE, addDays(MATTER_MEMORY_DATE, 11)]) {
+        const check = (days: number) => checkModelCheckDates({ published: addDays(memory, days), effective: addDays(memory, days + 1) }, memory);
+        for (const days of [-1, 0]) assert.throws(() => check(days), (e: Error) => e.message.includes(`CN_MODEL_CHECK 的发布日（${addDays(memory, days)}）`) && e.message.includes(`MATTER_MEMORY_DATE（${memory}）`), `${days} days from ${memory}`);
+        if (cn && memory >= WECHAT_PAY_DATE && addDays(memory, 1) <= CLIENT_VERSION_FROM) assert.throws(() => check(1), /CLIENT_VERSION_FROM/, 'the day after, but not after the software version update is in force');
+        else if (memory >= WECHAT_PAY_DATE) check(1);
+        else assert.throws(() => check(1), /WECHAT_PAY_DATE/, 'the day after, but before the WeChat Pay update is in force');
+    }
+    // Published after the day the software version update takes effect: the note at the top then names only this update.
+    if (cn) {
+        const check = (days: number) => checkModelCheckDates({ published: addDays(CLIENT_VERSION_FROM, days), effective: addDays(CLIENT_VERSION_FROM, days + 1) });
+        for (const days of [-1, 0]) assert.throws(() => check(days), (e: Error) => e.message.includes(`CN_MODEL_CHECK 的发布日（${addDays(CLIENT_VERSION_FROM, days)}）`) && e.message.includes(`CLIENT_VERSION_FROM（${CLIENT_VERSION_FROM}）`), `${days} days from ${CLIENT_VERSION_FROM}`);
+        check(1);
+    }
+    Object.assign(CN_MODEL_CHECK, { published, effective: published });
+    const loading = import(new URL('../content/legal/model-check-cn.ts?wrong-dates', import.meta.url).href);
+    await (cn ? assert.rejects(loading, /CN_MODEL_CHECK/, 'wrong dates are refused when the module is loaded') : loading);
+
+    const set = (check: string[], label: string[] = ['', '']) => { Object.assign(CN_MODEL_CHECK, { published: check[0], effective: check[1] }); Object.assign(CN_AI_LABEL, { published: label[0], effective: label[1] }); };
+    const state = async (lang: (typeof i18n.locales)[number]) => ({ ...await all(lang), models: SITE_ID === 'cn' ? aiModels(lang) : null });
+    // Every new piece, and what stood there before. Taking them out again must give back the old text to the letter.
+    const undo = {
+        zh: {
+            privacy: [['、回答的内容编号（如有）、处置结果', '、处置结果'], ['、由规则还是模型作出判断', ''], ['提问先按规则检查，规则已能确定应当拦截的直接拦截；其余提问和助理的全部回答，我们会将该条正文经阿里云百炼发送给平台使用的大模型，由其判断是否违法，不另外附带历史对话、账户信息、项目资料或文件。', ''],
+                ['提问命中规则，或提问、回答经平台使用的大模型判断为违法内容时，会', '提问或回答命中规则时，会'], ['只处理单条内容：提问先按规则、再由大模型判断，规则已能确定应当拦截的不再交给大模型；回答由大模型判断。检查不用于', '只按规则处理单条内容，不用于'],
+                ['；判断个人助理内容是否违法时，为该条提问或回答的正文', ''], ['（包括生成回答，以及判断个人助理的提问和回答是否违法）', ''], ['收件箱连不上或暂时限制接收时，', '收件箱连不上时，']],
+            mobile: [['为履行法定的内容安全义务，我们还会将你的当次提问和助理的该条回答的正文分别发送至阿里云百炼，由平台使用的大模型判断是否违法，不另外附带历史对话、账户信息、项目摘要或文件；提问按规则已能确定应当拦截的不再发送。', '']],
+        },
+        en: {
+            privacy: [['the content number of the answer (if it has one), outcome', 'outcome'], ['whether a rule or a model decided, ', ''], ['Questions are first checked by rules, and a question the rules already settle must be blocked is blocked directly. We send the text of every other question and of every answer through Alibaba Cloud Model Studio to the large language model used by the platform, which judges whether it is illegal; we do not attach conversation history, account information, project materials or files. ', ''],
+                ['Questions that match a rule, and questions or answers that this model judges to be illegal, are', 'Questions or answers that match a rule are'], ['look at individual messages only: a question first by rules and then by a large language model, unless the rules already settle that it must be blocked; an answer by the model. The checks are not used', 'apply rules to individual messages only and are not used'],
+                ['; to judge whether personal assistant content is illegal, the text of that question or answer', ''], [' (including generating answers and judging whether questions and answers of the personal assistant are illegal)', ''], ['cannot be reached or is limiting submissions, the content', 'cannot be reached, the content']],
+            mobile: [[" To meet our legal content-safety obligations, we also send the text of your current question and, separately, the text of the assistant's answer to Alibaba Cloud Model Studio, where the large language model used by the platform judges whether it is illegal. We do not attach conversation history, account information, project summaries or files, and we do not send a question that the rules already settle must be blocked.", '']],
+        },
+    };
+    const without = (d: LegalDocument, pairs: string[][], name: string) => JSON.parse(pairs.reduce((t, [to, from]) => { assert.equal(t.split(to).length, 2, `${name}: once: ${to}`); return t.replace(to, () => from); }, JSON.stringify(d)));
+    for (const lang of i18n.locales) {
+        set(['', '']); at('2027-06-01T00:00:00Z'); const off = await state(lang);
+        assert.ok(!/大模型判断|大模型处理|内容检查|language model used by|judges? whether|content checks/.test(JSON.stringify(off)), `${lang}: no dates, nothing of the update`);
+        set([published, effective]);
+        at('2027-01-05T16:00:00Z', -1); const before = await state(lang);
+        at('2027-01-05T16:00:00Z'); const on = await state(lang);
+        at('2027-01-06T16:00:00Z', -1); const last = await state(lang);
+        at('2027-01-06T16:00:00Z'); const after = await state(lang);
+        assert.deepEqual(before, off, `${lang}: nothing before its publication`);
+        if (!cn) { for (const x of [on, last, after]) assert.deepEqual(x, off, `${lang}: the international site does not change`); continue; }
+        assert.deepEqual(last, on); assert.deepEqual(after.docs, on.docs); assert.deepEqual(after.models, on.models);
+        const as = legalShownIn(lang) ?? lang as 'zh' | 'en', zh = as === 'zh';
+        for (const [kind, pairs, n] of [['privacy', undo[as].privacy, 1], ['mobile-privacy', undo[as].mobile, 2]] as const) {
+            const now = on.docs[`${kind} new`].doc, was = off.docs[`${kind} new`].doc;
+            assert.equal(now.effectiveLabel, was.effectiveLabel.replace(kind === 'privacy' ? CLIENT_VERSION_FROM : WECHAT_PAY_DATE, effective)); assert.ok(now.effectiveLabel.includes(effective));
+            assert.deepEqual(without({ ...now, effectiveLabel: was.effectiveLabel }, pairs, `${lang} ${kind}`), was, `${lang}: ${kind}: only the listed places change`);
+            assert.deepEqual(on.docs[`${kind} current`].doc, was, `${lang}: ${kind}: the old version`);
+            const path = `(/${lang}/legal/${kind}/current)`;
+            assert.ok(on.notes[n]!.includes(path) && !after.notes[n]!.includes(path) && !/[{}]|undefined|\n/.test(on.notes[n]! + after.notes[n]!), `${lang}: ${kind} note`);
+            assert.ok(on.links[n][0].label.includes(published) && (zh ? /^现行版本/ : /^Current/).test(on.links[n][0].label) && (zh ? /^上一版本/ : /^Previous/).test(after.links[n][0].label), `${lang}: ${kind} link`);
+            for (const x of [on, after]) {
+                assert.deepEqual(x.pages[kind].doc, now); assert.equal(x.pages[kind].notice, x.notes[n]);
+                assert.equal(x.pages[`${kind}/current`].referenceNotice, legalShownNote(lang) ? `${x.links[n][0].label} ${legalShownNote(lang)}` : x.links[n][0].label, `${lang}: ${kind}/current label`);
+                assert.deepEqual(x.pages[`${kind}/current`].doc, was);
+            }
+        }
+        for (const x of [on, after]) assert.deepEqual([x.docs['terms new'], x.docs['terms current'], x.notes[0], x.links[0]], [off.docs['terms new'], off.docs['terms current'], off.notes[0], off.links[0]], `${lang}: the terms do not change`);
+        // The list: one paragraph, one more use of the default model, and the date.
+        const list = on.models!, old = off.models!, day = zh ? '2027 年 1 月 7 日' : '7 January 2027';
+        assert.ok(list.updated.includes(zh ? '2027 年 1 月 6 日' : '6 January 2027') && 'text' in list.blocks[2] && list.blocks[2].text.includes(day) && list.blocks[2].text.includes('Qwen3.8-Flash') && AI_MODELS_MAINLAND.includes(CONTENT_CHECK_MODEL));
+        assert.deepEqual(JSON.parse(JSON.stringify(list.blocks.filter((_, i) => i !== 2)).replace(zh ? `；个人助理内容检查（自 ${day}起）` : `; content checks of the personal assistant (from ${day})`, '')), old.blocks, `${lang}: the rest of the list`);
+        const news = on.announcement!, text = news.paragraphs.join();
+        assert.ok(news.date === published && text.includes(day) && ['privacy', 'mobile-privacy', 'ai-models'].every(p => text.includes(`(/${lang}/legal/${p})`)) && !/[{}]|undefined/.test(text) && /现行版本|current versions/.test(text) && !/现行版本|current versions/.test(after.announcement!.paragraphs.join()), `${lang}: announcement`);
+
+        // Until it takes effect, no text that everyone reads may say that the check is already running.
+        for (const n of [1, 2]) assert.ok(on.notes[n]!.includes(zh ? '写明自生效日起，' : 'from the effective date'), `${lang}: note ${n} says from when`);
+        assert.ok(on.notes[1]!.includes(zh ? '检查日志自生效日起增加' : 'From the same date, the check logs') && text.includes(zh ? `自 ${day}起，手机端个人助理` : `from ${day} a large language model`), `${lang}: the check starts on its date`);
+
+        // Both updates change the phone text. The model check may take effect while the other one is still announced.
+        const label = ['2027-01-04', '2027-01-20'], only = async (iso: string) => { at(iso); return (await state(lang)); };
+        set(['', ''], label); const labelOnly = await only('2027-02-01T00:00:00Z');
+        set([published, effective]); const checkOnly = await only('2027-02-01T00:00:00Z');
+        set([published, effective], label);
+        const phone = (x: typeof off, v: string) => x.docs[`mobile-privacy ${v}`].doc, stages = [
+            ['2027-01-06T00:00:00Z', phone(off, 'new'), published, /^现行版本|^Current/, 2, 2], ['2027-01-10T00:00:00Z', phone(checkOnly, 'new'), '2027-01-19', /^现行版本|^Current/, 2, 1],
+            ['2027-02-01T00:00:00Z', phone(checkOnly, 'new'), '2027-01-19', /^上一版本|^Previous/, 2, 0]] as const;
+        for (const [iso, inForce, until, word, notes, links] of stages) {
+            const x = await only(iso), newest = phone(x, 'new');
+            assert.deepEqual(phone(x, 'current'), inForce, `${lang} ${iso}: the version in force`);
+            assert.deepEqual(without({ ...newest, effectiveLabel: '' }, undo[as].mobile, `${lang} ${iso}`), { ...phone(labelOnly, 'new'), effectiveLabel: '' }, `${lang} ${iso}: the newest text has both updates`);
+            assert.ok(newest.effectiveLabel.includes('2027-01-20') && word.test(x.links[2][0].label) && x.links[2][0].label.includes(until), `${lang} ${iso}: dates`);
+            assert.equal(x.notes[2]!.split('\n\n').length, notes); assert.ok(x.notes[2]!.split('\n\n')[0].includes(zh ? '2027 年 1 月 6 日' : '6 January 2027'), `${lang} ${iso}: the note published last comes first`); assert.equal(x.notes[2]!.split('/mobile-privacy/current)').length - 1, links, `${lang} ${iso}: a note names the version in force only until its own date`);
+            assert.deepEqual([x.docs['privacy new'], x.docs['terms new']], [checkOnly.docs['privacy new'], labelOnly.docs['terms new']], `${lang} ${iso}: the other two texts have one update each`);
+        }
+        assert.equal(cnAnnouncements(lang).length, 2);
+    }
+    Date.now = realNow;
+    set(Object.values(laterDates[1]), Object.values(laterDates[0]));
 }
 console.log(`PASS mainland legal texts (${SITE_ID}): published ${CN_LEGAL_PUBLISHED_DATE}, in force ${CN_PRIVACY_NEW_DATE}`);
