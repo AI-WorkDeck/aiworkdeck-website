@@ -1829,8 +1829,8 @@
             "workaround": "Os dispositivos legais podem não ser marcados como “não verificados” quando você não tiver feito login na sua conta do [[brand]] (nesse caso a base de dados jurídica não é consultada), quando seu saldo acabou, seu login expirou ou a rede está fora do ar, ou quando a busca não encontra nada. Confira os dispositivos legais no texto original antes de se basear neles. A próxima versão acrescentará a maior parte das marcações que faltam, mas ainda não comparará o conteúdo com o texto original."
           },
           {
-            "what": "Se você começar a digitar logo depois de abrir um arquivo ou mudar para ele, ou enquanto o computador está lento para responder, as primeiras letras ou até uma palavra inteira podem não ser inseridas, ou podem ir para outro arquivo aberto e ser salvas lá automaticamente. Nenhuma mensagem aparece.",
-            "workaround": "Depois de mudar de arquivo, clique primeiro no texto e espere até ver o que você digitou antes de continuar. Se faltar algo, confira também os seus outros arquivos abertos. A próxima versão melhorará isso."
+            "what": "Depois de mudar para outro arquivo aberto, clique no texto antes de digitar e continue quando vir o que digitou aparecer. Se você digitar sem clicar primeiro no texto, o que digitar não será inserido e nenhuma mensagem aparecerá. Em casos raros, pode ir para outro arquivo aberto. As primeiras letras também podem se perder se você digitar logo depois de abrir um arquivo ou enquanto o computador está lento para responder.",
+            "workaround": "Se faltar algo, confira também os seus outros arquivos abertos. A próxima versão melhorará isso."
           },
           {
             "what": "Se você mudar para outra conversa enquanto a IA estiver editando um documento, algumas das edições feitas nesse meio-tempo podem não ser gravadas no arquivo, e talvez nenhum aviso apareça.",
@@ -1858,7 +1858,11 @@
           },
           {
             "what": "Quando você pergunta à IA sobre um arquivo do Word com alterações controladas, ela pode tratar como ainda válidas cláusulas que essas alterações excluem, se o arquivo ainda não tiver sido salvo ou se a mensagem tiver um anexo.",
-            "workaround": "Salve o arquivo primeiro, pergunte de novo sem anexo e confira a resposta com o original."
+            "workaround": "Salve primeiro uma cópia do original, depois salve o arquivo, pergunte de novo sem anexo e confira a resposta com o original."
+          },
+          {
+            "what": "Se um arquivo tiver alterações controladas e você o salvar depois que a IA o ler, imagens flutuantes ao lado de uma exclusão podem ser perdidas, e notas de rodapé, notas de fim e linhas inteiras de tabela excluídas podem deixar de aparecer como excluídas.",
+            "workaround": "Salve primeiro uma cópia do original e confira esses pontos depois de salvar."
           },
           {
             "what": "Depois de renomear uma pasta, se você criar uma nova pasta com o nome antigo, adicionar um arquivo com um nome já usado na pasta renomeada pode mostrar “já existe um arquivo com este nome”.",
@@ -2208,6 +2212,7 @@
         "missingPlatform": "Este release não possui versão para {platform}.",
         "allReleases": "Encontre versões anteriores na página de releases",
         "whatsNew": "Novidades desta versão",
+        "specDetailsAria": "Detalhes sobre código aberto, instalação e idiomas",
         "openSourceNote": "O que você baixa é a Community Edition: o aplicativo de desktop é de código aberto sob a AGPLv3 e o código está em {repo}. Chat de AI, reconhecimento de texto e transcrição são pagos por uso; com o crédito grátis do cadastro você pode experimentar antes. Preços: {pricing}.",
         "openSourceRepo": "GitHub",
         "openSourcePricing": "página de preços",
@@ -2217,7 +2222,8 @@
         "addinMac": "Instalador do macOS (.dmg)",
         "addinWin": "Instalador do Windows (.exe)",
         "addinWps": "Instalação com um clique do WPS",
-        "addinNote": "O instalador do macOS é notarizado pela Apple; clique em \"Permitir\" se o macOS pedir acesso a dados de outros aplicativos. No Windows, escolha \"Executar assim mesmo\" se o SmartScreen aparecer. A página de instalação do WPS requer o WPS Office nesta máquina; permita que o navegador abra o WPS Office, se solicitado."
+        "addinNote": "O instalador do macOS é notarizado pela Apple; clique em \"Permitir\" se o macOS pedir acesso a dados de outros aplicativos. No Windows, escolha \"Executar assim mesmo\" se o SmartScreen aparecer. A página de instalação do WPS requer o WPS Office nesta máquina; permita que o navegador abra o WPS Office, se solicitado.",
+        "addinDetailsAria": "Detalhes de instalação do suplemento Office / WPS"
       },
       "login": {
         "title": "Abra o aplicativo de desktop e faça login",
@@ -3323,6 +3329,10 @@
     "dataCreditsTitle": "Créditos de dados",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "A identificação do país para os modelos de IA usa o banco de dados IP to Country Lite, licenciado sob CC BY 4.0."
+  },
+  "desktopUpdateNote": {
+    "wait": "Se houver arquivos sendo descompactados ou importados, espere terminar e aguarde mais um minuto antes de atualizar.",
+    "quit": "Saia do [[brand]] antes de executar o instalador."
   },
   "accountReady": {
     "title": "Sua conta está pronta",

@@ -1819,8 +1819,8 @@
             "workaround": "Wetsbepalingen worden mogelijk niet als ‘ongeverifieerd’ gemarkeerd wanneer u niet bent ingelogd bij uw [[brand]]-account (de juridische databank wordt dan niet doorzocht), wanneer uw saldo op is, uw aanmelding is verlopen of het netwerk niet werkt, of wanneer de zoekopdracht niets vindt. Controleer wetsbepalingen aan de hand van de originele tekst voordat u erop vertrouwt. De volgende versie vult de meeste ontbrekende markeringen aan, maar vergelijkt de inhoud nog niet met de originele tekst."
           },
           {
-            "what": "Als u begint te typen direct nadat u een bestand hebt geopend of ernaar bent overgeschakeld, of terwijl uw computer traag reageert, worden de eerste letters of zelfs een heel woord mogelijk niet ingevoerd, of komen ze in een ander geopend bestand terecht en worden ze daar automatisch opgeslagen. Er verschijnt geen melding.",
-            "workaround": "Klik na het wisselen van bestand eerst in de tekst en wacht tot u ziet wat u typt voordat u verdergaat. Ontbreekt er iets, controleer dan ook uw andere geopende bestanden. De volgende versie verbetert dit."
+            "what": "Klik na het overschakelen naar een ander geopend bestand eerst in de tekst voordat u typt, en ga verder zodra u uw tekst ziet verschijnen. Als u typt zonder eerst in de tekst te klikken, wordt uw tekst niet ingevoerd en verschijnt er geen melding. In zeldzame gevallen kan de tekst in een ander geopend bestand terechtkomen. De eerste letters kunnen ook wegvallen als u typt direct nadat u een bestand hebt geopend of terwijl uw computer traag reageert.",
+            "workaround": "Ontbreekt er iets, controleer dan ook uw andere geopende bestanden. De volgende versie verbetert dit."
           },
           {
             "what": "Als u naar een ander gesprek overschakelt terwijl de AI een document bewerkt, worden sommige bewerkingen die in de tussentijd zijn gedaan mogelijk niet naar het bestand geschreven, en u krijgt daar niet altijd een melding van.",
@@ -1848,7 +1848,11 @@
           },
           {
             "what": "Als u AI een vraag stelt over een Word-bestand met bijgehouden wijzigingen, kan AI bepalingen die door die wijzigingen zijn verwijderd als nog steeds geldig beschouwen wanneer het bestand nog niet is opgeslagen of uw bericht een bijlage heeft.",
-            "workaround": "Sla het bestand eerst op, stel de vraag opnieuw zonder bijlage en controleer het antwoord aan de hand van het origineel."
+            "workaround": "Sla eerst een kopie van het origineel op, sla daarna het bestand op, stel de vraag opnieuw zonder bijlage en controleer het antwoord aan de hand van het origineel."
+          },
+          {
+            "what": "Als een bestand bijgehouden wijzigingen bevat en u het opslaat nadat AI het heeft gelezen, kunnen zwevende afbeeldingen naast een verwijdering verloren gaan en worden verwijderde voetnoten, eindnoten en hele tabelrijen mogelijk niet meer als verwijderd weergegeven.",
+            "workaround": "Sla eerst een kopie van het origineel op en controleer deze plaatsen na het opslaan."
           },
           {
             "what": "Als u na het hernoemen van een map een nieuwe map met de oude naam maakt, kan bij het toevoegen van een bestand met een naam die al in de hernoemde map voorkomt de melding verschijnen dat er al een bestand met deze naam bestaat.",
@@ -2198,6 +2202,7 @@
         "missingPlatform": "Deze release heeft geen {platform}-versie.",
         "allReleases": "Vind eerdere versies op de releasespagina",
         "whatsNew": "Wat is er nieuw in deze versie",
+        "specDetailsAria": "Details over open source, installatie en talen",
         "openSourceNote": "Wat u downloadt is de Community Edition: de desktop-app is open source onder de AGPLv3 en de broncode staat op {repo}. AI-chat, tekstherkenning en transcriptie betaalt u naar gebruik; met het gratis tegoed bij registratie kunt u ze eerst proberen. Prijzen: {pricing}.",
         "openSourceRepo": "GitHub",
         "openSourcePricing": "prijspagina",
@@ -2207,7 +2212,8 @@
         "addinMac": "macOS-installatiebestand (.dmg)",
         "addinWin": "Windows-installatiebestand (.exe)",
         "addinWps": "WPS-installatie met één klik",
-        "addinNote": "Het macOS-installatiebestand is door Apple notarieel geverifieerd; klik op \"Sta toe\" als macOS vraagt om toegang tot gegevens van andere apps. Kies in Windows \"Toch uitvoeren\" als SmartScreen verschijnt. Voor de WPS-installatiepagina moet WPS Office op deze computer staan; sta de browser toe om WPS Office te openen indien gevraagd."
+        "addinNote": "Het macOS-installatiebestand is door Apple notarieel geverifieerd; klik op \"Sta toe\" als macOS vraagt om toegang tot gegevens van andere apps. Kies in Windows \"Toch uitvoeren\" als SmartScreen verschijnt. Voor de WPS-installatiepagina moet WPS Office op deze computer staan; sta de browser toe om WPS Office te openen indien gevraagd.",
+        "addinDetailsAria": "Installatiedetails voor de Office- / WPS-invoegtoepassing"
       },
       "login": {
         "title": "Open de desktopapp en meld u aan",
@@ -3307,6 +3313,10 @@
     "dataCreditsTitle": "Gegevensbronnen",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "De landbepaling voor AI-modellen gebruikt de database IP to Country Lite, gelicentieerd onder CC BY 4.0."
+  },
+  "desktopUpdateNote": {
+    "wait": "Worden er bestanden uitgepakt of geïmporteerd, wacht dan tot dat klaar is en daarna nog een minuut voordat u de update uitvoert.",
+    "quit": "Sluit [[brand]] af voordat u het installatieprogramma uitvoert."
   },
   "accountReady": {
     "title": "Je account is klaar",

@@ -1829,8 +1829,8 @@
             "workaround": "Les textes de loi peuvent ne pas être signalés comme « non vérifiés » lorsque vous n'êtes pas connecté à votre compte [[brand]] (la base de données juridique n'est alors pas consultée), lorsque votre solde est épuisé, que votre connexion a expiré ou que le réseau est coupé, ou lorsque la recherche ne trouve rien. Vérifiez les textes de loi dans leur version originale avant de vous y fier. La prochaine version ajoutera la plupart des mentions manquantes, mais ne comparera pas encore le contenu avec le texte original."
           },
           {
-            "what": "Si vous commencez à taper juste après avoir ouvert un fichier ou basculé vers un fichier, ou pendant que votre ordinateur est lent à réagir, les premières lettres, voire un mot entier, peuvent ne pas être saisies, ou aller dans un autre fichier ouvert et y être enregistrées automatiquement. Aucun message ne s'affiche.",
-            "workaround": "Après avoir changé de fichier, cliquez d'abord dans le texte et attendez de voir ce que vous tapez avant de continuer. S'il manque quelque chose, vérifiez aussi vos autres fichiers ouverts. La prochaine version améliorera ce point."
+            "what": "Après avoir basculé vers un autre fichier ouvert, cliquez dans le texte avant de taper, puis continuez une fois que votre texte apparaît. Si vous tapez sans cliquer d'abord dans le texte, votre saisie n'est pas prise en compte et aucun message ne s'affiche. Dans de rares cas, elle peut aller dans un autre fichier ouvert. Les premières lettres peuvent aussi être perdues si vous tapez juste après avoir ouvert un fichier ou pendant que votre ordinateur est lent à réagir.",
+            "workaround": "S'il manque quelque chose, vérifiez aussi vos autres fichiers ouverts. La prochaine version améliorera ce point."
           },
           {
             "what": "Si vous passez à une autre conversation pendant que l'IA modifie un document, une partie des modifications faites entre-temps peut ne pas être écrite dans le fichier, et vous ne verrez pas forcément d'avertissement.",
@@ -1858,7 +1858,11 @@
           },
           {
             "what": "Lorsque vous interrogez l'IA sur un fichier Word contenant des modifications suivies, elle peut considérer comme toujours en vigueur des clauses que ces modifications suppriment, si le fichier n'est pas encore enregistré ou si votre message comporte une pièce jointe.",
-            "workaround": "Enregistrez d'abord le fichier, reposez la question sans pièce jointe et vérifiez la réponse par rapport à l'original."
+            "workaround": "Enregistrez d'abord une copie de l'original, puis enregistrez le fichier, reposez la question sans pièce jointe et vérifiez la réponse par rapport à l'original."
+          },
+          {
+            "what": "Si un fichier contient des modifications suivies et que vous l'enregistrez après que l'IA l'a lu, les images flottantes situées à côté d'une suppression peuvent être perdues, et les notes de bas de page, les notes de fin et les lignes entières de tableau supprimées peuvent ne plus apparaître comme supprimées.",
+            "workaround": "Enregistrez d'abord une copie de l'original, puis vérifiez ces endroits après l'enregistrement."
           },
           {
             "what": "Après avoir renommé un dossier, si vous créez un nouveau dossier avec l'ancien nom, ajouter un fichier portant un nom déjà utilisé dans le dossier renommé peut afficher « un fichier portant ce nom existe déjà ».",
@@ -2208,6 +2212,7 @@
         "missingPlatform": "Cette version ne propose pas de build {platform}.",
         "allReleases": "Retrouver les versions antérieures sur la page des versions",
         "whatsNew": "Nouveautés de cette version",
+        "specDetailsAria": "Détails sur l’open source, l’installation et les langues",
         "openSourceNote": "Ce que vous téléchargez est l'édition communautaire : l'application de bureau est open source sous licence AGPLv3 et le code source est sur {repo}. Le chat AI, la reconnaissance de texte et la transcription se paient à l'usage ; le crédit offert à l'inscription permet de les essayer d'abord. Tarifs : {pricing}.",
         "openSourceRepo": "GitHub",
         "openSourcePricing": "page des tarifs",
@@ -2217,7 +2222,8 @@
         "addinMac": "Programme d'installation macOS (.dmg)",
         "addinWin": "Programme d'installation Windows (.exe)",
         "addinWps": "Installation WPS en un clic",
-        "addinNote": "Le programme d'installation macOS est notarié par Apple ; cliquez sur « Autoriser » si macOS demande l'accès aux données d'autres applications. Sous Windows, choisissez « Exécuter quand même » si SmartScreen apparaît. La page d'installation WPS nécessite WPS Office sur cette machine ; autorisez le navigateur à ouvrir WPS Office si demandé."
+        "addinNote": "Le programme d'installation macOS est notarié par Apple ; cliquez sur « Autoriser » si macOS demande l'accès aux données d'autres applications. Sous Windows, choisissez « Exécuter quand même » si SmartScreen apparaît. La page d'installation WPS nécessite WPS Office sur cette machine ; autorisez le navigateur à ouvrir WPS Office si demandé.",
+        "addinDetailsAria": "Détails d’installation du complément Office / WPS"
       },
       "login": {
         "title": "Ouvrir l'application de bureau et se connecter",
@@ -3323,6 +3329,10 @@
     "dataCreditsTitle": "Crédits des données",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "La détermination du pays pour les modèles d'IA utilise la base de données IP to Country Lite, sous licence CC BY 4.0."
+  },
+  "desktopUpdateNote": {
+    "wait": "Si des fichiers sont en cours de décompression ou d’importation, attendez la fin de l’opération, puis encore une minute avant de mettre à jour.",
+    "quit": "Quittez [[brand]] avant de lancer le programme d’installation."
   },
   "accountReady": {
     "title": "Votre compte est prêt",
