@@ -27,8 +27,9 @@ const FALLBACK_MAX_BYTES = 5 * 1024 * 1024;
 const FALLBACK_MAX_PER_DAY = 200;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const FALLBACK_MAIL_PAUSE_MS = 30 * 60 * 1000;
+const FALLBACK_MAIL_RETRY_MS = 5 * 60 * 1000;
 let keptAt: number[] = [];
-let fallbackMailAt = -Infinity;
+let nextFallbackMailAt = 0;
 
 export const TEXT_MAX = 2000;
 export const CONTACT_MAX = 120;
@@ -149,18 +150,17 @@ function logFallback(input: FeatureRequestInput): boolean {
 /**
  * 即时通知邮件，best-effort：没配收件人/凭据、发送失败都只 warn，不影响提交结果。
  * 邮件经外部服务发出，只写编号、站点、类型、时间和后台链接；用户写的内容与联系方式只在后台看。
- * 留底的邮件（带 notTaken）全站每 30 分钟最多一封；没发成的不算，下一条留底再试。
+ * 留底的邮件（带 notTaken）全站每 30 分钟最多一封；没发成就等 5 分钟再试，免得发信服务出错时每条提交都等它。
  */
 async function notifyByMail(feedbackId: number | null, notTaken?: NotTaken): Promise<void> {
   const to = (process.env.AWD_FEATURE_REQUEST_NOTIFY_TO || '').trim();
   if (!to) return;
-  const lastMailAt = fallbackMailAt;
   if (notTaken) {
-    if (Date.now() - lastMailAt < FALLBACK_MAIL_PAUSE_MS) {
-      console.warn('[feature-request] 已留底，30 分钟内发过留底通知，这条不发邮件');
+    if (Date.now() < nextFallbackMailAt) {
+      console.warn('[feature-request] 已留底，还没到下次发留底通知的时间，这条不发邮件');
       return;
     }
-    fallbackMailAt = Date.now(); // 先占位，同时到的几条只发一封
+    nextFallbackMailAt = Date.now() + FALLBACK_MAIL_PAUSE_MS; // 先占位，同时到的几条只发一封
   }
 
   const adminLink = feedbackId == null
@@ -177,7 +177,7 @@ async function notifyByMail(feedbackId: number | null, notTaken?: NotTaken): Pro
     (notTaken ? `（云端收件箱当时${notTaken === 'quota' ? '限流，没有收下' : '不可达'}，后台里没有这条，内容只在官网服务器的 data/feature-requests-fallback.jsonl。之后 30 分钟内如果还有留底，不再另发邮件，请直接看这个文件）\n` : '');
 
   const sent = await sendNotifyMail({ to, subject, text });
-  if (notTaken && !sent) fallbackMailAt = lastMailAt;
+  if (notTaken && !sent) nextFallbackMailAt = Date.now() + FALLBACK_MAIL_RETRY_MS;
 }
 
 /**

@@ -20,7 +20,7 @@ globalThis.fetch = (async (to: unknown, init: RequestInit) => {
   return answer();
 }) as typeof fetch;
 const { fakeMail } = await import('./fake-mail.mjs');
-const { mails, leaks, replies } = await fakeMail();
+const { mails, attempts, leaks, replies } = await fakeMail();
 
 const { siteConfig } = await import('@/lib/site-config');
 const { createUser } = await import('@/lib/users');
@@ -162,7 +162,7 @@ for (let i = 0; i < 2; i += 1) {
   assert.equal(copies().length, kept, 'the inbox has it, so nothing is kept here');
 }
 
-// Kept, but the mail fails: still received, and the next one is mailed at once
+// Kept, but the mail fails: still received. For 5 minutes nothing more is tried, then one mail is
 answer = () => new Response('', { status: 503 });
 wait(30 * minute);
 replies.push('no');
@@ -172,8 +172,23 @@ assert.equal(sent.length, 0);
 assert.equal(copies().length, keptWithoutMail + 1);
 for (const m of markers) assert.ok(copies().at(-1)!.includes(m));
 clean(logged.join('\n'));
+for (const after of [0, 4 * minute]) {
+  wait(after);
+  const kept = copies().length, tried = attempts.length;
+  assert.deepEqual(await submit(), { status: 200, body: { ok: true } });
+  assert.equal(attempts.length, tried, 'no try within 5 minutes of a failed one');
+  assert.equal(copies().length, kept + 1);
+  assert.equal(logged.filter(line => line.includes('不发邮件')).length, 1);
+  clean(logged.join('\n'));
+}
+wait(minute);
+const triedByThen = attempts.length;
+assert.deepEqual(await submit(), { status: 200, body: { ok: true } });
+assert.equal(sent.length, 1, 'tried again 5 minutes after a failed one');
+assert.equal(attempts.length, triedByThen + 1);
+wait(29 * minute);
 await submit();
-assert.equal(sent.length, 1, 'a mail that failed does not start the pause');
+assert.equal(sent.length, 0, 'and once sent, the pause is 30 minutes again');
 
 // The file stops at 5 MB: nothing is added, nothing is mailed, and the visitor is told
 const whole = fs.readFileSync(file);
