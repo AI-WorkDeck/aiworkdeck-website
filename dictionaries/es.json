@@ -1856,7 +1856,7 @@
           },
           {
             "what": "Cuando pregunta a la IA por un archivo de Word con control de cambios, puede dar por vigentes cláusulas que esos cambios eliminan si el archivo aún no se ha guardado o si su mensaje lleva un archivo adjunto.",
-            "workaround": "Guarde primero el archivo, vuelva a preguntar sin adjuntos y compare la respuesta con el original."
+            "workaround": "Guarde primero una copia del original, después guarde el archivo, vuelva a preguntar sin adjuntos y compare la respuesta con el original."
           },
           {
             "what": "Si un archivo tiene cambios registrados con el control de cambios y usted lo guarda después de que la IA lo haya leído, las imágenes flotantes que están junto a una eliminación pueden perderse, y las notas al pie y las notas al final eliminadas pueden dejar de mostrarse como eliminadas.",

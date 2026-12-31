@@ -1816,7 +1816,7 @@
           },
           {
             "what": "Apabila anda bertanya kepada AI tentang fail Word dengan perubahan yang dijejaki, AI mungkin menganggap klausa yang dipadam oleh perubahan itu masih berkuat kuasa jika fail belum disimpan atau mesej anda mempunyai lampiran.",
-            "workaround": "Simpan fail dahulu, tanya sekali lagi tanpa lampiran, dan semak jawapan berbanding fail asal."
+            "workaround": "Simpan salinan fail asal dahulu, kemudian simpan fail, tanya sekali lagi tanpa lampiran, dan semak jawapan berbanding fail asal."
           },
           {
             "what": "Jika fail mempunyai perubahan yang dijejaki dan anda menyimpannya selepas AI membacanya, imej terapung di sebelah bahagian yang dipadam mungkin hilang, dan nota kaki serta nota hujung yang dipadam mungkin tidak lagi dipaparkan sebagai dipadam.",

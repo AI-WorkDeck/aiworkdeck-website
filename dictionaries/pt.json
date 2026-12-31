@@ -1856,7 +1856,7 @@
           },
           {
             "what": "Quando você pergunta à IA sobre um arquivo do Word com alterações controladas, ela pode tratar como ainda válidas cláusulas que essas alterações excluem, se o arquivo ainda não tiver sido salvo ou se a mensagem tiver um anexo.",
-            "workaround": "Salve o arquivo primeiro, pergunte de novo sem anexo e confira a resposta com o original."
+            "workaround": "Salve primeiro uma cópia do original, depois salve o arquivo, pergunte de novo sem anexo e confira a resposta com o original."
           },
           {
             "what": "Se um arquivo tiver alterações controladas e você o salvar depois que a IA o ler, imagens flutuantes ao lado de uma exclusão podem ser perdidas, e notas de rodapé e notas de fim excluídas podem deixar de aparecer como excluídas.",

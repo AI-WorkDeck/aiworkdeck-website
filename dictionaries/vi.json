@@ -1816,7 +1816,7 @@
           },
           {
             "what": "Khi bạn hỏi AI về một tệp Word có thay đổi được theo dõi, AI có thể coi các điều khoản đã bị xóa trong những thay đổi đó là vẫn còn hiệu lực nếu tệp chưa được lưu hoặc tin nhắn của bạn có tệp đính kèm.",
-            "workaround": "Hãy lưu tệp trước, hỏi lại mà không đính kèm tệp và đối chiếu câu trả lời với bản gốc."
+            "workaround": "Trước tiên hãy lưu một bản sao của bản gốc, sau đó lưu tệp, hỏi lại mà không đính kèm tệp và đối chiếu câu trả lời với bản gốc."
           },
           {
             "what": "Nếu tệp có thay đổi được theo dõi và bạn lưu tệp sau khi AI đã đọc, hình ảnh nổi nằm cạnh chỗ bị xóa có thể bị mất, còn cước chú và chú thích cuối đã bị xóa có thể không còn hiển thị là đã xóa.",

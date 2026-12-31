@@ -1846,7 +1846,7 @@
           },
           {
             "what": "When you ask AI about a Word file with tracked changes, it may treat clauses that those changes delete as still in force if the file has not been saved yet or your message has an attachment.",
-            "workaround": "Save the file first, ask again without an attachment, and check the answer against the original."
+            "workaround": "Save a copy of the original first, then save the file, ask again without an attachment, and check the answer against the original."
           },
           {
             "what": "If a file has tracked changes and you save it after AI has read it, floating images next to a deletion may be lost, and deleted footnotes and endnotes may no longer show as deleted.",
