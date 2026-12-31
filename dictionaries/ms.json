@@ -1815,6 +1815,10 @@
             "workaround": "Jika anda melakukannya semasa aplikasi terbuka, dalam kes yang jarang berlaku rekod projek yang disimpan oleh aplikasi pada komputer ini mungkin rosak, dan aplikasi mungkin tidak dapat dibuka atau tidak memaparkan senarai fail anda. Fail yang sudah disimpan dalam folder projek yang anda pilih sendiri tidak terjejas. Fail dalam “Projek sementara” juga kekal pada komputer ini, tetapi aplikasi mungkin tidak memaparkannya. Jika ini berlaku, jangan padam data aplikasi. Hubungi kami dahulu."
           },
           {
+            "what": "Apabila anda bertanya kepada AI tentang fail Word dengan perubahan yang dijejaki, AI mungkin menganggap klausa yang dipadam oleh perubahan itu masih berkuat kuasa jika fail belum disimpan atau mesej anda mempunyai lampiran.",
+            "workaround": "Simpan fail dahulu, tanya sekali lagi tanpa lampiran, dan semak jawapan berbanding fail asal."
+          },
+          {
             "what": "Selepas folder dinamakan semula, jika anda mencipta folder baharu dengan nama lama, menambah fail dengan nama yang sudah digunakan dalam folder yang dinamakan semula itu mungkin memaparkan “fail dengan nama ini sudah wujud”.",
             "workaround": "Beri fail itu nama lain dan ia akan dapat dimasukkan. (Hanya projek yang failnya disimpan di dalam aplikasi.)"
           },

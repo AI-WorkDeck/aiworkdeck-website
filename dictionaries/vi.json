@@ -1815,6 +1815,10 @@
             "workaround": "Nếu bạn làm một trong những việc này khi ứng dụng đang mở, trong một số ít trường hợp, bản ghi dự án mà ứng dụng lưu trên máy tính này có thể bị hỏng, khiến ứng dụng không mở được hoặc không hiển thị danh sách tệp. Các tệp đã lưu trong thư mục dự án do chính bạn chọn không bị ảnh hưởng. Các tệp trong “Dự án tạm thời” cũng vẫn còn trên máy tính này, nhưng ứng dụng có thể không hiển thị chúng. Nếu gặp trường hợp này, đừng xóa dữ liệu của ứng dụng mà hãy liên hệ với chúng tôi trước."
           },
           {
+            "what": "Khi bạn hỏi AI về một tệp Word có thay đổi được theo dõi, AI có thể coi các điều khoản đã bị xóa trong những thay đổi đó là vẫn còn hiệu lực nếu tệp chưa được lưu hoặc tin nhắn của bạn có tệp đính kèm.",
+            "workaround": "Hãy lưu tệp trước, hỏi lại mà không đính kèm tệp và đối chiếu câu trả lời với bản gốc."
+          },
+          {
             "what": "Sau khi đổi tên một thư mục, nếu bạn tạo thư mục mới bằng tên cũ, việc thêm một tệp có tên đã dùng trong thư mục đã đổi tên có thể báo “đã có tệp trùng tên”.",
             "workaround": "Đặt tên khác cho tệp là thêm được. (Chỉ áp dụng cho dự án lưu tệp bên trong ứng dụng.)"
           },

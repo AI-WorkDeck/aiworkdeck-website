@@ -1815,6 +1815,10 @@
             "workaround": "Jika Anda melakukannya saat aplikasi terbuka, dalam kasus yang jarang terjadi catatan proyek yang disimpan aplikasi di komputer ini dapat rusak, dan aplikasi mungkin tidak dapat dibuka atau tidak menampilkan daftar berkas Anda. Berkas yang sudah tersimpan di folder proyek yang Anda pilih sendiri tidak terpengaruh. Berkas di “Proyek sementara” juga tetap ada di komputer ini, tetapi aplikasi mungkin tidak menampilkannya. Jika ini terjadi, jangan hapus data aplikasi. Hubungi kami terlebih dahulu."
           },
           {
+            "what": "Saat Anda bertanya kepada AI tentang berkas Word dengan perubahan terlacak, AI mungkin menganggap klausul yang dihapus oleh perubahan tersebut masih berlaku jika berkas belum disimpan atau pesan Anda memiliki lampiran.",
+            "workaround": "Simpan berkas terlebih dahulu, tanyakan lagi tanpa lampiran, dan periksa jawabannya terhadap berkas asli."
+          },
+          {
             "what": "Setelah folder diganti namanya, jika Anda membuat folder baru dengan nama lama, menambahkan berkas dengan nama yang sudah dipakai di folder yang diganti namanya mungkin memunculkan “berkas dengan nama ini sudah ada”.",
             "workaround": "Beri nama lain pada berkas itu dan berkas akan bisa masuk. (Hanya proyek yang berkasnya disimpan di dalam aplikasi.)"
           },

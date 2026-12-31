@@ -1855,6 +1855,10 @@
             "workaround": "Si lo hace con la aplicación abierta, en casos poco frecuentes pueden dañarse los registros de proyectos que la aplicación guarda en este equipo, y es posible que la aplicación no se abra o no muestre su lista de archivos. Los archivos ya guardados en las carpetas de proyecto que usted mismo eligió no se ven afectados. Los archivos de un «Proyecto temporal» también permanecen en este equipo, pero es posible que la aplicación no los muestre. Si esto ocurre, no elimine los datos de la aplicación; póngase primero en contacto con nosotros."
           },
           {
+            "what": "Cuando pregunta a la IA por un archivo de Word con control de cambios, puede dar por vigentes cláusulas que esos cambios eliminan si el archivo aún no se ha guardado o si su mensaje lleva un archivo adjunto.",
+            "workaround": "Guarde primero el archivo, vuelva a preguntar sin adjuntos y compare la respuesta con el original."
+          },
+          {
             "what": "Después de cambiar el nombre de una carpeta, si crea una carpeta nueva con el nombre anterior, al añadir un archivo con un nombre ya usado en la carpeta renombrada puede aparecer «ya existe un archivo con este nombre».",
             "workaround": "Ponga otro nombre al archivo y se añadirá. (Solo en proyectos cuyos archivos se guardan dentro de la aplicación.)"
           },

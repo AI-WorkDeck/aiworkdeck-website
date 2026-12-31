@@ -1845,6 +1845,10 @@
             "workaround": "If you do any of these while the app is open, in rare cases the project records it keeps on this computer may be damaged, and the app may not open or may not show your file list. Files already saved in project folders you chose yourself are not affected. Files in a Temporary project also stay on this computer, but the app may not show them. If this happens, do not delete the app's data. Contact us first."
           },
           {
+            "what": "When you ask AI about a Word file with tracked changes, it may treat clauses that those changes delete as still in force if the file has not been saved yet or your message has an attachment.",
+            "workaround": "Save the file first, ask again without an attachment, and check the answer against the original."
+          },
+          {
             "what": "After a folder is renamed, if you create a new folder with the old name, adding a file with a name already used in the renamed folder may say \"a file with this name already exists\".",
             "workaround": "Give the file another name and it goes in. (Only projects whose files are stored in the app.)"
           },

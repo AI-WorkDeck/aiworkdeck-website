@@ -1855,6 +1855,10 @@
             "workaround": "Se você fizer isso com o aplicativo aberto, em casos raros os registros de projetos que ele mantém neste computador podem ser danificados, e o aplicativo pode não abrir ou não mostrar sua lista de arquivos. Os arquivos já salvos nas pastas de projeto que você mesmo escolheu não são afetados. Os arquivos de um “Projeto temporário” também permanecem neste computador, mas o aplicativo pode não mostrá-los. Se isso acontecer, não exclua os dados do aplicativo. Fale conosco primeiro."
           },
           {
+            "what": "Quando você pergunta à IA sobre um arquivo do Word com alterações controladas, ela pode tratar como ainda válidas cláusulas que essas alterações excluem, se o arquivo ainda não tiver sido salvo ou se a mensagem tiver um anexo.",
+            "workaround": "Salve o arquivo primeiro, pergunte de novo sem anexo e confira a resposta com o original."
+          },
+          {
             "what": "Depois de renomear uma pasta, se você criar uma nova pasta com o nome antigo, adicionar um arquivo com um nome já usado na pasta renomeada pode mostrar “já existe um arquivo com este nome”.",
             "workaround": "Dê outro nome ao arquivo e ele será adicionado. (Apenas em projetos cujos arquivos ficam guardados no aplicativo.)"
           },

@@ -1815,6 +1815,10 @@
             "workaround": "Bunlardan birini uygulama açıkken yaparsanız, nadir durumlarda uygulamanın bu bilgisayarda tuttuğu proje kayıtları zarar görebilir ve uygulama açılmayabilir ya da dosya listenizi göstermeyebilir. Kendi seçtiğiniz proje klasörlerine önceden kaydedilmiş dosyalar etkilenmez. “Geçici proje” içindeki dosyalar da bu bilgisayarda kalır, ancak uygulama bunları göstermeyebilir. Böyle bir durumda uygulamanın verilerini silmeyin, önce bizimle iletişime geçin."
           },
           {
+            "what": "İzlenen değişiklikler içeren bir Word dosyası hakkında yapay zekâya soru sorduğunuzda, dosya henüz kaydedilmemişse veya mesajınızda ek varsa, yapay zekâ bu değişikliklerle silinen maddeleri hâlâ geçerli sayabilir.",
+            "workaround": "Önce dosyayı kaydedin, ek olmadan yeniden sorun ve yanıtı asıl metinle karşılaştırın."
+          },
+          {
             "what": "Bir klasör yeniden adlandırıldıktan sonra eski adla yeni bir klasör oluşturursanız, yeniden adlandırılan klasörde zaten kullanılan bir adla dosya eklediğinizde bu adda bir dosya zaten var denebilir.",
             "workaround": "Dosyaya başka bir ad verin, eklenir. (Yalnızca dosyaları uygulamada tutulan projeler.)"
           },
