@@ -50,7 +50,7 @@ import { toBaseLocale, type Locale } from '@/i18n-config';
  * | users.json 的 username | 换成匿名代号 | 旧名只留指纹，见 lib/retired-usernames.ts |
  * | web_ai_consent | 原样保留，满 3 年由定期清理删除 | AI 出境同意的证明 |
  * | team_removal | 真删 | 只为挡住移除前发出的邀请，注销后无用 |
- * | team_usage_daily / team_project_daily | accountId → 墓碑 | 隐私政策「注销后 30 日内删除或匿名化」；团队看板只剩不具名合计（dev-board#1913） |
+ * | team_usage_daily / team_project_daily / team_usage_daily_device / team_project_daily_device | accountId → 墓碑 | 隐私政策「注销后 30 日内删除或匿名化」；团队看板只剩不具名合计（dev-board#1913 / #1890） |
  *
  * ## 墓碑值为什么必须是稳定确定值
  *
@@ -88,7 +88,9 @@ export function appleAutoRenews(...userIds: string[]): boolean {
 export function anonymiseTeamUsage(db: ReturnType<typeof getDb>, userId: string, tombstone = tombstoneUserId(userId)): number {
   const daily = db.prepare('UPDATE team_usage_daily SET accountId = ? WHERE accountId = ?').run(tombstone, userId).changes;
   const projects = db.prepare('UPDATE team_project_daily SET accountId = ? WHERE accountId = ?').run(tombstone, userId).changes;
-  return daily + projects;
+  const dailyDev = db.prepare('UPDATE team_usage_daily_device SET accountId = ? WHERE accountId = ?').run(tombstone, userId).changes;
+  const projectsDev = db.prepare('UPDATE team_project_daily_device SET accountId = ? WHERE accountId = ?').run(tombstone, userId).changes;
+  return daily + projects + dailyDev + projectsDev;
 }
 
 export type DeletionBlockerCode =
