@@ -1950,7 +1950,7 @@
           },
           {
             "what": "Con algunos archivos concretos que tienen cambios registrados con el control de cambios, el editor se vuelve cada vez más lento al hacer clic en el texto, escribir o usar la IA, e incluso puede dejar de responder durante varios minutos. Guardar y volver a abrir el archivo no lo soluciona, y se añaden al archivo marcadores invisibles; el texto y los cambios registrados no se ven afectados.",
-            "workaround": "Después de abrir un archivo así, haga clic primero en «Revisión» y elija «Revisiones en globos» en «Vista de revisiones», antes de hacer clic en el texto o escribir. Si la ventana es lo bastante ancha, esta opción aparece directamente en la barra de herramientas. Debe elegirla de nuevo cada vez que abra el archivo. Si el editor ya no responde, espere unos minutos, no fuerce el cierre y guarde en cuanto se recupere."
+            "workaround": "Después de abrir un archivo así, mire primero la barra de herramientas situada encima del documento. Si hay una lista desplegable que muestra «Marcado integrado», ábrala y elija «Revisiones en globos». Si no la hay, haga clic en «Revisión» y elija «Revisiones en globos» en «Vista de revisiones». Solo después haga clic en el texto o escriba. Debe elegirlo de nuevo cada vez que abra el archivo. Si el editor ya no responde, espere unos minutos, no fuerce el cierre y guarde en cuanto se recupere."
           }
         ]
       },

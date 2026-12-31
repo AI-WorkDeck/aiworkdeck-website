@@ -1940,7 +1940,7 @@
           },
           {
             "what": "Bei einzelnen Dateien mit nachverfolgten Änderungen wird der Editor immer langsamer, wenn Sie in den Text klicken, tippen oder die KI verwenden, und reagiert unter Umständen mehrere Minuten lang nicht. Speichern und erneutes Öffnen hilft nicht, und in der Datei kommen unsichtbare Textmarken hinzu. Ihr Text und die nachverfolgten Änderungen sind nicht betroffen.",
-            "workaround": "Klicken Sie nach dem Öffnen einer solchen Datei zuerst auf „Überprüfen“ und wählen Sie unter „Markierungsansicht“ die Option „Revisionen in Sprechblasen“, bevor Sie in den Text klicken oder tippen. Ist das Fenster breit genug, steht diese Option direkt in der Symbolleiste. Wählen Sie sie bei jedem Öffnen erneut. Wenn der Editor bereits nicht mehr reagiert, warten Sie einige Minuten, erzwingen Sie nicht das Beenden und speichern Sie zuerst, sobald er wieder reagiert."
+            "workaround": "Sehen Sie nach dem Öffnen einer solchen Datei zuerst in die Symbolleiste über dem Dokument. Steht dort eine Auswahlliste mit der Anzeige „Markierungen inline“, öffnen Sie sie und wählen Sie „Revisionen in Sprechblasen“. Wenn nicht, klicken Sie auf „Überprüfen“ und wählen Sie unter „Markierungsansicht“ die Option „Revisionen in Sprechblasen“. Klicken oder tippen Sie erst danach in den Text. Wählen Sie die Option bei jedem Öffnen erneut. Wenn der Editor bereits nicht mehr reagiert, warten Sie einige Minuten, erzwingen Sie nicht das Beenden und speichern Sie zuerst, sobald er wieder reagiert."
           }
         ]
       },

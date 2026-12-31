@@ -1942,7 +1942,7 @@
           },
           {
             "what": "Con alcuni singoli file che contengono revisioni, l'editor diventa sempre più lento quando si fa clic nel testo, si digita o si usa l'IA, e può persino non rispondere per diversi minuti. Salvare e riaprire il file non risolve il problema e nel file si aggiungono segnalibri invisibili; il testo e le revisioni non ne risentono.",
-            "workaround": "Dopo aver aperto un file di questo tipo, faccia prima clic su «Revisione» e scelga «Revisioni nei fumetti» in «Vista revisioni», prima di fare clic nel testo o digitare. Se la finestra è abbastanza larga, questa opzione compare direttamente nella barra degli strumenti. Va scelta di nuovo a ogni apertura. Se l'editor non risponde già più, attenda qualche minuto, non ne forzi la chiusura e salvi appena riprende a rispondere."
+            "workaround": "Dopo aver aperto un file di questo tipo, guardi prima la barra degli strumenti sopra il documento. Se c'è un elenco a discesa che mostra «Markup incorporato», lo apra e scelga «Revisioni nei fumetti». Se non c'è, faccia clic su «Revisione» e scelga «Revisioni nei fumetti» in «Vista revisioni». Solo dopo faccia clic nel testo o digiti. La scelta va ripetuta a ogni apertura. Se l'editor non risponde già più, attenda qualche minuto, non ne forzi la chiusura e salvi appena riprende a rispondere."
           }
         ]
       },
