@@ -17,6 +17,7 @@
 import { getDb, withTransaction } from './db';
 import { normalizeLoginAccount } from './users';
 import { trustedClientIp } from './client-ip';
+import { ipBucket } from './relay-source';
 
 /** 同一账号在窗口内允许的失败次数。 */
 export const MAX_ACCOUNT_FAILURES = 10;
@@ -25,7 +26,10 @@ export const MAX_IP_FAILURES = 30;
 /** 统计与锁定窗口。 */
 export const WINDOW_MS = 15 * 60 * 1000;
 
-export type ThrottleScope = 'account' | 'ip';
+/** 同一账户在窗口内登录成功的次数。平常用不到；成功会退回占的那次，没有这一条就等于不限。 */
+export const MAX_SIGN_INS = 20;
+
+export type ThrottleScope = 'account' | 'ip' | 'signin';
 
 function countFailures(scope: ThrottleScope, key: string, now: number): number {
   const row = getDb()
@@ -38,16 +42,21 @@ function countFailures(scope: ThrottleScope, key: string, now: number): number {
  * 尝试之前调用。已被锁定则返回 false（调用方回 429，**不要**顺带透露账号是否存在）。
  * 账号为空串时只查 IP——不能让空账号把所有请求都算到同一个桶里。
  */
-export function loginAllowed(account: string, ip: string): boolean {
+export function loginAllowed(account: string, address: string, relayed = false): boolean {
+  const ip = address;
   const now = Date.now();
   const acc = normalizeLoginAccount(account);
   if (acc && countFailures('account', acc, now) >= MAX_ACCOUNT_FAILURES) return false;
-  if (ip && countFailures('ip', ip, now) >= MAX_IP_FAILURES) return false;
+  const ipCount = relayed && ip
+    ? (getDb().prepare("SELECT key, COUNT(*) AS n FROM login_attempt WHERE scope = 'ip' AND failedAt > ? GROUP BY key").all(now - WINDOW_MS) as { key: string; n: number }[]).reduce((n, row) => n + (ipBucket(row.key) === ipBucket(ip) ? row.n : 0), 0)
+    : countFailures('ip', ip, now);
+  if (ip && ipCount >= MAX_IP_FAILURES) return false;
   return true;
 }
 
 /** 口令错时调用。 */
-export function recordLoginFailure(account: string, ip: string): void {
+export function recordLoginFailure(account: string, address: string): void {
+  const ip = address;
   const now = Date.now();
   const db = getDb();
   const acc = normalizeLoginAccount(account);
@@ -73,6 +82,17 @@ export function clientIp(request: Request): string {
   return trustedClientIp(request);
 }
 
+/** 用口令登录成功后调用。只记账户编号和时间，不记地址。 */
+export function recordSignIn(userId: string, relayed = false): void {
+  if (!relayed) return;
+  getDb().prepare('INSERT INTO login_attempt (scope, key, failedAt) VALUES (?, ?, ?)').run('signin', userId, Date.now());
+}
+/** 排队核对口令之前调用。 */
+export function signInAllowed(userId: string, relayed = false): boolean {
+  if (!relayed) return true;
+  return countFailures('signin', userId, Date.now()) < MAX_SIGN_INS;
+}
+
 export interface Attempt {
   /** 核对成功：退回这一次，并清掉该账号之前的失败记录。 */
   succeed(): void;
@@ -86,11 +106,11 @@ export interface Attempt {
  * 核对口令或验证码**之前**调用，占一次。次数已满返回 null（调用方回 429）。
  * 拿到之后必须调用三个方法之一；没来得及调用的，按一次失败算到窗口结束。
  */
-export function reserveAttempt(account: string, ip: string): Attempt | null {
+export function reserveAttempt(account: string, ip: string, relayed = false): Attempt | null {
   const last = () => (getDb().prepare('SELECT COALESCE(MAX(rowid), 0) AS id FROM login_attempt').get() as { id: number }).id;
   const reserved = withTransaction(() => {
     const now = Date.now(); // 拿到锁之后才取：等锁的时间不能算进去
-    if (!loginAllowed(account, ip)) return null;
+    if (!loginAllowed(account, ip, relayed)) return null;
     getDb().prepare('DELETE FROM login_attempt WHERE failedAt < ?').run(now - WINDOW_MS);
     const before = last();
     recordLoginFailure(account, ip);

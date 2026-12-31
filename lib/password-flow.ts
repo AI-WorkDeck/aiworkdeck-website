@@ -13,6 +13,7 @@ import { isReviewIdentity, reviewCodeAccepts } from './review-account';
 import { logVerifiedSignupReferral } from './signup-referral';
 import { bindCircleFirm, validateCircleFirmCode } from './circle-firms';
 import { reserveAttempt } from './login-throttle';
+import { ipBucket } from './relay-source';
 import { signOutAllDevices } from './api-keys';
 import { finishKeyReplacements } from './openrouter-rotation';
 
@@ -98,7 +99,7 @@ export function verifyFirstContact(body: Record<string, unknown>, termsSource: T
   logVerifiedSignupReferral(body.ref, created, user.id);
   return challenge;
 }
-export async function completeSetup(body: Record<string, unknown>) {
+export async function completeSetup(body: Record<string, unknown>, ip = '') {
   assertPassword(body.password);
   const rawInviteCode = typeof body.inviteCode === 'string' ? body.inviteCode.trim() : '';
   if (rawInviteCode) {
@@ -110,7 +111,7 @@ export async function completeSetup(body: Record<string, unknown>) {
   const hashedToken = digest(token);
   // Check before costly scrypt; final transaction rechecks after the asynchronous hash.
   if (!getDb().prepare('SELECT 1 FROM password_setup_ticket WHERE tokenHash = ? AND expiresAt > ?').get(hashedToken, Date.now())) throw new PasswordFlowError('invalid_setup_token', 401);
-  const passwordHash = await hashPassword(body.password);
+  const passwordHash = await hashPassword(body.password, { account: `setup:${hashedToken}`, address: ipBucket(ip) });
   let targetUserId = '';
   withTransaction(db => {
     const ticket = db.prepare('SELECT userId FROM password_setup_ticket WHERE tokenHash = ? AND expiresAt > ?').get(hashedToken, Date.now()) as { userId: string } | undefined;
@@ -126,12 +127,12 @@ export async function completeSetup(body: Record<string, unknown>) {
     bindCircleFirm(targetUserId, rawInviteCode);
   }
 }
-export async function resetPassword(body: Record<string, unknown>) {
+export async function resetPassword(body: Record<string, unknown>, ip = '', relayed = false) {
   assertPassword(body.password);
   const contact = contactFrom(body);
   const code = typeof body.code === 'string' ? body.code : '';
   if (!/^\d{6}$/.test(code)) throw new PasswordFlowError('invalid_code', 401);
-  const passwordHash = await hashPassword(body.password);
+  const passwordHash = await hashPassword(body.password, { account: `reset:${contact.account}`, address: ipBucket(ip), relayed });
   // Return failures instead of throwing inside the transaction: failed-code counters must commit.
   const error = withTransaction(db => {
     try {
