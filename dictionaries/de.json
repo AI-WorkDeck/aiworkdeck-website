@@ -2196,6 +2196,7 @@
         "missingPlatform": "Diese Version enthält keinen {platform}-Build.",
         "allReleases": "Frühere Builds finden Sie auf der Releases-Seite",
         "whatsNew": "Neuigkeiten in dieser Version",
+        "specDetailsAria": "Details zu Open Source, Installation und Sprachen",
         "openSourceNote": "Was Sie herunterladen, ist die Community Edition: Die Desktop-App ist Open Source unter der AGPLv3, und der Quellcode befindet sich auf {repo}. AI-Chat, Texterkennung und Transkription werden nach Nutzung bezahlt; mit dem Gratisguthaben bei der Registrierung können Sie sie zuerst testen. Preise: {pricing}.",
         "openSourceRepo": "GitHub",
         "openSourcePricing": "Preisseite",
@@ -2205,7 +2206,8 @@
         "addinMac": "macOS-Installationsprogramm (.dmg)",
         "addinWin": "Windows-Installationsprogramm (.exe)",
         "addinWps": "WPS-Ein-Klick-Installation",
-        "addinNote": "Das macOS-Installationsprogramm ist von Apple notarisiert; klicken Sie auf „Zulassen“, wenn macOS um Zugriff auf Daten anderer Apps bittet. Wählen Sie unter Windows „Trotzdem ausführen“, falls SmartScreen erscheint. Die WPS-Installationsseite erfordert WPS Office auf diesem Rechner; erlauben Sie dem Browser, WPS Office zu öffnen, falls Sie danach gefragt werden."
+        "addinNote": "Das macOS-Installationsprogramm ist von Apple notarisiert; klicken Sie auf „Zulassen“, wenn macOS um Zugriff auf Daten anderer Apps bittet. Wählen Sie unter Windows „Trotzdem ausführen“, falls SmartScreen erscheint. Die WPS-Installationsseite erfordert WPS Office auf diesem Rechner; erlauben Sie dem Browser, WPS Office zu öffnen, falls Sie danach gefragt werden.",
+        "addinDetailsAria": "Installationsdetails zum Office-/WPS-Add-in"
       },
       "login": {
         "title": "Desktop-App öffnen und anmelden",

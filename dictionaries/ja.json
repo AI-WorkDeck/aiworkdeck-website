@@ -2166,6 +2166,7 @@
         "missingPlatform": "このリリースには {platform} 向けビルドがありません。",
         "allReleases": "以前のビルドはリリースページで入手できます",
         "whatsNew": "このバージョンの新機能",
+        "specDetailsAria": "オープンソース・インストール・多言語対応の詳細",
         "openSourceNote": "ダウンロードするのは Community Edition です。デスクトップアプリは AGPLv3 のオープンソースで、ソースコードは {repo} にあります。AI チャット、文字認識、文字起こしは使った分だけのお支払いで、登録時の無料分でまず試せます。料金は{pricing}をご覧ください。",
         "openSourceRepo": "GitHub",
         "openSourcePricing": "料金ページ",
@@ -2175,7 +2176,8 @@
         "addinMac": "macOSインストーラー(.dmg)",
         "addinWin": "Windowsインストーラー(.exe)",
         "addinWps": "WPSワンクリックインストール",
-        "addinNote": "macOSインストーラーはAppleの公証を受けています。他のアプリからのデータへのアクセスを求められた場合は「許可」をクリックしてください。WindowsではSmartScreenが表示された場合に「実行」を選択してください。WPSのインストールページはこのマシンにWPS Officeが必要です。求められた場合は、ブラウザによるWPS Officeの起動を許可してください。"
+        "addinNote": "macOSインストーラーはAppleの公証を受けています。他のアプリからのデータへのアクセスを求められた場合は「許可」をクリックしてください。WindowsではSmartScreenが表示された場合に「実行」を選択してください。WPSのインストールページはこのマシンにWPS Officeが必要です。求められた場合は、ブラウザによるWPS Officeの起動を許可してください。",
+        "addinDetailsAria": "Office / WPS アドインのインストール詳細"
       },
       "login": {
         "title": "デスクトップアプリを開いてサインイン",

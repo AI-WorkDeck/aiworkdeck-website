@@ -169,7 +169,7 @@ export default async function FaqPage({ params }: { params: Promise<{ lang: Loca
                             href={`#${section.id}`}
                             className="inline-flex h-9 items-center gap-2 rounded-full border border-neutral-gray-light bg-neutral-white px-4 text-xs font-medium text-ink-body transition-colors hover:border-king-gold-line hover:bg-white"
                         >
-                            <span className="font-mono text-[10.5px] text-king-gold-text">{String(idx + 1).padStart(2, '0')}</span>
+                            <span className="font-mono tabular-nums text-[10.5px] text-king-gold-text">{String(idx + 1).padStart(2, '0')}</span>
                             {section.title}
                         </a>
                     ))}
@@ -177,7 +177,7 @@ export default async function FaqPage({ params }: { params: Promise<{ lang: Loca
                         href="#pricing"
                         className="inline-flex h-9 items-center gap-2 rounded-full border border-neutral-gray-light bg-neutral-white px-4 text-xs font-medium text-ink-body transition-colors hover:border-king-gold-line hover:bg-white"
                     >
-                        <span className="font-mono text-[10.5px] text-king-gold-text">{String(t.sections.length + 1).padStart(2, '0')}</span>
+                        <span className="font-mono tabular-nums text-[10.5px] text-king-gold-text">{String(t.sections.length + 1).padStart(2, '0')}</span>
                         {t.pricingTitle}
                     </a>
                 </nav>

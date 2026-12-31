@@ -56,7 +56,7 @@ export async function MobileAppSection({ t, ua, showQr = false, hideTitle = fals
             {cn && brand.isDefault && (
                 <div className="mt-4 text-xs text-neutral-gray-medium">
                     <a href="/api/download?target=android-cn" className="underline underline-offset-4 hover:text-neutral-dark-bg">{t.apkLink}</a>
-                    <span className="ml-2">{t.details.replace('{version}', CN_ANDROID_RELEASE.version).replace('{size}', (CN_ANDROID_RELEASE.bytes / 1_000_000).toFixed(1))}</span>
+                    <span className="awd-num ml-2">{t.details.replace('{version}', CN_ANDROID_RELEASE.version).replace('{size}', (CN_ANDROID_RELEASE.bytes / 1_000_000).toFixed(1))}</span>
                     <details className="mt-2">
                         <summary className="cursor-pointer">{t.checksum}</summary>
                         <code dir="ltr" className="mt-2 block break-all">SHA-256: {CN_ANDROID_RELEASE.sha256}</code>

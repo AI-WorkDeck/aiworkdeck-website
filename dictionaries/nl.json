@@ -2196,6 +2196,7 @@
         "missingPlatform": "Deze release heeft geen {platform}-versie.",
         "allReleases": "Vind eerdere versies op de releasespagina",
         "whatsNew": "Wat is er nieuw in deze versie",
+        "specDetailsAria": "Details over open source, installatie en talen",
         "openSourceNote": "Wat u downloadt is de Community Edition: de desktop-app is open source onder de AGPLv3 en de broncode staat op {repo}. AI-chat, tekstherkenning en transcriptie betaalt u naar gebruik; met het gratis tegoed bij registratie kunt u ze eerst proberen. Prijzen: {pricing}.",
         "openSourceRepo": "GitHub",
         "openSourcePricing": "prijspagina",
@@ -2205,7 +2206,8 @@
         "addinMac": "macOS-installatiebestand (.dmg)",
         "addinWin": "Windows-installatiebestand (.exe)",
         "addinWps": "WPS-installatie met één klik",
-        "addinNote": "Het macOS-installatiebestand is door Apple notarieel geverifieerd; klik op \"Sta toe\" als macOS vraagt om toegang tot gegevens van andere apps. Kies in Windows \"Toch uitvoeren\" als SmartScreen verschijnt. Voor de WPS-installatiepagina moet WPS Office op deze computer staan; sta de browser toe om WPS Office te openen indien gevraagd."
+        "addinNote": "Het macOS-installatiebestand is door Apple notarieel geverifieerd; klik op \"Sta toe\" als macOS vraagt om toegang tot gegevens van andere apps. Kies in Windows \"Toch uitvoeren\" als SmartScreen verschijnt. Voor de WPS-installatiepagina moet WPS Office op deze computer staan; sta de browser toe om WPS Office te openen indien gevraagd.",
+        "addinDetailsAria": "Installatiedetails voor de Office- / WPS-invoegtoepassing"
       },
       "login": {
         "title": "Open de desktopapp en meld u aan",

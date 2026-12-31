@@ -2206,6 +2206,7 @@
         "missingPlatform": "Este release não possui versão para {platform}.",
         "allReleases": "Encontre versões anteriores na página de releases",
         "whatsNew": "Novidades desta versão",
+        "specDetailsAria": "Detalhes sobre código aberto, instalação e idiomas",
         "openSourceNote": "O que você baixa é a Community Edition: o aplicativo de desktop é de código aberto sob a AGPLv3 e o código está em {repo}. Chat de AI, reconhecimento de texto e transcrição são pagos por uso; com o crédito grátis do cadastro você pode experimentar antes. Preços: {pricing}.",
         "openSourceRepo": "GitHub",
         "openSourcePricing": "página de preços",
@@ -2215,7 +2216,8 @@
         "addinMac": "Instalador do macOS (.dmg)",
         "addinWin": "Instalador do Windows (.exe)",
         "addinWps": "Instalação com um clique do WPS",
-        "addinNote": "O instalador do macOS é notarizado pela Apple; clique em \"Permitir\" se o macOS pedir acesso a dados de outros aplicativos. No Windows, escolha \"Executar assim mesmo\" se o SmartScreen aparecer. A página de instalação do WPS requer o WPS Office nesta máquina; permita que o navegador abra o WPS Office, se solicitado."
+        "addinNote": "O instalador do macOS é notarizado pela Apple; clique em \"Permitir\" se o macOS pedir acesso a dados de outros aplicativos. No Windows, escolha \"Executar assim mesmo\" se o SmartScreen aparecer. A página de instalação do WPS requer o WPS Office nesta máquina; permita que o navegador abra o WPS Office, se solicitado.",
+        "addinDetailsAria": "Detalhes de instalação do suplemento Office / WPS"
       },
       "login": {
         "title": "Abra o aplicativo de desktop e faça login",

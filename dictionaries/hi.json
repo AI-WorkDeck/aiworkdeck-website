@@ -2181,6 +2181,7 @@
         "missingPlatform": "इस रिलीज़ में {platform} बिल्ड नहीं है।",
         "allReleases": "पुराने बिल्ड रिलीज़ पेज पर देखें",
         "whatsNew": "इस वर्शन में नया क्या है",
+        "specDetailsAria": "ओपन-सोर्स, इंस्टॉलेशन और भाषा विवरण",
         "openSourceNote": "आप Community Edition डाउनलोड कर रहे हैं: डेस्कटॉप ऐप AGPLv3 के तहत ओपन सोर्स है और स्रोत {repo} पर है। AI चैट, टेक्स्ट पहचान और ट्रांसक्रिप्शन का भुगतान उपयोग के अनुसार है; साइन-अप पर मिले मुफ़्त क्रेडिट से पहले आज़मा सकते हैं। कीमतें: {pricing}।",
         "openSourceRepo": "GitHub",
         "openSourcePricing": "प्राइसिंग पेज",
@@ -2190,7 +2191,8 @@
         "addinMac": "macOS इंस्टॉलर (.dmg)",
         "addinWin": "Windows इंस्टॉलर (.exe)",
         "addinWps": "WPS वन-क्लिक इंस्टॉल",
-        "addinNote": "macOS इंस्टॉलर Apple द्वारा नोटराइज़्ड है; यदि macOS अन्य ऐप्स के डेटा तक पहुँच की अनुमति माँगे तो \"Allow\" पर क्लिक करें। Windows पर यदि SmartScreen दिखे तो \"Run anyway\" चुनें। WPS इंस्टॉल पेज के लिए इस मशीन पर WPS Office होना आवश्यक है; कहने पर ब्राउज़र को WPS Office खोलने की अनुमति दें।"
+        "addinNote": "macOS इंस्टॉलर Apple द्वारा नोटराइज़्ड है; यदि macOS अन्य ऐप्स के डेटा तक पहुँच की अनुमति माँगे तो \"Allow\" पर क्लिक करें। Windows पर यदि SmartScreen दिखे तो \"Run anyway\" चुनें। WPS इंस्टॉल पेज के लिए इस मशीन पर WPS Office होना आवश्यक है; कहने पर ब्राउज़र को WPS Office खोलने की अनुमति दें।",
+        "addinDetailsAria": "Office / WPS ऐड-इन इंस्टॉलेशन विवरण"
       },
       "login": {
         "title": "डेस्कटॉप ऐप खोलें और साइन इन करें",

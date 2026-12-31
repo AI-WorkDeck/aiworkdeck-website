@@ -2168,6 +2168,7 @@
         "missingPlatform": "这一版没有出「{platform}」的安装包。",
         "allReleases": "到发布页找历史版本",
         "whatsNew": "这一版更新了什么",
+        "specDetailsAria": "展开或收起开源协议、安装与多语言说明",
         "openSourceNote": "下载的是社区版：桌面端以 AGPLv3 开源，源码见 {repo}。AI 对话、识别和转写按用量付费，注册送的额度可以先试，价格见{pricing}。",
         "openSourceRepo": "GitHub 仓库",
         "openSourcePricing": "定价页",
@@ -2177,7 +2178,8 @@
         "addinMac": "macOS 安装器（.dmg）",
         "addinWin": "Windows 安装器（.exe）",
         "addinWps": "WPS 一键安装页",
-        "addinNote": "macOS 安装器已由 Apple 公证，系统询问「访问其他 App 的数据」时请点「允许」；Windows 安装器出现 SmartScreen 提示时选「仍要运行」；WPS 安装页需要本机已装 WPS，浏览器询问是否打开 WPS Office 时请允许。"
+        "addinNote": "macOS 安装器已由 Apple 公证，系统询问「访问其他 App 的数据」时请点「允许」；Windows 安装器出现 SmartScreen 提示时选「仍要运行」；WPS 安装页需要本机已装 WPS，浏览器询问是否打开 WPS Office 时请允许。",
+        "addinDetailsAria": "展开或收起 Office / WPS 插件安装与使用说明"
       },
       "login": {
         "title": "打开桌面端，登录",

@@ -2206,6 +2206,7 @@
         "missingPlatform": "Cette version ne propose pas de build {platform}.",
         "allReleases": "Retrouver les versions antérieures sur la page des versions",
         "whatsNew": "Nouveautés de cette version",
+        "specDetailsAria": "Détails sur l’open source, l’installation et les langues",
         "openSourceNote": "Ce que vous téléchargez est l'édition communautaire : l'application de bureau est open source sous licence AGPLv3 et le code source est sur {repo}. Le chat AI, la reconnaissance de texte et la transcription se paient à l'usage ; le crédit offert à l'inscription permet de les essayer d'abord. Tarifs : {pricing}.",
         "openSourceRepo": "GitHub",
         "openSourcePricing": "page des tarifs",
@@ -2215,7 +2216,8 @@
         "addinMac": "Programme d'installation macOS (.dmg)",
         "addinWin": "Programme d'installation Windows (.exe)",
         "addinWps": "Installation WPS en un clic",
-        "addinNote": "Le programme d'installation macOS est notarié par Apple ; cliquez sur « Autoriser » si macOS demande l'accès aux données d'autres applications. Sous Windows, choisissez « Exécuter quand même » si SmartScreen apparaît. La page d'installation WPS nécessite WPS Office sur cette machine ; autorisez le navigateur à ouvrir WPS Office si demandé."
+        "addinNote": "Le programme d'installation macOS est notarié par Apple ; cliquez sur « Autoriser » si macOS demande l'accès aux données d'autres applications. Sous Windows, choisissez « Exécuter quand même » si SmartScreen apparaît. La page d'installation WPS nécessite WPS Office sur cette machine ; autorisez le navigateur à ouvrir WPS Office si demandé.",
+        "addinDetailsAria": "Détails d’installation du complément Office / WPS"
       },
       "login": {
         "title": "Ouvrir l'application de bureau et se connecter",

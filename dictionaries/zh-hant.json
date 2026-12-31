@@ -2126,6 +2126,7 @@
         "addinDesc": "想在 Word / Excel / PowerPoint 裡直接用 [[brand]]，裝任務窗格外掛即可：下載安裝器雙擊運行，重啟 Office 後「開始」選項卡會出現「打開 [[brand]]」。用 WPS Office 的話不用下載安裝器——打開「WPS 一鍵安裝頁」點「安裝」，重啟 WPS 即可（支持文字/表格/演示，Windows 與 Linux 版 WPS）。預設連官方雲，手機號碼或電子郵件登入就能用；也可在外掛設定裡改連本機桌面端或律所伺服器。",
         "addinMac": "macOS 安裝器（.dmg）",
         "addinNote": "macOS 安裝器已由 Apple 公證，系統詢問「訪問其他 App 的資料」時請點「允許」；Windows 安裝器出現 SmartScreen 提示時選「仍要運行」；WPS 安裝頁需要本機已裝 WPS，瀏覽器詢問是否打開 WPS Office 時請允許。",
+        "addinDetailsAria": "展開或收合 Office / WPS 外掛安裝與使用說明",
         "addinTitle": "Office / WPS 外掛（選裝）",
         "addinWin": "Windows 安裝器（.exe）",
         "addinWps": "WPS 一鍵安裝頁",
@@ -2146,6 +2147,7 @@
         "undo": "還沒裝？回到這一步",
         "versionHint": "最新版本 v{version}",
         "whatsNew": "這一版更新了什麼",
+        "specDetailsAria": "展開或收合開源授權、安裝與多語言說明",
         "win": "Windows 10 / 11（64 位）"
       },
       "login": {
