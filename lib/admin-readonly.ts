@@ -38,7 +38,8 @@ const HIDDEN = new Set([
   'note', 'reviewNote', 'homepage', 'findings', 'literals', 'fileName',
 ]);
 
-const EMAIL = /([\w.+-])[\w.+-]*@([\w-]+(?:\.[\w-]+)+)/g;
+// @ 前最多 64 个字符是邮箱标准的上限；不限长的话，一长串「+」会让匹配越来越慢
+const EMAIL = /([\w.+-])[\w.+-]{0,63}@([\w-]+(?:\.[\w-]+)+)/g;
 const PHONE = /(?<![\w.])(\+?86[ -]?)?(1[3-9]\d)[ -]?\d{4}[ -]?(\d{4})(?![\w.])/g;
 const OTHER_PHONE = /\+\d[\d ()-]{6,18}(\d{4})(?!\d)/g;
 

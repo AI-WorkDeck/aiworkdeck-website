@@ -272,6 +272,17 @@ for (const [name, args] of Object.entries(READ)) { const r = await call(name, ar
   console.log(`ok - ${seen} reading interfaces work; no contact, name, secret or full payment number; counts, amounts and versions as they are; nothing written`);
 }
 
+// ---------- 用户写什么都不能拖慢打码 ----------
+{
+  const { maskForReadonly } = await import('@/lib/admin-readonly');
+  const mask = (text: string) => maskForReadonly('admin/overview', { text }).text;
+  assert.equal(mask('a@example.com+bcd@example.com, x.y+z@mail.example.com'), 'a***@example.com+***@example.com, x***@mail.example.com');
+  const started = Date.now();
+  for (const piece of ['+', 'a', 'a@', 'a.', '1', '+1', '+86 ', '138']) mask(piece.repeat(100_000));
+  assert.ok(Date.now() - started < 3000, `masking long text took ${Date.now() - started} ms`);
+  console.log('ok - long text does not slow masking down');
+}
+
 // ---------- 转接：只读登录一律不能走 ----------
 {
   const remote = intl ? 'cn' : 'intl';
