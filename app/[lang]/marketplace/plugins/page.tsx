@@ -4,7 +4,7 @@ import { Blocks, ShieldCheck, Wrench, Download, Code2 } from 'lucide-react';
 import { toBaseLocale, LOCALE_META, type Locale } from '@/i18n-config';
 import { getDictionary } from '@/get-dictionary';
 import { listStorePlugins, MIN_SHOWN_INSTALLS, type StorePlugin } from '@/lib/store-plugins';
-import { listFeatureProducts } from '@/lib/products';
+import { isFreeFeature, listFeatureProducts } from '@/lib/products';
 import { hasEntitlement } from '@/lib/purchases';
 import { getSessionUser } from '@/lib/sessions';
 import { Reveal } from '@/components/motion/Reveal';
@@ -55,7 +55,7 @@ export default async function MarketplacePluginsPage({ params }: { params: Promi
     const en = toBaseLocale(lang) === 'en';
     const me = await getSessionUser();
     // 包晴天律师（积分通道开着）：购买按钮改为扣包晴天积分
-    const featureProducts = listFeatureProducts().filter(p => p.priceCents > 0).map(p => ({
+    const featureProducts = listFeatureProducts().filter(p => p.priceCents > 0 && !isFreeFeature(p.key)).map(p => ({
         ...p,
         owned: !!me && hasEntitlement(me.id, p.key),
     }));

@@ -25,7 +25,7 @@ import { DONATIONS, offeredLinks, OPEN_SOURCE_CARDS } from '@/lib/features';
 
 // Donations use the configured payment channel and do not require an account.
 const showSupport = DONATIONS;
-const linkStyle = 'inline-flex min-h-11 items-center rounded-md px-2 2xl:px-3 text-sm font-medium text-neutral-gray-dark transition-colors hover:text-king-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest focus-visible:ring-offset-2';
+const linkStyle = 'inline-flex min-h-11 items-center rounded-md px-2 2xl:px-3 text-sm font-medium text-neutral-gray-dark transition-colors hover:text-king-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest focus-visible:ring-offset-2 aria-[current=page]:font-bold aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8';
 
 /**
  * 导航在 1024 以上放不放得下，取决于各语种文案长短（dev-board#2842）。按实测宽度分三档，宽度不够时
@@ -402,7 +402,7 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
                     <div className="mb-3 border-b border-king-forest/10 pb-4">
                         <Button asChild className="w-full"><Link href={`/${lang}/start`} onClick={closeMenus}>{dict.common.webWorkbench.download}</Link></Button>
                     </div>
-                    {navLinks.map(link => <Link key={link.href} href={link.href} onClick={closeMenus} className={cn(linkStyle, 'flex w-full px-2')}>{link.label}</Link>)}
+                    {navLinks.map(link => <Link key={link.href} href={link.href} aria-current={pathname === link.href ? 'page' : undefined} onClick={closeMenus} className={cn(linkStyle, 'flex w-full px-2')}>{link.label}</Link>)}
                     {showSupport && <button type="button" onClick={openSupport} className={cn(linkStyle, 'flex w-full gap-2 px-2 md:hidden')}><Heart aria-hidden className="h-4 w-4" />{nav.donate}</button>}
                     {/* 先把焦点交回菜单键，弹窗关闭时才有处可还；后台页没有这个弹窗 */}
                     {!pathname?.includes('/admin') && <button type="button" onClick={() => { mobileToggle.current?.focus(); closeMenus(); window.dispatchEvent(new Event(OPEN_FEATURE_REQUEST_EVENT)); }} className={cn(linkStyle, 'flex w-full gap-2 px-2 lg:hidden')}><MessageSquarePlus aria-hidden className="h-4 w-4" />{dict.featureRequestPage.floatLabel}</button>}

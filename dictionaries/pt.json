@@ -197,8 +197,8 @@
       "demoDisclaimer": "Interface ilustrativa — sem dados reais de clientes"
     },
     "grant": {
-      "withDeadline": "Cadastre-se antes de {deadline} e receba {amount} em créditos de boas-vindas",
-      "noDeadline": "Cadastre-se e receba {amount} em créditos de boas-vindas"
+      "withDeadline": "Cadastre-se antes de {deadline}: {amount} grátis para experimentar a AI. Depois recarregue quando precisar, sem assinatura.",
+      "noDeadline": "{amount} grátis para experimentar a AI. Depois recarregue quando precisar, sem assinatura."
     },
     "pricing": {
       "title": "Preços Simples e Transparentes",
@@ -210,15 +210,15 @@
         "perk1": "Conjunto completo de recursos principais sob a licença AGPLv3, aplicativo desktop gratuito",
         "perk2": "Chat de IA, transcrição de fala e OCR adquiridos centralmente pela plataforma, sem contas separadas de fornecedores",
         "perk3": "Uma taxa fixa de 20% equilibra as tarifas dos canais de pagamento; recarregar em nosso site custa menos",
-        "perk4": "Pague pelo que usar com Créditos, crédito de boas-vindas incluído",
+        "perk4": "Pague pelo que usar com Créditos",
         "perk4Grant": "Pague pelo que usar com Créditos. {grant}",
         "cta": "Comece gratuitamente"
       },
       "teaser": {
-        "line": "{price}/mês por cota de IA, área de transferência, ambiente de preparação e 3GB de armazenamento em nuvem.",
+        "line": "O software é grátis. Pague pela AI que usar.",
         "primary": "Explore os benefícios do Pro",
         "secondary": "Comece gratuitamente",
-        "introOffer": "Preço promocional: {intro}/mês nos {months} primeiros meses (normal {standard}/mês), sem cobrança automática."
+        "introOffer": "Pessoal Pro · {intro} por 30 dias (nas primeiras {months} vezes), depois {standard} a cada 30 dias."
       },
       "internal": {
         "badge": "Recomendado",
@@ -311,7 +311,6 @@
       "ecosystem": "Ecossistema de Habilidades",
       "charts": "Rankings de Habilidades",
       "forum": "Discussões",
-      "membership": "Assinatura",
       "submitPlugin": "Enviar um Plugin",
       "allArticles": "Todos os artigos",
       "quiz": "Teste de Persona Jurídica",
@@ -1159,7 +1158,8 @@
     "bqtScanHint": "Apenas para advogados Baoqingtian verificados. As Qingtian Coins mensais são atribuídas automaticamente ao iniciar sessão.",
     "bqtScanExpired": "Código QR expirado",
     "bqtScanRefresh": "Atualizar código QR",
-    "bqtScanBackPassword": "Voltar ao início de sessão com palavra-passe / código"
+    "bqtScanBackPassword": "Voltar ao início de sessão com palavra-passe / código",
+    "topUpNext": "Entre para continuar a recarga de {amount}"
   },
   "accountPage": {
     "postpaid": {
@@ -1180,7 +1180,10 @@
       "error": "Não foi possível salvar. Tente novamente.",
       "terms": "Usam-se primeiro os créditos oferecidos elegíveis, depois o saldo e por fim crédito igual às ofertas do período. Os benefícios permanecem, incluindo 3 GiB Pro. Upload grátis; armazenamento por 30 dias, downloads e novas tentativas por bytes enviados. Acima do limite, novas operações pagas param. Aviso após 72 h; sem quitação total após 120 h, os dados pessoais na nuvem, inclusive sem cópia local, são excluídos permanentemente. Arquivos locais ficam intactos. Pagamento parcial não reinicia o prazo; recargas quitam primeiro a dívida. Cada ocorrência permite uma exportação gratuita bem-sucedida por objeto; tentativas falhas limitam-se a três vezes o tamanho. Pagar não restaura dados excluídos; é preciso reativar o backup expressamente.",
       "storageRate": "{amount} / GiB / 30 d",
-      "egressRate": "{amount} / GiB"
+      "egressRate": "{amount} / GiB",
+      "used": "Espaço usado",
+      "price": "Preço",
+      "rules": "Regras"
     },
     "devicesTitle": "Dispositivos conectados",
     "devicesGuide": "Os dispositivos aparecem aqui depois que você entra no aplicativo desktop ou no complemento do Office. Revogar desconecta esse dispositivo; será necessário entrar novamente. Os acessos pelo aplicativo móvel também aparecem como complemento do Office.",
@@ -1189,6 +1192,7 @@
     "recharge": "Recarregar",
     "ledgerTitle": "Transações",
     "ledgerEmpty": "Nenhuma transação ainda",
+    "ledgerSettling": "Em liquidação (qualquer valor retido a mais será reembolsado)",
     "aiCarryLine": "Pequenas cobranças são somadas e descontadas do seu saldo em passos de {unit}. Ainda não descontado: {amount}.",
     "searchPriceCorrection": "Correção do preço da pesquisa na web",
     "backgroundModelRefund": "O processamento em segundo plano usou um modelo mais caro; a diferença foi devolvida",
@@ -1210,9 +1214,9 @@
     "nextPage": "Próximo",
     "rechargeTitle": "Recarregar a carteira",
     "paymentResultTitle": "Resultado do pagamento",
-    "rechargeHint": "Escolha um valor e pague pelo código QR do WeChat; seu saldo será atualizado assim que o pagamento for confirmado",
-    "rechargeHintRedirect": "Escolha um valor e pague na página de checkout do Stripe; seu saldo será atualizado assim que você retornar",
-    "customAmount": "Valor personalizado ({currency})",
+    "rechargeHint": "Escolha um valor e pague pelo código QR do WeChat; seu saldo será atualizado assim que o pagamento for confirmado.",
+    "rechargeHintRedirect": "Escolha um valor e pague na página de checkout do Stripe; seu saldo será atualizado assim que você retornar.",
+    "customAmount": "Outro valor",
     "customPlaceholder": "1 - {max}",
     "rechargeCreate": "Gerar código QR de pagamento",
     "rechargeCreateRedirect": "Continuar para o pagamento",
@@ -1247,7 +1251,6 @@
     "aiKeyLabel": "Chave provisionada",
     "aiKeyDesktopHint": "O aplicativo de desktop busca esta chave automaticamente após a conexão; você também pode copiá-la para configuração manual.",
     "purchasesTitle": "Minhas compras",
-    "purchasesEmpty": "Nenhuma compra ainda",
     "colItem": "Item",
     "colPrice": "Preço",
     "colPurchasedAt": "Comprado em",
@@ -1263,6 +1266,7 @@
     "earningsTotal": "Total",
     "earningsPending": "Pendente",
     "earningsSettled": "Liquidado",
+    "redeemAsk": "Tem um código de presente?",
     "redeemTitle": "Código de presente",
     "redeemPlaceholder": "AWDG-XXXX-XXXX-XXXX",
     "redeem": "Resgatar",
@@ -1282,6 +1286,9 @@
       "bqt_recharge_via_bqt": "Contas Baoqingtian pagam com pontos Baoqingtian, então códigos-presente de crédito não se aplicam. O código não foi usado.",
       "bqt_member": "Contas Baoqingtian são cobradas via Baoqingtian e não podem vincular um código de escritório Circle."
     },
+    "creditExpiry": "Datas de validade",
+    "freeLeft": "{total} para experimentar a AI, restam {left}",
+    "freeFirst": "A AI usa primeiro o saldo grátis e depois o dinheiro que você recarregar.",
     "rewardPortion": "{amount} de ganhos ou presentes",
     "nextExpiry": "{amount} expira em {date}",
     "membershipTitle": "Nível de associação",
@@ -1334,7 +1341,7 @@
     "editProfile": "Editar perfil",
     "nameDefaultBanner": "Adicione seu nome. É o que os colegas veem nos casos compartilhados",
     "nameDefaultBannerCta": "Adicionar nome",
-    "statBalance": "Saldo de créditos",
+    "statBalance": "Saldo atual",
     "statSkills": "Habilidades publicadas",
     "statDownloads": "Total de instalações",
     "groupStart": "Começar",
@@ -1506,7 +1513,7 @@
       "details": "Ver plano e benefícios",
       "bqtSource": "incluído na sua assinatura Baoqingtian",
       "bqtRenewHint": "Os benefícios Pro vêm com a assinatura Baoqingtian. Renove-a no app Baoqingtian.",
-      "introEligible": "Oferta inicial disponível ({remaining} de {total} meses restantes)"
+      "introEligible": "Preço das primeiras {total} vezes: restam {remaining}."
     },
     "rechargeOrderDesc": "Recarga da carteira",
     "quotaSyncFailed": "Sincronização de cota incompleta. Atualize em breve.",
@@ -1561,9 +1568,10 @@
       "priorityHint": "O uso do DeepSeek é pago primeiro com seus pontos Baoqingtian; quando acabam, o saldo da sua conta é usado automaticamente. Outros modelos e serviços usam o saldo da conta.",
       "fetchedAt": "Atualizado {time}"
     },
-    "rechargeProTip": "Dica: o Personal Pro está por {intro}/mês agora (normal {monthly}/mês), com {monthlyCredits} Credits/30 dias e 3 GB na nuvem.",
-    "rechargeProTipCta": "Pegar Personal Pro por [[price.intro]] ->",
-    "dangerFactOneSite": "Habilidades, plugins e recursos que você comprou não podem ser recuperados."
+    "rechargeProTipCta": "Ver o Personal Pro",
+    "paymentClosed": "No momento, sua conta não pode fazer pagamentos no site. Você pode continuar usando o saldo que já tem.",
+    "dangerFactOneSite": "Habilidades, plugins e recursos que você comprou não podem ser recuperados.",
+    "ledgerRecordedAsDebt": "Registrado como saldo devedor: {amount}"
   },
   "accountRequest": {
     "title": "Enviar uma solicitação",
@@ -1713,6 +1721,10 @@
       "eyebrow": "Histórico de versões",
       "title": "O que mudou em cada versão"
     },
+    "cloudBackupNote": {
+      "title": "Os backups na nuvem excluídos por engano podem ser recuperados",
+      "body": "Depois que o computador sincroniza com a nuvem a exclusão de um único arquivo, o backup dele na nuvem agora é mantido por até mais 30 dias, caso precise ser recuperado. Durante esse período, ele não aparece no seu telefone nem conta no espaço em nuvem que você já usou; depois a remoção começa e é tentada novamente se não for concluída. Se você desativar o backup de arquivos na nuvem, excluir o projeto inteiro ou excluir sua conta, esse prazo não se aplica e a limpeza começa imediatamente."
+    },
     "mechanicsTitle": "Como funcionam as atualizações",
     "release0870": {
       "headline": "Unificação da entidade operadora e das informações legais",
@@ -1799,6 +1811,178 @@
         "A IA sabe o que você decidiu: na resposta seguinte, ela sabe quais das alterações dela você aceitou, recusou, desfez ou modificou, mesmo depois de reiniciar.",
         "Word e Excel mais precisos: nas versões limpas do Word, as colunas de tabela excluídas são removidas corretamente e as marcas de parágrafo excluídas são unidas corretamente. Uma fórmula do Excel sem resultado salvo é tratada como desconhecida, e não como 0.",
         "Segurança: verificações de acesso mais rigorosas para projetos e arquivos. Se você mantém seu próprio servidor com vários usuários, atualize o quanto antes."
+      ]
+    },
+    "release0990": {
+      "headline": "Uma nova visão geral do projeto, e a IA pergunta antes de editar o Word diretamente quando uma alteração não pode ser controlada",
+      "knownIssues": {
+        "title": "Problemas conhecidos",
+        "items": [
+          {
+            "what": "Se o backup na nuvem estiver ativado e você abrir o [[brand]] antes de todos os arquivos terem sido copiados ao trocar de computador ou mover a pasta de um projeto, ou sem antes conectar o disco externo em que um projeto está, o backup na nuvem de qualquer arquivo ausente também é excluído e não pode ser recuperado.",
+            "workaround": "Espere até que todos os arquivos tenham sido copiados antes de abrir o [[brand]]. Se um projeto estiver em um disco externo, conecte o disco primeiro."
+          },
+          {
+            "what": "Quando uma resposta da IA afirma que dispositivos legais foram “verificados”, isso não significa que todos tenham sido encontrados, nem que o que a resposta diz corresponda ao texto original.",
+            "workaround": "Os dispositivos legais podem não ser marcados como “não verificados” quando você não tiver feito login na sua conta do [[brand]] (nesse caso a base de dados jurídica não é consultada), quando seu saldo acabou, seu login expirou ou a rede está fora do ar, ou quando a busca não encontra nada. Confira os dispositivos legais no texto original antes de se basear neles. A próxima versão acrescentará a maior parte das marcações que faltam, mas ainda não comparará o conteúdo com o texto original."
+          },
+          {
+            "what": "Se você começar a digitar logo depois de abrir um arquivo ou mudar para ele, ou enquanto o computador está lento para responder, as primeiras letras ou até uma palavra inteira podem não ser inseridas, ou podem ir para outro arquivo aberto e ser salvas lá automaticamente. Nenhuma mensagem aparece.",
+            "workaround": "Depois de mudar de arquivo, clique primeiro no texto e espere até ver o que você digitou antes de continuar. Se faltar algo, confira também os seus outros arquivos abertos. A próxima versão melhorará isso."
+          },
+          {
+            "what": "Se você mudar para outra conversa enquanto a IA estiver editando um documento, algumas das edições feitas nesse meio-tempo podem não ser gravadas no arquivo, e talvez nenhum aviso apareça.",
+            "workaround": "Espere a IA terminar antes de mudar para outra conversa. Para desfazer as alterações da IA, clique em “Desfazer esta execução da IA” antes de mudar de conversa; caso contrário, talvez não seja possível desfazê-las. Se você já mudou de conversa, confira no arquivo as alterações que a IA diz ter feito."
+          },
+          {
+            "what": "Depois que você edita e salva um arquivo do Word no [[brand]], parte do conteúdo que você não alterou pode desaparecer ou ficar diferente, e talvez nenhum aviso apareça. Casos conhecidos: referências cruzadas; hiperlinks que começam com um número de página, uma data ou um número de referência; números de página automáticos dentro dos comentários; fórmulas em tabelas; alguns sumários; conteúdo preenchido a partir das propriedades do documento, como o título da capa; opções de listas suspensas e texto preenchido automaticamente em modelos de contrato; tabelas em cabeçalhos; títulos de seção automáticos em cabeçalhos e rodapés; cabeçalhos ou rodapés que mudam de uma seção para outra; e alterações controladas e comentários que já estavam no arquivo (o texto inserido pode virar texto normal, o texto excluído pode voltar como texto normal, e os registros de alterações de formatação e alguns comentários podem ser perdidos). Abrir um arquivo para ler não altera o arquivo, mas algumas alterações controladas podem já aparecer como texto normal depois que o arquivo é aberto; por isso, considere o que o Word ou o WPS mostra.",
+            "workaround": "Antes de editar um arquivo do Word importante, salve uma cópia do original. Depois de salvar, compare esses pontos com o original e restaure o que estiver errado."
+          },
+          {
+            "what": "Se você editar um arquivo com o suplemento do [[brand]] no Word, no Excel ou no PowerPoint enquanto o mesmo arquivo estiver aberto no aplicativo de desktop, o salvamento automático do aplicativo de desktop pode sobrescrever o que o suplemento gravou. Talvez nenhum aviso apareça, e talvez não seja possível recuperar essas edições.",
+            "workaround": "Antes de editar um arquivo com o suplemento, feche o mesmo arquivo no aplicativo de desktop. Se você já trabalhou assim, confira no arquivo as alterações feitas pelo suplemento."
+          },
+          {
+            "what": "Exportar novamente o índice dos papéis de trabalho de due diligence, o plano de verificação ou a lista de lacunas sobrescreve o arquivo de mesmo nome na pasta “_交付件”, incluindo as alterações que você fez à mão. Nenhum aviso aparece.",
+            "workaround": "Se você editou algum deles, renomeie-o antes de exportar novamente."
+          },
+          {
+            "what": "No Windows, depois que você exclui um projeto, o histórico de versões dele permanece no computador, e talvez nenhum aviso apareça.",
+            "workaround": "Uma versão posterior corrigirá isso e removerá o que ficou para trás. Até lá, lembre-se disso antes de entregar o computador a outra pessoa ou de se desfazer dele."
+          },
+          {
+            "what": "No Windows, saia do [[brand]] antes de desligar ou reiniciar o computador ou de instalar uma nova versão.",
+            "workaround": "Se você fizer isso com o aplicativo aberto, em casos raros os registros de projetos que ele mantém neste computador podem ser danificados, e o aplicativo pode não abrir ou não mostrar sua lista de arquivos. Os arquivos já salvos nas pastas de projeto que você mesmo escolheu não são afetados. Os arquivos de um “Projeto temporário” também permanecem neste computador, mas o aplicativo pode não mostrá-los. Se isso acontecer, não exclua os dados do aplicativo. Fale conosco primeiro."
+          },
+          {
+            "what": "Quando você pergunta à IA sobre um arquivo do Word com alterações controladas, ela pode tratar como ainda válidas cláusulas que essas alterações excluem, se o arquivo ainda não tiver sido salvo ou se a mensagem tiver um anexo.",
+            "workaround": "Salve o arquivo primeiro, pergunte de novo sem anexo e confira a resposta com o original."
+          },
+          {
+            "what": "Depois de renomear uma pasta, se você criar uma nova pasta com o nome antigo, adicionar um arquivo com um nome já usado na pasta renomeada pode mostrar “já existe um arquivo com este nome”.",
+            "workaround": "Dê outro nome ao arquivo e ele será adicionado. (Apenas em projetos cujos arquivos ficam guardados no aplicativo.)"
+          },
+          {
+            "what": "Se você mudar algumas letras dentro de um hiperlink com o controle de alterações ativado, o restante do link pode deixar de ser clicável depois que você salvar o documento do Word.",
+            "workaround": "O texto em si é mantido; adicione o link novamente."
+          },
+          {
+            "what": "Em um documento do Word com controle de alterações, excluir um número de página ou outro campo automático logo ao lado de um hiperlink e depois salvar pode, em casos raros, gerar um arquivo que não abre.",
+            "workaround": "Isso será corrigido em uma versão posterior."
+          },
+          {
+            "what": "Quando um documento está configurado para permitir apenas comentários, as edições da IA falham e o painel mostra somente uma mensagem de erro em inglês.",
+            "workaround": "O texto não é alterado."
+          },
+          {
+            "what": "Clicar novamente em “Recuperar arquivo” para o mesmo arquivo da nuvem salva outra cópia e cobra a transferência de novo.",
+            "workaround": "A primeira cópia permanece inalterada."
+          },
+          {
+            "what": "Se o pedido de consentimento para tratamento transfronteiriço aparecer e você iniciar uma nova conversa em vez de concordar, o texto que você havia escrito permanece na caixa de entrada da nova conversa.",
+            "workaround": "Ele não foi enviado nem cobrado; apague-o se não precisar."
+          },
+          {
+            "what": "Enquanto a visão geral do projeto mostrar “Não salvo”, o que você acabou de digitar existe apenas na janela atual. Se o aplicativo for encerrado à força, o computador travar ou faltar energia, o texto é perdido.",
+            "workaround": "Clique primeiro em “Salvar novamente” ou copie o texto para outro lugar."
+          },
+          {
+            "what": "Se você marcar o próximo passo antigo como concluído enquanto o novo ainda não foi salvo, a visão geral do projeto mostra por engano “Não salvo: alterado em outro lugar”.",
+            "workaround": "Seu novo texto continua lá; clique em “Salvar novamente” para salvá-lo."
+          },
+          {
+            "what": "Depois que um documento editado no Word é enviado de volta ao seu computador, o projeto o mostra como um arquivo alterado desde a última versão.",
+            "workaround": "O conteúdo não é afetado."
+          },
+          {
+            "what": "Se ao salvar ainda aparecer “Uma célula ainda está sendo editada. Pressione Enter e salve novamente”",
+            "workaround": "Termine de digitar, pressione Enter e então salve e feche o arquivo."
+          },
+          {
+            "what": "Nas respostas da IA, o dia da semana escrito ao lado de uma data às vezes está errado.",
+            "workaround": "Confie na data e confira prazos importantes em um calendário ou no documento original."
+          },
+          {
+            "what": "Valores que a própria IA calcula, como multas ou juros, podem estar errados e às vezes aparecem em uma minuta sem terem sido pedidos.",
+            "workaround": "Confira o cálculo antes de usá-los."
+          },
+          {
+            "what": "O resultado de uma tarefa agendada pode descrever como enviada uma carta apenas redigida, ou contar um prazo a partir dela.",
+            "workaround": "Confira primeiro o comprovante de recebimento ou o original."
+          },
+          {
+            "what": "Uma tarefa agendada só é criada depois que o cartão dela aparece e você confirma.",
+            "workaround": "Se nenhum cartão aparecer, nada foi agendado; peça novamente com outras palavras."
+          },
+          {
+            "what": "Por enquanto, as tarefas agendadas não leem a memória do projeto nem a base de conhecimento da equipe.",
+            "workaround": "Para informar a uma tarefa qual parte você representa, escreva isso no “Perfil” do assistente ou no texto da tarefa, na página da tarefa."
+          },
+          {
+            "what": "Às vezes o assistente diz que memorizou algo que não foi salvo.",
+            "workaround": "Para que ele memorize algo, escreva “Lembre-se: …”; o que foi salvo aparece na página Memória."
+          },
+          {
+            "what": "Tarefas criadas em um projeto temporário ainda não aparecem em Minhas tarefas nem no calendário e não enviam lembretes.",
+            "workaround": "Elas funcionam normalmente depois que o projeto temporário é transformado em um projeto comum."
+          },
+          {
+            "what": "Depois que a IA conclui uma apresentação, o chat e a lista de arquivos podem não se atualizar sozinhos, e pode parecer que ela ainda está trabalhando.",
+            "workaround": "Abra a conversa novamente pelo Histórico de conversas, depois clique em Resumo e volte para Arquivos para ver o resultado."
+          },
+          {
+            "what": "No site internacional, por enquanto não é possível criar apresentações com imagens: escolher “Imagem HD (Recomendado)” ou “Editável (Beta)” no cartão de confirmação fica em andamento.",
+            "workaround": "Para obter uma apresentação, diga à IA: “Faça uma apresentação sem imagens, um slide de cada vez, com o editor de slides.”"
+          },
+          {
+            "what": "No site da China, se sua conta não tiver espaço na nuvem, puxar um arquivo de outro computador ou enviar um para outro computador dentro do painel do Word é recusado.",
+            "workaround": ""
+          },
+          {
+            "what": "Se o seu painel do Word está aberto desde antes de 30 de dezembro, feche-o e abra-o novamente antes de puxar um arquivo de outro computador.",
+            "workaround": "Em um painel antigo como esse, clicar novamente durante uma transferência pode cobrar a transferência uma segunda vez; a que não foi salva é reembolsada automaticamente após 7 dias."
+          }
+        ]
+      },
+      "items": [
+        "Uma nova visão geral do projeto: no topo fica a única coisa a fazer agora (uma de suas tarefas em aberto, seu “Próximo passo” ou o arquivo mais recente). Abaixo, “Outras tarefas”, “Arquivos recentes” e “Conversas recentes” aparecem conforme o que o projeto tem, cada lista mostrando inicialmente até 5 itens. A coluna da esquerda mantém apenas os dados do caso e a atividade. Um projeto ainda sem nada mostra apenas uma área para soltar arquivos.",
+        "Quando um projeto já tem arquivos, você pode arrastar arquivos ou pastas para a visão geral do projeto para importá-los para o projeto atual. Eles são copiados; os originais ficam onde estão. Se já houver um arquivo com o mesmo nome no projeto, você é avisado e nada é sobrescrito.",
+        "Se os dados do caso não estiverem salvos, você é perguntado antes de sair da página ou fechar o aplicativo: “Ficar aqui” ou “Não salvar e sair”.",
+        "Configurações › Conta tem uma nova lista “Uso recente”. Valores que vêm das cobranças reais do site são mostrados como cobrados; os demais são identificados como estimativas. Um uso que acabou de terminar e ainda não tem valor mostra “Liquidação pendente”; se mais tarde continuar sem valor, mostra “Valor não disponível”.",
+        "Quando a IA edita um arquivo do Word e uma alteração não consegue manter a marca de controle de alterações, ela pergunta se deve editar diretamente, em vez de mudar sem avisar. Isso funciona da mesma forma no painel do Word e no editor do próprio aplicativo. Ao excluir linhas ou colunas de tabela no editor do aplicativo, o cartão de confirmação informa que essa etapa não é controlada e pode ser desfeita antes de você fechar o arquivo.",
+        "Se um valor de multa ou de juros escrito pela IA não puder ser encontrado nos arquivos que ela conseguiu ler nem nas suas próprias palavras, uma nota informa que ele pode ter sido calculado pela IA e deve ser conferido antes do uso. Em tarefas agendadas e propostas de alteração, a nota fica no início do relatório, não na minuta.",
+        "(Apenas no site da China) Quando o site fornece a lista de locais de tratamento, os modelos são agrupados em “O conteúdo permanece na China continental” e “O conteúdo pode sair da China continental”. O consentimento só é pedido quando você escolhe um modelo cujo conteúdo pode sair da China continental e ainda não concordou, e não mais no login. O suplemento do Office funciona da mesma forma.",
+        "(Apenas no site da China) A partir desta versão, seu consentimento ou a retirada dele quanto a “O conteúdo de IA pode ser processado fora da China continental” também é registrado no site como prova. Se você já concordou neste computador, isso é registrado uma vez.",
+        "(Apenas no site internacional) Em geral, você não é cobrado acima do preço mostrado na lista de modelos. Modelos marcados como “Preço de referência” podem custar mais.",
+        "Tabelas do Excel e arquivos do Word incorporados em um arquivo do Word não se perdem mais quando você salva. Os poucos casos que ainda não podem ser mantidos, assim como arquivos com macros e modelos de documento, abrem como somente leitura, com o motivo exibido.",
+        "O PowerPoint e o Excel mostram “Salvo” somente depois que o conteúdo é realmente gravado no arquivo. Se o que está sendo digitado em uma célula do Excel não puder ser confirmado quando você salva, aparece “Uma célula ainda está sendo editada. Pressione Enter e salve novamente”. Clicar em um espaço reservado vazio em um slide não conta mais como alteração.",
+        "Uma revisão de contrato que só pede para apontar problemas não altera mais o texto.",
+        "A anonimização confunde com menos frequência a redação contratual comum, reconhece mais denominações das partes e lê comunicados e PDFs com mais precisão. Itens incertos são listados separadamente na prévia para você conferir.",
+        "Os botões de sugestão abaixo de uma resposta são conferidos com a conversa e o material atual quanto a nomes e números específicos, e sugestões sem respaldo são filtradas. Quando você desfaz uma edição da IA, as sugestões antigas são descartadas.",
+        "Datas escritas com horário agora são reconhecidas nos arquivos, e o aplicativo calcula o dia da semana delas para a IA usar. “A semana adiante” significa os sete dias a partir de hoje; “a semana que vem” continua sendo de segunda a domingo.",
+        "As tarefas agendadas são executadas com o modelo escolhido no cartão da tarefa e não trocam mais de modelo sem avisar. Se esse modelo não for mais oferecido no seu site, a tarefa é pausada e informa o motivo. Exceção: quando você atualiza para esta versão, tarefas antigas definidas com um modelo que seu site não oferece mais passam para o modelo padrão em vez de serem pausadas.",
+        "No chat do assistente, quando você pede expressamente que ele memorize algo e isso não é salvo na memória, o aviso de “não salvo” aparece no início da resposta sempre que possível. O que é aprendido em um caso fica nesse caso, e memórias excluídas não são mais usadas. Nomes abreviados de casos e partes são reconhecidos; sem eles, o nome completo é mantido.",
+        "A aritmética nas respostas da IA é conferida novamente: se um cálculo que pode ser lido por inteiro estiver errado por um fator de dez, a IA é instruída a corrigi-lo; se continuar errado, o fim da resposta pede que você o confira.",
+        "As estimativas de custo usam o modelo para o qual o pedido é realmente enviado. Se o modelo for desconhecido, você é informado de que não é possível estimar.",
+        "Nenhuma chamada extra ao modelo, e nenhuma cobrança extra, só para adivinhar o tipo de caso.",
+        "Sem o LibreOffice, a conversão de um único arquivo do Word, Excel ou PowerPoint para PDF usa o mecanismo integrado do aplicativo.",
+        "Se você usa a transcrição da plataforma e ainda não confirmou o aviso de transcrição, “Gerar legendas” o exibe imediatamente.",
+        "O preenchimento automático durante a escrita descarta menos sugestões corretas em chinês. (Apenas no site internacional) O preenchimento automático no canal da plataforma voltou a funcionar.",
+        "Em projetos na nuvem oficial, antes de a IA criar um arquivo, seu espaço na nuvem é verificado; se a criação falhar, nenhum arquivo pela metade é deixado, e sem espaço na nuvem você é avisado.",
+        "Encerrar sua conta ou excluir um projeto também remove os vínculos com repositórios do GitHub ou do Gitee e os tokens armazenados por plugins.",
+        "Quando um documento enviado de volta pelo painel do Word substitui a cópia do projeto, há uma nova proteção que mantém o conteúdo antigo. Apenas uma cópia é mantida por arquivo, e quando documentos são enviados de volta em rápida sucessão, a cópia recém-substituída pode não ser mantida. Isso não é um histórico de versões completo.",
+        "(Apenas no site da China) A organização de fotos do telefone e a revisão automática da redação voltaram a funcionar.",
+        "(Apenas no site internacional) As configurações de privacidade agora abrangem a pré-seleção de ferramentas, a triagem de feedback e as imagens de referência de due diligence. As imagens de referência de due diligence ainda não são oferecidas no canal da plataforma internacional.",
+        "Versões web e de servidor de equipe: favoritos e registros de trabalho seguem as permissões do projeto, e os administradores gerenciam estatísticas e configurações. Membros clientes veem apenas títulos, status e datas das tarefas. A página informa que os registros de trabalho são mantidos no servidor por 180 dias. Um servidor sem modelo configurado informa isso.",
+        "O aviso de privacidade explica o que a IA memoriza.",
+        "Arquivos recebidos do telefone ou de outro dispositivo não sobrescrevem mais um arquivo com o mesmo nome no projeto, e “Recuperar arquivo” também não sobrescreve. Se a mesma transferência chegar duas vezes, ela é salva apenas uma vez.",
+        "Depois de “Recuperar arquivo” para o projeto atual, a lista de arquivos é atualizada na hora.",
+        "A leitura da transcrição de uma reunião por um plugin de reuniões não para mais no meio.",
+        "No Windows, o menu de arquivo agora diz “Mostrar no Explorer” para abrir a pasta que contém o arquivo, em vez da expressão do Mac. Se a abertura da pasta falhar, a mensagem também usa o nome correto para o seu sistema.",
+        "Editar um arquivo do Excel enquanto ele é enviado agora mostra o verdadeiro status de salvamento.",
+        "O aplicativo pode ser fechado mesmo quando seu serviço local parou.",
+        "Em dados atualizados da versão 0.96.0, a extração com muitas colunas falhava com um erro do servidor. Corrigido.",
+        "Uma pergunta retida pelo pedido de consentimento para tratamento transfronteiriço não aparece mais como falha de envio."
       ]
     },
     "release0960": {
@@ -2022,7 +2206,7 @@
         "missingPlatform": "Este release não possui versão para {platform}.",
         "allReleases": "Encontre versões anteriores na página de releases",
         "whatsNew": "Novidades desta versão",
-        "openSourceNote": "O que você baixa é a Community Edition: o aplicativo de desktop é de código aberto sob a AGPLv3, e o código-fonte está em {repo}. Recursos premium como chat de IA, OCR e transcrição acionam serviços pagos de terceiros, portanto exigem Créditos primeiro — a {pricing} explica como funciona a cobrança.",
+        "openSourceNote": "O que você baixa é a Community Edition: o aplicativo de desktop é de código aberto sob a AGPLv3 e o código está em {repo}. Chat de AI, reconhecimento de texto e transcrição são pagos por uso; com o crédito grátis do cadastro você pode experimentar antes. Preços: {pricing}.",
         "openSourceRepo": "GitHub",
         "openSourcePricing": "página de preços",
         "bilingualNote": "Um único instalador inclui todos os idiomas da interface. Após instalar, alterne em Configurações › Idioma; a interface, o editor de documentos e as respostas da IA seguem a escolha. Não há um download separado em inglês.",
@@ -2080,7 +2264,7 @@
     "colBonus": "Bônus de recarga",
     "colBenefits": "Benefícios",
     "benefitBadge": "Distintivo do nível no seu perfil",
-    "benefitBonus": "Bônus extra de {bonus}‰ em recargas",
+    "benefitBonus": "Bônus extra de {bonus}% em recargas",
     "benefitEarlyAccess": "Acesso antecipado a novos recursos",
     "benefitSupportChannel": "Canal de suporte dedicado",
     "benefitNoneYet": "—",
@@ -2091,8 +2275,7 @@
     "yourStatusNext": "Faltam {points} pontos de crescimento para {name}",
     "yourStatusMax": "Você alcançou o nível mais alto",
     "footerNote": "Os bônus de recarga são creditados como Créditos de presente, válidos por 24 meses a partir da data de crédito, e não podem ser trocados por dinheiro nem reembolsados.",
-    "ctaTopup": "Recarregar agora",
-    "yourStatusLoginHint": "Faça login para ver seu nível e progresso de crescimento"
+    "ctaTopup": "Recarregar agora"
   },
   "communityPage": {
     "eyebrow": "Community",
@@ -2239,9 +2422,7 @@
   "pricingPage": {
     "eyebrow": "Pricing",
     "title": "Preços",
-    "metaDescription": "Pague conforme o uso, Personal Pro por CNY [[price.standard]] por mês, ou uma implantação dedicada. O Pro inclui Créditos periódicos, área de transferência e área de preparo ilimitadas e 3GB de armazenamento em nuvem persistente.",
-    "heroTitle": "A Edição Comunitária é gratuita. O Pro pessoal custa {price} por mês.",
-    "heroSubtitle": "O aplicativo para computador é de código aberto e gratuito, e seus arquivos ficam no seu computador. O Pro adiciona Credits por período, 3 GB de nuvem e uma área de transferência ilimitada. Uma compra cobre 30 dias, sem renovação automática.",
+    "heroTitle": "O software é grátis. Pague pela AI que usar.",
     "why": {
       "title": "Se o projeto é open source, por que cobra?",
       "steps": [
@@ -2309,8 +2490,8 @@
       },
       "topup": {
         "q": "O que acontece quando o crédito de cadastro acaba?",
-        "aWxpay": "Recarregue qualquer valor na sua página de conta via WeChat Pay. Não há valor mínimo e nada é renovado automaticamente. Os créditos são então deduzidos chamada a chamada no valor da cobrança do fornecedor × 1,2 — você gasta o que usa, e o restante permanece intacto. Recarregar em nosso próprio site tem o menor custo de canal, e é a forma que recomendamos.",
-        "aStripe": "Recarregue qualquer valor na sua página de conta via Stripe. Não há valor mínimo e nada é renovado automaticamente. Os créditos são então deduzidos chamada a chamada no valor da cobrança do fornecedor × 1,2 — você gasta o que usa, e o restante permanece intacto. Recarregar em nosso próprio site tem o menor custo de canal, e é a forma que recomendamos."
+        "aWxpay": "O crédito grátis é para experimentar a AI, não para comprar plugins. Recarregue qualquer valor na sua página de conta via WeChat Pay. Não há valor mínimo e nada é renovado automaticamente. Os créditos são então deduzidos chamada a chamada no valor da cobrança do fornecedor × 1,2 — você gasta o que usa, e o restante permanece intacto. Recarregar em nosso próprio site tem o menor custo de canal, e é a forma que recomendamos.",
+        "aStripe": "O crédito grátis é para experimentar a AI, não para comprar plugins. Recarregue qualquer valor na sua página de conta via Stripe. Não há valor mínimo e nada é renovado automaticamente. Os créditos são então deduzidos chamada a chamada no valor da cobrança do fornecedor × 1,2 — você gasta o que usa, e o restante permanece intacto. Recarregar em nosso próprio site tem o menor custo de canal, e é a forma que recomendamos."
       },
       "negotiate": {
         "q": "Os preços são negociáveis?",
@@ -2327,7 +2508,7 @@
       },
       "vendors": {
         "q": "Quanto custam os serviços de origem?",
-        "a": "Os preços unitários são aqueles que cada fornecedor atualmente lista em sua página de preços oficial; não publicamos uma lista de preços própria, e seus créditos são deduzidos no valor da cobrança do fornecedor × 1,2. Estes são os serviços externos que o aplicativo chama, com suas páginas de preços oficiais."
+        "a": "Cobramos o preço do fornecedor multiplicado por 1,2. Preços atuais:"
       }
     },
     "heroAside": "O saldo de recarga é mantido. A franquia da assinatura é zerada a cada período. Ambos são contabilizados separadamente.",
@@ -2337,49 +2518,31 @@
     "faqPricesBriefBody": "Se você precisa de distribuição de código fechado, plugins proprietários, operação de SaaS ou marcas de certificação oficiais, fale conosco sobre licenciamento comercial e programas Certificados. Tabelas de número de usuários e detalhes de OEM passam para consultas por e-mail e não dominam mais esta página.",
     "faqPricesBriefCta": "Enviar e-mail sobre licenciamento comercial",
     "creditsCrossLink": {
-      "before": "Para saber como os créditos são cobrados e quanto custa cada serviço de IA, veja",
+      "before": "Como os preços são calculados:",
       "label": "FAQ · Como cobramos"
     },
     "openSource": {
-      "title": "Pagamento conforme o uso",
-      "price": "Comece grátis",
-      "desc": "Recarregue quando precisar e desbloqueie recursos individualmente.",
-      "perk1": "Projetos locais, edição de documentos e organização de arquivos",
-      "perk2": "{topup} recarga = 100 Credits, cobrado por uso do serviço",
-      "perk3": "Desbloqueie a área de transferência e o staging separadamente",
-      "perk4": "200MB de armazenamento temporário de relay, liberado após o recebimento",
-      "agplTitle": "Limites da AGPL (lista não exaustiva)",
-      "agplCanLabel": "Você pode: ",
-      "agplCan": "pesquisar, usar para fins pessoais e fazer self-host/redistribuir sob as obrigações da AGPL-3.0 (incluindo a divulgação do código-fonte correspondente).",
-      "agplNeedLabel": "Casos típicos que exigem uma licença comercial: ",
-      "agplNeed": "oferecer o WorkDeck ou derivados como produto/SaaS de código fechado; fornecer serviços de rede sem cumprir a divulgação de interação de rede da AGPL; distribuir plugins/personalizações proprietários no mesmo processo para entrega comercial fechada; precisar de marcas registradas, marcas de certificação ou endosso oficial Certified.",
-      "agplFootnote": "Lista não exaustiva; detalhes em legal/ do repositório (incluindo COMMERCIAL-LICENSE). Dúvidas: [[support.main]].",
-      "agplLegalLink": "Ver COMMERCIAL-LICENSE",
-      "ctaSecondary": "Recarregar e desbloquear"
+      "title": "Recarregar",
+      "desc": "Não expira. Você paga o que usa.",
+      "perk1": {
+        "one": "{amount} dão para revisar cerca de {count} contrato de 10 páginas.",
+        "other": "{amount} dão para revisar cerca de {count} contratos de 10 páginas."
+      }
     },
     "pro": {
-      "badge": "Recomendado",
       "title": "Pessoal Pro",
-      "price": "{monthly} / mês",
-      "trial": "Uma compra cobre 30 dias. Sem renovação automática.",
-      "perk1": "{monthlyCredits} Credits a cada 30 dias, até {weeklyCredits} a cada 7 dias",
+      "price": "{monthly} / 30 dias",
+      "trial": "Sem renovação automática.",
+      "perk1": "{monthly} de uso de AI, no máximo {weekly} por semana",
       "perk2": "Histórico ilimitado da área de transferência e staging de arquivos",
-      "perk3": "3GB de armazenamento em nuvem persistente com catálogo de projetos compartilhado",
-      "perk4": "Veja o uso, a cota restante e os horários de renovação",
       "excludes": "Não incluso: planos corporativos multiusuário, on-prem, licenças comerciais de código fechado, implantações Certified; Skills pagas do marketplace cobradas por listagem.",
-      "ctaPrimary": "Experimente antes de assinar",
-      "ctaSecondary": "Obter Personal Pro",
-      "footnote": "A cota expira a cada período e não é dinheiro. O uso adicional é interrompido, a menos que você ative o gasto da carteira. Os recursos locais ilimitados não removem os limites de armazenamento em nuvem.",
+      "ctaSecondary": "Assinar Pro",
+      "footnote": "A AI não usada não acumula. Quando acaba, a AI para, a menos que você escolha usar o saldo.",
       "checkout": {
-        "choosePlan": "Escolher um plano Pro",
         "pay": "Pagar",
-        "monthly": "Mensal",
-        "perMonth": "/ mês",
-        "continue": "Pagar com WeChat",
         "creating": "Criando pedido…",
         "scan": "WeChat Pay · Pessoal Pro",
-        "qrHint": "O acesso começa logo após o pagamento. Compra única — sem renovação automática.",
-        "amountLabel": "Valor",
+        "qrHint": "O acesso começa logo após o pagamento.",
         "timeout": "Pagamento ainda não confirmado. Se você já pagou, não pague novamente: o valor é creditado automaticamente após a confirmação. Se ainda não pagou, você ainda pode escanear o código acima.",
         "expired": "Este código expirou. Se você já pagou, não pague novamente: o pagamento é registrado automaticamente após a confirmação. Se ainda não pagou, gere um novo código.",
         "expiredTitle": "Pagamento ainda não confirmado",
@@ -2388,22 +2551,19 @@
         "retry": "Tentar novamente",
         "close": "Agora não",
         "back": "Voltar",
-        "terms": "Compra única, sem renovação automática. Reembolsos e notas fiscais seguem o acordo.",
+        "terms": "Reembolsos e notas fiscais seguem o acordo.",
         "comingSoon": "A compra do Pro não está disponível no momento",
         "successTitle": "Bem-vindo ao Personal Pro",
-        "successBody": "Pagamento bem-sucedido. O Personal Pro está ativo até {date}. O Cloud AI permanece disponível. Compra única — sem renovação automática.",
-        "successBodyPending": "Pagamento bem-sucedido. O Personal Pro está ativo; consulte sua conta para ver a data de término. O Cloud AI permanece disponível. Compra única — sem renovação automática.",
+        "successBody": "Pagamento bem-sucedido. O Personal Pro está ativo até {date}. O Cloud AI permanece disponível. Sem renovação automática.",
+        "successBodyPending": "Pagamento bem-sucedido. O Personal Pro está ativo; consulte sua conta para ver a data de término. O Cloud AI permanece disponível. Sem renovação automática.",
         "successAccount": "Ver plano Pro",
         "successDownload": "Voltar aos projetos / Baixar",
         "successPending": "Confirmando pagamento…",
         "successUnknown": "Ainda não há resultado do pagamento. Se você foi cobrado, verifique sua página de conta em breve.",
-        "bqtRenewHint": "Os benefícios Pro vêm com a assinatura Baoqingtian. Renove-a no app Baoqingtian.",
-        "introSummary": "Valor inicial: {intro}/mês pelos primeiros {months} meses (normal {standard}/mês), sem renovação automática.",
-        "valueSummary": "Inclui {monthlyCredits} Credits / 30 dias (até {weeklyCredits} / 7 dias) + 3 GB na nuvem + área de transferência ilimitada"
+        "bqtRenewHint": "Os benefícios Pro vêm com a assinatura Baoqingtian. Renove-a no app Baoqingtian."
       },
-      "introBadge": "Oferta 3 meses",
-      "introNote": "{intro}/mês nos primeiros {months} meses; depois {standard}/mês (sem renovação automática)",
-      "ctaIntro": "Assinar Pro por {price}"
+      "introNote": "{intro} por 30 dias (nas primeiras {months} vezes), depois {standard} a cada 30 dias.",
+      "iphone": "Comprado no iPhone, renova automaticamente."
     },
     "team": {
       "title": "Implantação dedicada",
@@ -2438,10 +2598,6 @@
     },
     "saasFaq": {
       "title": "Perguntas frequentes",
-      "trial": {
-        "q": "Quais são as regras do período de teste?",
-        "a": "O teste para novos usuários é de 14 dias ou 80 turnos de IA, o que ocorrer primeiro. O progresso é visível no aplicativo; após o teste, você pode fazer upgrade para o Pessoal Pro ou continuar usando recursos locais que não dependem de IA na nuvem (conforme o produto). Uma “chamada” = um turno de IA iniciado pelo usuário que retorna um resultado exibível do assistente (um fluxo inteiro conta como 1); falhas sem resultado e ações puramente locais não contam. Detalhes seguem o contrato de compra/teste e os avisos no aplicativo."
-      },
       "seats": {
         "q": "Como as licenças são contadas?",
         "a": "O Personal Pro é uma conta paga. Planos para escritórios e empresas contam os assentos pagos ativados: 5 assentos significam que 5 pessoas podem entrar."
@@ -2460,15 +2616,14 @@
       },
       "allowance": {
         "q": "Qual a diferença entre franquia e saldo da carteira?",
-        "a": "CNY 1 compra 1 Crédito aos preços atuais do serviço. O Pro inclui {monthlyCredits} Créditos por 30 dias, limitado a {weeklyCredits} a cada 7 dias a partir do início do período; a última semana termina junto com o período. A franquia não é acumulável, não pode comprar desbloqueios permanentes nem ser sacada. O uso da carteira além da franquia requer consentimento explícito."
+        "a": "O dinheiro recarregado não expira e você paga o que usa. O Pro inclui {monthly} de uso de AI a cada 30 dias, no máximo {weekly} por semana; o que não for usado não acumula."
       },
       "storage": {
         "q": "Qual a diferença entre armazenamento de retransmissão e armazenamento em nuvem?",
         "a": "200MB é uma ocupação temporária, não tráfego mensal. É liberado após o recebimento; itens não coletados expiram após 30 dias. O Pro inclui separadamente 3GB de armazenamento persistente. Arquivos no seu desktop exigem que esse desktop esteja online. Após a expiração, os arquivos existentes na nuvem permanecem disponíveis para download ou exclusão, mas novos envios são bloqueados."
       },
       "intro": {
-        "q": "Como funciona a oferta de {intro}/mês por {months} meses? Há renovação automática?",
-        "a": "Sua conta paga {intro}/mês nas primeiras {months} compras mensais de 30 dias. A partir da 4ª compra, vale {standard}/mês. Pagamento avulso, sem renovação automática."
+        "q": "Quanto custa o Pro? Ele renova automaticamente?"
       }
     },
     "deploymentBanner": {
@@ -2477,8 +2632,40 @@
       "body": "Estime servidores, equipe e orçamento do primeiro ano por tamanho da equipe, modo de modelo e serviços opcionais.",
       "cta": "Abrir o planejador de implantação"
     },
-    "heroSubtitleIntro": "Workspace desktop gratuito e open-source. Personal Pro por {intro}/mês nos primeiros {months} meses (normal {standard}/mês), com Credits, 3 GB na nuvem e área de transferência ilimitada, compra avulsa de 30 dias.",
-    "metaDescriptionIntl": "O [[brand]] é gratuito e de código aberto. Pague pela IA conforme o uso com uma carteira em USD, ou hospede você mesmo e use seus próprios modelos. Implantações dedicadas para escritórios têm orçamento à parte."
+    "use": {
+      "title": "Quanto custa cada item",
+      "law": "Pesquisa de leis ou casos",
+      "ocr": "Página digitalizada",
+      "asr": "Voz para texto",
+      "company": "Dados de empresa",
+      "perCall": "{price} por pesquisa",
+      "perPage": "{price} por página",
+      "perHour": "{price} por hora",
+      "fromPrice": "a partir de {price}",
+      "ai": "O chat de AI é cobrado pelo uso real, e o aplicativo mostra o custo após cada resposta.",
+      "rounded": "Valores arredondados ao centavo."
+    },
+    "panes": {
+      "orMore": "ou mais",
+      "never": "Não expira.",
+      "questions": {
+        "one": "Cerca de {count} pergunta",
+        "other": "Cerca de {count} perguntas"
+      },
+      "law": {
+        "one": "*ou* {count} pesquisa de leis",
+        "other": "*ou* {count} pesquisas de leis"
+      },
+      "contracts": {
+        "one": "*ou* {count} contrato de 10 páginas revisado",
+        "other": "*ou* {count} contratos de 10 páginas revisados"
+      },
+      "days": "30 dias",
+      "after": "Nas primeiras {months} vezes, depois {standard} a cada 30 dias.",
+      "aiUse": "{monthly} de uso de AI",
+      "weekly": "até {weekly} de uso por semana",
+      "storage": "{size} de espaço na nuvem"
+    }
   },
   "notFoundPage": {
     "code": "404",
@@ -2615,7 +2802,7 @@
         "videoLoading": "Carregando vídeo…",
         "videoError": "Não foi possível reproduzir o vídeo agora — a conexão pode estar lenta ou o link expirou.",
         "videoRetry": "Tentar novamente",
-        "introOffer": "Oferta inicial: Personal Pro por {intro}/mês nos primeiros {months} meses (normal {standard}/mês, sem renovação automática) ->"
+        "introOffer": "Pessoal Pro · {intro} por 30 dias (nas primeiras {months} vezes), depois {standard} a cada 30 dias. →"
       },
       "facts": {
         "license": "licença de código aberto",
@@ -2961,7 +3148,8 @@
     "report": "As denúncias contêm o texto que você escolhe enviar e os registros necessários de conta, plataforma, conversa e tratamento. Apoiam a apuração e, quando a triagem automática está ativa, podem ser processadas por serviços de IA configurados. Este canal não anexa automaticamente conversas completas, arquivos de projetos ou logs de execução.",
     "relayInbox": "**Caixa de entrada móvel das instruções permanentes (retransmissão ao vivo somente em memória, sem armazenamento na nuvem).** Quando você vê ou age sobre itens de instruções permanentes pelo celular, as solicitações passam em memória pelo nosso backend de nuvem de suplemento já existente ([[web.backends]]) até o seu desktop on-line, que devolve o resumo do relatório e aplica a sua decisão localmente; nada é gravado no banco de dados da nuvem, em disco ou em logs.",
     "relayAssistants": "**Conversar com assistentes e ver instruções permanentes pelo celular (retransmissão ao vivo, sem armazenamento na nuvem).** Quando você vê seus assistentes e o status das instruções permanentes no celular, ou conversa com um assistente, o que você diz, as respostas do assistente, bem como os nomes, o conteúdo, os nomes dos casos, o andamento e os gastos dos assistentes e das instruções permanentes, além do nome do arquivo em andamento, são retransmitidos ao vivo pela nossa nuvem entre o seu celular e o seu computador que está on-line no momento. A conversa é processada pelo seu computador e salva nele; a nuvem apenas a retransmite em memória e não a grava em banco de dados, não a armazena em disco nem registra o seu conteúdo. Quando o seu computador está off-line, o celular só mostra que ele está off-line.",
-    "assistantContext": "O perfil e as memórias de um assistente são salvos somente no seu computador. Quando você conversa com esse assistente, ou quando ele executa uma instrução permanente, eles são enviados como contexto ao modelo de AI que você escolheu."
+    "assistantContext": "O perfil e as memórias de um assistente são salvos somente no seu computador. Quando você conversa com esse assistente, ou quando ele executa uma instrução permanente, eles são enviados como contexto ao modelo de AI que você escolheu.",
+    "matterMemory": "Os hábitos e as informações que a AI memoriza em um caso são salvos no seu computador; nos projetos que estão em um servidor de equipe, nesse servidor. Quando você conversa, eles são enviados ao modelo de AI que você escolheu. Se um hábito pessoal que você pede à AI para memorizar mencionar o nome ou os números do caso, ele é salvo na memória desse caso, e não na sua memória pessoal, e os outros membros do projeto, exceto os clientes, podem vê-lo. A maior parte pode ser vista, alterada e excluída na página de memória do caso. Alguns itens não têm página: as partes, as datas e os dispositivos citados que versões anteriores reuniram por conta própria a partir das conversas, e o nome do projeto, o tipo, as empresas relacionadas, a estrutura da transação e o valor que a AI preenche diretamente."
   },
   "communityFaq": {
     "scope": "Estas respostas abrangem o aplicativo para computador, o aplicativo móvel, o suplemento do Office e o site da comunidade da Edição Comunitária.",
@@ -3146,5 +3334,114 @@
     "webNote": "Nada para instalar. O primeiro acesso baixa cerca de 100 MB.",
     "account": "Ir para minha conta"
   },
-  "tushareProRequired": "Os dados básicos do Tushare estão incluídos no Pro, sem custo por consulta."
+  "tushareProRequired": "Os dados básicos do Tushare estão incluídos no Pro, sem custo por consulta.",
+  "guidesPage": {
+    "common": {
+      "eyebrow": "Como fazer",
+      "inApp": "Como fazer no [[brand]]",
+      "limits": "Saiba antes",
+      "tryWeb": "Testar no navegador",
+      "pricing": "Ver preços",
+      "next": "Leia também",
+      "endTitle": "Teste com um contrato seu"
+    },
+    "hideNames": {
+      "metaTitle": "Ocultar nomes antes da IA",
+      "metaDescription": "Como trocar nomes, números e endereços por códigos antes de entregar um contrato à IA e depois trazê-los de volta. Quatro passos e uma tela real com um contrato fictício.",
+      "title": "Oculte os nomes dos clientes antes da IA",
+      "subtitle": "Troque nomes, números e endereços por códigos. A IA ainda entende o contrato e, no fim, você recupera os nomes reais.",
+      "stepsTitle": "Quatro passos em qualquer programa",
+      "steps": [
+        {
+          "title": "Faça uma cópia e altere só a cópia",
+          "body": "Não mexa no original. O nome do arquivo copiado também não deve citar o cliente."
+        },
+        {
+          "title": "Um código para cada pessoa",
+          "body": "Escreva sempre “Empresa B” e “Pessoa B” para que a IA saiba quem é quem. Guarde à parte a lista de códigos e nomes reais."
+        },
+        {
+          "title": "Troque também números e endereços",
+          "body": "Troque telefones, e-mails, documentos, contas e endereços completos. Também pode haver nomes em cabeçalhos, comentários, imagens e propriedades do arquivo."
+        },
+        {
+          "title": "Leia tudo antes de enviar",
+          "body": "A substituição automática deixa passar abreviações e erros de digitação. Um detalhe incomum também pode revelar o cliente. Nesse caso, retire o trecho inteiro."
+        }
+      ],
+      "exampleTitle": "Veja como fica",
+      "example": [
+        {
+          "label": "Antes",
+          "text": "A Farhill Sample Design Ltd. deixa Daniel Whitmore como responsável. O pagamento vai para a conta 6222020200001234567."
+        },
+        {
+          "label": "Depois",
+          "text": "A Empresa B deixa a Pessoa B como responsável. O pagamento vai para a [Conta 1]."
+        }
+      ],
+      "appSteps": [
+        "Na ferramenta de anonimização, escolha o arquivo em “Explorar”. Não abra o original antes. Com a conta conectada, a revisão por IA envia sozinha à IA o texto do arquivo aberto. Ela vem ativada e pode ser desativada.",
+        "Digite nomes de pessoas e abreviações em “Termos Sensíveis Adicionais (opcional)” e escolha “Pré-visualizar anonimização”. Os nomes, números e endereços encontrados viram códigos, sempre o mesmo para a mesma pessoa.",
+        "Leia a prévia, defina uma senha e crie a cópia. O original não muda.",
+        "Crie um novo projeto só com essa cópia e entregue-a à IA. Depois, devolva o arquivo ao primeiro projeto e digite a senha para recuperar os nomes reais. Não cite o cliente no nome do projeto."
+      ],
+      "imageAlt": "Prévia de um contrato fictício anonimizado: dois nomes de pessoas foram digitados, e empresas, pessoas e e-mails viraram códigos",
+      "caption": "Tela real (em inglês) com um contrato fictício. Os dois nomes de pessoas foram digitados à mão. Os rótulos dos códigos aparecem em chinês em qualquer idioma.",
+      "limits": [
+        "A detecção automática deixa passar itens e às vezes erra. Leia sempre a prévia antes de criar a cópia.",
+        "Ela não reconhece sozinha nomes em inglês. Digite todos os nomes que não sejam chineses.",
+        "Imagens, arquivos incorporados, autores das alterações e propriedades do arquivo não são tratados. Digitalizações e arquivos DOC antigos não são aceitos.",
+        "Os nomes encontrados no nome do arquivo também viram códigos, mas os que escaparem continuam lá. Confira o nome do arquivo antes de enviar. Se um código for alterado, o nome real pode não voltar."
+      ],
+      "webNote": "A versão do navegador ainda não oculta nomes. Para isso, baixe o aplicativo para computador. No navegador, você pode testar as alterações controladas."
+    },
+    "trackedChanges": {
+      "metaTitle": "IA com alterações controladas",
+      "metaDescription": "Como fazer a IA editar um contrato e deixar cada mudança nas alterações controladas do Word, para aceitar ou rejeitar. Quatro passos, um pedido para copiar e uma tela real.",
+      "title": "A IA edita e as alterações ficam à vista",
+      "subtitle": "Você vê cada alteração e decide se aceita ou rejeita.",
+      "stepsTitle": "Quatro passos em qualquer programa",
+      "steps": [
+        {
+          "title": "Ative o controle de alterações antes da IA",
+          "body": "No Word, fica na guia Revisão. Se a sua IA só entrega um texto pronto, use “Comparar” no Word para ver o que mudou."
+        },
+        {
+          "title": "Diga quem você representa e o que não pode mudar",
+          "body": "Para valores, prazos e foro, peça apenas sugestões."
+        },
+        {
+          "title": "Confira as alterações uma a uma",
+          "body": "Rejeite o que não aceitar. Não confie só no resumo da IA, porque pode faltar algo."
+        },
+        {
+          "title": "Confira você os números",
+          "body": "Valores, datas e prazos podem estar errados e parecer certos. Compare com o original."
+        }
+      ],
+      "exampleTitle": "Um pedido para copiar",
+      "example": [
+        {
+          "label": "Envie isto à IA",
+          "text": "Represento a Parte B. Edite este contrato com controle de alterações. Mude só as palavras necessárias e explique cada alteração em um comentário. Em valores, prazos e foro, sugira sem editar. Se uma mudança não puder ser registrada, pergunte antes."
+        }
+      ],
+      "appSteps": [
+        "No painel de IA, escolha “Revisar um contrato com alterações” e um contrato.",
+        "Escolha qual parte você representa. Para valores, prazos e foro, há a opção “Só sugerir, eu decido”.",
+        "As mudanças vão para um novo arquivo como alterações controladas, com os motivos em comentários. A minuta da outra parte não muda.",
+        "Aceite ou rejeite cada alteração e envie o arquivo do Word. A outra parte também vê as alterações no Word."
+      ],
+      "imageAlt": "Contrato fictício no editor com três alterações controladas no prazo de pagamento, no prazo de comentários e na responsabilidade: texto excluído riscado e texto novo sublinhado",
+      "caption": "Tela real (em inglês) com um contrato fictício. As três alterações foram preparadas para esta imagem. Não são o resultado de uma revisão por IA.",
+      "limits": [
+        "Algumas mudanças não podem ser registradas, como excluir uma linha de tabela. Nesse caso, ele pergunta se deve alterar diretamente.",
+        "Só as palavras alteradas são marcadas, não o parágrafo todo. Às vezes uma palavra é marcada em partes.",
+        "A IA erra. Confira você os valores, as datas e os dias da semana.",
+        "A IA lê o texto do contrato. Se ele for confidencial, oculte antes o nome do cliente."
+      ],
+      "webNote": "A versão do navegador não precisa de instalação e também registra as alterações. A primeira abertura baixa cerca de 100 MB, e a IA exige login. Funciona melhor no computador do que no celular."
+    }
+  }
 }

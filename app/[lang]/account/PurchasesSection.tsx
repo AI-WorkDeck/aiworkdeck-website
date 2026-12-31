@@ -54,16 +54,14 @@ export function PurchasesSection({ lang, dict }: { lang: Locale; dict: any }) {
 
     return (
         <>
-            {/* 我的已购 */}
-            <div className="bg-white border border-neutral-gray-light rounded-xl p-6 md:p-8 shadow-sm mb-10">
+            {/* 我的已购：没有买过就不出这张卡 */}
+            {(error || !!purchases?.length) && <div className="bg-white border border-neutral-gray-light rounded-xl p-6 md:p-8 shadow-sm mb-10">
                 <div className="flex items-center gap-3 mb-6">
                     <ShoppingBag className="w-5 h-5 text-king-forest" strokeWidth={1.75} />
                     <h2 className="text-xl font-semibold text-neutral-dark-bg">{t.purchasesTitle}</h2>
                 </div>
                 {error ? (
                     <p className="text-sm text-neutral-gray-medium py-6 text-center">{t.loadFailed}</p>
-                ) : !purchases || purchases.length === 0 ? (
-                    <p className="text-sm text-neutral-gray-medium py-6 text-center">{t.purchasesEmpty}</p>
                 ) : (
                     <div className="overflow-x-auto">
                         <table className="w-full min-w-[36rem] text-sm">
@@ -76,7 +74,7 @@ export function PurchasesSection({ lang, dict }: { lang: Locale; dict: any }) {
                                 </tr>
                             </thead>
                             <tbody>
-                                {purchases.map(p => (
+                                {purchases?.map(p => (
                                     <tr key={p.orderId + p.itemId} className="border-b border-neutral-gray-light/60">
                                         <td className="min-w-40 py-2.5 pr-4 text-neutral-dark-bg font-medium">{toBaseLocale(lang) === 'en' ? (p.itemNameEn || p.itemName) : p.itemName}</td>
                                         <td className="py-2.5 pr-4 text-neutral-gray-dark">
@@ -94,7 +92,7 @@ export function PurchasesSection({ lang, dict }: { lang: Locale; dict: any }) {
                         </table>
                     </div>
                 )}
-            </div>
+            </div>}
 
             {/* 创作者收益：有记录才显示 */}
             {earnings && earnings.totalCents > 0 && (

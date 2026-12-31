@@ -42,11 +42,10 @@ console.log('\n[1] 组件里的点击位 = 白名单常量');
     if (!f.endsWith('.tsx')) continue;
     for (const m of read(`components/pricing/${f}`).matchAll(/data-analytics="([^"]+)"/g)) found.add(m[1]);
   }
-  assert.strictEqual(PRICING_CLICK_EVENTS.length, 7);
   assert.deepStrictEqual([...found].sort(), [...PRICING_CLICK_EVENTS].sort(), 'data-analytics 与 PRICING_CLICK_EVENTS 不一致');
-  ok(`7 个点击位逐字一致：${[...found].sort().join(', ')}`);
+  ok(`${found.size} 个点击位逐字一致：${[...found].sort().join(', ')}`);
   for (const n of PRICING_CLICK_EVENTS) assert.ok(EVENT_WHITELIST.has(n), `${n} 不在白名单`);
-  ok('7 个名字都在 /api/telemetry/events 白名单');
+  ok('名字都在 /api/telemetry/events 白名单');
 }
 
 console.log('\n[2] sendBeacon 载荷能落库，且只落白名单内的名字');
@@ -69,7 +68,7 @@ console.log('\n[2] sendBeacon 载荷能落库，且只落白名单内的名字')
     })
   );
   assert.strictEqual(res.status, 200);
-  assert.deepStrictEqual(await res.json(), { ok: true, accepted: DISCARD_TELEMETRY ? 0 : 7 });
+  assert.deepStrictEqual(await res.json(), { ok: true, accepted: DISCARD_TELEMETRY ? 0 : PRICING_CLICK_EVENTS.length });
   const rows = getDb()
     .prepare(`SELECT installId, eventName, attrs, appVersion, convKey FROM telemetry_event ORDER BY id`)
     .all() as Array<{ installId: string; eventName: string; attrs: string; appVersion: string; convKey: string | null }>;
@@ -81,7 +80,7 @@ console.log('\n[2] sendBeacon 载荷能落库，且只落白名单内的名字')
     assert.strictEqual(r.convKey, null);
     assert.deepStrictEqual(JSON.parse(r.attrs), { lang: 'zh' });
   }
-  ok('7 条落进 telemetry_event；白名单外的 pricing_* 被丢弃');
+  ok('全部落进 telemetry_event；白名单外的 pricing_* 被丢弃');
   ok('匿名：固定 installId、无 convKey、attrs 只有 lang');
 }
 

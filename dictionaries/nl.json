@@ -195,8 +195,8 @@
       "demoDisclaimer": "Illustratieve UI—geen echte klantgegevens"
     },
     "grant": {
-      "withDeadline": "Schrijf je in vóór {deadline} en ontvang {amount} aan startcredits",
-      "noDeadline": "Schrijf je in en ontvang {amount} aan startcredits"
+      "withDeadline": "Bij registratie vóór {deadline}: {amount} gratis om de AI te proberen. Daarna laadt u bij wanneer nodig, zonder abonnement.",
+      "noDeadline": "{amount} gratis om de AI te proberen. Daarna laadt u bij wanneer nodig, zonder abonnement."
     },
     "pricing": {
       "title": "Eenvoudige, transparante prijzen",
@@ -208,15 +208,15 @@
         "perk1": "Volledige kernfunctionaliteit onder de AGPLv3-licentie, desktopapp gratis te gebruiken",
         "perk2": "AI-chat, spraaktranscriptie en OCR centraal door het platform ingekocht, geen aparte leveranciersaccounts",
         "perk3": "Een vast tarief van 20% verdeelt de betaalkanaalkosten; opwaarderen op onze site is het goedkoopst",
-        "perk4": "Betalen per gebruik met Credits, startcredit inbegrepen",
+        "perk4": "Betalen per gebruik met Credits",
         "perk4Grant": "Betalen per gebruik met Credits. {grant}",
         "cta": "Gratis aan de slag"
       },
       "teaser": {
-        "line": "{price}/maand voor AI-toelage, klembord, staging en 3GB cloudopslag.",
+        "line": "De software is gratis. U betaalt de AI die u gebruikt.",
         "primary": "Ontdek de voordelen van Pro",
         "secondary": "Gratis aan de slag",
-        "introOffer": "Introductietarief: {intro}/mnd voor de eerste {months} maanden (normaal {standard}/mnd), zonder automatische incasso."
+        "introOffer": "Persoonlijk Pro · {intro} voor 30 dagen (de eerste {months} keer), daarna {standard} per 30 dagen."
       },
       "internal": {
         "badge": "Aanbevolen",
@@ -309,7 +309,6 @@
       "ecosystem": "Skill-ecosysteem",
       "charts": "Skill-grafieken",
       "forum": "Discussies",
-      "membership": "Lidmaatschap",
       "submitPlugin": "Plugin indienen",
       "allArticles": "Alle artikelen",
       "quiz": "Legal Persona-test",
@@ -1149,7 +1148,8 @@
     "bqtScanHint": "Alleen voor geverifieerde Baoqingtian-advocaten. Maandelijkse Qingtian Coins worden automatisch toegekend bij het aanmelden.",
     "bqtScanExpired": "QR-code verlopen",
     "bqtScanRefresh": "QR-code vernieuwen",
-    "bqtScanBackPassword": "Terug naar aanmelden met wachtwoord / code"
+    "bqtScanBackPassword": "Terug naar aanmelden met wachtwoord / code",
+    "topUpNext": "Log in om verder te gaan met opwaarderen: {amount}"
   },
   "accountPage": {
     "postpaid": {
@@ -1170,7 +1170,10 @@
       "error": "Opslaan mislukt. Probeer opnieuw.",
       "terms": "Kosten gebruiken eerst geldige geschenkte tegoeden, dan het walletsaldо en daarna krediet gelijk aan de giften van deze periode. Abovoordelen, waaronder 3 GiB Pro, blijven. Uploads zijn gratis; opslag per 30 dagen, downloads en herpogingen per verzonden byte. Boven de limiet stoppen nieuwe betaalde taken. Na 72 uur volgt een herinnering; zonder volledige betaling na 120 uur worden persoonlijke cloudgegevens, ook zonder lokale kopie, permanent verwijderd. Lokale bestanden blijven intact. Deelbetalingen herstarten de termijn niet; opwaarderingen lossen eerst schuld af. Per geval is één geslaagde export per object gratis; mislukte pogingen maximaal driemaal de grootte. Betalen herstelt verwijderde gegevens niet; back-ups moeten expliciet opnieuw worden aangezet.",
       "storageRate": "{amount} / GiB / 30 d",
-      "egressRate": "{amount} / GiB"
+      "egressRate": "{amount} / GiB",
+      "used": "Gebruikte ruimte",
+      "price": "Prijs",
+      "rules": "Regels"
     },
     "devicesTitle": "Verbonden apparaten",
     "devicesGuide": "Apparaten verschijnen hier nadat u zich heeft aangemeld bij de desktop-app of de Office-invoegtoepassing. Intrekken verbreekt de verbinding met dat apparaat; het moet opnieuw inloggen. Aanmeldingen via de mobiele app worden ook als Office-invoegtoepassing weergegeven.",
@@ -1179,6 +1182,7 @@
     "recharge": "Opwaarderen",
     "ledgerTitle": "Transacties",
     "ledgerEmpty": "Nog geen transacties",
+    "ledgerSettling": "Wordt verrekend (te veel ingehouden bedrag wordt teruggestort)",
     "aiCarryLine": "Kleine kosten worden opgeteld en in stappen van {unit} van uw saldo afgeschreven. Nog niet afgeschreven: {amount}.",
     "searchPriceCorrection": "Prijscorrectie voor zoeken op het web",
     "backgroundModelRefund": "Achtergrondverwerking gebruikte een duurder model; het verschil is teruggegeven",
@@ -1200,9 +1204,9 @@
     "nextPage": "Volgende",
     "rechargeTitle": "Wallet opwaarderen",
     "paymentResultTitle": "Betalingsresultaat",
-    "rechargeHint": "Kies een bedrag en betaal via de WeChat QR-code; je saldo wordt bijgewerkt zodra de betaling is bevestigd",
-    "rechargeHintRedirect": "Kies een bedrag en betaal op de checkoutpagina van Stripe; je saldo wordt bijgewerkt zodra je terugkeert",
-    "customAmount": "Aangepast bedrag ({currency})",
+    "rechargeHint": "Kies een bedrag en betaal via de WeChat QR-code; je saldo wordt bijgewerkt zodra de betaling is bevestigd.",
+    "rechargeHintRedirect": "Kies een bedrag en betaal op de checkoutpagina van Stripe; je saldo wordt bijgewerkt zodra je terugkeert.",
+    "customAmount": "Ander bedrag",
     "customPlaceholder": "1 - {max}",
     "rechargeCreate": "Betalings-QR-code genereren",
     "rechargeCreateRedirect": "Doorgaan naar betaling",
@@ -1237,7 +1241,6 @@
     "aiKeyLabel": "Verstrekte sleutel",
     "aiKeyDesktopHint": "De desktop-app haalt deze sleutel automatisch op zodra deze is verbonden; je kunt de sleutel ook kopiëren voor handmatige configuratie.",
     "purchasesTitle": "Mijn aankopen",
-    "purchasesEmpty": "Nog geen aankopen",
     "colItem": "Artikel",
     "colPrice": "Prijs",
     "colPurchasedAt": "Gekocht op",
@@ -1253,6 +1256,7 @@
     "earningsTotal": "Totaal",
     "earningsPending": "In afwachting",
     "earningsSettled": "Voldaan",
+    "redeemAsk": "Hebt u een cadeaucode?",
     "redeemTitle": "Cadeaucode",
     "redeemPlaceholder": "AWDG-XXXX-XXXX-XXXX",
     "redeem": "Inwisselen",
@@ -1272,6 +1276,9 @@
       "bqt_recharge_via_bqt": "Baoqingtian-accounts betalen met Baoqingtian-punten, dus tegoed-cadeaucodes gelden niet. De code is niet gebruikt.",
       "bqt_member": "Baoqingtian-accounts worden via Baoqingtian gefactureerd en kunnen geen Circle-kantoorcode koppelen."
     },
+    "creditExpiry": "Vervaldata",
+    "freeLeft": "{total} om de AI te proberen, nog {left} over",
+    "freeFirst": "De AI gebruikt eerst het gratis tegoed en daarna het geld dat u bijlaadt.",
     "rewardPortion": "{amount} uit inkomsten of cadeaus",
     "nextExpiry": "{amount} verloopt op {date}",
     "membershipTitle": "Lidmaatschapsniveau",
@@ -1324,7 +1331,7 @@
     "editProfile": "Profiel bewerken",
     "nameDefaultBanner": "Voeg uw naam toe. Collega's zien deze bij gedeelde zaken",
     "nameDefaultBannerCta": "Naam toevoegen",
-    "statBalance": "Credits-saldo",
+    "statBalance": "Huidig saldo",
     "statSkills": "Gepubliceerde skills",
     "statDownloads": "Totaal aantal installaties",
     "groupStart": "Aan de slag",
@@ -1496,7 +1503,7 @@
       "details": "Abonnement en voordelen bekijken",
       "bqtSource": "via je Baoqingtian-lidmaatschap",
       "bqtRenewHint": "Pro-voordelen horen bij je Baoqingtian-lidmaatschap. Verleng het in de Baoqingtian-app.",
-      "introEligible": "Introductieaanbod beschikbaar (nog {remaining} van {total} maanden)"
+      "introEligible": "De prijs voor de eerste {total} keer geldt nog {remaining} keer."
     },
     "rechargeOrderDesc": "Portemonnee opwaarderen",
     "quotaSyncFailed": "Quotasynchronisatie onvolledig. Vernieuw binnenkort.",
@@ -1551,9 +1558,10 @@
       "priorityHint": "DeepSeek-gebruik wordt eerst betaald met je Baoqingtian-punten; zijn die op, dan wordt automatisch je accountsaldo gebruikt. Andere modellen en diensten gebruiken je accountsaldo.",
       "fetchedAt": "Bijgewerkt {time}"
     },
-    "rechargeProTip": "Tip: Personal Pro is nu {intro}/mnd (normaal {monthly}/mnd) en bevat {monthlyCredits} Credits per 30 dagen en 3GB cloud.",
-    "rechargeProTipCta": "Kies Personal Pro voor [[price.intro]] ->",
-    "dangerFactOneSite": "Vaardigheden, plug-ins en functies die u heeft gekocht, kunnen niet worden hersteld."
+    "rechargeProTipCta": "Personal Pro bekijken",
+    "paymentClosed": "Met uw account kunt u voorlopig niet betalen op de website. U kunt uw bestaande saldo blijven gebruiken.",
+    "dangerFactOneSite": "Vaardigheden, plug-ins en functies die u heeft gekocht, kunnen niet worden hersteld.",
+    "ledgerRecordedAsDebt": "Geregistreerd als openstaand bedrag: {amount}"
   },
   "accountRequest": {
     "title": "Verzoek indienen",
@@ -1703,6 +1711,10 @@
       "eyebrow": "Releasegeschiedenis",
       "title": "Wat er in elke versie is gewijzigd"
     },
+    "cloudBackupNote": {
+      "title": "Per ongeluk verwijderde cloudback-ups kunnen worden hersteld",
+      "body": "Nadat uw computer het verwijderen van één bestand met de cloud heeft gesynchroniseerd, wordt de cloudback-up ervan nu nog maximaal 30 dagen bewaard voor het geval deze moet worden hersteld. In die periode is de back-up niet zichtbaar op uw telefoon en telt deze niet mee voor uw gebruikte cloudruimte; daarna begint het verwijderen, dat opnieuw wordt geprobeerd als het niet lukt. Als u cloudback-up van bestanden uitschakelt, het hele project verwijdert of uw account verwijdert, geldt deze termijn niet en begint het opruimen meteen."
+    },
     "mechanicsTitle": "Hoe updates werken",
     "release0870": {
       "headline": "Eenduidige bedrijfs- en juridische informatie",
@@ -1789,6 +1801,178 @@
         "De AI kent uw keuzes: bij het volgende antwoord weet de AI welke wijzigingen u hebt geaccepteerd, afgewezen, ongedaan gemaakt of aangepast, ook na opnieuw opstarten.",
         "Word en Excel nauwkeuriger: in schone Word-versies worden verwijderde tabelkolommen correct weggelaten en verwijderde alineamarkeringen correct samengevoegd. Een Excel-formule zonder opgeslagen resultaat geldt als onbekend en niet meer als 0.",
         "Beveiliging: strengere toegangscontroles voor projecten en bestanden. Beheert u een eigen server met meerdere gebruikers, werk die dan snel bij."
+      ]
+    },
+    "release0990": {
+      "headline": "Een nieuw projectoverzicht, en de AI vraagt eerst om Word direct te bewerken wanneer een wijziging niet kan worden bijgehouden",
+      "knownIssues": {
+        "title": "Bekende problemen",
+        "items": [
+          {
+            "what": "Als cloudback-up aanstaat en u [[brand]] opent voordat alle bestanden zijn gekopieerd wanneer u van computer wisselt of een projectmap verplaatst, of zonder eerst de externe schijf aan te sluiten waarop een project staat, wordt ook de cloudback-up van elk ontbrekend bestand verwijderd en kan die niet worden hersteld.",
+            "workaround": "Wacht tot alle bestanden zijn gekopieerd voordat u [[brand]] opent. Staat een project op een externe schijf, sluit dan eerst de schijf aan."
+          },
+          {
+            "what": "Wanneer een AI-antwoord zegt dat een wetsbepaling ‘geverifieerd’ is, betekent dat niet dat elke bepaling is gevonden, of dat wat het antwoord zegt overeenkomt met de originele tekst.",
+            "workaround": "Wetsbepalingen worden mogelijk niet als ‘ongeverifieerd’ gemarkeerd wanneer u niet bent ingelogd bij uw [[brand]]-account (de juridische databank wordt dan niet doorzocht), wanneer uw saldo op is, uw aanmelding is verlopen of het netwerk niet werkt, of wanneer de zoekopdracht niets vindt. Controleer wetsbepalingen aan de hand van de originele tekst voordat u erop vertrouwt. De volgende versie vult de meeste ontbrekende markeringen aan, maar vergelijkt de inhoud nog niet met de originele tekst."
+          },
+          {
+            "what": "Als u begint te typen direct nadat u een bestand hebt geopend of ernaar bent overgeschakeld, of terwijl uw computer traag reageert, worden de eerste letters of zelfs een heel woord mogelijk niet ingevoerd, of komen ze in een ander geopend bestand terecht en worden ze daar automatisch opgeslagen. Er verschijnt geen melding.",
+            "workaround": "Klik na het wisselen van bestand eerst in de tekst en wacht tot u ziet wat u typt voordat u verdergaat. Ontbreekt er iets, controleer dan ook uw andere geopende bestanden. De volgende versie verbetert dit."
+          },
+          {
+            "what": "Als u naar een ander gesprek overschakelt terwijl de AI een document bewerkt, worden sommige bewerkingen die in de tussentijd zijn gedaan mogelijk niet naar het bestand geschreven, en u krijgt daar niet altijd een melding van.",
+            "workaround": "Wacht tot de AI klaar is voordat u naar een ander gesprek overschakelt. Wilt u de wijzigingen van de AI ongedaan maken, klik dan op ‘Deze AI-run ongedaan maken’ voordat u van gesprek wisselt; anders werkt het ongedaan maken mogelijk niet. Als u al bent overgeschakeld, controleer dan in het bestand de wijzigingen die de AI zegt te hebben aangebracht."
+          },
+          {
+            "what": "Nadat u een Word-bestand in [[brand]] hebt bewerkt en opgeslagen, kan inhoud die u niet hebt gewijzigd verdwijnen of er anders uitzien, en u krijgt daar mogelijk geen melding van. Bekende gevallen: kruisverwijzingen; hyperlinks die beginnen met een paginanummer, datum of verwijzingsnummer; automatische paginanummers in opmerkingen; formules in tabellen; sommige inhoudsopgaven; inhoud die uit documenteigenschappen wordt ingevuld, zoals de titel op het voorblad; keuzes in vervolgkeuzelijsten en automatisch ingevulde tekst in contractsjablonen; tabellen in kopteksten; automatische sectietitels in kop- en voetteksten; kop- of voetteksten die per sectie verschillen; en bijgehouden wijzigingen en opmerkingen die al in het bestand staan (ingevoegde tekst kan gewone tekst worden, verwijderde tekst kan weer als gewone tekst terugkomen, en vastgelegde opmaakwijzigingen en enkele opmerkingen kunnen verloren gaan). Een bestand openen om het te lezen wijzigt het bestand niet, maar sommige bijgehouden wijzigingen kunnen na het openen al als gewone tekst worden weergegeven. Ga daarom uit van wat Word of WPS laat zien.",
+            "workaround": "Sla een kopie van het origineel op voordat u een belangrijk Word-bestand bewerkt. Vergelijk deze plaatsen na het opslaan met het origineel en herstel wat niet klopt."
+          },
+          {
+            "what": "Als u een bestand bewerkt met de [[brand]]-invoegtoepassing in Word, Excel of PowerPoint terwijl hetzelfde bestand in de desktop-app is geopend, kan het automatisch opslaan van de desktop-app overschrijven wat de invoegtoepassing heeft geschreven. U krijgt daar mogelijk geen melding van en kunt die bewerkingen mogelijk niet terughalen.",
+            "workaround": "Sluit hetzelfde bestand in de desktop-app voordat u het met de invoegtoepassing bewerkt. Als u al zo hebt gewerkt, controleer dan in het bestand de wijzigingen die de invoegtoepassing heeft aangebracht."
+          },
+          {
+            "what": "Als u de index van de due diligence-werkdocumenten, het verificatieplan of de lijst met hiaten opnieuw exporteert, wordt het bestand met dezelfde naam in de map “_交付件” overschreven, inclusief wijzigingen die u met de hand hebt aangebracht. U krijgt daar geen melding van.",
+            "workaround": "Als u een van deze bestanden hebt bewerkt, hernoem het dan voordat u opnieuw exporteert."
+          },
+          {
+            "what": "In Windows blijft na het verwijderen van een project de versiegeschiedenis ervan op de computer staan, en u krijgt daar mogelijk geen melding van.",
+            "workaround": "Een latere versie lost dit op en verwijdert wat is achtergebleven. Houd hier tot die tijd rekening mee voordat u de computer overdraagt of wegdoet."
+          },
+          {
+            "what": "Sluit [[brand]] in Windows af voordat u de computer uitschakelt, opnieuw opstart of een nieuwe versie installeert.",
+            "workaround": "Als u dit doet terwijl de app is geopend, kunnen in zeldzame gevallen de projectregistraties die de app op deze computer bewaart beschadigd raken. De app kan dan mogelijk niet worden geopend of toont uw bestandenlijst mogelijk niet. Bestanden die al zijn opgeslagen in projectmappen die u zelf hebt gekozen, worden niet beïnvloed. Bestanden in een ‘Tijdelijk project’ blijven ook op deze computer staan, maar de app toont ze mogelijk niet. Verwijder in dat geval de gegevens van de app niet, maar neem eerst contact met ons op."
+          },
+          {
+            "what": "Als u AI een vraag stelt over een Word-bestand met bijgehouden wijzigingen, kan AI bepalingen die door die wijzigingen zijn verwijderd als nog steeds geldig beschouwen wanneer het bestand nog niet is opgeslagen of uw bericht een bijlage heeft.",
+            "workaround": "Sla het bestand eerst op, stel de vraag opnieuw zonder bijlage en controleer het antwoord aan de hand van het origineel."
+          },
+          {
+            "what": "Als u na het hernoemen van een map een nieuwe map met de oude naam maakt, kan bij het toevoegen van een bestand met een naam die al in de hernoemde map voorkomt de melding verschijnen dat er al een bestand met deze naam bestaat.",
+            "workaround": "Geef het bestand een andere naam, dan wordt het toegevoegd. (Alleen projecten waarvan de bestanden in de app worden bewaard.)"
+          },
+          {
+            "what": "Als u met ‘Wijzigingen bijhouden’ aan enkele letters binnen een hyperlink wijzigt, is de rest van die koppeling na het opslaan van het Word-document mogelijk niet meer aanklikbaar.",
+            "workaround": "De tekst zelf blijft behouden; voeg de koppeling opnieuw toe."
+          },
+          {
+            "what": "Als u in een Word-document met bijgehouden wijzigingen een paginanummer of ander automatisch veld direct naast een hyperlink verwijdert en daarna opslaat, kan in zeldzame gevallen een bestand ontstaan dat niet opent.",
+            "workaround": "Dit wordt in een latere versie opgelost."
+          },
+          {
+            "what": "Wanneer een document zo is ingesteld dat alleen opmerkingen zijn toegestaan, mislukken AI-bewerkingen en toont het deelvenster alleen een Engelse foutmelding.",
+            "workaround": "De tekst wordt niet gewijzigd."
+          },
+          {
+            "what": "Als u voor hetzelfde cloudbestand opnieuw op ‘Bestand ophalen’ klikt, wordt nog een kopie opgeslagen en wordt de overdracht opnieuw in rekening gebracht.",
+            "workaround": "De eerste kopie blijft ongewijzigd."
+          },
+          {
+            "what": "Als de vraag om toestemming voor grensoverschrijdende verwerking verschijnt en u een nieuw gesprek begint in plaats van akkoord te gaan, blijft de tekst die u had geschreven in het invoervak van het nieuwe gesprek staan.",
+            "workaround": "Hij is niet verzonden en niet in rekening gebracht; verwijder hem als u hem niet nodig hebt."
+          },
+          {
+            "what": "Zolang het projectoverzicht ‘Niet opgeslagen’ toont, bestaat wat u zojuist hebt getypt alleen in het huidige venster. Als de app geforceerd wordt afgesloten, de computer vastloopt of de stroom uitvalt, gaat het verloren.",
+            "workaround": "Klik eerst op ‘Opnieuw opslaan’ of kopieer de tekst naar een andere plek."
+          },
+          {
+            "what": "Als u de oude volgende stap als voltooid markeert terwijl uw nieuwe nog niet is opgeslagen, meldt het projectoverzicht ten onrechte ‘Niet opgeslagen: elders gewijzigd’.",
+            "workaround": "Uw nieuwe tekst staat er nog; klik op ‘Opnieuw opslaan’ om hem op te slaan."
+          },
+          {
+            "what": "Nadat een document dat u in Word hebt bewerkt naar uw computer is teruggestuurd, toont het project het als één bestand dat sinds de laatste versie is gewijzigd.",
+            "workaround": "De inhoud wordt niet beïnvloed."
+          },
+          {
+            "what": "Als bij het opslaan nog steeds ‘Er wordt nog in een cel getypt. Druk op Enter en sla daarna opnieuw op’ verschijnt",
+            "workaround": "Maak uw invoer af, druk op Enter en sla het bestand daarna op en sluit het."
+          },
+          {
+            "what": "In AI-antwoorden klopt de weekdag die naast een datum staat soms niet.",
+            "workaround": "Ga uit van de datum en controleer belangrijke termijnen aan de hand van een kalender of het originele document."
+          },
+          {
+            "what": "Bedragen die de AI zelf berekent, zoals boetes of rente, kunnen onjuist zijn en verschijnen soms ongevraagd in een concept.",
+            "workaround": "Controleer de berekening voordat u ze gebruikt."
+          },
+          {
+            "what": "Het resultaat van een geplande taak kan een opgestelde brief als verzonden beschrijven of er een termijn vanaf rekenen.",
+            "workaround": "Controleer eerst de ontvangstbevestiging of het origineel."
+          },
+          {
+            "what": "Een geplande taak is pas ingesteld nadat de kaart ervan verschijnt en u die bevestigt.",
+            "workaround": "Als er geen kaart verschijnt, is er niets ingepland; vraag het opnieuw in andere woorden."
+          },
+          {
+            "what": "Geplande taken lezen voorlopig het projectgeheugen en de teamkennisbank niet.",
+            "workaround": "Om aan te geven welke partij u vertegenwoordigt, schrijft u dit in het ‘Profiel’ van de assistent of in de tekst van de taak op de pagina van de taak."
+          },
+          {
+            "what": "De assistent zegt soms iets te hebben onthouden dat niet is opgeslagen.",
+            "workaround": "Schrijf ‘Onthoud: …’ om de assistent iets te laten onthouden; wat is opgeslagen, staat op de pagina ‘Geheugen’."
+          },
+          {
+            "what": "Taken die in een tijdelijk project zijn gemaakt, verschijnen nog niet in ‘Mijn taken’ of de agenda en geven geen herinneringen.",
+            "workaround": "Ze werken normaal zodra het tijdelijke project is omgezet in een gewoon project."
+          },
+          {
+            "what": "Nadat de AI een presentatie heeft voltooid, worden de chat en de bestandenlijst mogelijk niet vanzelf bijgewerkt, waardoor het lijkt alsof de AI nog bezig is.",
+            "workaround": "Open het gesprek opnieuw vanuit ‘Gespreksgeschiedenis’, klik daarna op ‘Overzicht’ en ga terug naar ‘Bestanden’ om het resultaat te zien."
+          },
+          {
+            "what": "Op de internationale site kunnen presentaties met afbeeldingen voorlopig niet worden gemaakt: of u op de bevestigingskaart nu ‘HD-afbeelding (aanbevolen)’ of ‘Bewerkbaar (Beta)’ kiest, het blijft bezig.",
+            "workaround": "Zeg voor een presentatie tegen de AI: ‘Maak een presentatie zonder afbeeldingen, dia voor dia, met de dia-editor.’"
+          },
+          {
+            "what": "Op de Chinese site wordt, als uw account geen cloudruimte heeft, het ophalen van een bestand van een andere computer of het versturen ervan naar een andere computer vanuit het Word-deelvenster geweigerd.",
+            "workaround": ""
+          },
+          {
+            "what": "Als uw Word-deelvenster al sinds vóór 30 december openstaat, sluit het dan en open het opnieuw voordat u een bestand van een andere computer ophaalt.",
+            "workaround": "In zo'n oud deelvenster kan opnieuw klikken tijdens een overdracht ertoe leiden dat de overdracht een tweede keer in rekening wordt gebracht; de overdracht die niet is opgeslagen, wordt na 7 dagen automatisch terugbetaald."
+          }
+        ]
+      },
+      "items": [
+        "Een nieuw projectoverzicht: bovenaan staat het ene ding dat u nu moet doen (een van uw openstaande taken, uw ‘Volgende stap’ of het nieuwste bestand). Daaronder verschijnen ‘Andere taken’, ‘Recente bestanden’ en ‘Recente gesprekken’, afhankelijk van wat het project bevat; elke lijst toont in eerste instantie maximaal 5 items. In de linkerkolom staan alleen nog de dossiergegevens en de activiteit. Een project waar nog niets in staat, toont alleen een sleepgebied.",
+        "Als een project al bestanden bevat, kunt u bestanden of mappen naar het projectoverzicht slepen om ze in het huidige project te importeren. Ze worden gekopieerd; de originelen blijven waar ze zijn. Als er al een bestand met dezelfde naam in het project staat, wordt u daarover geïnformeerd en wordt er niets overschreven.",
+        "Als dossiergegevens niet zijn opgeslagen, wordt u vóór het verlaten van de pagina of het afsluiten gevraagd: ‘Hier blijven’ of ‘Niet opslaan, verlaten’.",
+        "Instellingen › Account heeft een nieuwe lijst ‘Recent gebruik’. Bedragen die uit de werkelijke afschrijvingen van de website komen, worden getoond zoals in rekening gebracht; de andere zijn als schatting aangeduid. Gebruik dat net is beëindigd en nog geen bedrag heeft, toont ‘Afrekening in behandeling’; is er later nog steeds geen bedrag, dan staat er ‘Geen bedrag beschikbaar’.",
+        "Wanneer de AI een Word-bestand bewerkt en een wijziging geen markering als bijgehouden wijziging kan krijgen, vraagt de AI of er direct moet worden bewerkt, in plaats van het stilzwijgend te wijzigen. Dit werkt hetzelfde in het Word-deelvenster en in de eigen editor van de app. Bij het verwijderen van tabelrijen of -kolommen in de eigen editor van de app vermeldt de bevestigingskaart dat deze stap niet wordt bijgehouden en ongedaan kan worden gemaakt voordat u het bestand sluit.",
+        "Als een door de AI geschreven boete- of rentebedrag niet te vinden is in de bestanden die de AI kon lezen of in uw eigen woorden, meldt een opmerking dat het mogelijk door de AI is berekend en vóór gebruik moet worden gecontroleerd. Bij geplande taken en voorgestelde bewerkingen staat de opmerking bovenaan het rapport, niet in het concept.",
+        "(Alleen Chinese site) Wanneer de website de lijst met verwerkingslocaties levert, worden modellen gegroepeerd als ‘Inhoud blijft op het Chinese vasteland’ en ‘Inhoud kan het Chinese vasteland verlaten’. Toestemming wordt alleen gevraagd wanneer u een model kiest waarvan de inhoud het Chinese vasteland kan verlaten en u nog niet akkoord bent gegaan, en niet meer bij het inloggen. De Office-invoegtoepassing werkt op dezelfde manier.",
+        "(Alleen Chinese site) Vanaf deze versie wordt uw toestemming voor, of intrekking van, ‘AI-inhoud kan buiten het Chinese vasteland worden verwerkt’ ook als bewijs op de website vastgelegd. Als u op deze computer al akkoord was gegaan, wordt dat één keer vastgelegd.",
+        "(Alleen internationale site) Meestal wordt niet meer in rekening gebracht dan de prijs in de modellenlijst. Modellen met de aanduiding ‘Richtprijs’ kunnen meer kosten.",
+        "Excel-tabellen en Word-bestanden die in een Word-bestand zijn ingesloten, gaan niet meer verloren bij het opslaan. De weinige onderdelen die nog niet kunnen worden behouden, en bestanden met macro's en sjablonen, worden alleen-lezen geopend met vermelding van de reden.",
+        "PowerPoint en Excel tonen ‘Opgeslagen’ pas nadat de inhoud daadwerkelijk in het bestand is geschreven. Als de invoer in een Excel-cel bij het opslaan niet kan worden vastgelegd, verschijnt ‘Er wordt nog in een cel getypt. Druk op Enter en sla daarna opnieuw op’. Klikken op een lege tijdelijke aanduiding in een dia telt niet meer als wijziging.",
+        "Een contractbeoordeling die alleen vraagt om problemen te markeren, wijzigt de tekst niet meer.",
+        "Anonimisering vergist zich minder vaak bij gewone contractformuleringen, herkent meer partijaanduidingen en leest aankondigingen en PDF’s nauwkeuriger. Twijfelgevallen staan in het voorbeeld apart vermeld zodat u ze kunt controleren.",
+        "Suggestieknoppen onder een antwoord worden op specifieke namen en cijfers getoetst aan het gesprek en het huidige materiaal, en suggesties zonder onderbouwing worden eruit gefilterd. Wanneer u een AI-bewerking ongedaan maakt, vervallen de oude suggesties.",
+        "Datums met een tijdstip worden nu herkend in bestanden, en de app berekent de bijbehorende weekdag voor gebruik door de AI. ‘De komende week’ betekent de zeven dagen vanaf vandaag; ‘volgende week’ betekent nog steeds maandag tot en met zondag.",
+        "Geplande taken draaien op het model dat op de taakkaart is gekozen en wisselen niet meer stilzwijgend van model. Als dat model niet meer op uw site wordt aangeboden, wordt de taak gepauzeerd met vermelding van de reden. Uitzondering: wanneer u naar deze versie bijwerkt, schakelen oudere taken die zijn ingesteld op een model dat uw site niet meer aanbiedt over op het standaardmodel in plaats van te pauzeren.",
+        "Wanneer u in de chat met de assistent uitdrukkelijk vraagt iets te onthouden en het niet in het geheugen wordt opgeslagen, staat de melding ‘niet opgeslagen’ waar mogelijk bovenaan het antwoord. Wat in de ene zaak is geleerd, blijft in die zaak, en verwijderde herinneringen worden niet meer gebruikt. Verkorte namen van zaken en partijen worden herkend; zonder verkorte naam blijft de volledige naam behouden.",
+        "Rekenwerk in AI-antwoorden wordt opnieuw gecontroleerd: als een berekening die volledig te lezen is er een factor tien naast zit, wordt de AI gevraagd deze te corrigeren; klopt die dan nog niet, dan wordt u aan het einde van het antwoord gevraagd het te controleren.",
+        "Kostenramingen gebruiken het model waarnaar daadwerkelijk wordt verzonden. Is het model onbekend, dan wordt u meegedeeld dat er geen raming mogelijk is.",
+        "Geen extra modelaanroep en geen extra kosten meer alleen om het soort zaak te raden.",
+        "Zonder LibreOffice gebruikt het omzetten van één Word-, Excel- of PowerPoint-bestand naar PDF de ingebouwde engine van de app.",
+        "Als u platformtranscriptie gebruikt en de transcriptiemelding nog niet hebt bevestigd, toont ‘Ondertitels genereren’ die direct.",
+        "Automatisch aanvullen tijdens het schrijven laat minder juiste Chinese suggesties vallen. (Alleen internationale site) Automatisch aanvullen via het platformkanaal werkt weer.",
+        "In projecten in de officiële cloud controleert de AI uw cloudruimte voordat een bestand wordt gemaakt; mislukt dit, dan blijft er geen half bestand achter, en zonder cloudruimte wordt u daarover geïnformeerd.",
+        "Als u uw account sluit of een project verwijdert, worden ook de door plug-ins opgeslagen koppelingen naar GitHub- of Gitee-repository's en tokens verwijderd.",
+        "Wanneer een uit het Word-deelvenster teruggestuurd document de kopie in het project vervangt, is er nieuwe bescherming die de oude inhoud bewaart. Per bestand wordt slechts één kopie bewaard, en als documenten snel na elkaar worden teruggestuurd, wordt de zojuist vervangen kopie mogelijk niet bewaard. Dit is geen volledige versiegeschiedenis.",
+        "(Alleen Chinese site) Het ordenen van foto's van de telefoon en de automatische tekstcontrole werken weer.",
+        "(Alleen internationale site) De privacy-instellingen omvatten nu de voorselectie van hulpmiddelen, de triage van feedback en referentieafbeeldingen voor due diligence. Referentieafbeeldingen voor due diligence worden nog niet aangeboden via het internationale platformkanaal.",
+        "Web- en teamserverversies: favorieten en werkregistraties volgen de projectrechten, en beheerders beheren statistieken en instellingen. Klantleden zien alleen de titels, status en datums van taken. De pagina vermeldt dat werkregistraties 180 dagen op de server worden bewaard. Een server zonder ingesteld model meldt dat.",
+        "De privacyverklaring legt uit wat de AI onthoudt.",
+        "Bestanden die van de telefoon of een ander apparaat worden ontvangen, overschrijven niet meer een bestand met dezelfde naam in het project, en ‘Bestand ophalen’ overschrijft ook niet meer. Als dezelfde overdracht twee keer aankomt, wordt die maar één keer opgeslagen.",
+        "Na ‘Bestand ophalen’ naar het huidige project wordt de bestandenlijst meteen vernieuwd.",
+        "Het lezen van een vergadertranscript via een vergaderplug-in stopt niet meer halverwege.",
+        "In Windows staat in het bestandsmenu voor het openen van de bovenliggende map nu ‘Toon in Verkenner’ in plaats van de Mac-formulering. Als het openen van de map mislukt, gebruikt de melding ook de juiste naam voor uw systeem.",
+        "Als u een Excel-bestand bewerkt terwijl het wordt geüpload, ziet u nu de werkelijke opslagstatus.",
+        "De app kan worden afgesloten, ook als de lokale service is gestopt.",
+        "Bij gegevens die vanaf 0.96.0 zijn bijgewerkt, mislukte extractie met veel kolommen met een serverfout. Opgelost.",
+        "Een vraag die door de toestemmingsvraag voor grensoverschrijdende verwerking is tegengehouden, wordt niet meer als niet verzonden door een fout weergegeven."
       ]
     },
     "release0960": {
@@ -2012,7 +2196,7 @@
         "missingPlatform": "Deze release heeft geen {platform}-versie.",
         "allReleases": "Vind eerdere versies op de releasespagina",
         "whatsNew": "Wat is er nieuw in deze versie",
-        "openSourceNote": "Wat u downloadt is de Community Edition: de desktopapp is open source onder de AGPLv3 en de broncode staat op {repo}. Premiumfuncties zoals AI-chat, OCR en transcriptie maken gebruik van betaalde diensten van derden en vereisen daarom eerst Credits — op de {pricing} staat uitgelegd hoe de afrekening werkt.",
+        "openSourceNote": "Wat u downloadt is de Community Edition: de desktop-app is open source onder de AGPLv3 en de broncode staat op {repo}. AI-chat, tekstherkenning en transcriptie betaalt u naar gebruik; met het gratis tegoed bij registratie kunt u ze eerst proberen. Prijzen: {pricing}.",
         "openSourceRepo": "GitHub",
         "openSourcePricing": "prijspagina",
         "bilingualNote": "Eén installatiebestand bevat alle interfacetalen. Na installatie kunt u wisselen onder Instellingen › Taal; de interface, documenteditor en AI-antwoorden volgen allemaal. Er is geen aparte Engelse download.",
@@ -2070,7 +2254,7 @@
     "colBonus": "Opwaardeerbonus",
     "colBenefits": "Voordelen",
     "benefitBadge": "Niveaubadge op je profiel",
-    "benefitBonus": "Extra {bonus}‰ bonus op opwaarderingen",
+    "benefitBonus": "Extra {bonus}% bonus op opwaarderingen",
     "benefitEarlyAccess": "Vroege toegang tot nieuwe functies",
     "benefitSupportChannel": "Speciaal ondersteuningskanaal",
     "benefitNoneYet": "—",
@@ -2081,8 +2265,7 @@
     "yourStatusNext": "Nog {points} groeipunten tot {name}",
     "yourStatusMax": "Je hebt het hoogste niveau bereikt",
     "footerNote": "Opwaardeerbonussen worden bijgeschreven als gift-Credits, geldig gedurende 24 maanden vanaf de bijschrijfdatum, en zijn niet inwisselbaar voor contant geld of terugvorderbaar.",
-    "ctaTopup": "Nu opwaarderen",
-    "yourStatusLoginHint": "Log in om je niveau en groei voortgang te bekijken"
+    "ctaTopup": "Nu opwaarderen"
   },
   "communityPage": {
     "eyebrow": "Community",
@@ -2228,9 +2411,7 @@
   "pricingPage": {
     "eyebrow": "Pricing",
     "title": "Prijzen",
-    "metaDescription": "Betaal per gebruik, kies Personal Pro voor CNY [[price.standard]] per maand, of een dedicated implementatie. Pro omvat periodieke Credits, een onbeperkt klembord en staging, en 3GB blijvende cloudopslag.",
-    "heroTitle": "De Community-editie is gratis. Persoonlijke Pro kost {price} per maand.",
-    "heroSubtitle": "De desktopapp is open source en gratis, en je bestanden blijven op je eigen computer. Pro voegt Credits per periode, 3 GB cloudopslag en een onbeperkt klembord toe. Eén aankoop geldt voor 30 dagen, zonder automatische verlenging.",
+    "heroTitle": "De software is gratis. U betaalt de AI die u gebruikt.",
     "why": {
       "title": "Als het project open source is, waarom wordt er dan geld gevraagd?",
       "steps": [
@@ -2298,8 +2479,8 @@
       },
       "topup": {
         "q": "Wat gebeurt er wanneer het aanmeldtegoed op is?",
-        "aWxpay": "U kunt op uw accountpagina elk bedrag bijladen via WeChat Pay. Er is geen minimum en niets wordt automatisch verlengd. Vervolgens wordt het tegoed per aanroep afgeschreven tegen de tarief van de leverancier × 1,2 — u betaalt wat u verbruikt, en de rest blijft staan. Bijladen op onze eigen site heeft de laagste channelkosten, en dat raden wij aan.",
-        "aStripe": "U kunt op uw accountpagina elk bedrag bijladen via Stripe. Er is geen minimum en niets wordt automatisch verlengd. Vervolgens wordt het tegoed per aanroep afgeschreven tegen de tarief van de leverancier × 1,2 — u betaalt wat u verbruikt, en de rest blijft staan. Bijladen op onze eigen site heeft de laagste channelkosten, en dat raden wij aan."
+        "aWxpay": "Het gratis tegoed is om de AI te proberen, niet om plug-ins te kopen. U kunt op uw accountpagina elk bedrag bijladen via WeChat Pay. Er is geen minimum en niets wordt automatisch verlengd. Vervolgens wordt het tegoed per aanroep afgeschreven tegen de tarief van de leverancier × 1,2 — u betaalt wat u verbruikt, en de rest blijft staan. Bijladen op onze eigen site heeft de laagste channelkosten, en dat raden wij aan.",
+        "aStripe": "Het gratis tegoed is om de AI te proberen, niet om plug-ins te kopen. U kunt op uw accountpagina elk bedrag bijladen via Stripe. Er is geen minimum en niets wordt automatisch verlengd. Vervolgens wordt het tegoed per aanroep afgeschreven tegen de tarief van de leverancier × 1,2 — u betaalt wat u verbruikt, en de rest blijft staan. Bijladen op onze eigen site heeft de laagste channelkosten, en dat raden wij aan."
       },
       "negotiate": {
         "q": "Zijn de prijzen onderhandelbaar?",
@@ -2316,7 +2497,7 @@
       },
       "vendors": {
         "q": "Wat kosten de upstream-diensten?",
-        "a": "De eenheidsprijzen zijn wat elke leverancier momenteel vermeldt op zijn officiële prijspagina; we publiceren geen eigen prijzenlijst, en uw tegoed wordt afgeschreven tegen de tarief van de leverancier × 1,2. Dit zijn de externe diensten die de app aanroept, met hun officiële prijspagina's."
+        "a": "Wij rekenen de prijs van de leverancier maal 1,2. Prijzen op dit moment:"
       }
     },
     "heroAside": "Het opwaardeersaldo blijft behouden. Het abonnementsbudget wordt elke periode gereset. Beide worden apart bijgehouden.",
@@ -2326,49 +2507,31 @@
     "faqPricesBriefBody": "Als u closed-source distributie, propriëtaire plugins, SaaS-exploitatie of officiële certificeringsmerken nodig heeft, neem dan contact met ons op over zakelijke licenties en Certified-programma's. Personeelstabellen en OEM-details worden per e-mail behandeld en domineren deze pagina niet langer.",
     "faqPricesBriefCta": "E-mail over zakelijke licenties",
     "creditsCrossLink": {
-      "before": "Hoe Credits worden afgeschreven en wat elke AI-dienst kost, lees je bij",
+      "before": "Zo komen de prijzen tot stand:",
       "label": "FAQ · Hoe wij rekenen"
     },
     "openSource": {
-      "title": "Betalen naar gebruik",
-      "price": "Gratis beginnen",
-      "desc": "Laad naar behoefte op en ontgrendel functies afzonderlijk.",
-      "perk1": "Lokale projecten, documentbewerking en bestandsbeheer",
-      "perk2": "{topup} opwaardering = 100 Credits, afgerekend op servicegebruik",
-      "perk3": "Klembord en staging afzonderlijk ontgrendelen",
-      "perk4": "200MB tijdelijke doorzetopslag, vrijgegeven na ontvangst",
-      "agplTitle": "AGPL-grens (niet-uitputtend)",
-      "agplCanLabel": "U mag: ",
-      "agplCan": "onderzoek, persoonlijk gebruik, en zelf hosten/herdistribueren onder de AGPL-3.0-verplichtingen (inclusief openbaarmaking van de bijbehorende broncode).",
-      "agplNeedLabel": "Typische gevallen die een commerciële licentie vereisen: ",
-      "agplNeed": "WorkDeck of afgeleiden aanbieden als closed-source product/SaaS; netwerkdiensten leveren zonder te voldoen aan de openbaarmakingsverplichting van de AGPL voor netwerkinteractie; propriëtaire plugins/aanpassingen binnen hetzelfde proces leveren voor gesloten zakelijke distributie; handelsmerken, certificeringsmerken of officiële Certified-goedkeuring nodig hebben.",
-      "agplFootnote": "Niet-uitputtende lijst; details in legal/ in de repo (inclusief COMMERCIAL-LICENSE). Vragen: [[support.main]].",
-      "agplLegalLink": "Bekijk COMMERCIAL-LICENSE",
-      "ctaSecondary": "Opwaarderen en ontgrendelen"
+      "title": "Bijladen",
+      "desc": "Vervalt niet. U betaalt wat u gebruikt.",
+      "perk1": {
+        "one": "Met {amount} controleert u ongeveer {count} contract van 10 pagina's.",
+        "other": "Met {amount} controleert u ongeveer {count} contracten van 10 pagina's."
+      }
     },
     "pro": {
-      "badge": "Aanbevolen",
       "title": "Persoonlijk Pro",
-      "price": "{monthly} / maand",
-      "trial": "Eén aankoop geldt voor 30 dagen. Geen automatische verlenging.",
-      "perk1": "{monthlyCredits} credits per 30 dagen, maximaal {weeklyCredits} per 7 dagen",
+      "price": "{monthly} / 30 dagen",
+      "trial": "Geen automatische verlenging.",
+      "perk1": "AI-gebruik ter waarde van {monthly}, hooguit {weekly} per week",
       "perk2": "Onbeperkte klembordgeschiedenis en bestandsopslag",
-      "perk3": "3GB permanente cloudopslag met een gedeelde projectcatalogus",
-      "perk4": "Bekijk verbruik, resterend tegoed en resetmomenten",
       "excludes": "Niet inbegrepen: meerpersoonsabonnementen voor kantoren, on-premises, closed-source commerciële licenties en Certified-implementaties; betaalde marketplace Skills worden per listing gefactureerd.",
-      "ctaPrimary": "Probeer het voordat je abonneert",
-      "ctaSecondary": "Neem Personal Pro",
-      "footnote": "Het tegoed verloopt elke periode en is geen geld. Extra verbruik stopt, tenzij je wallet-betalingen inschakelt. Onbeperkte lokale functies heffen de limieten van cloudopslag niet op.",
+      "ctaSecondary": "Neem Pro",
+      "footnote": "Ongebruikte AI gaat niet mee naar de volgende periode. Is die op, dan stopt de AI, tenzij u uw saldo laat gebruiken.",
       "checkout": {
-        "choosePlan": "Kies een Pro-abonnement",
         "pay": "Betalen:",
-        "monthly": "Maandelijks",
-        "perMonth": "/ maand",
-        "continue": "Betalen met WeChat",
         "creating": "Order wordt aangemaakt…",
         "scan": "WeChat Pay · Persoonlijk Pro",
-        "qrHint": "Toegang begint direct na betaling. Eenmalige aankoop — geen automatische verlenging.",
-        "amountLabel": "Bedrag",
+        "qrHint": "Toegang begint direct na betaling.",
         "timeout": "Betaling nog niet bevestigd. Heb je al betaald, betaal dan niet nog een keer: de betaling wordt na bevestiging automatisch verwerkt. Zo niet, dan kun je de code hierboven nog steeds scannen.",
         "expired": "Deze code is verlopen. Heb je al betaald, betaal dan niet nog een keer: de betaling wordt na bevestiging automatisch verwerkt. Zo niet, vraag dan een nieuwe code aan.",
         "expiredTitle": "Betaling nog niet bevestigd",
@@ -2377,22 +2540,19 @@
         "retry": "Opnieuw proberen",
         "close": "Niet nu",
         "back": "Terug",
-        "terms": "Eenmalige aankoop, geen automatische verlenging. Terugbetalingen en facturen volgen de overeenkomst.",
+        "terms": "Terugbetalingen en facturen volgen de overeenkomst.",
         "comingSoon": "Pro-aankoop is op dit moment niet beschikbaar",
         "successTitle": "Welkom bij Personal Pro",
-        "successBody": "Betaling geslaagd. Personal Pro is actief tot en met {date}. Cloud AI blijft beschikbaar. Eenmalige aankoop — geen automatische verlenging.",
-        "successBodyPending": "Betaling geslaagd. Personal Pro is actief; zie je account voor de einddatum. Cloud AI blijft beschikbaar. Eenmalige aankoop — geen automatische verlenging.",
+        "successBody": "Betaling geslaagd. Personal Pro is actief tot en met {date}. Cloud AI blijft beschikbaar. Geen automatische verlenging.",
+        "successBodyPending": "Betaling geslaagd. Personal Pro is actief; zie je account voor de einddatum. Cloud AI blijft beschikbaar. Geen automatische verlenging.",
         "successAccount": "Bekijk het Pro-abonnement",
         "successDownload": "Terug naar projecten / Downloaden",
         "successPending": "Betaling wordt bevestigd…",
         "successUnknown": "Nog geen betalingsresultaat. Als je bent afgeschreven, controleer dan binnenkort je accountpagina.",
-        "bqtRenewHint": "Pro-voordelen horen bij je Baoqingtian-lidmaatschap. Verleng het in de Baoqingtian-app.",
-        "introSummary": "Introductietarief: {intro}/mnd voor {months} maanden (normaal {standard}/mnd), geen automatische verlenging.",
-        "valueSummary": "Inclusief {monthlyCredits} Credits / 30 dagen (tot {weeklyCredits} / 7 dagen) + 3GB cloudback-up + onbeperkt klembord"
+        "bqtRenewHint": "Pro-voordelen horen bij je Baoqingtian-lidmaatschap. Verleng het in de Baoqingtian-app."
       },
-      "introBadge": "3 mnd intro",
-      "introNote": "{intro}/mnd voor de eerste {months} maanden, daarna {standard}/mnd (geen automatische verlenging)",
-      "ctaIntro": "Neem Pro voor {price}"
+      "introNote": "{intro} voor 30 dagen (de eerste {months} keer), daarna {standard} per 30 dagen.",
+      "iphone": "Op de iPhone gekocht, wordt het automatisch verlengd."
     },
     "team": {
       "title": "Toegewijde implementatie",
@@ -2427,10 +2587,6 @@
     },
     "saasFaq": {
       "title": "Veelgestelde vragen",
-      "trial": {
-        "q": "Wat zijn de proefregels?",
-        "a": "Proeven voor nieuwe gebruikers duren 14 dagen of 80 AI-beurten, whichever komt eerst. De voortgang is zichtbaar in de app; na de proef kunt u upgraden naar Personal Pro of doorgaan met lokale functies die geen cloud-AI nodig hebben (volgens het product). Eén “beurt” = één door de gebruiker gestarte AI-beurt die een weergeefbaar assistentresultaat oplevert (een volledige stream telt als 1); mislukte pogingen zonder resultaat en zuiver lokale acties tellen niet mee. Details volgen de aankoop-/proefovereenkomst en meldingen in de app."
-      },
       "seats": {
         "q": "Hoe worden seats geteld?",
         "a": "Personal Pro is één betaald account. Kantoor- en bedrijfsplannen tellen geactiveerde betaalde plaatsen: 5 plaatsen betekent dat 5 mensen kunnen inloggen."
@@ -2449,15 +2605,14 @@
       },
       "allowance": {
         "q": "Wat is het verschil tussen toelage en portemonneesaldo?",
-        "a": "CNY 1 koopt 1 Credit tegen de huidige serviceprijzen. Pro omvat {monthlyCredits} Credits per 30 dagen, met een limiet van {weeklyCredits} per 7 dagen vanaf de beginperiode; de laatste week sluit af met de periode. De toelage wordt niet overgedragen, kan geen permanente ontgrendelingen kopen en is niet opneembaar. Uitgaven uit de portemonnee boven de toelage vereisen expliciete toestemming."
+        "a": "Bijgeladen tegoed vervalt niet en u betaalt wat u gebruikt. Pro bevat per 30 dagen AI-gebruik ter waarde van {monthly}, hooguit {weekly} per week; wat u niet gebruikt, gaat niet mee."
       },
       "storage": {
         "q": "Wat is het verschil tussen relay-opslag en cloudopslag?",
         "a": "200MB is tijdelijke bezetting, geen maandelijks dataverkeer. Het wordt vrijgegeven na ontvangst; niet-opgehaalde items vervallen na 30 dagen. Pro bevat apart 3GB permanente opslag. Bestanden op uw desktop vereisen dat die desktop online is. Na afloop blijven bestaande cloudbestanden downloadbaar of verwijderbaar, maar nieuwe uploads worden geblokkeerd."
       },
       "intro": {
-        "q": "Hoe werkt de actie van {intro}/mnd voor {months} maanden? Verlengt het automatisch?",
-        "a": "De eerste {months} maandelijkse aankopen (elk 30 dagen) kosten {intro}/mnd. Vanaf maand 4 geldt {standard}/mnd. Elke betaling is eenmalig zonder automatische verlenging."
+        "q": "Wat kost Pro? Wordt het automatisch verlengd?"
       }
     },
     "deploymentBanner": {
@@ -2466,8 +2621,40 @@
       "body": "Bereken servers, personeel en first-year budget op basis van teamgrootte, modelmodus en optionele diensten.",
       "cta": "Implementatieplanner openen"
     },
-    "heroSubtitleIntro": "Gratis open-source desktopwerkplek. Personal Pro kost de eerste {months} maanden {intro}/mnd (normaal {standard}/mnd) incl. Credits, 3GB cloudopslag en onbeperkt klembord – eenmalige pas voor 30 dagen.",
-    "metaDescriptionIntl": "[[brand]] is gratis en open source. Betaal voor AI naar gebruik vanuit een USD-tegoed, of host zelf en gebruik uw eigen modellen. Eigen installaties voor kantoren krijgen een aparte offerte."
+    "use": {
+      "title": "Wat kost wat",
+      "law": "Zoeken in wetten of zaken",
+      "ocr": "Gescande pagina",
+      "asr": "Spraak naar tekst",
+      "company": "Bedrijfsgegevens",
+      "perCall": "{price} per zoekopdracht",
+      "perPage": "{price} per pagina",
+      "perHour": "{price} per uur",
+      "fromPrice": "vanaf {price}",
+      "ai": "AI-chat wordt naar werkelijk gebruik berekend; de app toont de kosten na elk antwoord.",
+      "rounded": "Bedragen zijn afgerond op de cent."
+    },
+    "panes": {
+      "orMore": "of meer",
+      "never": "Vervalt niet.",
+      "questions": {
+        "one": "Ongeveer {count} vraag",
+        "other": "Ongeveer {count} vragen"
+      },
+      "law": {
+        "one": "*of* {count} zoekopdracht in wetten",
+        "other": "*of* {count} zoekopdrachten in wetten"
+      },
+      "contracts": {
+        "one": "*of* {count} contract van 10 pagina's gecontroleerd",
+        "other": "*of* {count} contracten van 10 pagina's gecontroleerd"
+      },
+      "days": "30 dagen",
+      "after": "De eerste {months} keer, daarna {standard} per 30 dagen.",
+      "aiUse": "{monthly} AI-gebruik",
+      "weekly": "hooguit {weekly} gebruik per week",
+      "storage": "{size} cloudopslag"
+    }
   },
   "notFoundPage": {
     "code": "404",
@@ -2604,7 +2791,7 @@
         "videoLoading": "Video laden…",
         "videoError": "De video kan nu niet worden afgespeeld — de verbinding is mogelijk traag of de link is verlopen.",
         "videoRetry": "Opnieuw proberen",
-        "introOffer": "Introductieaanbod: Personal Pro de eerste {months} maanden voor {intro}/mnd (normaal {standard}/mnd, zonder automatische verlenging) ->"
+        "introOffer": "Persoonlijk Pro · {intro} voor 30 dagen (de eerste {months} keer), daarna {standard} per 30 dagen. →"
       },
       "facts": {
         "license": "opensourcelicentie",
@@ -2949,7 +3136,8 @@
     "report": "Inhoudsmeldingen bevatten uw vrijwillige beschrijving en noodzakelijke account-, platform-, gespreks- en verwerkingsgegevens. Ze ondersteunen onderzoek en kunnen bij ingeschakelde automatische triage door ingestelde AI-diensten worden verwerkt. Volledige chats, projectbestanden of uitvoerlogboeken worden niet automatisch bijgevoegd.",
     "relayInbox": "**Mobiele inbox voor vaste opdrachten (live doorgifte uitsluitend in het geheugen, geen cloudopslag).** Wanneer u vanaf een mobiel apparaat vermeldingen van vaste opdrachten bekijkt of daarop handelt, lopen de verzoeken in het geheugen via onze bestaande cloudbackend voor de invoegtoepassing ([[web.backends]]) naar uw online desktop, die de samenvatting van het rapport teruggeeft en uw beslissing lokaal toepast; er wordt niets bewaard in de clouddatabase, op schijf of in logboeken.",
     "relayAssistants": "**Met assistenten praten en vaste opdrachten bekijken vanaf mobiel (live doorgifte, geen cloudopslag).** Wanneer u op uw telefoon uw assistenten en de status van vaste opdrachten bekijkt, of met een assistent chat, worden wat u zegt, de antwoorden van de assistent, de namen, inhoud, dossiernamen, voortgang en kosten van assistenten en vaste opdrachten, en de naam van het bestand waaraan wordt gewerkt, via onze cloud live doorgegeven tussen uw telefoon en uw computer die op dat moment online is. Het gesprek wordt door uw computer verwerkt en op die computer opgeslagen; de cloud geeft het alleen in het geheugen door en schrijft het niet naar een database, slaat het niet op schijf op en legt de inhoud niet vast. Wanneer uw computer offline is, toont uw telefoon alleen dat deze offline is.",
-    "assistantContext": "Het profiel en de herinneringen van een assistent worden alleen op uw computer opgeslagen. Wanneer u met die assistent chat, of wanneer deze een vaste opdracht uitvoert, worden ze als context verstuurd naar het AI-model dat u hebt gekozen."
+    "assistantContext": "Het profiel en de herinneringen van een assistent worden alleen op uw computer opgeslagen. Wanneer u met die assistent chat, of wanneer deze een vaste opdracht uitvoert, worden ze als context verstuurd naar het AI-model dat u hebt gekozen.",
+    "matterMemory": "De gewoonten en gegevens die de AI in een zaak onthoudt, worden op uw computer opgeslagen; bij projecten op een teamserver op die server. Wanneer u chat, worden ze verstuurd naar het AI-model dat u hebt gekozen. Staat in een persoonlijke gewoonte die u de AI laat onthouden de naam of een nummer van de zaak, dan wordt die opgeslagen in het geheugen van die zaak en niet in uw persoonlijke geheugen, en kunnen de andere leden van het project, behalve cliënten, die zien. Het meeste kunt u bekijken, wijzigen en verwijderen op de geheugenpagina van de zaak. Voor enkele gegevens is er geen pagina: partijen, datums en aangehaalde bepalingen die oudere versies zelf uit chats hebben verzameld, en de projectnaam, het type, de betrokken bedrijven, de transactiestructuur en het bedrag die de AI rechtstreeks invult."
   },
   "communityFaq": {
     "scope": "Deze antwoorden gelden voor de desktopapp, mobiele app, Office-invoegtoepassing en communitywebsite van de Community-editie.",
@@ -3130,5 +3318,114 @@
     "webNote": "Niets te installeren. De eerste keer wordt ongeveer 100 MB gedownload.",
     "account": "Naar mijn account"
   },
-  "tushareProRequired": "Basisgegevens van Tushare zijn inbegrepen bij Pro, zonder kosten per aanvraag."
+  "tushareProRequired": "Basisgegevens van Tushare zijn inbegrepen bij Pro, zonder kosten per aanvraag.",
+  "guidesPage": {
+    "common": {
+      "eyebrow": "Uitleg",
+      "inApp": "Zo doet u het in [[brand]]",
+      "limits": "Goed om te weten",
+      "tryWeb": "Proberen in de browser",
+      "pricing": "Prijzen bekijken",
+      "next": "Lees verder",
+      "endTitle": "Probeer het met een eigen contract"
+    },
+    "hideNames": {
+      "metaTitle": "Klantnamen verbergen vóór AI",
+      "metaDescription": "Zo vervangt u namen, nummers en adressen door codes voordat AI een contract krijgt, en zet u ze later terug. Vier stappen en een echte schermafbeelding met een verzonnen contract.",
+      "title": "Verberg klantnamen voordat u AI gebruikt",
+      "subtitle": "Vervang namen, nummers en adressen door codes. AI begrijpt het contract nog steeds, en aan het eind zet u de echte namen terug.",
+      "stepsTitle": "Vier stappen voor elk programma",
+      "steps": [
+        {
+          "title": "Maak een kopie en wijzig alleen die",
+          "body": "Laat het origineel met rust. Noem de klant ook niet in de bestandsnaam van de kopie."
+        },
+        {
+          "title": "Eén vaste code per persoon",
+          "body": "Schrijf steeds “Bedrijf B” en “Persoon B”, zodat AI weet wie wie is. Bewaar de lijst met codes en echte namen apart."
+        },
+        {
+          "title": "Vervang ook nummers en adressen",
+          "body": "Vervang telefoonnummers, e-mails, identiteits- en rekeningnummers en volledige adressen. Namen kunnen ook in kopteksten, opmerkingen, afbeeldingen en bestandseigenschappen staan."
+        },
+        {
+          "title": "Lees alles door voordat u het verstuurt",
+          "body": "Zoeken en vervangen mist afkortingen en typefouten. Ook een ongewoon detail kan de klant verraden. Haal zo’n passage helemaal weg."
+        }
+      ],
+      "exampleTitle": "Zo ziet het eruit",
+      "example": [
+        {
+          "label": "Vooraf",
+          "text": "Bij Farhill Sample Design Ltd. is Daniel Whitmore verantwoordelijk. De betaling gaat naar rekening 6222020200001234567."
+        },
+        {
+          "label": "Daarna",
+          "text": "Bij Bedrijf B is Persoon B verantwoordelijk. De betaling gaat naar [Rekening 1]."
+        }
+      ],
+      "appSteps": [
+        "Kies het bestand bij het anonimiseren met “Bladeren”. Open het origineel niet eerst. Als u bent ingelogd, stuurt de AI-controle de tekst van een geopend bestand vanzelf naar AI. Die staat standaard aan en kan uit.",
+        "Typ persoonsnamen en afkortingen in “Aanvullende gevoelige termen (optioneel)” en kies “Anonimisering voorbeeld”. Gevonden namen, nummers en adressen worden codes, en dezelfde persoon krijgt steeds dezelfde code.",
+        "Lees het voorbeeld door, kies een wachtwoord en maak de kopie. Het origineel verandert niet.",
+        "Maak een nieuw project met alleen deze kopie en geef die aan AI. Zet het bestand daarna terug in het eerste project en voer het wachtwoord in om de echte namen te herstellen. Noem de klant ook niet in de projectnaam."
+      ],
+      "imageAlt": "Voorbeeld van een geanonimiseerd verzonnen contract: twee persoonsnamen zijn ingetypt, en bedrijven, personen en e-mails zijn nu codes",
+      "caption": "Echt scherm (Engels) met een verzonnen contract. De twee persoonsnamen zijn met de hand ingetypt. De labels in de codes zijn in elke taal Chinees.",
+      "limits": [
+        "Automatische herkenning mist dingen en zit er soms naast. Lees het voorbeeld altijd zelf voordat u de kopie maakt.",
+        "Engelse namen worden niet vanzelf herkend. Typ alle namen in die niet Chinees zijn.",
+        "Afbeeldingen, ingesloten bestanden, namen bij wijzigingen en bestandseigenschappen blijven ongewijzigd. Scans en oude DOC-bestanden worden niet ondersteund.",
+        "Namen die in de bestandsnaam worden herkend, worden ook codes, maar gemiste namen blijven staan. Controleer de bestandsnaam vóór verzending. Als een code is gewijzigd, komt de echte naam mogelijk niet terug."
+      ],
+      "webNote": "De browserversie kan nog geen namen verbergen. Download daarvoor de desktop-app. In de browser kunt u bijgehouden wijzigingen proberen."
+    },
+    "trackedChanges": {
+      "metaTitle": "AI met bijgehouden wijzigingen",
+      "metaDescription": "Zo laat u AI een contract bewerken terwijl elke wijziging in Word wordt bijgehouden, zodat u die kunt accepteren of weigeren. Vier stappen, een verzoek om te kopiëren en een echte schermafbeelding.",
+      "title": "AI bewerkt, elke wijziging blijft zichtbaar",
+      "subtitle": "U ziet elke wijziging en beslist of u die accepteert of weigert.",
+      "stepsTitle": "Vier stappen voor elk programma",
+      "steps": [
+        {
+          "title": "Zet Wijzigingen bijhouden aan vóór AI",
+          "body": "In Word staat dit op het tabblad Controleren. Geeft uw AI alleen een kant-en-klare tekst terug, gebruik dan “Vergelijken” in Word."
+        },
+        {
+          "title": "Zeg voor wie u optreedt en wat vastligt",
+          "body": "Vraag bij bedragen, termijnen en bevoegde rechter alleen om voorstellen."
+        },
+        {
+          "title": "Bekijk de wijzigingen één voor één",
+          "body": "Weiger wat niet klopt. Vertrouw niet op de samenvatting van AI, want daarin kan iets ontbreken."
+        },
+        {
+          "title": "Controleer de cijfers zelf",
+          "body": "Bedragen, datums en termijnen kunnen fout zijn en toch goed klinken. Vergelijk ze met het origineel."
+        }
+      ],
+      "exampleTitle": "Een verzoek om te kopiëren",
+      "example": [
+        {
+          "label": "Stuur dit naar AI",
+          "text": "Ik treed op voor Partij B. Bewerk dit contract met bijgehouden wijzigingen. Wijzig alleen wat nodig is en geef bij elke wijziging de reden in een opmerking. Doe bij bedragen, termijnen en bevoegde rechter alleen voorstellen. Kan een wijziging niet worden bijgehouden, vraag het mij dan eerst."
+        }
+      ],
+      "appSteps": [
+        "Kies in het AI-paneel “Contract beoordelen met wijzigingen” en daarna een contract.",
+        "Kies voor welke partij u optreedt. Bij bedragen, termijnen en bevoegde rechter kunt u “Alleen voorstellen, ik beslis” kiezen.",
+        "De wijzigingen komen bijgehouden in een nieuw bestand, met de redenen in opmerkingen. Het concept van de wederpartij blijft gelijk.",
+        "Accepteer of weiger elke wijziging en verstuur het Word-bestand. Ook de wederpartij ziet de wijzigingen in Word."
+      ],
+      "imageAlt": "Verzonnen contract in de editor met drie bijgehouden wijzigingen in betaaltermijn, reactietermijn en aansprakelijkheid: verwijderde tekst is doorgestreept, nieuwe tekst onderstreept",
+      "caption": "Echt scherm (Engels) met een verzonnen contract. De drie wijzigingen zijn vooraf voor deze afbeelding geschreven. Ze komen niet uit een AI-controle.",
+      "limits": [
+        "Sommige wijzigingen kunnen niet worden bijgehouden, zoals een tabelrij verwijderen. Dan wordt gevraagd of het direct mag.",
+        "Alleen de gewijzigde woorden worden gemarkeerd, niet de hele alinea. Soms wordt één woord in stukjes gemarkeerd.",
+        "AI maakt fouten. Controleer bedragen, datums en weekdagen zelf.",
+        "AI leest de tekst van het contract. Is het vertrouwelijk, verberg dan eerst de klantnaam."
+      ],
+      "webNote": "De browserversie hoeft niet te worden geïnstalleerd en houdt ook wijzigingen bij. De eerste keer wordt ongeveer 100 MB gedownload en voor AI moet u inloggen. Op een computer werkt het beter dan op een telefoon."
+    }
+  }
 }

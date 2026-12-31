@@ -19,11 +19,14 @@ export async function register() {
         const { clearExpiredResponses } = await import('@/lib/gateway/idempotency');
         const { purgeFinishedRequests } = await import('@/lib/account-requests');
         const { purgeTermsAgreements } = await import('@/lib/terms-consent');
+        const { tickPkulawCreditsMonitor } = await import('@/lib/cost-ledger');
         const { purgeCodeSendRecords } = await import('@/lib/code-send-guard');
         setInterval(() => {
             // 接着做没做完的注销收尾，并发出相关告警
             finishClosings().catch(() => {});
             finishKeyReplacements().catch(() => {});
+            // 北大法宝 900001 告警补发（带退避）与故障期每小时最多一次免费余额核验
+            tickPkulawCreditsMonitor().catch(() => {});
             try { purgeSignInChanges(); } catch { /* next minute */ }
             // 到期的发送记录、登录失败记录与过期验证码；不是每个站都挂了每小时的对账任务
             try { purgeContactLogs(); } catch { /* next minute */ }

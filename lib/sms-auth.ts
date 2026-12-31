@@ -12,7 +12,7 @@
  * 两边的 `signedForm` 用同一组入参必须产出同一个签名串（`scripts/verify-sms.mts` 对拍）。
  *
  * ## 失败文案
- * 阿里云返回的原始 Message **只进日志不外露**（含账号信息与内部错误码）。
+ * 阿里云返回的原文**既不外露也不进日志**（可能带手机号、验证码与账号信息），日志只写原因代码。
  * 给用户的文案只区分两类：「这个号码不对」与「我们这边发不出去」。
  */
 import crypto from 'crypto';
@@ -22,6 +22,7 @@ import { assertCodeSendAllowed } from './code-send-guard';
 import { type CodeSource } from './relay-source';
 import { isReviewIdentity, reviewCodeAccepts } from './review-account';
 import { pickLangText } from './api-locale';
+import { RECENT_REQUEST_MS, alertSendFailed, readSmsRoute, recordDispatch, safeCode, watchReceipt, type Receipt } from './sms-route';
 
 // 策略常量在 lib/sms-constants.ts（客户端组件也要读，不能走这条含 better-sqlite3 的链）
 export {
@@ -42,7 +43,12 @@ export const SCENE_BIND = 'bind';
 /** 大陆号：1 开头 11 位。 */
 const MAINLAND_PHONE = /^1\d{10}$/;
 
-export class SmsError extends Error {}
+export class SmsError extends Error {
+  /** 没发出去的原因代码，只给日志、记录和告警信用，不给用户看。 */
+  constructor(message: string, readonly reason = '') { super(message); }
+}
+
+const reasonOf = (e: unknown) => (e instanceof SmsError && e.reason) || 'UNKNOWN';
 
 /**
  * 规范化手机号：去掉空格/括号/连字符与 `+86` 前缀，只接受大陆 11 位。
@@ -105,11 +111,12 @@ interface SmsConfig {
   templateCode: string;
 }
 
-function smsConfig(): SmsConfig | null {
-  const accessKeyId = process.env.AWD_SMS_ACCESS_KEY_ID || '';
-  const accessKeySecret = process.env.AWD_SMS_ACCESS_KEY_SECRET || '';
-  const signName = process.env.AWD_SMS_SIGN_NAME || brand.sms?.signName || '';
-  const templateCode = process.env.AWD_SMS_TEMPLATE_CODE || brand.sms?.templateCode || '';
+/** `AWD_SMS_*` 是原账号（主配置，没有它短信就不启用），`AWD_SMS_GF_*` 是优先发送的第二账号。 */
+function smsConfig(prefix: 'AWD_SMS' | 'AWD_SMS_GF' = 'AWD_SMS'): SmsConfig | null {
+  const accessKeyId = process.env[`${prefix}_ACCESS_KEY_ID`] || '';
+  const accessKeySecret = process.env[`${prefix}_ACCESS_KEY_SECRET`] || '';
+  const signName = process.env[`${prefix}_SIGN_NAME`] || (prefix === 'AWD_SMS' ? brand.sms?.signName : '') || '';
+  const templateCode = process.env[`${prefix}_TEMPLATE_CODE`] || (prefix === 'AWD_SMS' ? brand.sms?.templateCode : '') || '';
   if (!accessKeyId || !accessKeySecret || !signName || !templateCode) return null;
   return { accessKeyId, accessKeySecret, signName, templateCode };
 }
@@ -125,72 +132,132 @@ export function smsEnabled(): boolean {
   return smsConfig() !== null;
 }
 
-/** 发一条验证码短信。失败抛 {@link SmsError}，文案已脱敏。 */
-async function sendSms(phone: string, code: string, lang: Locale = 'zh'): Promise<void> {
-  const cfg = smsConfig();
+/** 调一次阿里云短信接口。网络错误与超时照抛。 */
+async function callAliyun(cfg: SmsConfig, params: Record<string, string>, timeoutMs: number): Promise<{ status: number; text: string }> {
+  const res = await fetch(ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: signedForm({
+      Version: API_VERSION,
+      Format: 'JSON',
+      RegionId: 'cn-hangzhou',
+      AccessKeyId: cfg.accessKeyId,
+      SignatureMethod: 'HMAC-SHA1',
+      SignatureVersion: '1.0',
+      SignatureNonce: crypto.randomUUID(),
+      Timestamp: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'),
+      ...params,
+    }, cfg.accessKeySecret),
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  return { status: res.status, text: await res.text() };
+}
+
+/** 发一条验证码短信，返回回执编号 BizId。失败抛 {@link SmsError}，文案已脱敏，`reason` 是原因代码。 */
+async function sendSms(phone: string, code: string, lang: Locale = 'zh', cfg = smsConfig(), timeoutMs = 10_000): Promise<string> {
   if (!cfg) {
     throw new SmsError(
       pickLangText(lang, '本站未启用短信验证，请改用邮箱方式', 'SMS verification is not enabled on this site; please use email instead')
     );
   }
 
-  const params: Record<string, string> = {
-    Action: 'SendSms',
-    Version: API_VERSION,
-    Format: 'JSON',
-    RegionId: 'cn-hangzhou',
-    AccessKeyId: cfg.accessKeyId,
-    SignatureMethod: 'HMAC-SHA1',
-    SignatureVersion: '1.0',
-    SignatureNonce: crypto.randomUUID(),
-    Timestamp: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'),
-    PhoneNumbers: phone,
-    SignName: cfg.signName,
-    TemplateCode: cfg.templateCode,
-    TemplateParam: JSON.stringify({ code }),
+  const fail = (reason: string, message = pickLangText(lang, '短信发送失败，请稍后重试', 'Failed to send SMS. Please try again later.')) => {
+    console.warn('[sms] 没发出去: reason=%s', reason);
+    return new SmsError(message, reason);
   };
-
-  const genericFail = pickLangText(lang, '短信发送失败，请稍后重试', 'Failed to send SMS. Please try again later.');
   let status: number;
   let text: string;
   try {
-    const res = await fetch(ENDPOINT, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: signedForm(params, cfg.accessKeySecret),
-      signal: AbortSignal.timeout(10_000),
-    });
-    status = res.status;
-    text = await res.text();
+    ({ status, text } = await callAliyun(cfg, {
+      Action: 'SendSms',
+      PhoneNumbers: phone,
+      SignName: cfg.signName,
+      TemplateCode: cfg.templateCode,
+      TemplateParam: JSON.stringify({ code }),
+    }, timeoutMs));
   } catch (e) {
-    console.warn('[sms] 网关不可达:', e instanceof Error ? e.message : e);
-    throw new SmsError(genericFail);
+    throw fail(e instanceof Error && e.name === 'TimeoutError' ? 'TIMEOUT' : 'UNREACHABLE');
   }
 
-  if (status !== 200) {
-    console.warn('[sms] 网关异常: status=%s body=%s', status, text.slice(0, 300));
-    throw new SmsError(genericFail);
+  let parsed: { Code?: unknown; BizId?: unknown } | null = null;
+  try { parsed = JSON.parse(text); } catch { /* 不是 JSON：下面按乱码或 HTTP 状态处理 */ }
+  // 签名、密钥不对时阿里云回 4xx，错误码仍在响应体里
+  if (status !== 200) throw fail(`HTTP_${status}${parsed?.Code ? ` ${safeCode(parsed.Code)}` : ''}`);
+  if (!parsed?.Code) throw fail('BAD_RESPONSE');
+  if (parsed.Code === 'OK') return String(parsed.BizId ?? '');
+
+  // 限流类给出可行动文案，其余一律通用文案
+  if (parsed.Code === 'isv.BUSINESS_LIMIT_CONTROL') {
+    throw fail(parsed.Code, pickLangText(lang, '短信发送过于频繁，请稍后再试', 'SMS requests are too frequent. Please try again later.'));
+  }
+  throw fail(safeCode(parsed.Code));
+}
+
+/** 查一条短信的回执。`sendDate` 是北京时间的发送日期 yyyyMMdd。 */
+async function queryReceipt(cfg: SmsConfig, phone: string, bizId: string, sendDate: string, timeoutMs: number): Promise<Receipt> {
+  const { status, text } = await callAliyun(cfg, {
+    Action: 'QuerySendDetails', PhoneNumber: phone, BizId: bizId, SendDate: sendDate, PageSize: '1', CurrentPage: '1',
+  }, timeoutMs);
+  let parsed;
+  try { parsed = JSON.parse(text); } catch { /* 响应里有手机号，解析错误的原文不能进日志 */ }
+  if (parsed?.Code !== 'OK') throw new Error(`QuerySendDetails status=${status} code=${safeCode(parsed?.Code)}`);
+  const detail = parsed.SmsSendDetailDTOs?.SmsSendDetailDTO?.[0];
+  const state = Number(detail?.SendStatus);
+  return { status: state === 3 ? 'delivered' : state === 2 ? 'failed' : 'pending', errCode: String(detail?.ErrCode ?? '') };
+}
+
+/**
+ * 选账号发出去（规则见 lib/sms-route.ts）。第二账号受理了就返回一个「开始等回执」的函数，
+ * 由调用方在验证码落库之后调；其余情况返回 null。
+ */
+async function sendRouted(scene: string, phone: string, code: string, now: number, lang: Locale): Promise<(() => void) | null> {
+  const route = readSmsRoute();
+  if (route.gongfuPercent === 0) {
+    await sendSms(phone, code, lang);
+    return null;
+  }
+  const gongfu = smsConfig('AWD_SMS_GF');
+  const repeated = getDb().prepare('SELECT 1 FROM sms_send_log WHERE scene = ? AND phone = ? AND sentAt > ? AND sentAt < ?')
+    .get(scene, phone, now - RECENT_REQUEST_MS, now);
+  if (!gongfu || repeated || Math.random() * 100 >= route.gongfuPercent) {
+    try {
+      recordDispatch(scene, phone, 'ziyi', { bizId: await sendSms(phone, code, lang) });
+    } catch (e) {
+      recordDispatch(scene, phone, 'ziyi', { errCode: reasonOf(e) });
+      throw e;
+    }
+    return null;
   }
 
-  let resultCode = '';
-  let message = '';
+  let bizId: string;
   try {
-    const parsed = JSON.parse(text);
-    resultCode = String(parsed.Code ?? '');
-    message = String(parsed.Message ?? '');
-  } catch {
-    console.warn('[sms] 响应解析失败: %s', text.slice(0, 300));
-    throw new SmsError(genericFail);
+    bizId = await sendSms(phone, code, lang, gongfu, 3_000);
+  } catch (rejected) {
+    // 同一个请求里立刻改走资易，用户不会察觉；所以要发信告诉维护者
+    const outcome = { errCode: 'API_REJECTED', resent: 1 };
+    try {
+      await sendSms(phone, code, lang);
+    } catch (e) {
+      recordDispatch(scene, phone, 'gongfu', { ...outcome, resendResult: 'failed' });
+      alertSendFailed('both-rejected', `第二账号 ${reasonOf(rejected)}，原账号 ${reasonOf(e)}`);
+      throw e;
+    }
+    recordDispatch(scene, phone, 'gongfu', { ...outcome, resendResult: 'ok' });
+    alertSendFailed('gongfu-rejected', reasonOf(rejected));
+    return null;
   }
-
-  if (resultCode === 'OK') return;
-
-  console.warn('[sms] 发送被拒: code=%s message=%s', resultCode, message);
-  // 限流类给出可行动文案，其余一律通用文案（阿里云原始 Message 不外露）
-  if (resultCode === 'isv.BUSINESS_LIMIT_CONTROL') {
-    throw new SmsError(pickLangText(lang, '短信发送过于频繁，请稍后再试', 'SMS requests are too frequent. Please try again later.'));
-  }
-  throw new SmsError(genericFail);
+  const sendDate = new Date(Date.now() + 8 * 3_600_000).toISOString().slice(0, 10).replace(/-/g, '');
+  const dispatchId = recordDispatch(scene, phone, 'gongfu', { bizId });
+  return () => void watchReceipt({
+    dispatchId,
+    timeoutMs: route.receiptTimeoutMs,
+    query: timeoutMs => queryReceipt(gongfu, phone, bizId, sendDate, timeoutMs),
+    stillNeeded: () => !!getDb()
+      .prepare('SELECT 1 FROM sms_code WHERE scene = ? AND phone = ? AND codeHash = ? AND expiresAt > ? AND attempts < ?')
+      .get(scene, phone, hashCode(phone, code), Date.now(), MAX_ATTEMPTS),
+    resend: () => sendSms(phone, code, lang),
+    reasonOf,
+  });
 }
 
 // ---------- 验证码存储 ----------
@@ -262,8 +329,9 @@ export async function sendCode(scene: string, rawPhone: string, from: string | C
 
   const code = newCode();
   // 发失败就不该产生一条可用的码，也不该占冷却：把刚记的那一条退回
+  let watch: (() => void) | null;
   try {
-    await sendSms(phone, code, lang);
+    watch = await sendRouted(scene, phone, code, now, lang);
   } catch (e) {
     getDb().prepare('DELETE FROM sms_send_log WHERE rowid = ? AND phone = ? AND sentAt = ?').run(reserved, phone, now);
     throw e;
@@ -278,6 +346,8 @@ export async function sendCode(scene: string, rawPhone: string, from: string | C
   ).run(scene, phone, hashCode(phone, code), now + CODE_TTL_MS);
   // 顺手清理过期记录，避免日志表无限增长
   db.prepare('DELETE FROM sms_send_log WHERE sentAt < ?').run(now - DAY_WINDOW_MS);
+  // 不等它：用户立刻得到回应，补发在后台，也不另计次数
+  watch?.();
 }
 
 /**
