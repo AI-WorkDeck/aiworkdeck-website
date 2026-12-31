@@ -25,29 +25,33 @@ import { DONATIONS, offeredLinks, OPEN_SOURCE_CARDS } from '@/lib/features';
 
 // Donations use the configured payment channel and do not require an account.
 const showSupport = DONATIONS;
-const linkStyle = 'inline-flex min-h-11 items-center rounded-md px-2 2xl:px-3 text-sm font-medium text-neutral-gray-dark transition-colors hover:text-king-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest focus-visible:ring-offset-2 aria-[current=page]:font-bold aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8';
+const linkStyle = 'inline-flex min-h-11 items-center rounded-md px-2 text-sm font-medium text-neutral-gray-dark transition-colors hover:text-king-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest focus-visible:ring-offset-2 aria-[current=page]:font-bold aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8';
 
 /**
- * 导航在 1024 以上放不放得下，取决于各语种文案长短（dev-board#2842）。按实测宽度分三档，宽度不够时
+ * 导航在 1024 以上放不放得下，取决于各语种文案长短（dev-board#2842）。按实测宽度分四档，宽度不够时
  * 依次收起版本标签、Star 数、「支持」的文字；「下载」和「登录」始终在栏内。改导航文案或加语种后跑
  * scripts/verify-nav-fit.mjs。类名必须写全，Tailwind 才扫得到。
  */
 const NAV_FIT = {
     /** 1280 起全部放得下 */
     short: { version: 'lg:block', menuUntil: 1280, nav: 'xl:flex', actions: 'xl:ms-0 xl:gap-2', donate: 'xl:inline-flex', donateText: '', star: '', menuOnly: 'xl:hidden', menuDonate: 'md:max-xl:inline-flex' },
-    /** 1280 起展开导航，1440 起加 Star 数与「支持」文字 */
-    medium: { version: 'min-[1920px]:block', menuUntil: 1280, nav: 'xl:flex', actions: 'xl:ms-0 xl:gap-2', donate: 'xl:inline-flex', donateText: 'hidden min-[1440px]:inline', star: 'xl:max-[1440px]:hidden', menuOnly: 'xl:hidden', menuDonate: 'md:max-xl:inline-flex' },
-    /** 1440 以下用菜单 */
-    long: { version: 'min-[1920px]:block', menuUntil: 1440, nav: 'min-[1440px]:flex', actions: 'min-[1440px]:ms-0 min-[1440px]:gap-2', donate: 'min-[1440px]:inline-flex', donateText: 'hidden min-[1920px]:inline', star: '', menuOnly: 'min-[1440px]:hidden', menuDonate: 'md:max-[1440px]:inline-flex' },
+    /** 1280 起展开导航，1440 起加 Star 数与「支持」文字（页头最大宽 1320px，1920 不再多放副标） */
+    medium: { version: 'hidden', menuUntil: 1280, nav: 'xl:flex', actions: 'xl:ms-0 xl:gap-2', donate: 'xl:inline-flex', donateText: 'hidden min-[1440px]:inline', star: 'xl:max-[1440px]:hidden', menuOnly: 'xl:hidden', menuDonate: 'md:max-xl:inline-flex' },
+    /** 与 medium 相同，但「支持」始终只留图标，避免 ru/el 在 1440 起超出 1320px 右对齐线 */
+    mediumCompact: { version: 'hidden', menuUntil: 1280, nav: 'xl:flex', actions: 'xl:ms-0 xl:gap-2', donate: 'xl:inline-flex', donateText: 'hidden', star: 'xl:max-[1440px]:hidden', menuOnly: 'xl:hidden', menuDonate: 'md:max-xl:inline-flex' },
+    /** 1440 以下用菜单（768–1439 保留 Star 数，1440 起收起副标、Star 数与「支持」文字并微收导航间距，确保 1320px 对齐） */
+    long: { version: 'hidden', menuUntil: 1440, nav: 'min-[1440px]:flex min-[1440px]:gap-0', actions: 'min-[1440px]:ms-0 min-[1440px]:gap-1', donate: 'min-[1440px]:inline-flex', donateText: 'hidden', star: 'min-[1440px]:hidden', menuOnly: 'min-[1440px]:hidden', menuDonate: 'md:max-[1440px]:inline-flex' },
 };
 const NAV_FIT_BY_LOCALE: Partial<Record<Locale, keyof typeof NAV_FIT>> = {
     zh: 'short', 'zh-hant': 'short', ko: 'short', ar: 'short',
+    ru: 'mediumCompact', el: 'mediumCompact',
     es: 'long', nl: 'long', pt: 'long', vi: 'long',
 };
 
 function setLangCookie(value: string) {
     if (typeof document === 'undefined') return;
-    document.cookie = `${LANG_COOKIE}=${encodeURIComponent(value)}; path=/; max-age=31536000; SameSite=Lax`;
+    const secure = typeof window !== 'undefined' && window.location.protocol === 'https:' ? '; Secure' : '';
+    document.cookie = `${LANG_COOKIE}=${encodeURIComponent(value)}; path=/; max-age=31536000; SameSite=Lax${secure}`;
 }
 
 function readLangCookie(): string | null {
@@ -67,9 +71,20 @@ function detectBrowserLocale(): Locale {
     return i18n.defaultLocale;
 }
 
+type FullDict = Awaited<ReturnType<typeof getDictionary>>;
+
+export interface NavbarDict {
+    common: {
+        nav: FullDict['common']['nav'];
+        webWorkbench: { download: string };
+    };
+    featureRequestPage: { floatLabel: string };
+    supportDialog: FullDict['supportDialog'];
+}
+
 interface NavbarProps {
     lang: Locale;
-    dict: Awaited<ReturnType<typeof getDictionary>>;
+    dict: NavbarDict;
     /** 服务端缓存的仓库 Star 数；拿不到时为 null，按钮只显示「GitHub」 */
     githubStars: number | null;
 }
@@ -250,7 +265,7 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
     return (
         <header className="fixed inset-x-0 top-0 z-50 border-b border-king-forest/10 bg-white/95 backdrop-blur-xl" data-site-header>
             {/* 窄屏：菜单键必须在屏内（长语种的「下载」更宽）。先缩间距和标志；360px 以下不放下载键，菜单第一项就是它 */}
-            <div className="mx-auto flex h-18 max-w-[1440px] items-center gap-2 px-4 min-[390px]:gap-3 md:px-8">
+            <div className="mx-auto flex h-18 max-w-[1320px] items-center gap-2 px-4 min-[390px]:gap-3 md:px-8">
                 <Link href={`/${lang}`} className="flex min-h-11 min-w-0 items-center md:shrink-0 gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest" aria-label={nav.homeAria}>
                     <img src={logoOf(lang)} alt={brandName(lang)} className="max-h-7 w-auto max-w-full" />
                 </Link>

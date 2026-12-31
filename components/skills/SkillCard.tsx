@@ -13,13 +13,15 @@ interface SkillCardProps {
     dict: any;
     skill: SkillEntry;
     author?: PublicUser;
+    headingAs?: 'h2' | 'h3';
 }
 
 /**
  * 广场卡片：编辑排版风——衬线题名 + 引号触发词 + 细线分隔，
  * 图标从分类推导（全站不渲染 emoji）。
  */
-export function SkillCard({ lang, dict, skill: rawSkill, author }: SkillCardProps) {
+export function SkillCard({ lang, dict, skill: rawSkill, author, headingAs = 'h3' }: SkillCardProps) {
+    const Heading = headingAs;
     const t = dict.skillsPage;
     const skill = localizeSkill(rawSkill, lang);
     const cat = categoryLabel(skill.category, lang);
@@ -42,9 +44,9 @@ export function SkillCard({ lang, dict, skill: rawSkill, author }: SkillCardProp
                                 </>
                             )}
                         </div>
-                        <h3 className="text-xl font-semibold text-neutral-dark-bg leading-snug group-hover:text-king-forest transition-colors duration-300 truncate">
+                        <Heading className="text-xl font-semibold text-neutral-dark-bg leading-snug group-hover:text-king-forest transition-colors duration-300 truncate">
                             {skill.name}
-                        </h3>
+                        </Heading>
                         <p className="mt-1 text-[11px] font-mono text-neutral-gray-medium/80 truncate">
                             {skill.id} · v{skill.version}
                         </p>

@@ -2301,6 +2301,19 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
       `);
     },
   },
+  {
+    // 桌面端最近一次请求带的版本，记在账户 Key 上（lib/api-keys.ts 的 recordClient）。只有最新一次；Key 一吊销就由触发器清空，不管是哪处代码吊销的。
+    version: 85,
+    up(d) {
+      const has = new Set((d.prepare('PRAGMA table_info(api_keys)').all() as { name: string }[]).map(c => c.name));
+      for (const column of ['clientVersion', 'clientKind', 'clientOs', 'clientSeenAt']) {
+        if (!has.has(column)) d.exec(`ALTER TABLE api_keys ADD COLUMN ${column} TEXT;`);
+      }
+      d.exec(`CREATE TRIGGER IF NOT EXISTS api_keys_client_cleared AFTER UPDATE OF revokedAt ON api_keys
+        WHEN NEW.revokedAt IS NOT NULL AND NEW.clientVersion IS NOT NULL
+        BEGIN UPDATE api_keys SET clientVersion = NULL, clientKind = NULL, clientOs = NULL, clientSeenAt = NULL WHERE id = NEW.id; END;`);
+    },
+  },
 ];
 
 /**

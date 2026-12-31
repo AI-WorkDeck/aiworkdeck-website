@@ -1787,8 +1787,8 @@
             "workaround": "Ketentuan perundang-undangan mungkin tidak ditandai sebagai “belum diverifikasi” saat Anda belum masuk ke akun [[brand]] Anda (dalam kondisi ini basis data hukum tidak ditelusuri), saat saldo Anda habis, sesi masuk Anda kedaluwarsa, atau jaringan terputus, atau saat pencarian tidak menemukan apa pun. Periksa ketentuan dengan teks aslinya sebelum Anda mengandalkannya. Versi berikutnya akan menambahkan sebagian besar tanda yang terlewat, tetapi belum akan membandingkan isinya dengan teks asli."
           },
           {
-            "what": "Jika Anda mulai mengetik tepat setelah membuka atau beralih ke suatu berkas, atau saat komputer Anda lambat merespons, huruf-huruf pertama atau bahkan satu kata utuh mungkin tidak masuk, atau malah masuk ke berkas lain yang sedang terbuka dan tersimpan otomatis di sana. Tidak ada pesan yang muncul.",
-            "workaround": "Setelah beralih berkas, klik dulu di dalam teks dan tunggu hingga ketikan Anda terlihat sebelum melanjutkan. Jika ada yang hilang, periksa juga berkas lain yang sedang terbuka. Versi berikutnya akan menyempurnakan hal ini."
+            "what": "Setelah beralih ke berkas lain yang sedang terbuka, klik di dalam teks sebelum mengetik, lalu lanjutkan setelah ketikan Anda terlihat. Jika Anda mengetik tanpa mengeklik teks terlebih dahulu, ketikan Anda tidak masuk dan tidak ada pesan yang muncul. Dalam kasus yang jarang terjadi, ketikan bisa masuk ke berkas lain yang sedang terbuka. Beberapa huruf pertama juga bisa hilang jika Anda mengetik tepat setelah membuka berkas atau saat komputer Anda lambat merespons.",
+            "workaround": "Jika ada yang hilang, periksa juga berkas lain yang sedang terbuka. Versi berikutnya akan menyempurnakan hal ini."
           },
           {
             "what": "Jika Anda beralih ke percakapan lain saat AI sedang mengedit dokumen, sebagian pengeditan yang dilakukan selama itu mungkin tidak ditulis ke berkas, dan Anda mungkin tidak melihat pemberitahuan.",
@@ -1816,7 +1816,11 @@
           },
           {
             "what": "Saat Anda bertanya kepada AI tentang berkas Word dengan perubahan terlacak, AI mungkin menganggap klausul yang dihapus oleh perubahan tersebut masih berlaku jika berkas belum disimpan atau pesan Anda memiliki lampiran.",
-            "workaround": "Simpan berkas terlebih dahulu, tanyakan lagi tanpa lampiran, dan periksa jawabannya terhadap berkas asli."
+            "workaround": "Simpan salinan berkas asli terlebih dahulu, lalu simpan berkas, tanyakan lagi tanpa lampiran, dan periksa jawabannya terhadap berkas asli."
+          },
+          {
+            "what": "Jika berkas memiliki perubahan terlacak dan Anda menyimpannya setelah AI membacanya, gambar mengambang di samping bagian yang dihapus mungkin hilang, dan catatan kaki, catatan akhir, serta baris tabel utuh yang dihapus mungkin tidak lagi ditampilkan sebagai dihapus.",
+            "workaround": "Simpan salinan berkas asli terlebih dahulu, lalu periksa bagian-bagian ini setelah menyimpan."
           },
           {
             "what": "Setelah folder diganti namanya, jika Anda membuat folder baru dengan nama lama, menambahkan berkas dengan nama yang sudah dipakai di folder yang diganti namanya mungkin memunculkan “berkas dengan nama ini sudah ada”.",
@@ -2166,6 +2170,7 @@
         "missingPlatform": "Rilis ini tidak memiliki build untuk {platform}.",
         "allReleases": "Temukan build sebelumnya di halaman rilis",
         "whatsNew": "Apa yang baru di versi ini",
+        "specDetailsAria": "Detail sumber terbuka, pemasangan, dan bahasa",
         "openSourceNote": "Yang Anda unduh adalah Community Edition: aplikasi desktop bersumber terbuka dengan lisensi AGPLv3, dan kodenya ada di {repo}. Obrolan AI, pengenalan teks, dan transkripsi dibayar menurut pemakaian; saldo gratis saat pendaftaran bisa dipakai untuk mencobanya dulu. Harga: {pricing}.",
         "openSourceRepo": "GitHub",
         "openSourcePricing": "halaman harga",
@@ -2175,7 +2180,8 @@
         "addinMac": "Installer macOS (.dmg)",
         "addinWin": "Installer Windows (.exe)",
         "addinWps": "Instalasi satu klik WPS",
-        "addinNote": "Installer macOS telah dinotaris oleh Apple; klik \"Izinkan\" jika macOS meminta akses ke data dari aplikasi lain. Di Windows pilih \"Tetap jalankan\" jika SmartScreen muncul. Halaman instalasi WPS memerlukan WPS Office terpasang di komputer ini; izinkan browser membuka WPS Office jika diminta."
+        "addinNote": "Installer macOS telah dinotaris oleh Apple; klik \"Izinkan\" jika macOS meminta akses ke data dari aplikasi lain. Di Windows pilih \"Tetap jalankan\" jika SmartScreen muncul. Halaman instalasi WPS memerlukan WPS Office terpasang di komputer ini; izinkan browser membuka WPS Office jika diminta.",
+        "addinDetailsAria": "Detail pemasangan add-in Office / WPS"
       },
       "login": {
         "title": "Buka aplikasi desktop dan masuk",
@@ -3245,6 +3251,10 @@
     "dataCreditsTitle": "Kredit data",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "Penentuan negara untuk model AI menggunakan basis data IP to Country Lite, berlisensi CC BY 4.0."
+  },
+  "desktopUpdateNote": {
+    "wait": "Jika berkas sedang diekstrak atau diimpor, tunggu hingga selesai, lalu tunggu satu menit lagi sebelum memperbarui.",
+    "quit": "Keluar dari [[brand]] sebelum menjalankan penginstal."
   },
   "accountReady": {
     "title": "Akun Anda sudah siap",

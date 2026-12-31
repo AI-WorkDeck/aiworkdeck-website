@@ -1817,8 +1817,8 @@
             "workaround": "Gesetzesvorschriften werden möglicherweise nicht als „ungeprüft“ gekennzeichnet, wenn Sie nicht bei Ihrem [[brand]]-Konto angemeldet sind (die Rechtsdatenbank wird dann nicht durchsucht), wenn Ihr Guthaben aufgebraucht ist, Ihre Anmeldung abgelaufen oder das Netzwerk ausgefallen ist, oder wenn die Suche nichts findet. Prüfen Sie die Vorschriften anhand des Originaltexts, bevor Sie sich darauf stützen. Die nächste Version ergänzt die meisten fehlenden Kennzeichnungen, vergleicht den Inhalt aber noch nicht mit dem Originaltext."
           },
           {
-            "what": "Wenn Sie direkt nach dem Öffnen einer Datei oder dem Wechsel zu ihr zu tippen beginnen, oder während Ihr Computer langsam reagiert, werden die ersten Buchstaben oder sogar ein ganzes Wort möglicherweise nicht eingegeben oder landen in einer anderen geöffneten Datei und werden dort automatisch gespeichert. Es erscheint keine Meldung.",
-            "workaround": "Klicken Sie nach einem Dateiwechsel zuerst in den Text und warten Sie, bis Ihre Eingabe zu sehen ist, bevor Sie weitertippen. Fehlt etwas, prüfen Sie auch Ihre anderen geöffneten Dateien. Die nächste Version wird dies verbessern."
+            "what": "Klicken Sie nach dem Wechsel zu einer anderen geöffneten Datei zuerst in den Text, bevor Sie tippen, und tippen Sie weiter, sobald Ihre Eingabe zu sehen ist. Wenn Sie tippen, ohne vorher in den Text zu klicken, wird die Eingabe nicht übernommen, und es erscheint keine Meldung. In seltenen Fällen kann sie in einer anderen geöffneten Datei landen. Die ersten Buchstaben können auch verloren gehen, wenn Sie direkt nach dem Öffnen einer Datei tippen oder während Ihr Computer langsam reagiert.",
+            "workaround": "Fehlt etwas, prüfen Sie auch Ihre anderen geöffneten Dateien. Die nächste Version wird dies verbessern."
           },
           {
             "what": "Wenn Sie zu einer anderen Unterhaltung wechseln, während die KI ein Dokument bearbeitet, werden einige der in dieser Zeit vorgenommenen Änderungen möglicherweise nicht in die Datei geschrieben, und Sie erhalten nicht unbedingt einen Hinweis.",
@@ -1846,7 +1846,11 @@
           },
           {
             "what": "Wenn Sie die KI zu einer Word-Datei mit nachverfolgten Änderungen befragen, behandelt sie Klauseln, die durch diese Änderungen gelöscht wurden, möglicherweise als weiterhin gültig, falls die Datei noch nicht gespeichert ist oder Ihre Nachricht einen Anhang enthält.",
-            "workaround": "Speichern Sie zuerst die Datei, fragen Sie ohne Anhang erneut und prüfen Sie die Antwort anhand des Originals."
+            "workaround": "Speichern Sie zuerst eine Kopie des Originals und dann die Datei, fragen Sie ohne Anhang erneut und prüfen Sie die Antwort anhand des Originals."
+          },
+          {
+            "what": "Wenn eine Datei nachverfolgte Änderungen enthält und Sie sie speichern, nachdem die KI sie gelesen hat, können frei positionierte Bilder neben einer Löschung verloren gehen, und gelöschte Fuß- und Endnoten sowie ganze gelöschte Tabellenzeilen werden möglicherweise nicht mehr als gelöscht angezeigt.",
+            "workaround": "Speichern Sie zuerst eine Kopie des Originals und prüfen Sie diese Stellen nach dem Speichern."
           },
           {
             "what": "Wenn Sie nach dem Umbenennen eines Ordners einen neuen Ordner mit dem alten Namen anlegen, kann beim Hinzufügen einer Datei, deren Name im umbenannten Ordner schon verwendet wird, „Eine Datei mit diesem Namen ist bereits vorhanden“ erscheinen.",
@@ -2196,6 +2200,7 @@
         "missingPlatform": "Diese Version enthält keinen {platform}-Build.",
         "allReleases": "Frühere Builds finden Sie auf der Releases-Seite",
         "whatsNew": "Neuigkeiten in dieser Version",
+        "specDetailsAria": "Details zu Open Source, Installation und Sprachen",
         "openSourceNote": "Was Sie herunterladen, ist die Community Edition: Die Desktop-App ist Open Source unter der AGPLv3, und der Quellcode befindet sich auf {repo}. AI-Chat, Texterkennung und Transkription werden nach Nutzung bezahlt; mit dem Gratisguthaben bei der Registrierung können Sie sie zuerst testen. Preise: {pricing}.",
         "openSourceRepo": "GitHub",
         "openSourcePricing": "Preisseite",
@@ -2205,7 +2210,8 @@
         "addinMac": "macOS-Installationsprogramm (.dmg)",
         "addinWin": "Windows-Installationsprogramm (.exe)",
         "addinWps": "WPS-Ein-Klick-Installation",
-        "addinNote": "Das macOS-Installationsprogramm ist von Apple notarisiert; klicken Sie auf „Zulassen“, wenn macOS um Zugriff auf Daten anderer Apps bittet. Wählen Sie unter Windows „Trotzdem ausführen“, falls SmartScreen erscheint. Die WPS-Installationsseite erfordert WPS Office auf diesem Rechner; erlauben Sie dem Browser, WPS Office zu öffnen, falls Sie danach gefragt werden."
+        "addinNote": "Das macOS-Installationsprogramm ist von Apple notarisiert; klicken Sie auf „Zulassen“, wenn macOS um Zugriff auf Daten anderer Apps bittet. Wählen Sie unter Windows „Trotzdem ausführen“, falls SmartScreen erscheint. Die WPS-Installationsseite erfordert WPS Office auf diesem Rechner; erlauben Sie dem Browser, WPS Office zu öffnen, falls Sie danach gefragt werden.",
+        "addinDetailsAria": "Installationsdetails zum Office-/WPS-Add-in"
       },
       "login": {
         "title": "Desktop-App öffnen und anmelden",
@@ -3305,6 +3311,10 @@
     "dataCreditsTitle": "Datenquellen",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "Die Länderzuordnung für KI-Modelle nutzt die Datenbank IP to Country Lite, lizenziert unter CC BY 4.0."
+  },
+  "desktopUpdateNote": {
+    "wait": "Wenn gerade Dateien entpackt oder importiert werden, warten Sie, bis der Vorgang abgeschlossen ist, und dann noch eine Minute, bevor Sie aktualisieren.",
+    "quit": "Beenden Sie [[brand]], bevor Sie das Installationsprogramm ausführen."
   },
   "accountReady": {
     "title": "Ihr Konto ist bereit",
