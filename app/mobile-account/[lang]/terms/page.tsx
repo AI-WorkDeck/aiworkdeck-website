@@ -7,6 +7,9 @@ import { SITE_ID } from '@/lib/site-config';
 import { loadLegalDoc } from '@/content/legal';
 import { mobilePrivacyLinks } from '@/content/legal/mobile-privacy-links';
 
+/** 到发布日和生效日的北京时间 0 点要自己变，不能停在构建那一刻。 */
+export const dynamic = 'force-dynamic';
+
 export default async function MobileTermsPage({ params }: { params: Promise<{ lang: Locale }> }) {
     const { lang } = await params;
     const { doc, referenceNotice } = await loadLegalDoc('terms', lang);

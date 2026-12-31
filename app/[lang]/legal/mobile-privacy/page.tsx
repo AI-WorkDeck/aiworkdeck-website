@@ -11,6 +11,9 @@ import { mobilePrivacyLinks } from '@/content/legal/mobile-privacy-links';
 import { pageAlternates } from '@/lib/page-metadata';
 import { crossSiteUrl, siteConfig } from '@/lib/site-config';
 
+/** 到发布日和生效日的北京时间 0 点要自己变，不能停在构建那一刻。 */
+export const dynamic = 'force-dynamic';
+
 export async function generateMetadata({ params }: { params: Promise<{ lang: Locale }> }): Promise<Metadata> {
     const { lang } = await params;
     if (!hasLegalDoc('mobile-privacy')) notFound();
