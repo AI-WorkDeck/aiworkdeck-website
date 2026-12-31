@@ -1535,6 +1535,7 @@
     "rechargeProTipCta": "Personal Pro'yu görün",
     "paymentClosed": "Hesabınızla şu anda web sitesinde ödeme yapılamıyor. Mevcut bakiyenizi kullanmaya devam edebilirsiniz.",
     "dangerFactOneSite": "Satın aldığınız Skill, eklenti ve özellikler kurtarılamaz.",
+    "dangerFactLabelRequest": "Görünür yapay zekâ etiketinin eklenmemesini talep ettiyseniz, bu taleplerin ve geri çekilmelerinin kayıtları hesabın silinmesinden sonra 184 gün saklanır ve ardından silinir. Bir şikâyet, düzenleyici kurum sorgusu veya anlaşmazlık varsa çözülene kadar saklanır.",
     "ledgerRecordedAsDebt": "Borç olarak kaydedildi: {amount}"
   },
   "accountRequest": {

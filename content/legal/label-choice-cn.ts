@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { CLIENT_VERSION_FROM, CN_AI_LABEL, CN_LABEL_CHOICE, MATTER_MEMORY_DATE, SITE_ID } from '@/lib/site-config';
+import { CLIENT_VERSION_FROM, CN_AI_LABEL, CN_LABEL_CHOICE, CN_LABEL_CHOICE_EARLIER, MATTER_MEMORY_DATE, SITE_ID } from '@/lib/site-config';
 import type { LegalDocument } from './types';
 import { checkUpdateDates, updatePhase, type LaterUpdate, type UpdateDates } from './update-dates-cn';
 
@@ -63,6 +63,8 @@ if (SITE_ID === 'cn') checkLabelChoiceDates();
 
 /** 现行条款里标识义务的版本，就是这次更新的生效日；没生效时为 null，桌面端就不提供「不加」。 */
 export const labelTermsVersion = (): string | null => updatePhase(CN_LABEL_CHOICE) === 'effective' ? CN_LABEL_CHOICE.effective : null;
+/** 生效过的全部版本，含现行的；一个都没有时，不收申请记录，注销确认框也不提。 */
+export const labelTermsVersions = (): string[] => SITE_ID === 'cn' ? [...CN_LABEL_CHOICE_EARLIER, labelTermsVersion() ?? []].flat() : [];
 
 export const labelChoiceUpdate: LaterUpdate = {
     dates: CN_LABEL_CHOICE,

@@ -1535,6 +1535,7 @@
     "rechargeProTipCta": "Personal Pro を見る",
     "paymentClosed": "現在、お使いのアカウントではウェブサイトでのお支払いができません。残高は引き続きご利用いただけます。",
     "dangerFactOneSite": "購入済みのSkill、プラグイン、機能は復元できません。",
+    "dangerFactLabelRequest": "AI の可視ラベルを付けないよう申請したことがある場合、その申請と撤回の記録は、削除後 184 日間保存し、その後削除します。苦情、監督機関からの照会、紛争がある場合は、解決するまで保存します。",
     "ledgerRecordedAsDebt": "未払い額として記録 {amount}"
   },
   "accountRequest": {

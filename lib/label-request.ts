@@ -5,8 +5,8 @@
  * The desktop app decides on its own whether to add the label; the rows here are the record the law asks for and nothing else.
  * What is kept and for how long is stated in the privacy policy (content/legal/label-choice-cn.ts).
  */
+import { labelTermsVersions } from './changes-cn.generated';
 import { getDb, withTransaction } from './db';
-import { SITE_ID } from './site-config';
 import { closingTime, findUsersByIds, isAccountClosed } from './users';
 import { heldBack, isIsoTime } from './web-ai/consent';
 
@@ -24,14 +24,16 @@ export function parseLabelRequest(body: unknown): LabelRequest | null {
 }
 
 const DAY = 86_400_000, PER_DAY = 200;
-/** The same record sent again is stored once. */
-export function recordLabelRequest(userId: string, r: LabelRequest, now = new Date().toISOString()): 'recorded' | 'duplicate' | 'not_applicable' | 'conflict' | 'too_many' | 'closed' {
-  if (SITE_ID !== 'cn') return 'not_applicable';
+/** The same record sent again is stored once. Only versions of the terms that have been in force are accepted, earlier ones included. */
+export function recordLabelRequest(userId: string, r: LabelRequest, now = new Date().toISOString()): 'recorded' | 'duplicate' | 'not_applicable' | 'unknown_version' | 'conflict' | 'too_many' | 'closed' {
+  const versions = labelTermsVersions();
+  if (!versions.length) return 'not_applicable'; // the terms have never been in force here
   return withTransaction(() => {
     if (isAccountClosed(userId)) return 'closed';
     const db = getDb();
     const same = db.prepare('SELECT userId,answer,answeredAt,termsVersion FROM visible_label_request WHERE id=?').get(r.id) as (LabelRequest & { userId: string }) | undefined;
     if (same) return same.userId === userId && same.answer === r.answer && same.answeredAt === r.answeredAt && same.termsVersion === r.termsVersion ? 'duplicate' : 'conflict';
+    if (!versions.includes(r.termsVersion)) return 'unknown_version';
     const { n } = db.prepare('SELECT COUNT(*) n FROM visible_label_request WHERE userId=? AND receivedAt>?').get(userId, new Date(Date.parse(now) - DAY).toISOString()) as { n: number };
     if (n >= PER_DAY) return 'too_many';
     db.prepare('INSERT INTO visible_label_request(id,userId,answer,answeredAt,receivedAt,termsVersion) VALUES (?,?,?,?,?,?)').run(r.id, userId, r.answer, r.answeredAt, now, r.termsVersion);
@@ -41,6 +43,9 @@ export function recordLabelRequest(userId: string, r: LabelRequest, now = new Da
 
 /** 撤回或注销之后再留的天数。 */
 export const LABEL_REQUEST_KEEP_DAYS = 184;
+
+/** The line in the closing dialog about these records; empty while there can be none. */
+export const labelRequestNotice = (t: { dangerFactLabelRequest: string }): string => labelTermsVersions().length ? t.dangerFactLabelRequest : '';
 
 /**
  * 定期清理：申请在有效期间一直留着，撤回或账户注销满 184 天后，申请和撤回一起删。从我们收到撤回时起算，用户电脑的时钟可能不准。

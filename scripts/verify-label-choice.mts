@@ -12,13 +12,13 @@ process.env.NEXT_PUBLIC_AWD_SITE ||= 'cn';
 process.env.AWD_KEY_ENCRYPTION_SECRET = Buffer.alloc(32, 7).toString('base64'); // made up
 process.env.AWD_ADMIN_TOKEN = 'synthetic-admin-token';
 const intl = process.env.NEXT_PUBLIC_AWD_SITE === 'intl';
-const { CN_LABEL_CHOICE } = await import('@/lib/site-config');
+const { CN_LABEL_CHOICE, CN_LABEL_CHOICE_EARLIER } = await import('@/lib/site-config');
 const { getDb } = await import('@/lib/db');
 const { createUser } = await import('@/lib/users');
 const { issueLoginKey } = await import('@/lib/api-keys');
 const { deleteAccount } = await import('@/lib/account-deletion');
 const { GET, POST } = await import('@/app/api/account/ai-label/route');
-const { purgeLabelRequests, recordLabelRequest } = await import('@/lib/label-request');
+const { LABEL_REQUEST_KEEP_DAYS, labelRequestNotice, purgeLabelRequests, recordLabelRequest } = await import('@/lib/label-request');
 type Row = { id: string; userId: string; answer: string; answeredAt: string; receivedAt: string; termsVersion: string };
 
 const person = async (name: string) => { const { user } = await createUser({ username: name, email: `${name}@example.test`, password: 'test-password-only', displayName: name }); return { id: user!.id, key: issueLoginKey(user!.id, 'test').plaintextKey }; };
@@ -38,12 +38,57 @@ assert.deepEqual(await version('2027-01-13T16:00:00Z'), { termsVersion: intl ? n
 Object.assign(CN_LABEL_CHOICE, real);
 console.log('ok the version of the terms');
 
+// ---- the line in the closing dialog ----
+{
+    const { createElement } = await import('react');
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const { ClosingFacts } = await import('@/app/[lang]/account/ClosingFacts');
+    const root = path.join(import.meta.dirname, '..'), langs = fs.readdirSync(path.join(root, 'dictionaries')), seen = new Set<string>();
+    const html = (labelRequest?: string) => renderToStaticMarkup(createElement(ClosingFacts, { facts: ['fact'], labelRequest, openRequest: 'open' }));
+    for (const f of langs) {
+        const t = JSON.parse(fs.readFileSync(path.join(root, 'dictionaries', f), 'utf8')).accountPage, line: string = t.dangerFactLabelRequest;
+        assert.ok(line.includes(String(LABEL_REQUEST_KEEP_DAYS)) && !t.dangerFacts.includes(line), f);
+        seen.add(line);
+        const at = (now: string, dates: object) => { Object.assign(CN_LABEL_CHOICE, dates); Date.now = () => Date.parse(now); try { return labelRequestNotice(t); } finally { Date.now = realNow; Object.assign(CN_LABEL_CHOICE, real); } };
+        const dates = { published: '2027-01-06', effective: V };
+        assert.equal(html(at('2030-01-01T00:00:00Z', { published: '', effective: '' })), html(), `${f}: no dates, nothing changes`);
+        assert.equal(at('2027-01-13T15:59:59.999Z', dates), '', f);
+        assert.equal(at('2027-01-13T16:00:00Z', dates), intl ? '' : line, f);
+        assert.equal(html(line).split('<li').length, 4, f);
+    }
+    assert.equal(langs.length, 20);
+    assert.equal(seen.size, 20, 'each language has its own text');
+    assert.equal(html().split('<li').length, 3);
+    assert.match(fs.readFileSync(path.join(root, 'app/[lang]/account/page.tsx'), 'utf8'), /<DangerZoneSection[^>]*labelRequest=\{labelRequestNotice\(ta\)\}/);
+    assert.match(fs.readFileSync(path.join(root, 'app/[lang]/account/DangerZoneSection.tsx'), 'utf8'), /<ClosingFacts[^>]*labelRequest=\{labelRequest\}/);
+    console.log('ok the closing dialog says it in every language, and only once the terms are in force');
+}
+
 if (intl) {
+    CN_LABEL_CHOICE_EARLIER.push(V);
     assert.deepEqual(await send(answer()), [200, { recorded: false, duplicate: false }]);
     assert.deepEqual(rows(a.id), []);
     console.log('ok international site: nothing is stored');
     process.exit(0);
 }
+
+// ---- only versions of the terms that have been in force ----
+const dated = (o: object) => Object.assign(CN_LABEL_CHOICE, o), CURRENT = '2026-06-09';
+for (const dates of [{ published: '', effective: '' }, { published: '2026-06-01', effective: '2099-01-14' }]) {
+    dated(dates);
+    for (const termsVersion of [V, '2099-01-14']) for (const a of ['off', 'on']) assert.deepEqual(await send(answer({ termsVersion, answer: a })), [200, { recorded: false, duplicate: false }], 'not in force yet');
+}
+dated({ published: '2026-06-01', effective: CURRENT });
+for (const termsVersion of ['2099-01-01', '2026-06-01', '2026-06-10', V]) for (const a of ['off', 'on']) assert.deepEqual(await send(answer({ termsVersion, answer: a })), [400, { error: 'unknown_terms_version' }], termsVersion);
+assert.deepEqual(rows(a.id), []);
+CN_LABEL_CHOICE_EARLIER.push(V); // from here on V has been replaced by CURRENT; what was answered offline under it still arrives
+const c = await person('third');
+for (const termsVersion of [V, CURRENT]) for (const a of ['off', 'on']) assert.deepEqual(await send(answer({ termsVersion, answer: a }), c.key), [200, { recorded: true, duplicate: false }], termsVersion);
+assert.deepEqual(rows(c.id).map(r => [r.termsVersion, r.answer]), [[V, 'off'], [V, 'on'], [CURRENT, 'off'], [CURRENT, 'on']]);
+dated({ published: '', effective: '' });
+assert.equal((await send(answer({ answer: 'on' }), c.key))[1].recorded, true, 'an earlier version, whatever the current dates');
+dated({ published: '2026-06-01', effective: CURRENT });
+console.log('ok only versions that have been in force are stored, earlier ones included');
 
 // ---- records from the desktop app ----
 const first = answer(), before = Date.now();
@@ -129,5 +174,7 @@ put('old', ids.unclear, 'off', new Date(Date.now() - 200 * DAY).toISOString());
 const { POST: reconcile } = await import('@/app/api/admin/ai/reconcile/route');
 const body = await (await reconcile(new NextRequest('http://localhost/x', { method: 'POST', headers: { cookie: 'awd_admin=synthetic-admin-token' } }))).json();
 assert.equal(body.oldLabelRequests, 2, JSON.stringify(body));
-assert.match(fs.readFileSync(path.join(import.meta.dirname, '..', 'instrumentation.ts'), 'utf8'), /setInterval\([\s\S]*purgeLabelRequests\([\s\S]*60_000/);
+const timers = fs.readFileSync(path.join(import.meta.dirname, '..', 'instrumentation.ts'), 'utf8').split('setInterval(').slice(1).filter(t => t.includes('purgeLabelRequests('));
+assert.equal(timers.length, 1);
+assert.match(timers[0], /\}, 3_600_000\)\.unref\(\)/, 'once an hour');
 console.log('ok the hourly job and the site process both run it');

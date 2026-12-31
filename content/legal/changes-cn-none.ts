@@ -7,6 +7,7 @@ export const laterUpdateOn: typeof own.laterUpdateOn = () => false;
 export const withLaterUpdates: typeof own.withLaterUpdates = (_page, doc) => doc;
 export const cnAnnouncements: typeof own.cnAnnouncements = () => [];
 export const labelTermsVersion: typeof own.labelTermsVersion = () => null;
+export const labelTermsVersions: typeof own.labelTermsVersions = () => [];
 export const withCnRecords: typeof own.withCnRecords = (doc) => doc;
 export const withCnReturnedContent: typeof own.withCnReturnedContent = (doc) => doc;
 export const withCnTerms: typeof own.withCnTerms = (doc) => doc;

@@ -1567,6 +1567,7 @@
     "rechargeProTipCta": "Vedi Personal Pro",
     "paymentClosed": "Per il momento il tuo account non può effettuare pagamenti sul sito web. Puoi continuare a usare il saldo esistente.",
     "dangerFactOneSite": "Le competenze, i plugin e le funzionalità acquistati non possono essere recuperati.",
+    "dangerFactLabelRequest": "Se ha chiesto di non aggiungere l'etichetta AI visibile, le registrazioni di tali richieste e della loro revoca vengono conservate per 184 giorni dopo l'eliminazione, poi cancellate. In caso di reclamo, richiesta di un'autorità o controversia, vengono conservate fino alla risoluzione.",
     "ledgerRecordedAsDebt": "Registrato come debito: {amount}"
   },
   "accountRequest": {

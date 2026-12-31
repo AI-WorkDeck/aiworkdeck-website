@@ -23,6 +23,7 @@ export async function POST(request: NextRequest) {
   if (!record) return NextResponse.json({ error: 'invalid_body' }, { status: 400 });
   const result = recordLabelRequest(user.id, record);
   if (result === 'closed') return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+  if (result === 'unknown_version') return NextResponse.json({ error: 'unknown_terms_version' }, { status: 400 });
   if (result === 'conflict') return NextResponse.json({ error: 'id_conflict' }, { status: 409 });
   if (result === 'too_many') return NextResponse.json({ error: 'too_many' }, { status: 429 });
   return NextResponse.json({ recorded: result === 'recorded', duplicate: result === 'duplicate' });
