@@ -405,7 +405,7 @@ function DownloadStep({
             )}
 
             {/* 版本、开源协议与多语言说明合流为单行规格条，详细说明收进折叠抽屉 */}
-            {(release || REPO_URL || isOffered('/faq') || isOffered('/updates')) && <div className="mt-3.5 rounded-xl border border-neutral-gray-light/85! bg-neutral-gray-pale/60! px-4 py-2.5 [box-shadow:none]!">
+            {(release || REPO_URL || isOffered('/faq') || isOffered('/updates')) && <div className="mt-3.5 rounded-xl border border-neutral-gray-light! bg-neutral-gray-pale/60! px-4 py-2.5 [box-shadow:none]!">
                 <div className="relative -mx-4 -my-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-4 py-2.5 text-[12px] text-neutral-gray-medium">
                     <button
                         type="button"
@@ -477,7 +477,7 @@ function DownloadStep({
             </div>}
 
             {/* Office / WPS 插件（选装）：单行横条摆放下载按钮，长文说明收进折叠抽屉 */}
-            <div className="mt-3 rounded-xl border border-neutral-gray-light/90! bg-white! px-4 py-3 [box-shadow:none]!">
+            <div className="mt-3 rounded-xl border border-neutral-gray-light! bg-white! px-4 py-3 [box-shadow:none]!">
                 <div className="relative -mx-4 -my-3 flex flex-wrap items-center justify-between gap-3 px-4 py-3">
                     <button
                         type="button"
