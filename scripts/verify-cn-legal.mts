@@ -236,6 +236,9 @@ for (const lang of i18n.locales) {
         const labels = JSON.stringify(label);
         for (const text of zh ? ['AI生成内容', 'AI 生成内容，请核实后使用。', 'AI生成内容仅供参考，不构成正式意见，请自负责任使用。', '服务提供者名称和内容编号', '请你仔细阅读并理解本条关于生成合成内容标识的方法、样式和相关管理要求', '你使用自己的 API 密钥接入的模型或者在本机运行的模型时，我们不为其回答添加第（1）、（2）、（3）、（5）项标识']
             : ['AI-generated content', 'Verify before use.', 'Use at your own risk.', 'a content number', 'Please read this clause carefully', 'through your own API key or a model that runs on your own computer, we do not add']) assert.ok(labels.includes(text), `${lang}: ${text}`);
+        const item1 = label.map(b => 'text' in b ? b.text : '').filter(t => /^(（1）|\(1\))/.test(t));
+        assert.deepEqual(item1, [zh ? '（1）苹果和安卓客户端个人助理的每条回答附有“AI生成内容”字样；' : '(1) every answer of the personal assistant in the iOS and Android apps carries the words "AI-generated content";'], `${lang}: item 1 names only the apps in the stores that show the words`);
+        assert.ok(!/小程序|鸿蒙|mini program|HarmonyOS/.test(labels), `${lang}: not the mini program and HarmonyOS, whose public versions do not show the words or cannot be checked`);
         assert.ok(!labels.includes('京微资易') && !JSON.stringify(on).includes('您'), `${lang}: no second company in the terms, one form of address`);
 
         const mobile = on.docs['mobile-privacy new'].doc, mobileWas = off.docs['mobile-privacy new'].doc;
