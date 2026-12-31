@@ -2302,6 +2302,24 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
     },
   },
   {
+    // Requests not to add the visible AI label, and their withdrawals (dev-board#3062): one row each, never changed,
+    // deleted by lib/label-request.ts.
+    version: 84,
+    up: d => d.exec(`
+      CREATE TABLE IF NOT EXISTS visible_label_request (
+        id           TEXT PRIMARY KEY,                                -- random per record, only to recognise a repeated send
+        userId       TEXT NOT NULL,
+        answer       TEXT NOT NULL CHECK (answer IN ('off', 'on')),   -- on: withdrawn
+        answeredAt   TEXT NOT NULL,
+        receivedAt   TEXT NOT NULL,
+        termsVersion TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_visible_label_request_user ON visible_label_request(userId, receivedAt);
+      CREATE INDEX IF NOT EXISTS idx_visible_label_request_received ON visible_label_request(receivedAt);
+      CREATE TRIGGER IF NOT EXISTS visible_label_request_fixed BEFORE UPDATE ON visible_label_request BEGIN SELECT RAISE(ABORT, 'label requests are never changed'); END;
+    `),
+  },
+  {
     // 桌面端最近一次请求带的版本，记在账户 Key 上（lib/api-keys.ts 的 recordClient）。只有最新一次；Key 一吊销就由触发器清空，不管是哪处代码吊销的。
     version: 85,
     up(d) {
@@ -2342,24 +2360,6 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
       const cols = (d.prepare('PRAGMA table_info(platform_ai_request)').all() as { name: string }[]).map(c => c.name);
       if (!cols.includes('keyId')) d.exec('ALTER TABLE platform_ai_request ADD COLUMN keyId INTEGER;');
     },
-  },
-  {
-    // Requests not to add the visible AI label, and their withdrawals (dev-board#3062): one row each, never changed,
-    // deleted by lib/label-request.ts.
-    version: 84,
-    up: d => d.exec(`
-      CREATE TABLE IF NOT EXISTS visible_label_request (
-        id           TEXT PRIMARY KEY,                                -- random per record, only to recognise a repeated send
-        userId       TEXT NOT NULL,
-        answer       TEXT NOT NULL CHECK (answer IN ('off', 'on')),   -- on: withdrawn
-        answeredAt   TEXT NOT NULL,
-        receivedAt   TEXT NOT NULL,
-        termsVersion TEXT NOT NULL
-      );
-      CREATE INDEX IF NOT EXISTS idx_visible_label_request_user ON visible_label_request(userId, receivedAt);
-      CREATE INDEX IF NOT EXISTS idx_visible_label_request_received ON visible_label_request(receivedAt);
-      CREATE TRIGGER IF NOT EXISTS visible_label_request_fixed BEFORE UPDATE ON visible_label_request BEGIN SELECT RAISE(ABORT, 'label requests are never changed'); END;
-    `),
   },
 ];
 
