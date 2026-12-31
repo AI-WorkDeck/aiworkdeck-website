@@ -519,6 +519,12 @@ export function checkIdempotencyKey(raw: string | null): string | null {
     if (!IDEMPOTENCY_KEY.test(raw)) throw new VaultError(400, 'invalid_idempotency_key');
     return raw;
 }
+/** This account already got a 2xx for `key` in this vault. idempotent() then decides: replay, or 422 for another request. */
+export function hasIdempotentResult(access: VaultAccess, actor: string, key: string | null): boolean {
+    return key !== null && !!getDb().prepare('SELECT 1 FROM vault_idempotency WHERE vaultId = ? AND accountId = ? AND idemKey = ? AND createdAt >= ?')
+        .get(access.id, actor, key, new Date(Date.now() - IDEMPOTENCY_TTL_MS).toISOString());
+}
+
 /**
  * Runs `fn` once per (vault, account, key); a retry with the same request replays the stored 2xx
  * result. Must be called inside the write transaction, after the access check.
