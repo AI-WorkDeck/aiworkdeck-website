@@ -24,16 +24,17 @@ export function parseLabelRequest(body: unknown): LabelRequest | null {
 }
 
 const DAY = 86_400_000, PER_DAY = 200;
-/** The same record sent again is stored once. Only versions of the terms that have been in force are accepted, earlier ones included. */
+/** The same record sent again is stored once. Only versions of the terms that have been in force are accepted, earlier ones included; a withdrawal is always accepted when we hold a request of that person under the same version. */
 export function recordLabelRequest(userId: string, r: LabelRequest, now = new Date().toISOString()): 'recorded' | 'duplicate' | 'not_applicable' | 'unknown_version' | 'conflict' | 'too_many' | 'closed' {
   const versions = labelTermsVersions();
-  if (!versions.length) return 'not_applicable'; // the terms have never been in force here
   return withTransaction(() => {
     if (isAccountClosed(userId)) return 'closed';
     const db = getDb();
     const same = db.prepare('SELECT userId,answer,answeredAt,termsVersion FROM visible_label_request WHERE id=?').get(r.id) as (LabelRequest & { userId: string }) | undefined;
     if (same) return same.userId === userId && same.answer === r.answer && same.answeredAt === r.answeredAt && same.termsVersion === r.termsVersion ? 'duplicate' : 'conflict';
-    if (!versions.includes(r.termsVersion)) return 'unknown_version';
+    const withdraws = r.answer === 'on' && !!db.prepare("SELECT 1 FROM visible_label_request WHERE userId=? AND termsVersion=? AND answer='off' LIMIT 1").get(userId, r.termsVersion);
+    if (!withdraws && !versions.length) return 'not_applicable'; // the terms have never been in force here; always so on the international site
+    if (!withdraws && !versions.includes(r.termsVersion)) return 'unknown_version';
     const { n } = db.prepare('SELECT COUNT(*) n FROM visible_label_request WHERE userId=? AND receivedAt>?').get(userId, new Date(Date.parse(now) - DAY).toISOString()) as { n: number };
     if (n >= PER_DAY) return 'too_many';
     db.prepare('INSERT INTO visible_label_request(id,userId,answer,answeredAt,receivedAt,termsVersion) VALUES (?,?,?,?,?,?)').run(r.id, userId, r.answer, r.answeredAt, now, r.termsVersion);

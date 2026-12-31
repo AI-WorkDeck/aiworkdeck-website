@@ -412,6 +412,12 @@ const all = async (lang: (typeof i18n.locales)[number]) => ({
         for (const days of [-1, 0]) assert.throws(() => check(days), (e: Error) => e.message.includes(`CN_LABEL_CHOICE 的发布日（${addDays(CLIENT_VERSION_FROM, days)}）`) && e.message.includes(`CLIENT_VERSION_FROM（${CLIENT_VERSION_FROM}）`), `${days} days from ${CLIENT_VERSION_FROM}`);
         check(1);
     }
+    // The versions it has replaced
+    const replaced = (list: string[], own: string[] = choice) => checkLabelChoiceDates(dates(own), dates(label), addDays(choice[0], -1), list);
+    for (const list of [[], ['2027-01-14', addDays(choice[1], -1)]]) replaced(list);
+    replaced(['2027-01-14'], ['', '']);
+    for (const list of [['2027-1-14'], ['2027-02-30'], [''], ['2027-01-14', '2027-01-15', '2027-01-14'], [choice[1]], ['2027-01-14', addDays(choice[1], 1)]]) assert.throws(() => replaced(list), /CN_LABEL_CHOICE_EARLIER/, `refused earlier versions: ${list}`);
+    for (const list of [['2027-1-14'], ['2027-01-14', '2027-01-14']]) assert.throws(() => replaced(list, ['', '']), /CN_LABEL_CHOICE_EARLIER/);
     Object.assign(CN_LABEL_CHOICE, dates([choice[0], choice[0]]));
     const loading = import(new URL('../content/legal/label-choice-cn.ts?wrong-dates', import.meta.url).href);
     await (cn ? assert.rejects(loading, /CN_LABEL_CHOICE/, 'wrong dates are refused when the module is loaded') : loading);

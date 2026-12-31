@@ -275,7 +275,7 @@ trialStartedAt, trialEndsAt, region, serverTime`（字段集由 `scripts/verify-
 | termsVersion | 当时的条款版本，取自上面的接口；撤回时填申请时的版本 |
 
 - **200** `{ recorded, duplicate }`：新存一条 `true/false`；同一条重发 `false/true`；国际站不存，标识条款从未生效过时也不存，`false/false`。
-- **400** `invalid_body`、**400** `unknown_terms_version`（不是生效过的条款版本；已被换掉的旧版本仍收）、**409** `id_conflict`：重发也不会成功，桌面端不再重试。
+- **400** `invalid_body`、**400** `unknown_terms_version`（不是生效过的条款版本；已被换掉的旧版本仍收；同一账户在同一版本下有申请的，撤回一律收）、**409** `id_conflict`：重发也不会成功，桌面端不再重试。
 - **401** Key 无效：等用户重新登录后再发；**429** `too_many`（一个账户 24 小时内 200 条）；5xx、断网：保留在本机，以后重发。
 
 ### POST /api/account/ai-key（Bearer 或 Cookie）

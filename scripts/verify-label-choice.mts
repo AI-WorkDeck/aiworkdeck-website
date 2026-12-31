@@ -79,7 +79,13 @@ for (const dates of [{ published: '', effective: '' }, { published: '2026-06-01'
     for (const termsVersion of [V, '2099-01-14']) for (const a of ['off', 'on']) assert.deepEqual(await send(answer({ termsVersion, answer: a })), [200, { recorded: false, duplicate: false }], 'not in force yet');
 }
 dated({ published: '2026-06-01', effective: CURRENT });
-for (const termsVersion of ['2099-01-01', '2026-06-01', '2026-06-10', V]) for (const a of ['off', 'on']) assert.deepEqual(await send(answer({ termsVersion, answer: a })), [400, { error: 'unknown_terms_version' }], termsVersion);
+const realWarn = console.warn, warned: unknown[][] = [];
+console.warn = (...line: unknown[]) => { warned.push(line); };
+const unknown = [400, { error: 'unknown_terms_version' }];
+for (const termsVersion of ['2099-01-01', '2026-06-01', '2026-06-10', V]) for (const a of ['off', 'on']) {
+    assert.deepEqual(await send(answer({ termsVersion, answer: a })), unknown, termsVersion);
+    assert.deepEqual(warned.splice(0), [['[label] unknown_terms_version', termsVersion, a]], 'one line in the log, nothing about the person');
+}
 assert.deepEqual(rows(a.id), []);
 CN_LABEL_CHOICE_EARLIER.push(V); // from here on V has been replaced by CURRENT; what was answered offline under it still arrives
 const c = await person('third');
@@ -87,6 +93,26 @@ for (const termsVersion of [V, CURRENT]) for (const a of ['off', 'on']) assert.d
 assert.deepEqual(rows(c.id).map(r => [r.termsVersion, r.answer]), [[V, 'off'], [V, 'on'], [CURRENT, 'off'], [CURRENT, 'on']]);
 dated({ published: '', effective: '' });
 assert.equal((await send(answer({ answer: 'on' }), c.key))[1].recorded, true, 'an earlier version, whatever the current dates');
+// The list of earlier versions was not filled in: a withdrawal still arrives when that person asked under the same version, before and after the new one takes effect.
+CN_LABEL_CHOICE_EARLIER.length = 0;
+const d = await person('fourth');
+dated({ published: '2026-06-01', effective: CURRENT });
+assert.equal((await send(answer({ termsVersion: CURRENT }), d.key))[1].recorded, true);
+for (const [dates, refused] of [[{ published: '2026-06-01', effective: '2099-01-14' }, [200, { recorded: false, duplicate: false }]], [{ published: '2026-07-01', effective: '2026-07-09' }, unknown]] as const) {
+    dated(dates);
+    const withdrawal = answer({ termsVersion: CURRENT, answer: 'on' });
+    assert.deepEqual(await send(withdrawal, d.key), [200, { recorded: true, duplicate: false }], 'the withdrawal is stored');
+    assert.deepEqual(await send(withdrawal, d.key), [200, { recorded: false, duplicate: true }]);
+    assert.deepEqual(await send(answer({ termsVersion: CURRENT }), d.key), refused, 'a new request is not');
+    assert.deepEqual(await send(answer({ termsVersion: V, answer: 'on' }), d.key), refused, 'another version');
+    assert.deepEqual(await send(answer({ termsVersion: CURRENT, answer: 'on' })), refused, 'another person');
+}
+assert.deepEqual(rows(d.id).map(r => r.answer), ['off', 'on', 'on']);
+assert.deepEqual(rows(a.id), []);
+getDb().prepare("INSERT INTO visible_label_request(id,userId,answer,answeredAt,receivedAt,termsVersion) VALUES('only-on',?,'on','','2026-06-10T00:00:00.000Z','2026-06-10')").run(d.id);
+assert.deepEqual(await send(answer({ termsVersion: '2026-06-10', answer: 'on' }), d.key), unknown, 'an earlier withdrawal is not a request');
+console.warn = realWarn;
+CN_LABEL_CHOICE_EARLIER.push(V);
 dated({ published: '2026-06-01', effective: CURRENT });
 console.log('ok only versions that have been in force are stored, earlier ones included');
 
