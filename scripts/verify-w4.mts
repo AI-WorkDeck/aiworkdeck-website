@@ -57,7 +57,7 @@ fs.writeFileSync(
       triggers: ['t'], allowedTools: [], prompt: 'p', authorId, downloads: 0,
       createdAt: now, updatedAt: now, priceCents: 1290, pricingModel: 'once',
     },
-  ])
+  ].flatMap(s => [s, { ...s, id: 'w4-other-skill' }]))
 );
 
 process.env.AWD_ADMIN_TOKEN = 'w4-admin-token-0123456789';
@@ -143,11 +143,12 @@ assert.deepStrictEqual(
 assert.strictEqual(count('SELECT COUNT(*) AS c FROM gift_codes'), 200, '被拒的批次一枚都没落库');
 ok('非法数量/面额/权益一律拒绝，且不留半截数据');
 
-assert.ok(isGrantableFeature('clipboard.unlimited'));
+assert.ok(!isGrantableFeature('clipboard.unlimited'), '对所有人免费的功能不再发码');
+assert.ok(isGrantableFeature('skill:w4-other-skill'));
 assert.ok(isGrantableFeature('skill:w4-paid-skill'));
 assert.ok(!isGrantableFeature('skill:not-exist'));
 assert.ok(!isGrantableFeature('plan.pro'));
-ok('可赠送权益白名单：功能 SKU 与存在的 Skill 放行，臆造的一律挡下');
+ok('可赠送权益白名单：存在的 Skill 放行，免费功能和臆造的一律挡下');
 
 // ---------- 2. 归一化 ----------
 console.log('\n[2] 归一化');
@@ -224,17 +225,17 @@ ok('撤销后不可兑换；已核销/已撤销的码不可再撤销');
 // ---------- 5. entitlement 兑换 ----------
 console.log('\n[5] entitlement 兑换');
 const entBatch = generateGiftCodes({
-  count: 2, kind: 'entitlement', feature: 'clipboard.unlimited', note: '权益码', createdBy: 'admin',
+  count: 2, kind: 'entitlement', feature: 'skill:w4-other-skill', note: '权益码', createdBy: 'admin',
 });
 assert.ok('codes' in entBatch);
 const [entCode, entSpare] = entBatch.codes;
 const e1 = redeemGiftCode(aliceId, entCode);
 assert.ok('ok' in e1);
 assert.strictEqual(e1.kind, 'entitlement');
-assert.strictEqual(e1.feature, 'clipboard.unlimited');
+assert.strictEqual(e1.feature, 'skill:w4-other-skill');
 const entRow = getDb()
   .prepare('SELECT * FROM entitlements WHERE userId = ? AND feature = ?')
-  .get(aliceId, 'clipboard.unlimited') as any;
+  .get(aliceId, 'skill:w4-other-skill') as any;
 assert.ok(entRow, 'entitlements 行已写');
 assert.strictEqual(entRow.orderId, `gift:${entCode}`, '权益挂回兑换码，来源可追');
 assert.strictEqual(count('SELECT COUNT(*) AS c FROM wallet_ledger WHERE userId = ?', aliceId), 2, '权益码不动钱包');
@@ -243,7 +244,7 @@ ok('权益码：写 entitlements 行、orderId 记 gift:<code>、不动钱包');
 // 幂等：同一 feature 的第二枚码不重复发权益，且不消耗该码
 assert.deepStrictEqual(redeemGiftCode(aliceId, entSpare), { error: 'already_owned' });
 assert.strictEqual(
-  count("SELECT COUNT(*) AS c FROM entitlements WHERE userId = ? AND feature = 'clipboard.unlimited'", aliceId),
+  count("SELECT COUNT(*) AS c FROM entitlements WHERE userId = ? AND feature = 'skill:w4-other-skill'", aliceId),
   1,
   '权益不重复'
 );
@@ -256,6 +257,13 @@ assert.ok('ok' in e2);
 assert.strictEqual(codeRow(entSpare).redeemedByUserId, bobId);
 assert.strictEqual(count('SELECT COUNT(*) AS c FROM entitlements'), 2);
 ok('同一枚备用码由他人兑换成功');
+
+// 已经发出去的旧码：功能现在人人都有，兑换时说明已拥有，不消耗码
+getDb().prepare('UPDATE gift_codes SET payloadJson = ? WHERE code = ?').run(JSON.stringify({ feature: 'stage.unlimited' }), batch.codes[100]);
+getDb().prepare("UPDATE gift_codes SET kind = 'entitlement' WHERE code = ?").run(batch.codes[100]);
+assert.deepStrictEqual(redeemGiftCode(bobId, batch.codes[100]), { error: 'already_owned' });
+assert.strictEqual(codeRow(batch.codes[100]).redeemedByUserId, null);
+ok('免费功能的旧权益码：答「已拥有」，不消耗');
 
 // Skill 权益码
 const skillBatch = generateGiftCodes({

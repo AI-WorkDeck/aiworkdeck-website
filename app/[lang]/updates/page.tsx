@@ -139,7 +139,7 @@ export default async function UpdatesPage({
                             </div>
                         </CardHeader>
                         <CardContent>
-                            <p className="text-sm leading-relaxed text-neutral-gray-medium">{notice.text}</p>
+                            <p className="text-sm leading-relaxed text-neutral-gray-medium"><Inline text={notice.text} /></p>
                         </CardContent>
                     </Card>
                 )}

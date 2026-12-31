@@ -47,7 +47,6 @@ const STATIC_PATHS: Array<{ path: string; priority: number; changeFrequency: Met
     { path: '/articles', priority: 0.6, changeFrequency: 'monthly' },
     { path: '/updates', priority: 0.7, changeFrequency: 'weekly' },
     { path: '/videos', priority: 0.7, changeFrequency: 'monthly' },
-    { path: '/membership', priority: 0.6, changeFrequency: 'monthly' },
     { path: '/quiz', priority: 0.6, changeFrequency: 'monthly' },
     { path: '/legal/privacy', priority: 0.3, changeFrequency: 'yearly' },
     { path: '/legal/terms', priority: 0.3, changeFrequency: 'yearly' },
