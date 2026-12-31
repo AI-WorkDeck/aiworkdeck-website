@@ -3248,6 +3248,10 @@
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "AI 模型可用地區的判定使用 IP to Country Lite 資料庫，依 CC BY 4.0 授權使用。"
   },
+  "desktopUpdateNote": {
+    "wait": "如果正在解壓縮或匯入檔案，請等它完成，過一分鐘再更新。",
+    "quit": "先結束 [[brand]]，再執行安裝包。"
+  },
   "accountReady": {
     "title": "帳戶已建好",
     "signedInAs": "帳戶：{account}",

@@ -3308,6 +3308,10 @@
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "Die Länderzuordnung für KI-Modelle nutzt die Datenbank IP to Country Lite, lizenziert unter CC BY 4.0."
   },
+  "desktopUpdateNote": {
+    "wait": "Wenn gerade Dateien entpackt oder importiert werden, warten Sie, bis der Vorgang abgeschlossen ist, und dann noch eine Minute, bevor Sie aktualisieren.",
+    "quit": "Beenden Sie [[brand]], bevor Sie das Installationsprogramm ausführen."
+  },
   "accountReady": {
     "title": "Ihr Konto ist bereit",
     "signedInAs": "Konto: {account}",

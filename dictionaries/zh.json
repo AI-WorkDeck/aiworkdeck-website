@@ -3250,6 +3250,10 @@
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "AI 模型可用地区的判定使用 IP to Country Lite 数据库，按 CC BY 4.0 许可使用。"
   },
+  "desktopUpdateNote": {
+    "wait": "如果正在解压或导入文件，请等它完成，过一分钟再更新。",
+    "quit": "先退出 [[brand]]，再运行安装包。"
+  },
   "accountReady": {
     "title": "账户已建好",
     "signedInAs": "账户：{account}",

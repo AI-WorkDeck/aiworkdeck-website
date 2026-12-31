@@ -3308,6 +3308,10 @@
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "Ο προσδιορισμός χώρας για τα μοντέλα AI χρησιμοποιεί τη βάση δεδομένων IP to Country Lite, με άδεια CC BY 4.0."
   },
+  "desktopUpdateNote": {
+    "wait": "Αν γίνεται αποσυμπίεση ή εισαγωγή αρχείων, περιμένετε να ολοκληρωθεί και μετά άλλο ένα λεπτό πριν από την ενημέρωση.",
+    "quit": "Κλείστε το [[brand]] πριν εκτελέσετε το πρόγραμμα εγκατάστασης."
+  },
   "accountReady": {
     "title": "Ο λογαριασμός σας είναι έτοιμος",
     "signedInAs": "Λογαριασμός: {account}",

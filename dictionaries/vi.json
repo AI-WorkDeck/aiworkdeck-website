@@ -3248,6 +3248,10 @@
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "Việc xác định quốc gia cho các mô hình AI sử dụng cơ sở dữ liệu IP to Country Lite, theo giấy phép CC BY 4.0."
   },
+  "desktopUpdateNote": {
+    "wait": "Nếu đang giải nén hoặc nhập tệp, hãy chờ hoàn tất rồi đợi thêm một phút trước khi cập nhật.",
+    "quit": "Hãy thoát [[brand]] trước khi chạy bộ cài."
+  },
   "accountReady": {
     "title": "Tài khoản của bạn đã sẵn sàng",
     "signedInAs": "Tài khoản: {account}",

@@ -226,6 +226,7 @@ export function StartFlow({ lang, dict, release, releasesPageUrl }: StartFlowPro
                                                 <DownloadStep
                                                     lang={lang}
                                                     t={t.steps.download}
+                                                    updateNote={dict.desktopUpdateNote}
                                                     release={release}
                                                     releasesPageUrl={releasesPageUrl}
                                                     installed={installed}
@@ -281,6 +282,7 @@ export function StartFlow({ lang, dict, release, releasesPageUrl }: StartFlowPro
 function DownloadStep({
     lang,
     t,
+    updateNote,
     release,
     releasesPageUrl,
     installed,
@@ -289,6 +291,7 @@ function DownloadStep({
 }: {
     lang: Locale;
     t: any;
+    updateNote: { wait: string; quit: string };
     release: ReleaseInfo | null;
     releasesPageUrl?: string;
     installed: boolean;
@@ -384,6 +387,12 @@ function DownloadStep({
                         <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} />
                     </Button>
                 </a>
+            )}
+
+            {(platforms.length > 0 || releasesPageUrl) && (
+                <p className="mt-3 text-[12px] leading-relaxed text-neutral-gray-medium">
+                    {updateNote.wait}<br />{updateNote.quit}
+                </p>
             )}
 
             {/* 某个平台这一版没出包时必须说破 */}

@@ -3248,6 +3248,10 @@
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "การระบุประเทศสำหรับโมเดล AI ใช้ฐานข้อมูล IP to Country Lite ภายใต้สัญญาอนุญาต CC BY 4.0"
   },
+  "desktopUpdateNote": {
+    "wait": "หากกำลังแตกไฟล์หรือนำเข้าไฟล์อยู่ โปรดรอให้เสร็จ แล้วรออีกหนึ่งนาทีก่อนอัปเดต",
+    "quit": "ออกจาก [[brand]] ก่อนเปิดไฟล์ติดตั้ง"
+  },
   "accountReady": {
     "title": "บัญชีของคุณพร้อมแล้ว",
     "signedInAs": "บัญชี: {account}",

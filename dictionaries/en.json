@@ -3308,6 +3308,10 @@
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "Country lookup for AI models uses the IP to Country Lite database, licensed under CC BY 4.0."
   },
+  "desktopUpdateNote": {
+    "wait": "If files are being unzipped or imported, wait until that finishes, then wait one more minute before you update.",
+    "quit": "Quit [[brand]] before you run the installer."
+  },
   "accountReady": {
     "title": "Your account is ready",
     "signedInAs": "Account: {account}",

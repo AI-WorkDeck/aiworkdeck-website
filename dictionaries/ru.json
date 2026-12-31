@@ -3314,6 +3314,10 @@
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "Для определения страны для моделей ИИ используется база данных IP to Country Lite под лицензией CC BY 4.0."
   },
+  "desktopUpdateNote": {
+    "wait": "Если идёт распаковка или импорт файлов, дождитесь окончания и подождите ещё минуту, прежде чем обновлять приложение.",
+    "quit": "Закройте [[brand]], прежде чем запускать установщик."
+  },
   "accountReady": {
     "title": "Учётная запись готова",
     "signedInAs": "Учётная запись: {account}",

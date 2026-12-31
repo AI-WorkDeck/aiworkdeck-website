@@ -3348,6 +3348,10 @@
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "يستخدم تحديد البلد لنماذج الذكاء الاصطناعي قاعدة بيانات IP to Country Lite المرخّصة بموجب CC BY 4.0."
   },
+  "desktopUpdateNote": {
+    "wait": "إذا كان فك ضغط الملفات أو استيرادها جاريًا، فانتظر حتى يكتمل، ثم انتظر دقيقة أخرى قبل التحديث.",
+    "quit": "أغلق [[brand]] تمامًا قبل تشغيل المُثبِّت."
+  },
   "accountReady": {
     "title": "حسابك جاهز",
     "signedInAs": "الحساب: {account}",

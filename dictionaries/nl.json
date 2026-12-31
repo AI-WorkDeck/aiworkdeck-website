@@ -3308,6 +3308,10 @@
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "De landbepaling voor AI-modellen gebruikt de database IP to Country Lite, gelicentieerd onder CC BY 4.0."
   },
+  "desktopUpdateNote": {
+    "wait": "Worden er bestanden uitgepakt of geïmporteerd, wacht dan tot dat klaar is en daarna nog een minuut voordat u de update uitvoert.",
+    "quit": "Sluit [[brand]] af voordat u het installatieprogramma uitvoert."
+  },
   "accountReady": {
     "title": "Je account is klaar",
     "signedInAs": "Account: {account}",

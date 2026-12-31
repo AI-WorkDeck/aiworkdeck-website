@@ -3248,6 +3248,10 @@
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "Penentuan negara untuk model AI menggunakan basis data IP to Country Lite, berlisensi CC BY 4.0."
   },
+  "desktopUpdateNote": {
+    "wait": "Jika berkas sedang diekstrak atau diimpor, tunggu hingga selesai, lalu tunggu satu menit lagi sebelum memperbarui.",
+    "quit": "Keluar dari [[brand]] sebelum menjalankan penginstal."
+  },
   "accountReady": {
     "title": "Akun Anda sudah siap",
     "signedInAs": "Akun: {account}",
