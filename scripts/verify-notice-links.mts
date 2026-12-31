@@ -67,11 +67,13 @@ const markers = ['request-title-marker', 'request-body-marker', 'contact-marker'
 let sent: typeof mails = [];
 const logged: string[] = [];
 const real = { warn: console.warn, error: console.error };
-const submit = async () => {
+let visitor = 0;
+// Each request comes from its own address unless one is given: the form itself takes 5 an hour from one address.
+const submit = async (address = `203.0.113.${visitor += 1}`) => {
   const before = mails.length; inbox = ''; logged.length = 0;
   console.warn = console.error = (...a: unknown[]) => { logged.push(a.map(String).join(' ')); };
   try {
-    const res = await POST(new NextRequest(`${origin}/api/feature-request`, { method: 'POST', body: JSON.stringify({ ...written, lang: 'zh' }) }));
+    const res = await POST(new NextRequest(`${origin}/api/feature-request`, { method: 'POST', headers: { 'x-real-ip': address }, body: JSON.stringify({ ...written, lang: 'zh' }) }));
     return { status: res.status, body: await res.json() };
   } finally { Object.assign(console, real); sent = mails.slice(before); }
 };
@@ -89,8 +91,39 @@ assert.deepEqual(await submit(), { status: 200, body: { ok: true } });
 assert.equal(sent.length, 1);
 clean(JSON.stringify(sent)); clean(logged.join('\n'));
 assert.match(sent[0].text, /feature-requests-fallback\.jsonl/, 'says where to read it when the inbox did not get it');
-const kept = fs.readFileSync('data/feature-requests-fallback.jsonl', 'utf8');
-for (const m of markers) assert.ok(kept.includes(m), 'the local copy still has the whole request');
+assert.match(sent[0].text, /不可达/);
+assert.doesNotMatch(sent[0].text, /限流/);
+const file = 'data/feature-requests-fallback.jsonl';
+const copies = () => fs.readFileSync(file, 'utf8').trim().split('\n');
+assert.equal(copies().length, 1);
+for (const m of markers) assert.ok(copies()[0].includes(m), 'the local copy still has the whole request');
+
+// The inbox takes no more for now (429): kept here and mailed as well, and the mail gives that reason
+answer = () => new Response('', { status: 429 });
+assert.deepEqual(await submit(), { status: 200, body: { ok: true } }, 'the inbox answers 429');
+assert.equal(sent.length, 1);
+clean(JSON.stringify(sent)); clean(logged.join('\n'));
+assert.match(sent[0].text, /限流/);
+assert.doesNotMatch(sent[0].text, /不可达/);
+assert.match(sent[0].text, /feature-requests-fallback\.jsonl/);
+assert.equal(copies().length, 2);
+for (const m of markers) assert.ok(copies()[1].includes(m), 'the local copy has the whole request');
+
+// Nothing kept anywhere: never say it was received. A folder in place of the file makes the write fail.
+fs.renameSync(file, `${file}.aside`); fs.mkdirSync(file);
+for (const status of [429, 503]) {
+  answer = () => new Response('', { status });
+  assert.deepEqual(await submit(), { status: 500, body: { ok: false, error: 'server' } }, `the inbox answers ${status} and the local copy fails`);
+  assert.equal(sent.length, 0, 'no mail that points to a copy that is not there');
+  clean(logged.join('\n'));
+}
+fs.rmdirSync(file); fs.renameSync(`${file}.aside`, file);
+
+// The form's own limit is unchanged: the sixth request in an hour from one address is refused and not kept
+for (let i = 0; i < 5; i += 1) assert.equal((await submit('198.51.100.1')).status, 200);
+const keptBefore = copies().length;
+assert.deepEqual(await submit('198.51.100.1'), { status: 429, body: { ok: false, error: 'rate_limited' } });
+assert.equal(inbox, ''); assert.equal(sent.length, 0); assert.equal(copies().length, keptBefore);
 
 answer = () => Response.json({ code: 1, message: `not accepted: ${written.text}` });
 assert.equal((await submit()).status, 400);

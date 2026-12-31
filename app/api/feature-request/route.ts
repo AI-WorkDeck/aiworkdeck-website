@@ -53,6 +53,6 @@ export async function POST(request: NextRequest) {
   if (outcome.ok) return NextResponse.json({ ok: true });
   return NextResponse.json(
     { ok: false, error: outcome.error },
-    { status: outcome.error === 'quota' ? 429 : 400 },
+    { status: outcome.error === 'server' ? 500 : 400 },
   );
 }
