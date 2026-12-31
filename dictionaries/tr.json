@@ -729,6 +729,7 @@
     "priceUnavailable": "Bu sitede ücretli gönderimler henüz açık değil. {terms}",
     "termsLink": "Koşullar, bölüm 6’ya bakın.",
     "submitFailed": "Gönderim başarısız oldu",
+    "serviceUnavailable": "Hizmet güncelleniyor, lütfen birazdan tekrar deneyin",
     "okMsg": "{id} v{version} alındı; şu anda inceleme kuyruğunda.",
     "networkError": "Ağ hatası, lütfen tekrar deneyin",
     "uploading": "Yükleniyor…",
@@ -787,6 +788,7 @@
     "submitBtn": "İncelemeye gönder",
     "okMsg": "{id} v{version} alındı. Artık inceleme kuyruğunda.",
     "submitFailed": "Gönderim başarısız oldu",
+    "serviceUnavailable": "Hizmet güncelleniyor, lütfen birazdan tekrar deneyin",
     "networkError": "Ağ hatası, lütfen tekrar deneyin",
     "reviewNotice": "Her paket, yayına alınmadan önce insan tarafından gerçekleştirilen bir güvenlik incelemesinden geçer ve platform tarafından imzalanır; bu genellikle 1-3 iş günü sürer. Sonuç, bu sayfanın altındaki \"Paket gönderimlerim\" bölümünde görünür; ayrıca hesabınızda kayıtlı bir e-posta adresi varsa size e-posta da gönderiyoruz.",
     "mineTitle": "Paket gönderimlerim",
@@ -1576,6 +1578,7 @@
     "expiredTitle": "Ödeme henüz onaylanmadı",
     "newCode": "Yeni kod al",
     "failed": "Ödeme başarısız oldu",
+    "serviceUnavailable": "Hizmet güncelleniyor, lütfen birazdan tekrar deneyin",
     "retry": "Tekrar dene",
     "creating": "Sipariş oluşturuluyor…",
     "amountLabel": "Tutar"
@@ -1618,6 +1621,7 @@
     "retryInput": "Tekrar dene",
     "timeout": "Ödeme zaman aşımına uğradı, lütfen yeniden başlayın",
     "createFailed": "Sipariş oluşturulamadı",
+    "serviceUnavailable": "Hizmet güncelleniyor, lütfen birazdan tekrar deneyin",
     "networkError": "Ağ hatası"
   },
   "featureRequestPage": {
@@ -2507,6 +2511,7 @@
         "expiredTitle": "Ödeme henüz onaylanmadı",
         "newCode": "Yeni kod al",
         "failed": "Sipariş oluşturulamadı",
+        "serviceUnavailable": "Hizmet güncelleniyor, lütfen birazdan tekrar deneyin",
         "retry": "Tekrar dene",
         "close": "Şimdi değil",
         "back": "Geri",

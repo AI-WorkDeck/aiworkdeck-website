@@ -765,6 +765,7 @@
     "priceUnavailable": "Este sitio aún no acepta envíos de pago. {terms}",
     "termsLink": "Consulta los Términos, sección 6.",
     "submitFailed": "Error en el envío",
+    "serviceUnavailable": "El servicio se está actualizando, inténtelo de nuevo en un momento",
     "okMsg": "Recibido {id} v{version}; ahora está en la cola de revisión.",
     "networkError": "Error de red, por favor reintente",
     "uploading": "Subiendo…",
@@ -823,6 +824,7 @@
     "submitBtn": "Enviar para revisión",
     "okMsg": "Recibido {id} v{version}. Ahora está en la cola de revisión.",
     "submitFailed": "Error en el envío",
+    "serviceUnavailable": "El servicio se está actualizando, inténtelo de nuevo en un momento",
     "networkError": "Error de red, por favor reintente",
     "reviewNotice": "Cada Pack pasa por una revisión de seguridad humana y es firmado por la plataforma antes de publicarse, lo que normalmente tarda entre 1 y 3 días laborables. El resultado aparece en «Mis envíos de Packs» más abajo en esta página, y también le enviaremos un correo electrónico si su cuenta tiene una dirección registrada.",
     "mineTitle": "Mis envíos de Packs",
@@ -1616,6 +1618,7 @@
     "expiredTitle": "Pago aún no confirmado",
     "newCode": "Obtener un código nuevo",
     "failed": "El pago ha fallado",
+    "serviceUnavailable": "El servicio se está actualizando, inténtelo de nuevo en un momento",
     "retry": "Reintentar",
     "creating": "Creando el pedido…",
     "amountLabel": "Importe"
@@ -1658,6 +1661,7 @@
     "retryInput": "Inténtalo de nuevo",
     "timeout": "El pago ha superado el tiempo de espera, vuelve a empezar",
     "createFailed": "No se pudo crear el pedido",
+    "serviceUnavailable": "El servicio se está actualizando, inténtelo de nuevo en un momento",
     "networkError": "Error de red"
   },
   "featureRequestPage": {
@@ -2554,6 +2558,7 @@
         "expiredTitle": "Pago aún no confirmado",
         "newCode": "Obtener un código nuevo",
         "failed": "No se ha podido crear el pedido",
+        "serviceUnavailable": "El servicio se está actualizando, inténtelo de nuevo en un momento",
         "retry": "Reintentar",
         "close": "Ahora no",
         "back": "Atrás",

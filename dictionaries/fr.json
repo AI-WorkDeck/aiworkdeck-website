@@ -765,6 +765,7 @@
     "priceUnavailable": "Les soumissions payantes ne sont pas encore ouvertes sur ce site. {terms}",
     "termsLink": "Voir les Conditions, section 6.",
     "submitFailed": "Échec de la soumission",
+    "serviceUnavailable": "Le service est en cours de mise à jour, veuillez réessayer dans un instant",
     "okMsg": "{id} v{version} reçu ; il est désormais dans la file de révision.",
     "networkError": "Erreur réseau, veuillez réessayer",
     "uploading": "Téléchargement en cours…",
@@ -823,6 +824,7 @@
     "submitBtn": "Soumettre pour examen",
     "okMsg": "{id} v{version} reçu. Il est désormais dans la file d'examen.",
     "submitFailed": "Échec de la soumission",
+    "serviceUnavailable": "Le service est en cours de mise à jour, veuillez réessayer dans un instant",
     "networkError": "Erreur réseau, veuillez réessayer",
     "reviewNotice": "Chaque pack passe par une revue de sécurité humaine et est signé par la plateforme avant sa mise en ligne, ce qui prend généralement 1 à 3 jours ouvrés. Le résultat apparaît sous « Mes soumissions de pack » plus bas sur cette page, et nous vous envoyons également un e-mail si votre compte dispose d'une adresse enregistrée.",
     "mineTitle": "Mes soumissions de pack",
@@ -1616,6 +1618,7 @@
     "expiredTitle": "Paiement pas encore confirmé",
     "newCode": "Obtenir un nouveau code",
     "failed": "Le paiement a échoué",
+    "serviceUnavailable": "Le service est en cours de mise à jour, veuillez réessayer dans un instant",
     "retry": "Réessayer",
     "creating": "Création de la commande…",
     "amountLabel": "Montant"
@@ -1658,6 +1661,7 @@
     "retryInput": "Réessayer",
     "timeout": "Le paiement a expiré, veuillez recommencer",
     "createFailed": "Échec de la création de la commande",
+    "serviceUnavailable": "Le service est en cours de mise à jour, veuillez réessayer dans un instant",
     "networkError": "Erreur réseau"
   },
   "featureRequestPage": {
@@ -2554,6 +2558,7 @@
         "expiredTitle": "Paiement pas encore confirmé",
         "newCode": "Obtenir un nouveau code",
         "failed": "Impossible de créer la commande",
+        "serviceUnavailable": "Le service est en cours de mise à jour, veuillez réessayer dans un instant",
         "retry": "Réessayer",
         "close": "Pas maintenant",
         "back": "Retour",

@@ -729,6 +729,7 @@
     "priceUnavailable": "이 사이트에서는 아직 유료 제출을 받지 않습니다. {terms}",
     "termsLink": "이용약관 제6조를 참조하세요.",
     "submitFailed": "제출 실패",
+    "serviceUnavailable": "서비스가 업데이트 중입니다. 잠시 후 다시 시도해 주세요",
     "okMsg": "{id} v{version}을(를) 접수했습니다. 현재 심사 대기열에 있습니다.",
     "networkError": "네트워크 오류입니다. 다시 시도해 주세요",
     "uploading": "업로드 중…",
@@ -787,6 +788,7 @@
     "submitBtn": "심사 제출",
     "okMsg": "{id} v{version}을(를) 받았습니다. 현재 검토 대기열에 있습니다.",
     "submitFailed": "제출 실패",
+    "serviceUnavailable": "서비스가 업데이트 중입니다. 잠시 후 다시 시도해 주세요",
     "networkError": "네트워크 오류입니다. 다시 시도해 주세요",
     "reviewNotice": "모든 팩은 게시 전에 사람에 의한 보안 검토를 거치며 플랫폼의 서명을 받습니다. 보통 1~3 영업일이 소요됩니다. 결과는 이 페이지 하단의 \"내 팩 제출\"에서 확인할 수 있으며, 계정에 이메일 주소가 등록되어 있는 경우 이메일로도 알려드립니다.",
     "mineTitle": "내 팩 제출",
@@ -1576,6 +1578,7 @@
     "expiredTitle": "결제가 아직 확인되지 않았습니다",
     "newCode": "새 코드 받기",
     "failed": "결제 실패",
+    "serviceUnavailable": "서비스가 업데이트 중입니다. 잠시 후 다시 시도해 주세요",
     "retry": "재시도",
     "creating": "주문 생성 중…",
     "amountLabel": "금액"
@@ -1618,6 +1621,7 @@
     "retryInput": "다시 시도",
     "timeout": "결제 시간이 초과되었습니다. 처음부터 다시 시작해 주세요",
     "createFailed": "주문 생성에 실패했습니다",
+    "serviceUnavailable": "서비스가 업데이트 중입니다. 잠시 후 다시 시도해 주세요",
     "networkError": "네트워크 오류"
   },
   "featureRequestPage": {
@@ -2507,6 +2511,7 @@
         "expiredTitle": "결제가 아직 확인되지 않았습니다",
         "newCode": "새 코드 받기",
         "failed": "주문을 생성할 수 없습니다",
+        "serviceUnavailable": "서비스가 업데이트 중입니다. 잠시 후 다시 시도해 주세요",
         "retry": "재시도",
         "close": "나중에",
         "back": "뒤로",

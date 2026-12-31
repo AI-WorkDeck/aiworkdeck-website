@@ -85,4 +85,34 @@ for (const rel of ['app/[lang]/account/AuthForms.tsx', 'app/[lang]/account/BindP
 }
 console.log('[5] 登录/注册/补绑表单都走 readApiJson  OK');
 
+// --- 6. 付款、投稿、注销：官网自己不在时说「稍后再试」 --------------------------
+// nginx 的兜底正文是 {"error":"service_unavailable","message":"The service is updating, …"}。错误码不能直接
+// 显示给用户，英文 message 也不能（中文界面会冒英文；注销会把它当成「不能自助注销」的原因）。
+// 这几处按错误码认，不按状态码：接口自己的 503（支付通道不可用、AI Key 停用失败）有自己的说法，要照原样显示。
+const read = (rel: string) => fs.readFileSync(path.join(repo, rel), 'utf8');
+const places: [file: string, shown: RegExp, times: number][] = [
+  ['app/[lang]/account/DangerZoneSection.tsx', /error === SERVICE_UNAVAILABLE\) \{\s*setError\(dict\.authPage\.errors\.service_unavailable\)/g, 1],
+  ['app/[lang]/account/RechargeDialog.tsx', /error === SERVICE_UNAVAILABLE \? dict\.authPage\.errors\.service_unavailable/g, 1],
+  ['components/pricing/ProCheckout.tsx', /error === SERVICE_UNAVAILABLE \? labels\.serviceUnavailable/g, 1],
+  ['components/purchase/BuyButton.tsx', /error === SERVICE_UNAVAILABLE \? labels\.serviceUnavailable/g, 1],
+  ['components/SupportDialog.tsx', /error === SERVICE_UNAVAILABLE \? t\.serviceUnavailable/g, 1],
+  ['app/[lang]/plugins/submit/SubmitPluginForm.tsx', /error === SERVICE_UNAVAILABLE \? t\.serviceUnavailable/g, 1],
+  ['app/[lang]/plugins/submit/SubmitPackForm.tsx', /setError\(failureText\((draft|result|finalized), /g, 3],
+];
+for (const [rel, shown, times] of places) {
+  assert.strictEqual((read(rel).match(shown) ?? []).length, times, `${rel} 要把 ${SERVICE_UNAVAILABLE} 换成当前语言的「稍后再试」`);
+}
+const danger = read(places[0][0]);
+assert.ok(danger.indexOf('=== SERVICE_UNAVAILABLE') < danger.indexOf('setBlocked(data.message)'), '注销：先认出官网不在，再谈「不能自助注销」');
+// 付款建单读不出 JSON（旧的 HTML 错误页）也算官网不在，不能把解析错误的英文原文显示出来
+for (const rel of places.slice(1, 5).map(([file]) => file)) {
+  assert.match(read(rel), /\.json\(\)\.catch\(\(\) => \(\{ error: SERVICE_UNAVAILABLE \}\)\)/, `${rel} 建单时读不出 JSON 要当成官网不在`);
+}
+for (const file of fs.readdirSync(path.join(repo, 'dictionaries')).filter(name => name.endsWith('.json'))) {
+  const dict = JSON.parse(read(`dictionaries/${file}`));
+  const texts = { 'pricingPage.pro.checkout': dict.pricingPage?.pro?.checkout, purchase: dict.purchase, supportDialog: dict.supportDialog, pluginSubmitPage: dict.pluginSubmitPage, packSubmitPage: dict.packSubmitPage };
+  for (const [section, labels] of Object.entries(texts)) assert.ok(labels?.serviceUnavailable, `dictionaries/${file} 缺 ${section}.serviceUnavailable`);
+}
+console.log('[6] 付款、投稿、注销都说「稍后再试」  OK');
+
 console.log('verify-api-result: 全部通过');

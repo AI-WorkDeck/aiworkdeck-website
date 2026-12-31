@@ -765,6 +765,7 @@
     "priceUnavailable": "Envios pagos ainda não estão abertos neste site. {terms}",
     "termsLink": "Consulte os Termos, seção 6.",
     "submitFailed": "Falha no envio",
+    "serviceUnavailable": "O serviço está sendo atualizado, tente novamente em instantes",
     "okMsg": "{id} v{version} recebido; agora está na fila de revisão.",
     "networkError": "Erro de rede, tente novamente",
     "uploading": "Enviando…",
@@ -823,6 +824,7 @@
     "submitBtn": "Enviar para revisão",
     "okMsg": "{id} v{version} recebido. Agora está na fila de revisão.",
     "submitFailed": "Falha no envio",
+    "serviceUnavailable": "O serviço está sendo atualizado, tente novamente em instantes",
     "networkError": "Erro de rede, tente novamente",
     "reviewNotice": "Cada pacote passa por uma revisão de segurança humana e é assinado pela plataforma antes de entrar no ar, o que geralmente leva de 1 a 3 dias úteis. O resultado aparece em \"Meus envios de pacotes\" mais abaixo nesta página, e também enviamos um e-mail para você se a sua conta tiver um endereço cadastrado.",
     "mineTitle": "Meus envios de pacotes",
@@ -1616,6 +1618,7 @@
     "expiredTitle": "Pagamento ainda não confirmado",
     "newCode": "Gerar um novo código",
     "failed": "Pagamento falhou",
+    "serviceUnavailable": "O serviço está sendo atualizado, tente novamente em instantes",
     "retry": "Tentar novamente",
     "creating": "Criando pedido…",
     "amountLabel": "Valor"
@@ -1658,6 +1661,7 @@
     "retryInput": "Tentar novamente",
     "timeout": "O pagamento expirou, por favor comece novamente",
     "createFailed": "Falha ao criar o pedido",
+    "serviceUnavailable": "O serviço está sendo atualizado, tente novamente em instantes",
     "networkError": "Erro de rede"
   },
   "featureRequestPage": {
@@ -2554,6 +2558,7 @@
         "expiredTitle": "Pagamento ainda não confirmado",
         "newCode": "Gerar um novo código",
         "failed": "Não foi possível criar o pedido",
+        "serviceUnavailable": "O serviço está sendo atualizado, tente novamente em instantes",
         "retry": "Tentar novamente",
         "close": "Agora não",
         "back": "Voltar",

@@ -756,6 +756,7 @@
     "priceUnavailable": "Kostenpflichtige Einreichungen sind auf dieser Website noch nicht geöffnet. {terms}",
     "termsLink": "Siehe Nutzungsbedingungen, Abschnitt 6.",
     "submitFailed": "Einreichung fehlgeschlagen",
+    "serviceUnavailable": "Der Dienst wird aktualisiert, bitte versuchen Sie es gleich noch einmal",
     "okMsg": "{id} v{version} erhalten; es befindet sich nun in der Prüfwarteschlange.",
     "networkError": "Netzwerkfehler, bitte erneut versuchen",
     "uploading": "Wird hochgeladen…",
@@ -814,6 +815,7 @@
     "submitBtn": "Zur Prüfung einreichen",
     "okMsg": "{id} v{version} erhalten. Es befindet sich jetzt in der Prüfwarteschlange.",
     "submitFailed": "Einreichung fehlgeschlagen",
+    "serviceUnavailable": "Der Dienst wird aktualisiert, bitte versuchen Sie es gleich noch einmal",
     "networkError": "Netzwerkfehler, bitte erneut versuchen",
     "reviewNotice": "Jedes Paket durchläuft eine manuelle Sicherheitsprüfung und wird vor der Veröffentlichung von der Plattform signiert, was in der Regel 1-3 Werktage dauert. Das Ergebnis erscheint unter „Meine Paket-Einreichungen“ weiter unten auf dieser Seite, und wir senden Ihnen zusätzlich eine E-Mail, wenn für Ihr Konto eine Adresse hinterlegt ist.",
     "mineTitle": "Meine Paket-Einreichungen",
@@ -1606,6 +1608,7 @@
     "expiredTitle": "Zahlung noch nicht bestätigt",
     "newCode": "Neuen Code anfordern",
     "failed": "Zahlung fehlgeschlagen",
+    "serviceUnavailable": "Der Dienst wird aktualisiert, bitte versuchen Sie es gleich noch einmal",
     "retry": "Erneut versuchen",
     "creating": "Bestellung wird erstellt…",
     "amountLabel": "Betrag"
@@ -1648,6 +1651,7 @@
     "retryInput": "Erneut versuchen",
     "timeout": "Zahlung abgelaufen, bitte beginnen Sie von vorn",
     "createFailed": "Bestellung konnte nicht erstellt werden",
+    "serviceUnavailable": "Der Dienst wird aktualisiert, bitte versuchen Sie es gleich noch einmal",
     "networkError": "Netzwerkfehler"
   },
   "featureRequestPage": {
@@ -2543,6 +2547,7 @@
         "expiredTitle": "Zahlung noch nicht bestätigt",
         "newCode": "Neuen Code anfordern",
         "failed": "Bestellung konnte nicht erstellt werden",
+        "serviceUnavailable": "Der Dienst wird aktualisiert, bitte versuchen Sie es gleich noch einmal",
         "retry": "Erneut versuchen",
         "close": "Nicht jetzt",
         "back": "Zurück",

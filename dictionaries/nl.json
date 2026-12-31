@@ -756,6 +756,7 @@
     "priceUnavailable": "Betaalde inzendingen zijn op deze site nog niet open. {terms}",
     "termsLink": "Zie de Voorwaarden, sectie 6.",
     "submitFailed": "Inzending mislukt",
+    "serviceUnavailable": "De service wordt bijgewerkt, probeer het zo dadelijk opnieuw",
     "okMsg": "{id} v{version} ontvangen; deze staat nu in de wachtrij voor beoordeling.",
     "networkError": "Netwerkfout, probeer het opnieuw",
     "uploading": "Uploaden…",
@@ -814,6 +815,7 @@
     "submitBtn": "Indienen voor beoordeling",
     "okMsg": "{id} v{version} ontvangen. Het staat nu in de beoordelingswachtrij.",
     "submitFailed": "Inzending mislukt",
+    "serviceUnavailable": "De service wordt bijgewerkt, probeer het zo dadelijk opnieuw",
     "networkError": "Netwerkfout, probeer het opnieuw",
     "reviewNotice": "Elke Pack doorloopt een menselijke beveiligingsbeoordeling en wordt door het platform ondertekend voordat deze live gaat, wat doorgaans 1-3 werkdagen duurt. De uitslag verschijnt onder \"Mijn Pack-inzendingen\" verderop op deze pagina, en we sturen je ook een e-mail als er een adres bij je account bekend is.",
     "mineTitle": "Mijn Pack-inzendingen",
@@ -1606,6 +1608,7 @@
     "expiredTitle": "Betaling nog niet bevestigd",
     "newCode": "Nieuwe code aanvragen",
     "failed": "Betaling mislukt",
+    "serviceUnavailable": "De service wordt bijgewerkt, probeer het zo dadelijk opnieuw",
     "retry": "Opnieuw proberen",
     "creating": "Order wordt aangemaakt…",
     "amountLabel": "Bedrag"
@@ -1648,6 +1651,7 @@
     "retryInput": "Opnieuw proberen",
     "timeout": "Betaling time-out, begin opnieuw",
     "createFailed": "Order kon niet worden aangemaakt",
+    "serviceUnavailable": "De service wordt bijgewerkt, probeer het zo dadelijk opnieuw",
     "networkError": "Netwerkfout"
   },
   "featureRequestPage": {
@@ -2543,6 +2547,7 @@
         "expiredTitle": "Betaling nog niet bevestigd",
         "newCode": "Nieuwe code aanvragen",
         "failed": "Kan de bestelling niet aanmaken",
+        "serviceUnavailable": "De service wordt bijgewerkt, probeer het zo dadelijk opnieuw",
         "retry": "Opnieuw proberen",
         "close": "Niet nu",
         "back": "Terug",

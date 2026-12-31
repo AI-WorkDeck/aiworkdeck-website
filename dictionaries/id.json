@@ -729,6 +729,7 @@
     "priceUnavailable": "Pengiriman berbayar belum dibuka di situs ini. {terms}",
     "termsLink": "Lihat Ketentuan, bagian 6.",
     "submitFailed": "Pengiriman gagal",
+    "serviceUnavailable": "Layanan sedang diperbarui, silakan coba lagi nanti",
     "okMsg": "Menerima {id} v{version}; kini berada dalam antrean peninjauan.",
     "networkError": "Kesalahan jaringan, silakan coba lagi",
     "uploading": "Mengunggah…",
@@ -787,6 +788,7 @@
     "submitBtn": "Kirim untuk ditinjau",
     "okMsg": "Menerima {id} v{version}. Sekarang berada dalam antrean tinjauan.",
     "submitFailed": "Pengiriman gagal",
+    "serviceUnavailable": "Layanan sedang diperbarui, silakan coba lagi nanti",
     "networkError": "Kesalahan jaringan, silakan coba lagi",
     "reviewNotice": "Setiap paket melewati tinjauan keamanan oleh manusia dan ditandatangani oleh platform sebelum tayang, yang biasanya memakan waktu 1-3 hari kerja. Hasilnya muncul di \"Pengiriman paket saya\" di bagian bawah halaman ini, dan kami juga mengirim email kepada Anda jika akun Anda memiliki alamat terdaftar.",
     "mineTitle": "Pengiriman paket saya",
@@ -1576,6 +1578,7 @@
     "expiredTitle": "Pembayaran belum dikonfirmasi",
     "newCode": "Dapatkan kode baru",
     "failed": "Pembayaran gagal",
+    "serviceUnavailable": "Layanan sedang diperbarui, silakan coba lagi nanti",
     "retry": "Coba lagi",
     "creating": "Membuat pesanan…",
     "amountLabel": "Jumlah"
@@ -1618,6 +1621,7 @@
     "retryInput": "Coba lagi",
     "timeout": "Pembayaran melebihi batas waktu, silakan mulai dari awal",
     "createFailed": "Gagal membuat pesanan",
+    "serviceUnavailable": "Layanan sedang diperbarui, silakan coba lagi nanti",
     "networkError": "Kesalahan jaringan"
   },
   "featureRequestPage": {
@@ -2507,6 +2511,7 @@
         "expiredTitle": "Pembayaran belum dikonfirmasi",
         "newCode": "Dapatkan kode baru",
         "failed": "Tidak dapat membuat pesanan",
+        "serviceUnavailable": "Layanan sedang diperbarui, silakan coba lagi nanti",
         "retry": "Coba lagi",
         "close": "Jangan sekarang",
         "back": "Kembali",
