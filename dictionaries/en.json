@@ -912,6 +912,7 @@
       "progressThinking": "Thinking it through, no output yet — {seconds}s elapsed",
       "progressReasoning": "Deep thinking — {chars} reasoning characters, {seconds}s elapsed",
       "modelLabel": "Model",
+      "safetyRetentionNote": "The provider may keep some content for safety review",
       "deepHint": "Deep-thinking models are slower but more thorough — please be patient",
       "billingCharged": "This run cost about {amount}, covered by your balance",
       "billingOnHouse": "This run cost {amount} — balance insufficient, on the house this time",
@@ -928,6 +929,7 @@
       "deleteConversation": "Delete conversation",
       "publishedTag": "Published",
       "modelLabel": "Model",
+      "safetyRetentionNote": "The provider may keep some content for safety review",
       "intro": "Tell the AI what kind of skill you want. It asks the key questions, then produces a full draft. Conversations save automatically — come back anytime.",
       "starters": [
         "A skill that reviews employment contracts",
@@ -1817,8 +1819,8 @@
             "workaround": "Statutes may not be marked as unverified when you are not signed in to your [[brand]] account (the legal database is then not searched), when your balance has run out, your sign-in has expired or the network is down, or when the search finds nothing. Check statutes against the original text before you rely on them. The next version will add most of the missing marks, but it will not yet compare the wording with the original text."
           },
           {
-            "what": "If you start typing right after you open or switch to a file, or while your computer is slow to respond, the first letters or even a whole word may not be entered, or may go into another open file and be saved there automatically. No message appears.",
-            "workaround": "After you switch files, click in the text first and wait until you see your typing before you go on. If something is missing, check your other open files too. The next version will improve this."
+            "what": "After switching to another open file, click in the text before you type, and continue once you see your text appear. If you type without clicking first, the text is not entered and no notice appears. In rare cases it may go into another open file. The first few letters may also be lost if you type right after opening a file or while your computer is slow to respond.",
+            "workaround": "If something is missing, check your other open files too. The next version will improve this."
           },
           {
             "what": "If you switch to another conversation while the AI is editing a document, some of the edits made in the meantime may not be written to the file, and you may not see a notice.",
@@ -1846,7 +1848,11 @@
           },
           {
             "what": "When you ask AI about a Word file with tracked changes, it may treat clauses that those changes delete as still in force if the file has not been saved yet or your message has an attachment.",
-            "workaround": "Save the file first, ask again without an attachment, and check the answer against the original."
+            "workaround": "Save a copy of the original first, then save the file, ask again without an attachment, and check the answer against the original."
+          },
+          {
+            "what": "If a file has tracked changes and you save it after AI has read it, floating images next to a deletion may be lost, and deleted footnotes, endnotes and whole table rows may no longer show as deleted.",
+            "workaround": "Save a copy of the original first, and check these places after saving."
           },
           {
             "what": "After a folder is renamed, if you create a new folder with the old name, adding a file with a name already used in the renamed folder may say \"a file with this name already exists\".",
@@ -2000,7 +2006,7 @@
         "Languages: on a Mac set to Japanese, Korean, Arabic or any other of the 20 supported languages, the app now opens in that language and “Follow system” works. The Grounded Writing panel in the editor follows the app language too.",
         "Starting and updating: if the app's local service is slow to start, the launch page and the Welcome page's recent files and model list load by themselves once it is ready. App updates move on from a slow download source, a failed background check no longer shows “Update incomplete”, and a leftover installer is cleaned up. On Windows, uninstalling also removes the 600 MB installer copy the app kept.",
         "Also: when your plan's cloud backup space is full, backup settings say so and how to free space, and the app stops asking the cloud every minute. Conflict check results read in plain words, without internal rule codes.",
-        "0.95.1: on the international site, platform AI now runs on open-weight models: DeepSeek V4 by default and Kimi K3 for harder tasks. Requests go only to providers that keep no data (zero data retention), and never to hosts in mainland China. AI chat works again.",
+        "0.95.1: on the international site, platform AI now runs on open-weight models: DeepSeek V4 by default and Kimi K3 for harder tasks. At the time, requests to these models went only to providers that had committed to zero data retention, and never to hosts in mainland China. AI chat works again.",
         "0.95.2: on the international site, AI replies no longer fail when your balance only covers a shorter answer. When a request can't run, the message now says whether it is your balance or a problem on our side.",
         "Known issue: Tracked changes made in the editor are saved with a time shifted by your time zone offset (for example 8 hours late in Beijing time when viewed in Word); the changed text and the author are correct. Fix planned for a later update.",
         "Known issue: After deleting at the edge of commented text and then undoing, the comment may no longer cover its original text. The comment itself is kept. A fix comes with the next engine update.",
@@ -2196,6 +2202,7 @@
         "missingPlatform": "This release has no {platform} build.",
         "allReleases": "Find earlier builds on the releases page",
         "whatsNew": "What’s new in this version",
+        "specDetailsAria": "Open-source, installation, and language details",
         "openSourceNote": "What you download is the Community Edition: the desktop app is open source under the AGPLv3, and the source lives on {repo}. AI chat, text recognition and transcription are paid by use; the free credit at sign-up lets you try them first. Prices are on the {pricing}.",
         "openSourceRepo": "GitHub",
         "openSourcePricing": "pricing page",
@@ -2205,7 +2212,8 @@
         "addinMac": "macOS installer (.dmg)",
         "addinWin": "Windows installer (.exe)",
         "addinWps": "WPS one-click install",
-        "addinNote": "The macOS installer is notarized by Apple; click \"Allow\" if macOS asks to access data from other apps. On Windows choose \"Run anyway\" if SmartScreen appears. The WPS install page requires WPS Office on this machine; allow the browser to open WPS Office if asked."
+        "addinNote": "The macOS installer is notarized by Apple; click \"Allow\" if macOS asks to access data from other apps. On Windows choose \"Run anyway\" if SmartScreen appears. The WPS install page requires WPS Office on this machine; allow the browser to open WPS Office if asked.",
+        "addinDetailsAria": "Office / WPS add-in installation details"
       },
       "login": {
         "title": "Open the desktop app and sign in",

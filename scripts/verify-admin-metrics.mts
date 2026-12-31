@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /**
  * 后台首屏数字的口径测试，全部用编造的数据。必须在空目录执行：
- *   cd <空目录> && npx tsx --tsconfig <repo>/tsconfig.json <repo>/scripts/verify-admin-metrics.mts
+ *   cd <空目录> && NODE_OPTIONS=--conditions=react-server npx tsx --tsconfig <repo>/tsconfig.json <repo>/scripts/verify-admin-metrics.mts
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -266,14 +266,165 @@ assert.equal(withRequests.todo.find(t => t.kind === 'closedPayments')!.count, 1)
   assert.equal((await siteSummary(false, NOW)).groups.length, 0);
 }
 
+// ---- 每个用户在用哪个版本：只记在账号密钥上 ----
+{
+  const { CLIENT_VERSION_FROM } = await import('@/lib/site-config');
+  const { parseClient, clientVersionsOn } = await import('@/lib/client-version');
+  const { compareSemver: compareVersions } = await import('@/lib/plugins-store');
+  const keys = await import('@/lib/api-keys');
+  const { issueRuntimeToken, resolveRuntimeUser } = await import('@/lib/platform-ai/auth');
+  const { resolveKeyUser } = await import('@/lib/account-auth');
+  const { withTransaction, MIGRATIONS } = await import('@/lib/db');
+  const users = await import('@/lib/admin-users');
+  process.env.AWD_KEY_ENCRYPTION_SECRET = 'verify-secret-that-is-only-for-tests-0123456789';
+
+  // 只认我们自己的格式，其余一律当没看见
+  assert.deepEqual(parseClient('AIWorkDeck/0.99.0 (ai-gateway)'), { version: '0.99.0', kind: 'ai-gateway', os: null });
+  assert.deepEqual(parseClient('AIWorkDeck/0.100.12 (account)'), { version: '0.100.12', kind: 'account', os: null });
+  assert.deepEqual(parseClient('AIWorkDeck/0.99.2 (account; win32)'), { version: '0.99.2', kind: 'account', os: 'win32' });
+  for (const bad of [null, '', 'dev', 'AIWorkDeck/dev (ai-gateway)', 'AIWorkDeck/0.99 (ai-gateway)', 'AIWorkDeck/0.99.0', 'AIWorkDeck/0.99.0 (browser-proxy)',
+    'AIWorkDeck/0.99.0-beta (ai-gateway)', 'AIWorkDeck/00.99.0 (ai-gateway)', 'AIWorkDeck/0.12345.0 (ai-gateway)', 'aiworkdeck/0.99.0 (ai-gateway)',
+    'AIWorkDeck/0.99.0 (ai-gateway) x', 'x AIWorkDeck/0.99.0 (ai-gateway)', 'AIWorkDeck/0.99.0 (ai-gateway)\n', 'AIWorkDeck/0.99.0 (account; Mac 15.1 zhang-san)',
+    'AIWorkDeck/0.99.0 (account; <b>)', `AIWorkDeck/${'9'.repeat(5000)}.0.0 (ai-gateway)`, 'Mozilla/5.0 (Macintosh)', 'node']) assert.equal(parseClient(bad), null, String(bad).slice(0, 60));
+
+  // 完整比较，不是比字符串，也不是只比前两段
+  assert.ok(compareVersions('0.99.2', '0.100.0') < 0 && compareVersions('0.99.0', '0.99.2') < 0 && compareVersions('0.100.0', '0.99.10') > 0 && compareVersions('1.0.0', '1.0.0') === 0);
+
+  const COLUMNS = ['clientVersion', 'clientKind', 'clientOs', 'clientSeenAt'];
+  const row = (id: number) => db.prepare(`SELECT ${COLUMNS.join(', ')} FROM api_keys WHERE id = ?`).get(id) as Record<string, string | null> | undefined;
+  const EMPTY = { clientVersion: null, clientKind: null, clientOs: null, clientSeenAt: null };
+  const realNow = Date.now;
+  let clock = Date.parse('2027-03-01T02:00:00Z');
+  Date.now = () => clock;
+  const iso = () => new Date(clock).toISOString();
+  const ask = (auth: string, agent?: string) => new Request('https://site.example/x', { headers: { authorization: `Bearer ${auth}`, ...(agent ? { 'user-agent': agent } : {}), 'x-forwarded-for': '203.0.113.9' } });
+  const V = (v: string, kind = 'ai-gateway') => `AIWorkDeck/${v} (${kind})`;
+  const signIn = (who: string, label: string | null = 'pc', bridge = false) => {
+    const { plaintextKey, info } = keys.issueLoginKey(who, label, bridge);
+    db.prepare('UPDATE api_keys SET createdAt = ? WHERE id = ?').run(iso(), info.id); // 只换了 Date.now，new Date() 还是真实时间
+    return { id: info.id, key: plaintextKey, token: issueRuntimeToken(who, ask(plaintextKey)) };
+  };
+
+  // 开关：国际站关着，国内站从隐私政策新文字生效那天的零点（北京时间）起
+  assert.equal(clientVersionsOn, SITE_ID === 'cn');
+  assert.equal(CLIENT_VERSION_FROM === '', SITE_ID === 'intl');
+  if (SITE_ID === 'intl') {
+    const k = signIn('lawyer2');
+    const before = db.prepare('SELECT * FROM api_keys WHERE id = ?').get(k.id) as object;
+    for (const agent of [V('0.99.0'), V('0.99.0', 'account; darwin')]) {
+      assert.equal(resolveRuntimeUser(ask(k.token, agent))?.id, 'lawyer2');
+      assert.equal(resolveKeyUser(ask(k.key, agent))?.id, 'lawyer2');
+    }
+    assert.deepEqual(db.prepare('SELECT * FROM api_keys WHERE id = ?').get(k.id), { ...before, lastUsedAt: iso() }, '关着时一个字都不写');
+    assert.equal(db.prepare('SELECT COUNT(*) FROM api_keys WHERE clientVersion IS NOT NULL OR clientKind IS NOT NULL OR clientOs IS NOT NULL OR clientSeenAt IS NOT NULL').pluck().get(), 0);
+    const listed = users.listAdminUsers(clock, '0.99.0');
+    assert.equal(listed.versions, null);
+    assert.ok(listed.users.every(u => u.devices.length === 0), '关着时也不显示');
+  } else {
+    // 生效前一毫秒不记，零点起记
+    const k = signIn('lawyer2');
+    clock = Date.parse(`${CLIENT_VERSION_FROM}T00:00:00+08:00`) - 1;
+    assert.equal(resolveRuntimeUser(ask(k.token, V('0.98.1')))?.id, 'lawyer2');
+    assert.deepEqual(row(k.id), EMPTY, '隐私政策的新文字生效以前不记');
+    clock += 1;
+    resolveRuntimeUser(ask(k.token, V('0.98.1')));
+    assert.deepEqual(row(k.id), { ...EMPTY, clientVersion: '0.98.1', clientKind: 'ai-gateway', clientSeenAt: iso() });
+
+    // 同一版本一小时内不再写；换了版本马上写；只留最新一次
+    const first = iso();
+    clock += 59 * 60_000;
+    resolveRuntimeUser(ask(k.token, V('0.98.1')));
+    resolveKeyUser(ask(k.key, V('0.98.1', 'account')));
+    assert.equal(row(k.id)!.clientSeenAt, first, '一小时内同一版本不重复写');
+    resolveKeyUser(ask(k.key, V('0.99.0', 'account; darwin')));
+    assert.deepEqual(row(k.id), { clientVersion: '0.99.0', clientKind: 'account', clientOs: 'darwin', clientSeenAt: iso() });
+    clock += 60 * 60_000;
+    resolveRuntimeUser(ask(k.token, V('0.99.0')));
+    assert.deepEqual(row(k.id), { clientVersion: '0.99.0', clientKind: 'ai-gateway', clientOs: 'darwin', clientSeenAt: iso() }, '没带系统的头不抹掉这台电脑已知的系统');
+    const kept = row(k.id);
+    clock += 2 * 60 * 60_000;
+    for (const agent of [undefined, 'node', V('dev'), 'Mozilla/5.0']) { resolveRuntimeUser(ask(k.token, agent)); resolveKeyUser(ask(k.key, agent)); }
+    assert.deepEqual(row(k.id), kept, '认不出的头不改已有记录');
+    assert.ok(!JSON.stringify(db.prepare('SELECT * FROM api_keys WHERE id = ?').get(k.id)).match(/203\.0\.113|AIWorkDeck\//), '不存 IP 和原始请求头');
+    assert.equal(resolveRuntimeUser(ask(`${k.token}x`, V('0.97.0'))), null);
+    assert.equal(row(k.id)!.clientVersion, '0.99.0', '验不过的请求不记');
+
+    // 手机和 Office 插件由云端后端代发，头里是后端的版本，不是用户的
+    for (const phone of [signIn('lawyer2', 'x', true), signIn('lawyer2', 'Office 插件')]) {
+      assert.equal(resolveRuntimeUser(ask(phone.token, V('0.99.0')))?.id, 'lawyer2');
+      assert.deepEqual(row(phone.id), EMPTY);
+    }
+
+    // 记录失败不影响请求
+    db.exec("CREATE TRIGGER verify_fail BEFORE UPDATE OF clientVersion ON api_keys WHEN NEW.clientVersion IS NOT NULL BEGIN SELECT RAISE(ABORT, 'no'); END");
+    const warn = console.warn; console.warn = () => {};
+    assert.equal(resolveRuntimeUser(ask(k.token, V('0.99.1')))?.id, 'lawyer2');
+    assert.equal(resolveKeyUser(ask(k.key, V('0.99.1', 'account')))?.id, 'lawyer2');
+    console.warn = warn;
+    db.exec('DROP TRIGGER verify_fail');
+    assert.equal(row(k.id)!.clientVersion, '0.99.0');
+
+    // 退出登录、吊销、改密码、满额挤掉：密钥那一行还在，这几项马上清空
+    const used = (label?: string) => { const x = signIn('kept-real', label); resolveRuntimeUser(ask(x.token, V('0.99.0', 'account; darwin'))); assert.equal(row(x.id)!.clientVersion, '0.99.0'); return x; };
+    const [byUser, byApp, byPassword] = [used(), used(), used()];
+    assert.ok(keys.revokeApiKey('kept-real', byUser.id));
+    assert.deepEqual(row(byUser.id), EMPTY, '账户页吊销');
+    assert.equal(keys.revokeApiKeyByPlaintext(byApp.key)?.id, byApp.id, '触发器不影响返回的改动行数');
+    assert.deepEqual(row(byApp.id), EMPTY, '桌面端断开连接');
+    withTransaction(d => keys.signOutAllDevices(d, 'kept-real'));
+    assert.deepEqual(row(byPassword.id), EMPTY, '改密码');
+    const oldest = used();
+    clock += 1000;
+    for (let i = 0; i < keys.MAX_ACTIVE_KEYS; i++) signIn('kept-real');
+    assert.deepEqual(row(oldest.id), EMPTY, '满额挤掉');
+    resolveRuntimeUser(ask(oldest.token, V('0.99.0')));
+    assert.deepEqual(row(oldest.id), EMPTY, '吊销后不再记');
+    // 注销账户：整行删掉
+    const closing = signIn('mailbox');
+    resolveRuntimeUser(ask(closing.token, V('0.99.0')));
+    withTransaction(d => keys.deleteApiKeysByUser(d, 'mailbox'));
+    assert.equal(row(closing.id), undefined);
+    withTransaction(d => keys.signOutAllDevices(d, 'kept-real'));
+
+    // 老库重复升级：不报错，不丢已有数据
+    const migration = MIGRATIONS.find(x => x.version === 85)!;
+    migration.up(db); migration.up(db);
+    assert.equal(row(k.id)!.clientVersion, '0.99.0');
+
+    // 后台列表：每台一条，最近的在前；低于公开版本标旧版
+    clock += 60_000;
+    const second = signIn('lawyer2', 'pc2');
+    resolveRuntimeUser(ask(second.token, V('0.100.0')));
+    const third = signIn('lawyer1');
+    resolveRuntimeUser(ask(third.token, V('0.99.2')));
+    const of = (published: string | null, id: string) => users.listAdminUsers(NOW, published).users.find(u => u.id === id)!.devices;
+    assert.deepEqual(of('0.100.0', 'lawyer2').map(d => [d.version, d.os, d.old]), [['0.100.0', null, false], ['0.99.0', 'darwin', true]]);
+    assert.deepEqual(of('0.100.0', 'lawyer1').map(d => d.old), [true], '0.99.2 低于 0.100.0');
+    assert.deepEqual(of('0.99.2', 'lawyer1').map(d => d.old), [false]);
+    assert.deepEqual(of(null, 'lawyer1').map(d => d.old), [false], '查不到公开版本就不标');
+    assert.deepEqual(of('0.100.0', 'kept-real'), [], '没有记录就是空的');
+    assert.deepEqual(Object.keys(of('0.100.0', 'lawyer1')[0]).sort(), ['old', 'os', 'seenAt', 'version'], '不带密钥编号和设备名');
+
+    // 小结：近 14 天用过 AI 的外部用户，按最近用的那台算；自己人不算
+    platform('lawyer2', '2026-12-11T01:00:00Z'); // 北京 12-11：14 天里的第一天
+    const sum = users.listAdminUsers(NOW, '0.100.0').versions!;
+    assert.deepEqual(sum, { days: 14, published: '0.100.0', people: 3, by: [{ version: '0.100.0', people: 1, old: false }, { version: '0.99.2', people: 1, old: true }], unknown: 1 });
+    db.prepare("DELETE FROM platform_ai_request WHERE userId = 'lawyer2' AND createdAt = '2026-12-11T01:00:00Z'").run();
+    platform('lawyer2', '2026-12-10T15:59:59Z'); // 北京 12-10：第 15 天
+    assert.equal(users.listAdminUsers(NOW, '0.100.0').versions!.people, 2);
+    db.prepare("DELETE FROM platform_ai_request WHERE userId = 'lawyer2' AND createdAt = '2026-12-10T15:59:59Z'").run();
+  }
+  Date.now = realNow;
+}
+
 // ---- 用户页：选中的组没有人了，就回到全部账号。真的组件，只换掉 React 的状态和外观部件 ----
 {
   const { build } = await import('esbuild');
-  const user = (id: string, group: string | null) => ({ id, username: id, displayName: id, email: '', phone: '', group, internal: false, suggested: null, auto: null, registeredAt: '2026-12-01', lastLoginAt: null, lastWorkDay: null, activeDays: 0, costCents: 0 });
+  const user = (id: string, group: string | null, devices: object[] = []) => ({ id, username: id, displayName: id, email: '', phone: '', group, devices, internal: false, suggested: null, auto: null, registeredAt: '2026-12-01', lastLoginAt: null, lastWorkDay: null, activeDays: 0, costCents: 0 });
   const states: unknown[] = [];
   let index = 0, changed = false;
   const page = {
-    data: { currency: 'CNY', days: 28, users: [user('a', '培训'), user('b', null)] },
+    data: { currency: 'CNY', days: 28, users: [user('a', '培训'), user('b', null)] } as { currency: string; days: number; users: object[]; versions?: object },
     fetch: async () => ({ ok: true }),
     reload: async () => { page.data = { ...page.data, users: [user('a', null), user('b', null)] }; },
     useState(initial: unknown) {
@@ -315,6 +466,43 @@ assert.equal(withRequests.todo.find(t => t.kind === 'closedPayments')!.count, 1)
   await render().find(n => n.type === 'Button' && n.props.children === '移出分组')!.props.onClick();
   await new Promise(r => setTimeout(r, 20));
   assert.equal(boxes(render()), 2, '组里没有人了，要回到全部账号');
+
+  // 版本：另一站还是旧版后台、或本站关着时，整列和小结都不出现
+  type Tree = Tree[] | Node | string | number | boolean | null | undefined;
+  const words = (x: Tree): string => Array.isArray(x) ? x.map(words).join('') : typeof x === 'object' && x ? words(x.props.children) : typeof x === 'string' || typeof x === 'number' ? String(x) : '';
+  const all = () => { const tree = render(); return tree.filter(n => ['td', 'th', 'p', 'select'].includes(n.type)).map(words).join('|'); };
+  assert.ok(!/版本|还没有记录/.test(all()), '没有版本数据时不显示');
+  const device = (version: string, day: string, old = false, os: string | null = null) => ({ version, os, seenAt: `${day}T02:00:00Z`, old });
+  page.data = {
+    currency: 'CNY', days: 28, versions: { days: 14, published: '0.99.2', people: 3, by: [{ version: '0.99.2', people: 1, old: false }, { version: '0.98.1', people: 1, old: true }], unknown: 1 },
+    users: [
+      user('a', null, [device('0.98.1', '2027-01-05', true, 'darwin')]), user('b', null),
+      user('c', null, [device('0.99.2', '2027-01-09'), device('0.99.0', '2027-01-04', true, 'win32'), device('0.98.0', '2027-01-03', true), device('0.97.2', '2027-01-02', true)]),
+    ],
+  };
+  const text = all();
+  assert.match(text, /近 14 天用过 AI 的外部用户 3 人/);
+  assert.match(text, /0\.98\.1（旧版） 1 人/);
+  assert.match(text, /还没有记录 1 人/);
+  assert.match(text, /当前公开版本 0\.99\.2/);
+  const cell = (id: string) => { const row = render().find(n => n.type === 'tr' && nodes(n).some(x => x.props['aria-label'] === `选中 ${id}`))!; return nodes(row).filter(n => n.type === 'td').map(words); };
+  assert.ok(cell('a').some(t => /0\.98\.1.*旧版.*Mac.*2027\/1\/5/.test(t)), cell('a').join('|'));
+  assert.ok(cell('b').some(t => t === '还没有记录'));
+  const many = cell('c').find(t => t.includes('0.99.2'))!;
+  assert.ok(/0\.99\.0.*Windows/.test(many) && many.includes('0.98.0') && !many.includes('0.97.2') && many.includes('另有 1 台'), `最多显示 3 台：${many}`);
+  assert.ok(!/0\.99\.2[^0]*旧版/.test(many.split('0.99.0')[0]));
+  const order = () => render().filter(n => n.type === 'input' && n.props['aria-label']?.startsWith('选中 ')).map(n => n.props['aria-label'].slice(3));
+  const click = (label: string) => render().find(n => n.type === 'button' && words(n).startsWith(label))!.props.onClick();
+  click('版本');
+  assert.deepEqual(order(), ['c', 'a', 'b'], '按最近使用排序');
+  click('版本');
+  assert.deepEqual(order(), ['b', 'a', 'c']);
+  const pick = (value: string) => render().find(n => n.type === 'select' && n.props['aria-label'] === '所有版本')!.props.onChange({ target: { value } });
+  pick('0.98.1'); assert.deepEqual(order(), ['a']);
+  pick('0.97.2'); assert.deepEqual(order(), ['c'], '没显示出来的那台也筛得到');
+  pick('none'); assert.deepEqual(order(), ['b'], '还没有记录的');
+  page.data = { ...page.data, versions: undefined }; // 换到没有版本的站：筛选不能留着
+  assert.equal(order().length, 3);
 }
 
 // ---- 插件同步只在国际站有意义 ----

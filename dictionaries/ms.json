@@ -885,6 +885,7 @@
       "progressThinking": "Sedang berfikir, tiada output lagi — {seconds} saat berlalu",
       "progressReasoning": "Fikiran mendalam — {chars} aksara penaakulan, {seconds} saat berlalu",
       "modelLabel": "Model",
+      "safetyRetentionNote": "Penyedia mungkin menyimpan sebahagian kandungan untuk semakan keselamatan",
       "deepHint": "Model fikiran mendalam lebih perlahan tetapi lebih menyeluruh — sila bersabar",
       "billingCharged": "Penggunaan ini menelan kos kira-kira {amount}, ditanggung oleh baki anda",
       "billingOnHouse": "Penggunaan ini menelan kos {amount} — baki tidak mencukupi, kali ini percuma daripada kami",
@@ -901,6 +902,7 @@
       "deleteConversation": "Padam perbualan",
       "publishedTag": "Diterbitkan",
       "modelLabel": "Model",
+      "safetyRetentionNote": "Penyedia mungkin menyimpan sebahagian kandungan untuk semakan keselamatan",
       "intro": "Beritahu AI jenis kemahiran yang anda mahu. AI akan bertanya soalan penting, kemudian menghasilkan draf penuh. Perbualan disimpan secara automatik — kembali pada bila-bila masa.",
       "starters": [
         "Kemahiran untuk menyemak kontrak pekerjaan",
@@ -1787,8 +1789,8 @@
             "workaround": "Peruntukan undang-undang mungkin tidak ditandakan sebagai “belum disahkan” apabila anda tidak log masuk ke akaun [[brand]] anda (pangkalan data undang-undang tidak dicari dalam keadaan ini), apabila baki anda telah habis, log masuk anda telah tamat tempoh atau rangkaian terputus, atau apabila carian tidak menemui apa-apa. Semak peruntukan undang-undang dengan teks asal sebelum anda bergantung padanya. Versi seterusnya akan menambah kebanyakan tanda yang tertinggal, tetapi belum akan membandingkan kandungannya dengan teks asal."
           },
           {
-            "what": "Jika anda mula menaip sejurus selepas membuka atau beralih kepada sesuatu fail, atau semasa komputer anda lambat bertindak balas, huruf-huruf pertama atau malah satu perkataan penuh mungkin tidak dimasukkan, atau mungkin masuk ke fail lain yang sedang dibuka dan disimpan secara automatik di situ. Tiada mesej dipaparkan.",
-            "workaround": "Selepas beralih fail, klik dahulu di dalam teks dan tunggu sehingga anda melihat taipan anda sebelum meneruskan. Jika ada yang tertinggal, semak juga fail lain yang sedang dibuka. Versi seterusnya akan menambah baik perkara ini."
+            "what": "Selepas beralih kepada fail lain yang sedang dibuka, klik di dalam teks sebelum menaip, dan teruskan apabila anda melihat taipan anda muncul. Jika anda menaip tanpa mengklik di dalam teks dahulu, taipan anda tidak dimasukkan dan tiada mesej dipaparkan. Dalam kes yang jarang berlaku, taipan itu mungkin masuk ke fail lain yang sedang dibuka. Beberapa huruf pertama juga mungkin hilang jika anda menaip sejurus selepas membuka fail atau semasa komputer anda lambat bertindak balas.",
+            "workaround": "Jika ada yang tertinggal, semak juga fail lain yang sedang dibuka. Versi seterusnya akan menambah baik perkara ini."
           },
           {
             "what": "Jika anda beralih kepada perbualan lain semasa AI sedang menyunting dokumen, sebahagian suntingan yang dibuat dalam tempoh itu mungkin tidak ditulis ke dalam fail, dan anda mungkin tidak melihat sebarang pemberitahuan.",
@@ -1816,7 +1818,11 @@
           },
           {
             "what": "Apabila anda bertanya kepada AI tentang fail Word dengan perubahan yang dijejaki, AI mungkin menganggap klausa yang dipadam oleh perubahan itu masih berkuat kuasa jika fail belum disimpan atau mesej anda mempunyai lampiran.",
-            "workaround": "Simpan fail dahulu, tanya sekali lagi tanpa lampiran, dan semak jawapan berbanding fail asal."
+            "workaround": "Simpan salinan fail asal dahulu, kemudian simpan fail, tanya sekali lagi tanpa lampiran, dan semak jawapan berbanding fail asal."
+          },
+          {
+            "what": "Jika fail mempunyai perubahan yang dijejaki dan anda menyimpannya selepas AI membacanya, imej terapung di sebelah bahagian yang dipadam mungkin hilang, dan nota kaki, nota hujung serta baris jadual penuh yang dipadam mungkin tidak lagi dipaparkan sebagai dipadam.",
+            "workaround": "Simpan salinan fail asal dahulu, kemudian semak tempat-tempat ini selepas menyimpan."
           },
           {
             "what": "Selepas folder dinamakan semula, jika anda mencipta folder baharu dengan nama lama, menambah fail dengan nama yang sudah digunakan dalam folder yang dinamakan semula itu mungkin memaparkan “fail dengan nama ini sudah wujud”.",
@@ -1970,7 +1976,7 @@
         "Bahasa: pada Mac yang ditetapkan kepada bahasa Jepun, Korea, Arab atau mana-mana daripada 20 bahasa yang disokong, aplikasi kini dibuka dalam bahasa itu dan «Ikut sistem» berfungsi. Panel «Penulisan Berasaskan Bukti» dalam editor juga mengikut bahasa aplikasi.",
         "Permulaan dan kemas kini: jika perkhidmatan setempat aplikasi lambat bermula, halaman pelancaran serta fail terkini dan senarai model pada halaman Selamat Datang dimuatkan sendiri sebaik sahaja perkhidmatan sedia. Kemas kini aplikasi beralih daripada sumber muat turun yang perlahan, semakan latar belakang yang gagal tidak lagi memaparkan «Kemas kini tidak lengkap», dan pemasang yang tertinggal dibersihkan. Pada Windows, penyahpasangan turut memadam salinan pemasang 600 MB yang disimpan aplikasi.",
         "Juga: apabila ruang sandaran awan pelan anda penuh, tetapan sandaran memberitahunya beserta cara mengosongkan ruang, dan aplikasi berhenti bertanya kepada awan setiap minit. Keputusan semakan konflik ditulis dalam bahasa mudah, tanpa kod peraturan dalaman.",
-        "0.95.1: di laman antarabangsa, AI platform kini menggunakan model pemberat terbuka (open-weight): model DeepSeek V4 secara lalai dan Kimi K3 untuk tugas yang lebih sukar. Permintaan hanya dihantar kepada penyedia yang tidak menyimpan data (pengekalan data sifar) dan tidak melalui pelayan di tanah besar China. Sembang AI berfungsi semula.",
+        "0.95.1: di laman antarabangsa, AI platform kini menggunakan model pemberat terbuka (open-weight): model DeepSeek V4 secara lalai dan Kimi K3 untuk tugas yang lebih sukar. Pada masa itu, permintaan kepada model-model ini hanya dihantar kepada penyedia yang telah memberi komitmen pengekalan data sifar dan tidak melalui pelayan di tanah besar China. Sembang AI berfungsi semula.",
         "0.95.2: di laman antarabangsa, balasan AI tidak lagi gagal apabila baki anda hanya mencukupi untuk jawapan yang lebih pendek. Apabila permintaan tidak dapat diproses, mesej kini menyatakan sama ada puncanya baki anda atau masalah di pihak kami.",
         "Isu diketahui: perubahan yang dijejak dalam editor disimpan dengan masa yang beranjak mengikut beza zon waktu anda (contohnya lewat 8 jam dalam waktu Beijing apabila dilihat dalam Word); teks yang diubah dan pengarangnya betul. Pembetulan dirancang dalam kemas kini akan datang.",
         "Isu diketahui: selepas memadam di tepi teks yang berkomen lalu membuat asal, komen mungkin tidak lagi meliputi teks asalnya. Komen itu sendiri dikekalkan. Pembetulan hadir bersama kemas kini enjin seterusnya.",
@@ -2166,6 +2172,7 @@
         "missingPlatform": "Keluaran ini tiada binaan {platform}.",
         "allReleases": "Cari binaan terdahulu di halaman keluaran",
         "whatsNew": "Apa yang baharu dalam versi ini",
+        "specDetailsAria": "Butiran sumber terbuka, pemasangan dan bahasa",
         "openSourceNote": "Yang anda muat turun ialah Community Edition: aplikasi desktop bersumber terbuka di bawah AGPLv3 dan kod sumbernya di {repo}. Sembang AI, pengecaman teks dan transkripsi dibayar mengikut penggunaan; baki percuma semasa pendaftaran membolehkan anda mencubanya dahulu. Harga: {pricing}.",
         "openSourceRepo": "GitHub",
         "openSourcePricing": "halaman harga",
@@ -2175,7 +2182,8 @@
         "addinMac": "Pemasang macOS (.dmg)",
         "addinWin": "Pemasang Windows (.exe)",
         "addinWps": "Pemasangan satu klik WPS",
-        "addinNote": "Pemasang macOS telah dinotarikan oleh Apple; klik \"Benarkan\" jika macOS meminta akses kepada data daripada aplikasi lain. Pada Windows, pilih \"Jalankan jua\" jika SmartScreen muncul. Halaman pemasangan WPS memerlukan WPS Office pada mesin ini; benarkan pelayar membuka WPS Office jika diminta."
+        "addinNote": "Pemasang macOS telah dinotarikan oleh Apple; klik \"Benarkan\" jika macOS meminta akses kepada data daripada aplikasi lain. Pada Windows, pilih \"Jalankan jua\" jika SmartScreen muncul. Halaman pemasangan WPS memerlukan WPS Office pada mesin ini; benarkan pelayar membuka WPS Office jika diminta.",
+        "addinDetailsAria": "Butiran pemasangan tambahan Office / WPS"
       },
       "login": {
         "title": "Buka aplikasi desktop dan log masuk",

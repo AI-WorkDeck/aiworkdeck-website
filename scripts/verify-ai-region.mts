@@ -277,6 +277,39 @@ try {
             for (const hs of elsewhere) assert.equal(await probe(hs), PRO, JSON.stringify(hs));
         } finally { catalogue = saved; console.error = savedError; delete process.env.AWD_ADMIN_TOKEN; delete process.env.OPENROUTER_MODEL; clearCatalogCache(); }
     });
+    await check('Skill page: the region rule and the retention rule hold together, in the menu and in the model that answers', async () => {
+        const { GET: menuGET } = await import('@/app/api/ai/skill-models/route');
+        const { resolveAiModel } = await import('@/lib/ai-models');
+        const PRO = 'deepseek/deepseek-v4-pro', CLAUDE = 'anthropic/claude-sonnet-5.5', OPEN = 'z-ai/glm-5.2';
+        const CLOSED_NO_HOST = 'anthropic/claude-no-host', OPEN_NO_HOST = 'qwen/no-host';
+        // model → its only provider may keep parts for safety review; the two *_NO_HOST models have no provider on the list
+        const hosts: Record<string, boolean> = { [PRO]: false, [CLAUDE]: true, [OPEN]: true };
+        const saved = catalogue, savedFetch = globalThis.fetch, savedFamilies = process.env.AI_CLOSED_WEIGHT_FAMILIES;
+        try {
+            process.env.AI_CLOSED_WEIGHT_FAMILIES = 'anthropic';
+            globalThis.fetch = async (url, init) => String(url) === 'https://openrouter.ai/api/v1/endpoints/zdr'
+                ? Response.json({ data: Object.entries(hosts).map(([id, safety]) => ({ model_id: id, provider_name: id.startsWith('anthropic/claude-opus') ? 'Google' : 'Azure', safety_retention: safety, pricing: { prompt: '0.000001', completion: '0.000002' } })) })
+                : savedFetch(url, init);
+            catalogue = [CLOSED_NO_HOST, CLAUDE, OPEN_NO_HOST, OPEN, PRO]; clearCatalogCache();
+            const menu = async (hs: Record<string, string>) => (await (await menuGET(new NextRequest('http://localhost/api/ai/skill-models', { headers: hs }))).json()).models.map((m: { id: string; safetyRetention: boolean }) => [m.id, m.safetyRetention]);
+            const answer = async (hs: Record<string, string>, model: string) => (await resolveAiModel(model, R.aiRegion(new Headers(hs)))).id;
+            assert.deepEqual(await menu(at('US')), [[CLAUDE, true], [OPEN, true], [PRO, false]]);
+            assert.equal(await answer(at('US'), CLAUDE), CLAUDE);
+            for (const hs of [at('CN'), at('HK'), {}] as Record<string, string>[]) {
+                assert.deepEqual(await menu(hs), [[OPEN, true], [PRO, false]], JSON.stringify(hs));
+                assert.equal(await answer(hs, CLAUDE), PRO, JSON.stringify(hs));
+            }
+            for (const hs of [at('US'), at('CN')]) for (const id of [CLOSED_NO_HOST, OPEN_NO_HOST]) assert.equal(await answer(hs, id), PRO, `${JSON.stringify(hs)} ${id}`);
+            // the account's own list: the main model from master and the note from the retention rule on the same row
+            const OPUS = 'anthropic/claude-opus-5.5'; hosts[OPUS] = true; catalogue = [...catalogue, OPUS]; clearCatalogCache();
+            const list = async (hs: Record<string, string>) => { const b = await (await modelsGET(call(hs))).json(); return [b.mainModel, b.models.filter((m: { note?: string }) => m.note === 'safety_retention').map((m: { id: string }) => m.id)]; };
+            assert.deepEqual(await list(at('US')), [OPUS, [CLAUDE, OPEN, OPUS]]);
+            assert.deepEqual(await list(at('CN')), [undefined, [OPEN]]);
+        } finally {
+            catalogue = saved; globalThis.fetch = savedFetch; clearCatalogCache();
+            if (savedFamilies === undefined) delete process.env.AI_CLOSED_WEIGHT_FAMILIES; else process.env.AI_CLOSED_WEIGHT_FAMILIES = savedFamilies;
+        }
+    });
 } finally {
     mgmt.__setFetchForTests(null);
     globalThis.fetch = originalFetch;

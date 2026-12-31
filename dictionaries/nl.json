@@ -912,6 +912,7 @@
       "progressThinking": "Aan het nadenken, nog geen uitvoer — {seconds} s verstreken",
       "progressReasoning": "Diep nadenken — {chars} redeneringstekens, {seconds} s verstreken",
       "modelLabel": "Model",
+      "safetyRetentionNote": "De aanbieder kan een deel van de inhoud bewaren voor veiligheidscontrole",
       "deepHint": "Modellen met diep nadenken zijn langzamer maar grondiger — heb geduld",
       "billingCharged": "Deze uitvoering kostte ongeveer {amount}, gedekt door uw saldo",
       "billingOnHouse": "Deze uitvoering kostte {amount} — saldo onvoldoende, deze keer van het huis",
@@ -928,6 +929,7 @@
       "deleteConversation": "Gesprek verwijderen",
       "publishedTag": "Gepubliceerd",
       "modelLabel": "Model",
+      "safetyRetentionNote": "De aanbieder kan een deel van de inhoud bewaren voor veiligheidscontrole",
       "intro": "Vertel de AI welk soort skill u wilt. Het stelt de belangrijke vragen en maakt vervolgens een volledig ontwerp. Gesprekken worden automatisch opgeslagen — kom op elk moment terug.",
       "starters": [
         "Een skill die arbeidsovereenkomsten beoordeelt",
@@ -1817,8 +1819,8 @@
             "workaround": "Wetsbepalingen worden mogelijk niet als ‘ongeverifieerd’ gemarkeerd wanneer u niet bent ingelogd bij uw [[brand]]-account (de juridische databank wordt dan niet doorzocht), wanneer uw saldo op is, uw aanmelding is verlopen of het netwerk niet werkt, of wanneer de zoekopdracht niets vindt. Controleer wetsbepalingen aan de hand van de originele tekst voordat u erop vertrouwt. De volgende versie vult de meeste ontbrekende markeringen aan, maar vergelijkt de inhoud nog niet met de originele tekst."
           },
           {
-            "what": "Als u begint te typen direct nadat u een bestand hebt geopend of ernaar bent overgeschakeld, of terwijl uw computer traag reageert, worden de eerste letters of zelfs een heel woord mogelijk niet ingevoerd, of komen ze in een ander geopend bestand terecht en worden ze daar automatisch opgeslagen. Er verschijnt geen melding.",
-            "workaround": "Klik na het wisselen van bestand eerst in de tekst en wacht tot u ziet wat u typt voordat u verdergaat. Ontbreekt er iets, controleer dan ook uw andere geopende bestanden. De volgende versie verbetert dit."
+            "what": "Klik na het overschakelen naar een ander geopend bestand eerst in de tekst voordat u typt, en ga verder zodra u uw tekst ziet verschijnen. Als u typt zonder eerst in de tekst te klikken, wordt uw tekst niet ingevoerd en verschijnt er geen melding. In zeldzame gevallen kan de tekst in een ander geopend bestand terechtkomen. De eerste letters kunnen ook wegvallen als u typt direct nadat u een bestand hebt geopend of terwijl uw computer traag reageert.",
+            "workaround": "Ontbreekt er iets, controleer dan ook uw andere geopende bestanden. De volgende versie verbetert dit."
           },
           {
             "what": "Als u naar een ander gesprek overschakelt terwijl de AI een document bewerkt, worden sommige bewerkingen die in de tussentijd zijn gedaan mogelijk niet naar het bestand geschreven, en u krijgt daar niet altijd een melding van.",
@@ -1846,7 +1848,11 @@
           },
           {
             "what": "Als u AI een vraag stelt over een Word-bestand met bijgehouden wijzigingen, kan AI bepalingen die door die wijzigingen zijn verwijderd als nog steeds geldig beschouwen wanneer het bestand nog niet is opgeslagen of uw bericht een bijlage heeft.",
-            "workaround": "Sla het bestand eerst op, stel de vraag opnieuw zonder bijlage en controleer het antwoord aan de hand van het origineel."
+            "workaround": "Sla eerst een kopie van het origineel op, sla daarna het bestand op, stel de vraag opnieuw zonder bijlage en controleer het antwoord aan de hand van het origineel."
+          },
+          {
+            "what": "Als een bestand bijgehouden wijzigingen bevat en u het opslaat nadat AI het heeft gelezen, kunnen zwevende afbeeldingen naast een verwijdering verloren gaan en worden verwijderde voetnoten, eindnoten en hele tabelrijen mogelijk niet meer als verwijderd weergegeven.",
+            "workaround": "Sla eerst een kopie van het origineel op en controleer deze plaatsen na het opslaan."
           },
           {
             "what": "Als u na het hernoemen van een map een nieuwe map met de oude naam maakt, kan bij het toevoegen van een bestand met een naam die al in de hernoemde map voorkomt de melding verschijnen dat er al een bestand met deze naam bestaat.",
@@ -2000,7 +2006,7 @@
         "Talen: op een Mac die is ingesteld op Japans, Koreaans, Arabisch of een andere van de 20 ondersteunde talen opent de app nu in die taal en werkt 'Systeem volgen'. Ook het paneel 'Onderbouwd schrijven' in de editor volgt de taal van de app.",
         "Starten en updaten: als de lokale service van de app traag start, laden de startpagina en de recente bestanden en de modellijst op de welkomstpagina vanzelf zodra hij klaar is. App-updates stappen over van een trage downloadbron naar een andere, een mislukte controle op de achtergrond toont niet meer 'Update onvolledig', en een overgebleven installatieprogramma wordt opgeruimd. Op Windows verwijdert het verwijderen van de app ook de kopie van 600 MB van het installatieprogramma die de app bewaarde.",
         "Verder: als de cloudback-upruimte van uw abonnement vol is, zeggen de back-upinstellingen dat en leggen ze uit hoe u ruimte vrijmaakt, en vraagt de app de cloud niet meer elke minuut. Resultaten van de belangenconflictcontrole zijn in gewone woorden geschreven, zonder interne regelcodes.",
-        "0.95.1: op de internationale site draait de platform-AI nu op open-weight-modellen: standaard DeepSeek V4-modellen en Kimi K3 voor lastigere taken. Verzoeken gaan alleen naar aanbieders die geen gegevens bewaren (zero data retention) en nooit naar servers op het Chinese vasteland. De AI-chat werkt weer.",
+        "0.95.1: op de internationale site draait de platform-AI nu op open-weight-modellen: standaard DeepSeek V4-modellen en Kimi K3 voor lastigere taken. Destijds gingen verzoeken aan deze modellen alleen naar aanbieders die zero data retention hadden toegezegd en nooit naar servers op het Chinese vasteland. De AI-chat werkt weer.",
         "0.95.2: op de internationale site mislukken AI-antwoorden niet langer wanneer uw saldo maar voor een korter antwoord volstaat. Als een verzoek niet kan worden uitgevoerd, staat in het bericht nu of het aan uw saldo ligt of aan een probleem aan onze kant.",
         "Bekend probleem: wijzigingen die in de editor met wijzigingen bijhouden zijn gemaakt, worden bewaard met een tijd die met uw tijdzoneverschil is verschoven (bijvoorbeeld 8 uur te laat in Beijingse tijd, bekeken in Word); de gewijzigde tekst en de auteur zijn goed. Oplossing gepland voor een latere update.",
         "Bekend probleem: als u aan de rand van tekst met een opmerking iets verwijdert en dat daarna ongedaan maakt, kan de opmerking de oorspronkelijke tekst niet meer omvatten. De opmerking zelf blijft bewaard. Een oplossing komt met de volgende update van de engine.",
@@ -2196,6 +2202,7 @@
         "missingPlatform": "Deze release heeft geen {platform}-versie.",
         "allReleases": "Vind eerdere versies op de releasespagina",
         "whatsNew": "Wat is er nieuw in deze versie",
+        "specDetailsAria": "Details over open source, installatie en talen",
         "openSourceNote": "Wat u downloadt is de Community Edition: de desktop-app is open source onder de AGPLv3 en de broncode staat op {repo}. AI-chat, tekstherkenning en transcriptie betaalt u naar gebruik; met het gratis tegoed bij registratie kunt u ze eerst proberen. Prijzen: {pricing}.",
         "openSourceRepo": "GitHub",
         "openSourcePricing": "prijspagina",
@@ -2205,7 +2212,8 @@
         "addinMac": "macOS-installatiebestand (.dmg)",
         "addinWin": "Windows-installatiebestand (.exe)",
         "addinWps": "WPS-installatie met één klik",
-        "addinNote": "Het macOS-installatiebestand is door Apple notarieel geverifieerd; klik op \"Sta toe\" als macOS vraagt om toegang tot gegevens van andere apps. Kies in Windows \"Toch uitvoeren\" als SmartScreen verschijnt. Voor de WPS-installatiepagina moet WPS Office op deze computer staan; sta de browser toe om WPS Office te openen indien gevraagd."
+        "addinNote": "Het macOS-installatiebestand is door Apple notarieel geverifieerd; klik op \"Sta toe\" als macOS vraagt om toegang tot gegevens van andere apps. Kies in Windows \"Toch uitvoeren\" als SmartScreen verschijnt. Voor de WPS-installatiepagina moet WPS Office op deze computer staan; sta de browser toe om WPS Office te openen indien gevraagd.",
+        "addinDetailsAria": "Installatiedetails voor de Office- / WPS-invoegtoepassing"
       },
       "login": {
         "title": "Open de desktopapp en meld u aan",

@@ -885,6 +885,7 @@
       "progressThinking": "Đang suy nghĩ, chưa có kết quả — đã trôi qua {seconds} giây",
       "progressReasoning": "Suy nghĩ sâu — {chars} ký tự suy luận, đã trôi qua {seconds} giây",
       "modelLabel": "Mô hình",
+      "safetyRetentionNote": "Nhà cung cấp có thể lưu giữ một phần nội dung để kiểm tra an toàn",
       "deepHint": "Mô hình suy nghĩ sâu chậm hơn nhưng kỹ lưỡng hơn — vui lòng kiên nhẫn",
       "billingCharged": "Lần chạy này tốn khoảng {amount}, tính vào số dư của bạn",
       "billingOnHouse": "Lần chạy này tốn {amount} — số dư không đủ, lần này miễn phí cho bạn",
@@ -901,6 +902,7 @@
       "deleteConversation": "Xóa cuộc trò chuyện",
       "publishedTag": "Đã xuất bản",
       "modelLabel": "Mô hình",
+      "safetyRetentionNote": "Nhà cung cấp có thể lưu giữ một phần nội dung để kiểm tra an toàn",
       "intro": "Hãy cho AI biết bạn muốn loại kỹ năng nào. AI sẽ đặt các câu hỏi quan trọng, sau đó tạo bản nháp hoàn chỉnh. Cuộc trò chuyện được lưu tự động — bạn có thể quay lại bất cứ lúc nào.",
       "starters": [
         "Kỹ năng rà soát hợp đồng lao động",
@@ -1787,8 +1789,8 @@
             "workaround": "Điều luật có thể không được đánh dấu là “chưa xác minh” khi bạn chưa đăng nhập vào tài khoản [[brand]] (khi đó cơ sở dữ liệu pháp luật không được tra cứu), khi số dư đã hết, phiên đăng nhập đã hết hạn hoặc mất mạng, hoặc khi việc tra cứu không tìm thấy gì. Hãy đối chiếu điều luật với văn bản gốc trước khi dựa vào đó. Phiên bản tiếp theo sẽ bổ sung phần lớn các dấu còn thiếu, nhưng vẫn chưa so sánh nội dung với văn bản gốc."
           },
           {
-            "what": "Nếu bạn bắt đầu gõ ngay sau khi mở hoặc chuyển sang một tệp, hoặc khi máy tính phản hồi chậm, vài chữ cái đầu hoặc thậm chí cả một từ có thể không được nhập, hoặc có thể đi vào một tệp khác đang mở và được tự động lưu ở đó. Không có thông báo nào xuất hiện.",
-            "workaround": "Sau khi chuyển tệp, hãy bấm vào phần văn bản trước và đợi đến khi thấy chữ mình gõ hiện ra rồi mới gõ tiếp. Nếu thấy thiếu chữ, hãy kiểm tra cả các tệp khác đang mở. Phiên bản tiếp theo sẽ cải thiện điều này."
+            "what": "Sau khi chuyển sang một tệp khác đang mở, hãy bấm vào phần văn bản trước khi gõ, và gõ tiếp khi thấy chữ mình gõ hiện ra. Nếu gõ mà không bấm vào phần văn bản trước, chữ bạn gõ sẽ không được nhập và không có thông báo nào xuất hiện. Trong một số ít trường hợp, chữ có thể đi vào một tệp khác đang mở. Vài chữ cái đầu cũng có thể bị mất nếu bạn gõ ngay sau khi mở tệp hoặc khi máy tính phản hồi chậm.",
+            "workaround": "Nếu thấy thiếu chữ, hãy kiểm tra cả các tệp khác đang mở. Phiên bản tiếp theo sẽ cải thiện điều này."
           },
           {
             "what": "Nếu bạn chuyển sang cuộc trò chuyện khác trong khi AI đang chỉnh sửa tài liệu, một số chỉnh sửa được thực hiện trong lúc đó có thể không được ghi vào tệp, và bạn có thể không thấy thông báo nào.",
@@ -1816,7 +1818,11 @@
           },
           {
             "what": "Khi bạn hỏi AI về một tệp Word có thay đổi được theo dõi, AI có thể coi các điều khoản đã bị xóa trong những thay đổi đó là vẫn còn hiệu lực nếu tệp chưa được lưu hoặc tin nhắn của bạn có tệp đính kèm.",
-            "workaround": "Hãy lưu tệp trước, hỏi lại mà không đính kèm tệp và đối chiếu câu trả lời với bản gốc."
+            "workaround": "Trước tiên hãy lưu một bản sao của bản gốc, sau đó lưu tệp, hỏi lại mà không đính kèm tệp và đối chiếu câu trả lời với bản gốc."
+          },
+          {
+            "what": "Nếu tệp có thay đổi được theo dõi và bạn lưu tệp sau khi AI đã đọc, hình ảnh nổi nằm cạnh chỗ bị xóa có thể bị mất, còn cước chú, chú thích cuối và cả hàng trong bảng đã bị xóa có thể không còn hiển thị là đã xóa.",
+            "workaround": "Trước tiên hãy lưu một bản sao của bản gốc, rồi kiểm tra những chỗ này sau khi lưu."
           },
           {
             "what": "Sau khi đổi tên một thư mục, nếu bạn tạo thư mục mới bằng tên cũ, việc thêm một tệp có tên đã dùng trong thư mục đã đổi tên có thể báo “đã có tệp trùng tên”.",
@@ -1970,7 +1976,7 @@
         "Ngôn ngữ: trên máy Mac đặt tiếng Nhật, tiếng Hàn, tiếng Ả Rập hoặc bất kỳ ngôn ngữ nào khác trong 20 ngôn ngữ được hỗ trợ, ứng dụng nay mở bằng ngôn ngữ đó và «Theo hệ thống» hoạt động. Bảng «Viết tiếp có căn cứ» trong trình soạn thảo cũng theo ngôn ngữ của ứng dụng.",
         "Khởi động và cập nhật: nếu dịch vụ cục bộ của ứng dụng khởi động chậm, trang khởi động cùng danh sách tệp gần đây và danh sách mô hình trên trang Chào mừng sẽ tự tải khi dịch vụ sẵn sàng. Bản cập nhật ứng dụng tự chuyển sang nguồn tải khác khi nguồn hiện tại chậm. Lần kiểm tra nền bị lỗi không còn hiện «Cập nhật chưa hoàn tất», và trình cài đặt còn sót lại được dọn đi. Trên Windows, gỡ cài đặt cũng xóa luôn bản sao trình cài đặt 600 MB mà ứng dụng đã giữ lại.",
         "Ngoài ra: khi dung lượng sao lưu đám mây của gói đã đầy, phần cài đặt sao lưu sẽ nói rõ điều đó và cách giải phóng dung lượng, và ứng dụng không còn hỏi đám mây mỗi phút. Kết quả kiểm tra xung đột lợi ích được diễn đạt bằng lời dễ hiểu, không còn mã quy tắc nội bộ.",
-        "0.95.1: trên trang quốc tế, AI của nền tảng nay chạy bằng các mô hình trọng số mở (open-weight): mặc định là các mô hình DeepSeek V4, việc khó hơn dùng Kimi K3. Yêu cầu chỉ được gửi tới các nhà cung cấp không lưu dữ liệu (không lưu giữ dữ liệu) và không bao giờ đi qua máy chủ ở Trung Quốc đại lục. Trò chuyện với AI đã hoạt động trở lại.",
+        "0.95.1: trên trang quốc tế, AI của nền tảng nay chạy bằng các mô hình trọng số mở (open-weight): mặc định là các mô hình DeepSeek V4, việc khó hơn dùng Kimi K3. Vào thời điểm đó, yêu cầu tới các mô hình này chỉ được gửi tới các nhà cung cấp đã cam kết không lưu giữ dữ liệu và không bao giờ đi qua máy chủ ở Trung Quốc đại lục. Trò chuyện với AI đã hoạt động trở lại.",
         "0.95.2: trên trang quốc tế, phản hồi của AI không còn bị lỗi khi số dư của bạn chỉ đủ cho câu trả lời ngắn hơn. Khi một yêu cầu không thể chạy, thông báo giờ cho biết nguyên nhân là số dư của bạn hay do sự cố phía chúng tôi.",
         "Sự cố đã biết: các thay đổi được theo dõi thực hiện trong trình soạn thảo được lưu với thời gian lệch theo múi giờ (ví dụ chậm 8 giờ theo giờ Bắc Kinh khi xem trong Word); nội dung thay đổi và tên tác giả vẫn đúng. Dự kiến sửa trong một bản cập nhật sau.",
         "Sự cố đã biết: sau khi xóa ở mép đoạn chữ có chú thích rồi hoàn tác, chú thích có thể không còn phủ đúng đoạn chữ ban đầu. Bản thân chú thích vẫn còn. Bản sửa sẽ đến cùng bản cập nhật engine tiếp theo.",
@@ -2166,6 +2172,7 @@
         "missingPlatform": "Bản phát hành này không có bản dựng cho {platform}.",
         "allReleases": "Tìm các bản dựng trước đó trên trang phát hành",
         "whatsNew": "Có gì mới trong phiên bản này",
+        "specDetailsAria": "Chi tiết về mã nguồn mở, cài đặt và ngôn ngữ",
         "openSourceNote": "Bản bạn tải về là Community Edition: ứng dụng máy tính là mã nguồn mở theo AGPLv3 và mã nguồn ở {repo}. Trò chuyện AI, nhận dạng chữ và chuyển giọng nói thành văn bản trả theo mức dùng; khoản tặng khi đăng ký cho bạn dùng thử trước. Giá: {pricing}.",
         "openSourceRepo": "GitHub",
         "openSourcePricing": "trang bảng giá",
@@ -2175,7 +2182,8 @@
         "addinMac": "Bộ cài macOS (.dmg)",
         "addinWin": "Bộ cài Windows (.exe)",
         "addinWps": "Cài đặt WPS một lần nhấp",
-        "addinNote": "Bộ cài macOS đã được Apple công chứng; nhấp vào \"Allow\" nếu macOS yêu cầu truy cập dữ liệu từ các ứng dụng khác. Trên Windows, chọn \"Run anyway\" nếu SmartScreen xuất hiện. Trang cài đặt WPS yêu cầu WPS Office trên máy này; cho phép trình duyệt mở WPS Office nếu được hỏi."
+        "addinNote": "Bộ cài macOS đã được Apple công chứng; nhấp vào \"Allow\" nếu macOS yêu cầu truy cập dữ liệu từ các ứng dụng khác. Trên Windows, chọn \"Run anyway\" nếu SmartScreen xuất hiện. Trang cài đặt WPS yêu cầu WPS Office trên máy này; cho phép trình duyệt mở WPS Office nếu được hỏi.",
+        "addinDetailsAria": "Chi tiết cài đặt tiện ích bổ sung Office / WPS"
       },
       "login": {
         "title": "Mở ứng dụng máy tính và đăng nhập",
