@@ -4,7 +4,7 @@
 import type { Locale } from '@/i18n-config';
 import { isDate, longDate } from '@/lib/long-date';
 import { fillOpen, requireFilled } from './open-values';
-import { CN_LEGAL_PUBLISHED_DATE, CN_MAIL_MOVED_DATE, CN_PRIVACY_NEW_DATE, DELETED_BACKUPS_DATE, FREE_CREDIT_RULE_DATE, MATTER_MEMORY_DATE, SITE_ID, WECHAT_PAY_DATE, WECHAT_PAY_PUBLISHED_DATE } from '@/lib/site-config';
+import { CLIENT_VERSION_FROM, CLIENT_VERSION_PUBLISHED_DATE, CN_LEGAL_PUBLISHED_DATE, CN_MAIL_MOVED_DATE, CN_PRIVACY_NEW_DATE, DELETED_BACKUPS_DATE, FREE_CREDIT_RULE_DATE, MATTER_MEMORY_DATE, SITE_ID, WECHAT_PAY_DATE, WECHAT_PAY_PUBLISHED_DATE } from '@/lib/site-config';
 import { legalShownIn } from './shown-language';
 import type { LegalSection } from './types';
 import type { LegalPage } from './version-links';
@@ -69,6 +69,12 @@ const WECHAT_PAY_FIRST: Record<'zh' | 'en', (published: string, effective: strin
     en: (published, effective) => `Update published on ${published}, effective ${effective}: it now says that paying with WeChat Pay in the mainland China version for Android uses the WeChat Open SDK and checks whether WeChat is installed on the phone, and lists the data processed and the recipient when you use WeChat Pay. Until then, the rest of this page applies as before.\n`,
 };
 
+/** 隐私政策最近的一次更新（client-version.ts），单独一段放在最前面。 */
+const CLIENT_VERSION_FIRST: Record<'zh' | 'en', (published: string, effective: string) => string> = {
+    zh: (published, effective) => `${published}发布、${effective}生效的更新：写明桌面端连接账户或使用平台 AI 时，服务器会在账户 Key 上记下最近一次的软件版本，用于排查问题、提醒升级；只存最新一次，随该 Key 吊销或账户注销删除。生效前不记录，本页其余内容照常适用。\n`,
+    en: (published, effective) => `Update published on ${published}, effective ${effective}: it now says that when the desktop app connects to your account or uses the platform AI, our server records the latest software version on the account key, for troubleshooting and upgrade reminders. Only the latest is kept, and it is deleted when that key is revoked or the account is closed. Nothing is recorded before then, and the rest of this page applies as before.\n`,
+};
+
 const shown = (lang: Locale): 'zh' | 'en' => legalShownIn(lang) ?? (lang === 'zh' ? 'zh' : 'en');
 const dates = (text: string, lang: 'zh' | 'en') => text.replaceAll('{published}', longDate(CN_LEGAL_PUBLISHED_DATE, lang)).replaceAll('{effective}', longDate(CN_PRIVACY_NEW_DATE, lang)).replaceAll('{mailMoved}', longDate(CN_MAIL_MOVED_DATE, lang));
 
@@ -79,8 +85,9 @@ export function cnUpdateNote(page: LegalPage, lang: Locale, base = `/${lang}/leg
     const corrections = base.startsWith('/mobile-account/') ? `${base}/privacy?scope=general#corrections` : `${base}/privacy#corrections`;
     const matterLater = page === 'privacy' ? MATTER_MEMORY_LATER[as](longDate(MATTER_MEMORY_DATE, as)) : '';
     const lastLater = page === 'terms' ? FREE_CREDIT_LATER[as](longDate(FREE_CREDIT_RULE_DATE, as)) : DELETED_BACKUPS_LATER[as](longDate(DELETED_BACKUPS_DATE, as));
-    const wechatFirst = page === 'mobile-privacy' ? WECHAT_PAY_FIRST[as](longDate(WECHAT_PAY_PUBLISHED_DATE, as), longDate(WECHAT_PAY_DATE, as)) : '';
-    return wechatFirst + dates(TEXT[as].note, as).replace('{corrections}', corrections).replace('{current}', currentVersionPath(page, base)) + matterLater + lastLater;
+    const first = page === 'mobile-privacy' ? WECHAT_PAY_FIRST[as](longDate(WECHAT_PAY_PUBLISHED_DATE, as), longDate(WECHAT_PAY_DATE, as))
+        : page === 'privacy' ? CLIENT_VERSION_FIRST[as](longDate(CLIENT_VERSION_PUBLISHED_DATE, as), longDate(CLIENT_VERSION_FROM, as)) : '';
+    return first + dates(TEXT[as].note, as).replace('{corrections}', corrections).replace('{current}', currentVersionPath(page, base)) + matterLater + lastLater;
 }
 
 export function cnCorrections(lang: 'zh' | 'en'): LegalSection {
