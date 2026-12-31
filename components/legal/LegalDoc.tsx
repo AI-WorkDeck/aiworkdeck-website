@@ -67,18 +67,13 @@ export function Block({ block }: { block: LegalBlock }) {
         );
     }
 
-    const isNumericCol = block.head.map((_, colIdx) => {
-        const vals = block.rows.map(r => (r[colIdx] ?? '').trim()).filter(Boolean);
-        return vals.length > 0 && vals.every(v => /^[¥$€£+\-≤≥~≈]?\d[\d,.]*(?:\s*(?:%|‰|MB|GB|KB))?$/i.test(v) || /^[—–-]+$/.test(v));
-    });
-
     return (
         <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-            <table className="w-full min-w-[34rem] border-collapse text-start text-[13px] tabular-nums">
+            <table className="w-full min-w-[34rem] border-collapse text-start text-[13px]">
                 <thead>
                     <tr className="border-b-2 border-neutral-gray-light">
-                        {block.head.map((h, j) => (
-                            <th key={h} className={`py-2.5 pe-5 font-medium text-neutral-gray-medium last:pe-0${isNumericCol[j] ? ' text-right' : ''}`}>
+                        {block.head.map(h => (
+                            <th key={h} className="py-2.5 pe-5 font-medium text-neutral-gray-medium last:pe-0">
                                 {h}
                             </th>
                         ))}
@@ -90,7 +85,7 @@ export function Block({ block }: { block: LegalBlock }) {
                             {row.map((cell, j) => (
                                 <td
                                     key={j}
-                                    className={`py-3 pe-5 leading-[1.75] text-neutral-gray-dark last:pe-0${isNumericCol[j] ? ' awd-num whitespace-nowrap text-right' : ''}`}
+                                    className="py-3 pe-5 leading-[1.75] text-neutral-gray-dark last:pe-0"
                                 >
                                     {cell}
                                 </td>

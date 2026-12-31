@@ -2162,6 +2162,7 @@
         "missingPlatform": "รีลีสนี้ไม่มีเวอร์ชันสำหรับ {platform}",
         "allReleases": "ค้นหาเวอร์ชันก่อนหน้าได้ที่หน้า releases",
         "whatsNew": "มีอะไรใหม่ในเวอร์ชันนี้",
+        "specDetailsAria": "รายละเอียดโอเพนซอร์ส การติดตั้ง และภาษา",
         "openSourceNote": "สิ่งที่คุณดาวน์โหลดคือ Community Edition: แอปเดสก์ท็อปเป็นโอเพนซอร์สภายใต้ AGPLv3 และซอร์สโค้ดอยู่ที่ {repo} แชต AI การรู้จำข้อความ และการถอดเสียงจ่ายตามการใช้งาน ยอดฟรีเมื่อสมัครช่วยให้ลองใช้ก่อนได้ ดูราคาที่{pricing}",
         "openSourceRepo": "GitHub",
         "openSourcePricing": "หน้าราคา",
@@ -2171,7 +2172,8 @@
         "addinMac": "ตัวติดตั้ง macOS (.dmg)",
         "addinWin": "ตัวติดตั้ง Windows (.exe)",
         "addinWps": "ติดตั้ง WPS ด้วยคลิกเดียว",
-        "addinNote": "ตัวติดตั้งสำหรับ macOS ได้รับการรับรอง (notarize) จาก Apple หาก macOS ถามเกี่ยวกับการเข้าถึงข้อมูลจากแอปอื่น ให้คลิก \"อนุญาต\" สำหรับ Windows หากขึ้น SmartScreen ให้เลือก \"Run anyway\" หน้าติดตั้ง WPS ต้องใช้ WPS Office บนเครื่องนี้ หากเบราว์เซอร์ขอเปิด WPS Office ให้อนุญาต"
+        "addinNote": "ตัวติดตั้งสำหรับ macOS ได้รับการรับรอง (notarize) จาก Apple หาก macOS ถามเกี่ยวกับการเข้าถึงข้อมูลจากแอปอื่น ให้คลิก \"อนุญาต\" สำหรับ Windows หากขึ้น SmartScreen ให้เลือก \"Run anyway\" หน้าติดตั้ง WPS ต้องใช้ WPS Office บนเครื่องนี้ หากเบราว์เซอร์ขอเปิด WPS Office ให้อนุญาต",
+        "addinDetailsAria": "รายละเอียดการติดตั้งส่วนเสริม Office / WPS"
       },
       "login": {
         "title": "เปิดแอปเดสก์ท็อปแล้วลงชื่อเข้าใช้",

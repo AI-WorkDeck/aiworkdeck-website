@@ -2162,6 +2162,7 @@
         "missingPlatform": "Bu sürümde {platform} derlemesi yok.",
         "allReleases": "Önceki sürümleri sürümler sayfasında bulun",
         "whatsNew": "Bu sürümdeki yenilikler",
+        "specDetailsAria": "Açık kaynak, kurulum ve dil ayrıntıları",
         "openSourceNote": "İndirdiğiniz sürüm Community Edition'dır: masaüstü uygulaması AGPLv3 lisanslı açık kaynaktır ve kaynak kodu {repo} üzerindedir. AI sohbeti, metin tanıma ve döküm kullanıma göre ödenir; kayıtta verilen ücretsiz tutarla önce deneyebilirsiniz. Fiyatlar: {pricing}.",
         "openSourceRepo": "GitHub",
         "openSourcePricing": "fiyatlandırma sayfası",
@@ -2171,7 +2172,8 @@
         "addinMac": "macOS yükleyicisi (.dmg)",
         "addinWin": "Windows yükleyicisi (.exe)",
         "addinWps": "WPS tek tıkla kurulum",
-        "addinNote": "macOS yükleyicisi Apple tarafından onaylanmıştır; macOS diğer uygulamalardaki verilere erişmek istediğinde \"İzin Ver\"e tıklayın. Windows'ta SmartScreen görünürse \"Yine de çalıştır\"ı seçin. WPS kurulum sayfası bu makinede WPS Office gerektirir; istenirse tarayıcının WPS Office'i açmasına izin verin."
+        "addinNote": "macOS yükleyicisi Apple tarafından onaylanmıştır; macOS diğer uygulamalardaki verilere erişmek istediğinde \"İzin Ver\"e tıklayın. Windows'ta SmartScreen görünürse \"Yine de çalıştır\"ı seçin. WPS kurulum sayfası bu makinede WPS Office gerektirir; istenirse tarayıcının WPS Office'i açmasına izin verin.",
+        "addinDetailsAria": "Office / WPS eklentisi kurulum ayrıntıları"
       },
       "login": {
         "title": "Masaüstü uygulamasını açın ve oturum açın",

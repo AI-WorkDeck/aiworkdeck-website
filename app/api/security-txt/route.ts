@@ -8,7 +8,7 @@ import { siteConfig, US_SITE_ORIGIN } from '@/lib/site-config';
 export const dynamic = 'force-dynamic';
 
 /**
- * RFC 9116 /.well-known/security.txt (served via next.config.ts rewrite).
+ * RFC 9116 /.well-known/security.txt (served via middleware.ts rewrite).
  * Uses the active site/host legal contact email and origin without hardcoding brand values.
  */
 export async function GET() {

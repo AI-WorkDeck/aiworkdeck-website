@@ -2162,6 +2162,7 @@
         "missingPlatform": "Rilis ini tidak memiliki build untuk {platform}.",
         "allReleases": "Temukan build sebelumnya di halaman rilis",
         "whatsNew": "Apa yang baru di versi ini",
+        "specDetailsAria": "Detail sumber terbuka, pemasangan, dan bahasa",
         "openSourceNote": "Yang Anda unduh adalah Community Edition: aplikasi desktop bersumber terbuka dengan lisensi AGPLv3, dan kodenya ada di {repo}. Obrolan AI, pengenalan teks, dan transkripsi dibayar menurut pemakaian; saldo gratis saat pendaftaran bisa dipakai untuk mencobanya dulu. Harga: {pricing}.",
         "openSourceRepo": "GitHub",
         "openSourcePricing": "halaman harga",
@@ -2171,7 +2172,8 @@
         "addinMac": "Installer macOS (.dmg)",
         "addinWin": "Installer Windows (.exe)",
         "addinWps": "Instalasi satu klik WPS",
-        "addinNote": "Installer macOS telah dinotaris oleh Apple; klik \"Izinkan\" jika macOS meminta akses ke data dari aplikasi lain. Di Windows pilih \"Tetap jalankan\" jika SmartScreen muncul. Halaman instalasi WPS memerlukan WPS Office terpasang di komputer ini; izinkan browser membuka WPS Office jika diminta."
+        "addinNote": "Installer macOS telah dinotaris oleh Apple; klik \"Izinkan\" jika macOS meminta akses ke data dari aplikasi lain. Di Windows pilih \"Tetap jalankan\" jika SmartScreen muncul. Halaman instalasi WPS memerlukan WPS Office terpasang di komputer ini; izinkan browser membuka WPS Office jika diminta.",
+        "addinDetailsAria": "Detail pemasangan add-in Office / WPS"
       },
       "login": {
         "title": "Buka aplikasi desktop dan masuk",

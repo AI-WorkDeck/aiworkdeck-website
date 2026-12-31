@@ -2162,6 +2162,7 @@
         "missingPlatform": "Bản phát hành này không có bản dựng cho {platform}.",
         "allReleases": "Tìm các bản dựng trước đó trên trang phát hành",
         "whatsNew": "Có gì mới trong phiên bản này",
+        "specDetailsAria": "Chi tiết về mã nguồn mở, cài đặt và ngôn ngữ",
         "openSourceNote": "Bản bạn tải về là Community Edition: ứng dụng máy tính là mã nguồn mở theo AGPLv3 và mã nguồn ở {repo}. Trò chuyện AI, nhận dạng chữ và chuyển giọng nói thành văn bản trả theo mức dùng; khoản tặng khi đăng ký cho bạn dùng thử trước. Giá: {pricing}.",
         "openSourceRepo": "GitHub",
         "openSourcePricing": "trang bảng giá",
@@ -2171,7 +2172,8 @@
         "addinMac": "Bộ cài macOS (.dmg)",
         "addinWin": "Bộ cài Windows (.exe)",
         "addinWps": "Cài đặt WPS một lần nhấp",
-        "addinNote": "Bộ cài macOS đã được Apple công chứng; nhấp vào \"Allow\" nếu macOS yêu cầu truy cập dữ liệu từ các ứng dụng khác. Trên Windows, chọn \"Run anyway\" nếu SmartScreen xuất hiện. Trang cài đặt WPS yêu cầu WPS Office trên máy này; cho phép trình duyệt mở WPS Office nếu được hỏi."
+        "addinNote": "Bộ cài macOS đã được Apple công chứng; nhấp vào \"Allow\" nếu macOS yêu cầu truy cập dữ liệu từ các ứng dụng khác. Trên Windows, chọn \"Run anyway\" nếu SmartScreen xuất hiện. Trang cài đặt WPS yêu cầu WPS Office trên máy này; cho phép trình duyệt mở WPS Office nếu được hỏi.",
+        "addinDetailsAria": "Chi tiết cài đặt tiện ích bổ sung Office / WPS"
       },
       "login": {
         "title": "Mở ứng dụng máy tính và đăng nhập",

@@ -37,12 +37,12 @@ const NAV_FIT = {
     short: { version: 'lg:block', menuUntil: 1280, nav: 'xl:flex', actions: 'xl:ms-0 xl:gap-2', donate: 'xl:inline-flex', donateText: '', star: '', menuOnly: 'xl:hidden', menuDonate: 'md:max-xl:inline-flex' },
     /** 1280 起展开导航，1440 起加 Star 数与「支持」文字（页头最大宽 1320px，1920 不再多放副标） */
     medium: { version: 'hidden', menuUntil: 1280, nav: 'xl:flex', actions: 'xl:ms-0 xl:gap-2', donate: 'xl:inline-flex', donateText: 'hidden min-[1440px]:inline', star: 'xl:max-[1440px]:hidden', menuOnly: 'xl:hidden', menuDonate: 'md:max-xl:inline-flex' },
-    /** 1440 以下用菜单（页头最大宽 1320px，长语种始终收起副标与「支持」文字防溢出） */
-    long: { version: 'hidden', menuUntil: 1440, nav: 'min-[1440px]:flex', actions: 'min-[1440px]:ms-0 min-[1440px]:gap-2', donate: 'min-[1440px]:inline-flex', donateText: 'hidden', star: '', menuOnly: 'min-[1440px]:hidden', menuDonate: 'md:max-[1440px]:inline-flex' },
+    /** 1440 以下用菜单（页头最大宽 1320px，长语种收起副标、Star 数与「支持」文字并微收导航间距，确保 1440–1536 零溢出） */
+    long: { version: 'hidden', menuUntil: 1440, nav: 'min-[1440px]:flex min-[1440px]:gap-0', actions: 'min-[1440px]:ms-0 min-[1440px]:gap-1', donate: 'min-[1440px]:inline-flex', donateText: 'hidden', star: 'hidden', menuOnly: 'min-[1440px]:hidden', menuDonate: 'md:max-[1440px]:inline-flex' },
 };
 const NAV_FIT_BY_LOCALE: Partial<Record<Locale, keyof typeof NAV_FIT>> = {
     zh: 'short', 'zh-hant': 'short', ko: 'short', ar: 'short',
-    es: 'long', nl: 'long', pt: 'long', vi: 'long',
+    es: 'long', nl: 'long', pt: 'long', ru: 'long', vi: 'long',
 };
 
 function setLangCookie(value: string) {

@@ -2162,6 +2162,7 @@
         "missingPlatform": "Keluaran ini tiada binaan {platform}.",
         "allReleases": "Cari binaan terdahulu di halaman keluaran",
         "whatsNew": "Apa yang baharu dalam versi ini",
+        "specDetailsAria": "Butiran sumber terbuka, pemasangan dan bahasa",
         "openSourceNote": "Yang anda muat turun ialah Community Edition: aplikasi desktop bersumber terbuka di bawah AGPLv3 dan kod sumbernya di {repo}. Sembang AI, pengecaman teks dan transkripsi dibayar mengikut penggunaan; baki percuma semasa pendaftaran membolehkan anda mencubanya dahulu. Harga: {pricing}.",
         "openSourceRepo": "GitHub",
         "openSourcePricing": "halaman harga",
@@ -2171,7 +2172,8 @@
         "addinMac": "Pemasang macOS (.dmg)",
         "addinWin": "Pemasang Windows (.exe)",
         "addinWps": "Pemasangan satu klik WPS",
-        "addinNote": "Pemasang macOS telah dinotarikan oleh Apple; klik \"Benarkan\" jika macOS meminta akses kepada data daripada aplikasi lain. Pada Windows, pilih \"Jalankan jua\" jika SmartScreen muncul. Halaman pemasangan WPS memerlukan WPS Office pada mesin ini; benarkan pelayar membuka WPS Office jika diminta."
+        "addinNote": "Pemasang macOS telah dinotarikan oleh Apple; klik \"Benarkan\" jika macOS meminta akses kepada data daripada aplikasi lain. Pada Windows, pilih \"Jalankan jua\" jika SmartScreen muncul. Halaman pemasangan WPS memerlukan WPS Office pada mesin ini; benarkan pelayar membuka WPS Office jika diminta.",
+        "addinDetailsAria": "Butiran pemasangan tambahan Office / WPS"
       },
       "login": {
         "title": "Buka aplikasi desktop dan log masuk",

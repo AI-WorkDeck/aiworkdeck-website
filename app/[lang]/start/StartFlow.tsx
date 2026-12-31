@@ -405,8 +405,16 @@ function DownloadStep({
             )}
 
             {/* 版本、开源协议与多语言说明合流为单行规格条，详细说明收进折叠抽屉 */}
-            {(release || REPO_URL || isOffered('/faq') || isOffered('/updates')) && <div className="mt-3.5 rounded-xl border border-neutral-gray-light/85 bg-neutral-gray-pale/60 px-4 py-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-[12px] text-neutral-gray-medium">
+            {(release || REPO_URL || isOffered('/faq') || isOffered('/updates')) && <div className="mt-3.5 rounded-xl border border-neutral-gray-light/85! bg-neutral-gray-pale/60! px-4 py-2.5 [box-shadow:none]!">
+                <div className="relative -mx-4 -my-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-4 py-2.5 text-[12px] text-neutral-gray-medium">
+                    <button
+                        type="button"
+                        aria-label={t.specDetailsAria}
+                        aria-expanded={specOpen}
+                        aria-controls="start-spec-details"
+                        onClick={() => setSpecOpen(v => !v)}
+                        className="absolute inset-0 cursor-pointer rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest"
+                    />
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                         {release && (
                             <span className="rounded bg-white px-2 py-0.5 font-mono text-[11px] font-semibold text-neutral-dark-bg shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
@@ -420,36 +428,27 @@ function DownloadStep({
                             href={REPO_URL}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="font-medium text-king-forest hover:underline"
+                            className="relative z-10 font-medium text-king-forest hover:underline"
                         >
                             AGPL-3.0 {t.openSourceRepo}
                         </a>
                         </>}
                         {isOffered('/faq') && <>
                         <span className="text-neutral-gray-light">·</span>
-                        <Link href={`/${lang}/faq#pricing`} className="font-medium text-king-forest hover:underline">
+                        <Link href={`/${lang}/faq#pricing`} className="relative z-10 font-medium text-king-forest hover:underline">
                             {t.openSourcePricing}
                         </Link>
                         </>}
                     </div>
                     <div className="flex items-center gap-2.5">
-                        {isOffered('/updates') && <Link href={`/${lang}/updates`} className="font-semibold text-king-forest hover:underline">
+                        {isOffered('/updates') && <Link href={`/${lang}/updates`} className="relative z-10 font-semibold text-king-forest hover:underline">
                             {t.whatsNew}
                         </Link>}
-                        <button
-                            type="button"
-                            aria-label={t.whatsNew || t.openSourceRepo}
-                            aria-expanded={specOpen}
-                            aria-controls="start-spec-details"
-                            onClick={() => setSpecOpen(v => !v)}
-                            className="inline-flex cursor-pointer items-center rounded text-neutral-gray-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest"
-                        >
-                            <ChevronDown aria-hidden className={cn('h-3.5 w-3.5 flex-shrink-0 transition-transform duration-200', specOpen && 'rotate-180')} />
-                        </button>
+                        <ChevronDown aria-hidden className={cn('pointer-events-none h-3.5 w-3.5 flex-shrink-0 text-neutral-gray-medium transition-transform duration-200', specOpen && 'rotate-180')} />
                     </div>
                 </div>
 
-                {specOpen && <div id="start-spec-details" className="mt-2.5 space-y-2 border-t border-neutral-gray-light/70 pt-2.5 text-[12px] leading-relaxed text-neutral-gray-medium">
+                <div id="start-spec-details" hidden={!specOpen} className="mt-2.5 space-y-2 border-t border-neutral-gray-light/70 pt-2.5 text-[12px] leading-relaxed text-neutral-gray-medium">
                     {REPO_URL && isOffered('/faq') && <p>
                         {interpolate(t.openSourceNote, {
                             repo: (
@@ -474,27 +473,29 @@ function DownloadStep({
                         <Languages className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-king-forest" strokeWidth={1.75} />
                         <span>{t.bilingualNote}</span>
                     </p>
-                </div>}
+                </div>
             </div>}
 
             {/* Office / WPS 插件（选装）：单行横条摆放下载按钮，长文说明收进折叠抽屉 */}
-            <div className="mt-3 rounded-xl border border-neutral-gray-light/90 bg-white px-4 py-3">
-                <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="mt-3 rounded-xl border border-neutral-gray-light/90! bg-white! px-4 py-3 [box-shadow:none]!">
+                <div className="relative -mx-4 -my-3 flex flex-wrap items-center justify-between gap-3 px-4 py-3">
                     <button
                         type="button"
+                        aria-label={t.addinDetailsAria}
                         aria-expanded={addinOpen}
                         aria-controls="start-addin-details"
                         onClick={() => setAddinOpen(v => !v)}
-                        className="flex cursor-pointer items-center gap-2 rounded text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest"
-                    >
+                        className="absolute inset-0 cursor-pointer rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest"
+                    />
+                    <div className="flex items-center gap-2">
                         <Puzzle className="h-4 w-4 flex-shrink-0 text-king-forest" strokeWidth={1.75} />
                         <span className="text-[13.5px] font-bold text-neutral-dark-bg">{t.addinTitle}</span>
-                    </button>
+                    </div>
                     <div className="flex flex-wrap items-center gap-2">
                         <button
                             type="button"
                             onClick={() => onDownload('addin-mac')}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-king-forest/40 bg-king-mint-lightest/40 px-3 py-1.5 text-[12px] font-semibold text-king-forest transition-colors hover:border-king-forest hover:bg-king-forest hover:text-white"
+                            className="relative z-10 inline-flex items-center gap-1.5 rounded-lg border border-king-forest/40 bg-king-mint-lightest/40 px-3 py-1.5 text-[12px] font-semibold text-king-forest transition-colors hover:border-king-forest hover:bg-king-forest hover:text-white"
                         >
                             <Laptop className="h-3.5 w-3.5" strokeWidth={1.75} />
                             {t.addinMac}
@@ -502,7 +503,7 @@ function DownloadStep({
                         <button
                             type="button"
                             onClick={() => onDownload('addin-win')}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-king-forest/40 bg-king-mint-lightest/40 px-3 py-1.5 text-[12px] font-semibold text-king-forest transition-colors hover:border-king-forest hover:bg-king-forest hover:text-white"
+                            className="relative z-10 inline-flex items-center gap-1.5 rounded-lg border border-king-forest/40 bg-king-mint-lightest/40 px-3 py-1.5 text-[12px] font-semibold text-king-forest transition-colors hover:border-king-forest hover:bg-king-forest hover:text-white"
                         >
                             <Monitor className="h-3.5 w-3.5" strokeWidth={1.75} />
                             {t.addinWin}
@@ -512,28 +513,19 @@ function DownloadStep({
                                 href={ADDIN_WPS_URL}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="inline-flex items-center gap-1.5 rounded-lg border border-king-forest/40 bg-king-mint-lightest/40 px-3 py-1.5 text-[12px] font-semibold text-king-forest transition-colors hover:border-king-forest hover:bg-king-forest hover:text-white"
+                                className="relative z-10 inline-flex items-center gap-1.5 rounded-lg border border-king-forest/40 bg-king-mint-lightest/40 px-3 py-1.5 text-[12px] font-semibold text-king-forest transition-colors hover:border-king-forest hover:bg-king-forest hover:text-white"
                             >
                                 <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />
                                 {t.addinWps}
                             </a>
                         )}
-                        <button
-                            type="button"
-                            aria-label={t.addinTitle}
-                            aria-expanded={addinOpen}
-                            aria-controls="start-addin-details"
-                            onClick={() => setAddinOpen(v => !v)}
-                            className="ml-1 inline-flex cursor-pointer items-center rounded text-neutral-gray-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest"
-                        >
-                            <ChevronDown aria-hidden className={cn('h-3.5 w-3.5 flex-shrink-0 transition-transform duration-200', addinOpen && 'rotate-180')} />
-                        </button>
+                        <ChevronDown aria-hidden className={cn('pointer-events-none ml-1 h-3.5 w-3.5 flex-shrink-0 text-neutral-gray-medium transition-transform duration-200', addinOpen && 'rotate-180')} />
                     </div>
                 </div>
-                {addinOpen && <div id="start-addin-details" className="mt-2.5 space-y-1.5 border-t border-neutral-gray-light/70 pt-2.5 text-[12px] leading-relaxed text-neutral-gray-medium">
+                <div id="start-addin-details" hidden={!addinOpen} className="mt-2.5 space-y-1.5 border-t border-neutral-gray-light/70 pt-2.5 text-[12px] leading-relaxed text-neutral-gray-medium">
                     <p>{t.addinDesc}</p>
                     <p>{t.addinNote}</p>
-                </div>}
+                </div>
             </div>
 
             <div className="mt-4 flex items-center justify-end border-t border-neutral-gray-light/70 pt-3.5">
