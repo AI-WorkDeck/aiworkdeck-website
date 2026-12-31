@@ -275,5 +275,57 @@ await changes(gone3, undefined, 'cloud');
 assert.ok(!(await present(gone3)), 'A server that catches up later confirms too');
 assert.equal((await changes(0, 'synthetic-internal-secret', 'Bad Name')).status, 400);
 
-console.log('PASS: change list per device and per account; AI key replaced, settled and retried');
+// 15. The list of closed accounts, for a server that was away longer than a deletion row lasts (dev-board#2970).
+const closed = async (body: Record<string, unknown> = {}, secret = 'synthetic-internal-secret') => {
+  const res = await POST(new NextRequest('http://localhost/api/internal/account', {
+    method: 'POST', headers: { 'content-type': 'application/json', 'x-internal-secret': secret }, body: JSON.stringify({ action: 'closed-accounts', ...body }),
+  }));
+  return { status: res.status, body: res.status === 200 ? await res.json() : await res.text() };
+};
+type Closed = { accountId: string; closedAt: string; status: string };
+const refused = await closed({}, 'wrong');
+assert.deepEqual([refused.status, refused.body], [404, ''], 'Only a caller with the shared secret gets an answer');
+const list = (await closed()).body as { accounts: Closed[]; more: boolean };
+const usersFile = () => JSON.parse(fs.readFileSync('data/users.json', 'utf8')) as { id: string; deletedAt?: string; email: string }[];
+const gone3Id = usersFile().filter(u => u.deletedAt).map(u => u.id).sort();
+assert.equal(gone3Id.length, 3);
+assert.deepEqual(list.accounts.map(a => a.accountId).sort(), gone3Id, 'Every closed account and no open one, also after its deletion row is gone');
+assert.equal(list.more, false);
+for (const a of list.accounts) {
+  assert.deepEqual(Object.keys(a).sort(), ['accountId', 'closedAt', 'status'], 'Nothing else about the person');
+  assert.equal(a.status, 'closed');
+  assert.match(a.closedAt, /T\d\d:00:00\.000Z$/, 'The hour, never the exact time');
+}
+// Clean-up on the website still running: the account is closed all the same
+db.prepare("INSERT INTO account_closing (userId, startedAt, username, displayName) VALUES (?, ?, 'deleted-x', 'x')").run(gone3Id[0], new Date().toISOString());
+assert.equal(((await closed()).body.accounts as Closed[]).find(a => a.accountId === gone3Id[0])!.status, 'closing');
+db.prepare('DELETE FROM account_closing').run();
+// Pages: 450 closures, 250 of them within one hour, each listed exactly once, oldest first
+const many = Array.from({ length: 450 }, (_, i) => ({ id: crypto.randomUUID(), username: `deleted-${i}`, email: '', passwordHash: '', displayName: 'x', createdAt: '2024-01-01T00:00:00.000Z',
+  deletedAt: new Date(Date.parse('2025-01-01T00:10:00.000Z') + (i < 250 ? i * 1000 : i * 3600_000)).toISOString() }));
+fs.writeFileSync('data/users.json', JSON.stringify([...usersFile(), ...many, { ...many[0], id: 'unreadable-time', deletedAt: '1' }]));
+const seen: Closed[] = [];
+let at: Record<string, unknown> = { since: '2025-01-01T00:00:00.000Z' }, pages = 0;
+for (;;) {
+  const page = (await closed(at)).body as { accounts: Closed[]; more: boolean };
+  assert.ok(page.accounts.length <= 200 && ++pages < 10);
+  seen.push(...page.accounts);
+  if (!page.more) break;
+  const lastSeen = page.accounts.at(-1)!;
+  at = { since: lastSeen.closedAt, after: lastSeen.accountId };
+}
+assert.deepEqual(seen.map(a => a.accountId).sort(), [...many.map(u => u.id), ...gone3Id].sort());
+assert.deepEqual(seen.map(a => a.closedAt), seen.map(a => a.closedAt).sort());
+const recent = (await closed({ since: new Date(Date.now() - 86_400_000).toISOString() })).body.accounts as Closed[];
+assert.deepEqual(recent.map(a => a.accountId).sort(), gone3Id, 'Only closures since the given time');
+// A standard UTC time without milliseconds means the same moment; anything looser is still refused
+const page2 = { since: seen[199].closedAt, after: seen[199].accountId };
+assert.match(page2.since, /:00:00\.000Z$/);
+assert.deepEqual(await closed({ ...page2, since: page2.since.replace('.000Z', 'Z') }), await closed(page2));
+for (const since of ['2025-02-30T00:00:00Z', '2025-01-01T00:00:00', '2025-01-01T00:00Z', '2025-01-01T00:00:00+00:00', '2025-01-01T00:00:00.0Z', '2025-01-01', ''])
+  assert.equal((await closed({ since })).status, 400, since);
+for (const bad of [{ since: 'yesterday' }, { since: 5 }, { since: '2025-01-01T00:00:00.000Z', after: 5 }, { after: gone3Id[0] }])
+  assert.equal((await closed(bad)).status, 400, JSON.stringify(bad));
+
+console.log('PASS: change list per device and per account; AI key replaced, settled and retried; list of closed accounts');
 process.exit(0);
