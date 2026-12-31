@@ -306,8 +306,15 @@ const all = async (lang: (typeof i18n.locales)[number]) => ({
     for (const memory of [MATTER_MEMORY_DATE, WECHAT_PAY_DATE, addDays(MATTER_MEMORY_DATE, 11)]) {
         const check = (days: number) => checkModelCheckDates({ published: addDays(memory, days), effective: addDays(memory, days + 1) }, memory);
         for (const days of [-1, 0]) assert.throws(() => check(days), (e: Error) => e.message.includes(`CN_MODEL_CHECK 的发布日（${addDays(memory, days)}）`) && e.message.includes(`MATTER_MEMORY_DATE（${memory}）`), `${days} days from ${memory}`);
-        if (memory >= WECHAT_PAY_DATE) check(1);
+        if (cn && memory >= WECHAT_PAY_DATE && addDays(memory, 1) <= CLIENT_VERSION_FROM) assert.throws(() => check(1), /CLIENT_VERSION_FROM/, 'the day after, but not after the software version update is in force');
+        else if (memory >= WECHAT_PAY_DATE) check(1);
         else assert.throws(() => check(1), /WECHAT_PAY_DATE/, 'the day after, but before the WeChat Pay update is in force');
+    }
+    // Published after the day the software version update takes effect: the note at the top then names only this update.
+    if (cn) {
+        const check = (days: number) => checkModelCheckDates({ published: addDays(CLIENT_VERSION_FROM, days), effective: addDays(CLIENT_VERSION_FROM, days + 1) });
+        for (const days of [-1, 0]) assert.throws(() => check(days), (e: Error) => e.message.includes(`CN_MODEL_CHECK 的发布日（${addDays(CLIENT_VERSION_FROM, days)}）`) && e.message.includes(`CLIENT_VERSION_FROM（${CLIENT_VERSION_FROM}）`), `${days} days from ${CLIENT_VERSION_FROM}`);
+        check(1);
     }
     Object.assign(CN_MODEL_CHECK, { published, effective: published });
     const loading = import(new URL('../content/legal/model-check-cn.ts?wrong-dates', import.meta.url).href);
