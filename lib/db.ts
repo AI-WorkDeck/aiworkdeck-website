@@ -4,7 +4,7 @@ import path from 'path';
 import crypto from 'crypto';
 import { generateJoinCode } from './join-code';
 import { SITE_ID } from './site-config';
-import { applyServicePrices, SPEECH_CORRECTION, OCR_IPR_PRICES, applyLegalDataPrices, applyQichachaTenderPrices } from './gateway/price-migration';
+import { applyServicePrices, SPEECH_CORRECTION, OCR_IPR_PRICES, TRANSFER_EXACT, applyLegalDataPrices, applyQichachaTenderPrices } from './gateway/price-migration';
 
 /**
  * 统一 SQLite 存储层（PR-W0）。
@@ -2356,6 +2356,7 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
       if (!cols.includes('keyId')) d.exec('ALTER TABLE platform_ai_request ADD COLUMN keyId INTEGER;');
     },
   },
+  { version: 88, up: d => applyServicePrices(d, SITE_ID, TRANSFER_EXACT[SITE_ID], 88) },
 ];
 
 /**

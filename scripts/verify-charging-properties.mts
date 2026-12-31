@@ -64,9 +64,7 @@ if (child) {
   const random = (max: number) => { seed = seed * 48271 % 2147483647; return seed % max; };
   const iprTools = ['get_trademark_info', 'get_patent_info', 'get_international_patent', 'get_software_copyright_info', 'get_copyright_work_info', 'get_internet_service_info', 'get_ipr_pledge'];
   const tenderTools = ['search_tenders', 'get_tender_detail'];
-  const services = ['search/web', 'asr/transcribe', 'qichacha/eci_info', 'ocr/recognize', ...[...iprTools, ...tenderTools].map(op => `qichacha/${op}`)];
-  // Every current intl row is exact; unresolved CN rows are explicitly inventoried by verify-charge-sources.
-  if (SITE_ID === 'intl') services.push('transfer/relay');
+  const services = ['search/web', 'asr/transcribe', 'qichacha/eci_info', 'ocr/recognize', 'transfer/relay', ...[...iprTools, ...tenderTools].map(op => `qichacha/${op}`)];
   assert.equal(findPricing('ocr', 'recognize')!.costCentsPerUnit, SITE_ID === 'cn' ? 22.5 : 3.355204);
   for (const op of iprTools) assert.equal(findPricing('qichacha', op)!.costCentsPerUnit, SITE_ID === 'cn' ? 10 : 1.491202, op);
   for (const op of tenderTools) {
@@ -160,12 +158,10 @@ if (child) {
     web.settleRequest(browser, requestId, usd, waive); web.settleRequest(browser, requestId, usd, waive);
     if (!waive) webDue += amount;
     holds(browser, webDue, `web prefix ${i}`);
-    if (SITE_ID === 'intl') {
-      // 0.001 GiB at the pinned 7.45601 cents cost: 0.008947212 cents after markup.
-      const input = { userId: transfer, bytes: 1073742, credits: 1, exact: dec('0.008947212'), refId: `t-${i}`, idempotencyKey: `t-${i}` };
-      chargeTransfer(input); chargeTransfer(input);
-      transferDue += BigInt(8947212000); holds(transfer, transferDue, `transfer prefix ${i}`);
-    }
+    // 0.001 GiB after markup: 0.06 fen at 50 fen cost, 0.008947212 US cents at 7.45601.
+    const relay = { userId: transfer, bytes: 1073742, credits: 1, exact: dec(SITE_ID === 'cn' ? '0.06' : '0.008947212'), refId: `t-${i}`, idempotencyKey: `t-${i}` };
+    chargeTransfer(relay); chargeTransfer(relay);
+    transferDue += BigInt(SITE_ID === 'cn' ? 60000000000 : 8947212000); holds(transfer, transferDue, `transfer prefix ${i}`);
   }
   if (SITE_ID === 'intl') {
     process.env.AWD_KEY_ENCRYPTION_SECRET = 'synthetic-charging-properties-key';
@@ -185,7 +181,7 @@ if (child) {
     }
     __setFetchForTests(null); __setGenerationFetchForTests(null);
   }
-  console.log(`PASS ${SITE_ID}: independent skill/web expectations${SITE_ID === 'intl' ? ' and transfer/generation expectations' : ''}`);
+  console.log(`PASS ${SITE_ID}: independent skill/web/transfer expectations${SITE_ID === 'intl' ? ' and generation expectations' : ''}`);
 
   // Fresh account: exhaust exactly, preserve its tail, then reject the next hold atomically.
   const poor = user('almost-empty', 1), speech = { ...findPricing('asr', 'transcribe')!, costCentsPerUnit: 1, exactPrice: true };

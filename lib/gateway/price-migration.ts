@@ -62,6 +62,14 @@ export const OCR_IPR_PRICES: Record<'cn' | 'intl', Change[]> = {
   ],
 };
 
+/** Migration 88, dev-board#3189: file transfer on the China site at its present rate, exact, the fraction carried, instead of
+ * every file rounded up to a whole fen. International has been exact since 64. No past charge changes.
+ */
+export const TRANSFER_EXACT: Record<'cn' | 'intl', Change[]> = {
+  cn: [{ service: 'transfer', op: 'relay', old: [50, 1.2, 60], fen: 50, why: 'rate unchanged; the fraction below one fen is carried instead of rounded up per file' }],
+  intl: [],
+};
+
 /** Item 777: first paid PKULaw tier, CNY18/6000 points; Tushare basic access included in Pro. */
 export const PKULAW_KEYWORD_OPS = ['get_article', 'get_law_item_content', 'get_law_list'] as const;
 export function applyLegalDataPrices(d: Database.Database, site: 'cn' | 'intl'): void {
