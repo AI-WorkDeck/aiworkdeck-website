@@ -11,13 +11,14 @@ import { Inline } from '@/components/legal/LegalDoc';
 import { REPO_URL } from '@/lib/structured-data';
 import { CLOUD_BACKUP_NOTE_DATE } from '@/lib/site-config';
 import { pageAlternates } from '@/lib/page-metadata';
+import { routeParams } from '@/lib/route-locale';
 
 export async function generateMetadata({
     params,
 }: {
     params: Promise<{ lang: Locale }>;
 }): Promise<Metadata> {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const dict = await getDictionary(lang);
     return {
         title: dict.updatesPage.title,
@@ -52,7 +53,7 @@ export default async function UpdatesPage({
 }: {
     params: Promise<{ lang: Locale }>;
 }) {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const dict = await getDictionary(lang);
     const t = dict.updatesPage;
 

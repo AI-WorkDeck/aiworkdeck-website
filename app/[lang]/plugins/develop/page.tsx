@@ -10,9 +10,10 @@ import { Button } from '@/components/ui/button';
 import { CopyButton } from '@/components/skills/CopyButton';
 import { pageAlternates } from '@/lib/page-metadata';
 import { brand } from '@/lib/brand';
+import { routeParams } from '@/lib/route-locale';
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Locale }> }) {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const dict = await getDictionary(lang);
     return {
         title: dict.developPage.metaTitle,
@@ -57,7 +58,7 @@ function Section({
 }
 
 export default async function PluginDevelopPage({ params }: { params: Promise<{ lang: Locale }> }) {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const dict = await getDictionary(lang);
     const t = dict.developPage;
     const platform = PLATFORM_GUIDE[toBaseLocale(lang)];

@@ -13,13 +13,14 @@ import { SITE_ID, siteConfig } from '@/lib/site-config';
 import { DISCARD_TELEMETRY } from '@/lib/telemetry-store';
 import { cn } from '@/lib/utils';
 import { localizeReportNote, parsePeriod, type Money, type Num } from '@/lib/transparency';
+import { routeParams } from '@/lib/route-locale';
 
 export async function generateMetadata({
     params,
 }: {
     params: Promise<{ lang: Locale }>;
 }): Promise<Metadata> {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const dict = await getDictionary(lang);
     return {
         title: dict.transparencyPage.title,
@@ -371,7 +372,7 @@ export default async function TransparencyPage({
 }: {
     params: Promise<{ lang: Locale }>;
 }) {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const dict = await getDictionary(lang);
     const t = dict.transparencyPage as any;
     const { reports, live } = await loadPublicTransparency();

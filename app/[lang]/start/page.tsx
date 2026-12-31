@@ -22,6 +22,7 @@ import { MobileAppSection } from './MobileAppSection';
 import { pageAlternates } from '@/lib/page-metadata';
 import { WebVersionLink } from '@/components/WebVersionLink';
 import { WEB_EDITOR } from '@/lib/features';
+import { routeParams } from '@/lib/route-locale';
 
 /** 来源统计（dev-board#304）：作者主页 CTA 带 ref=u-<username>，落地记一笔评估转化 */
 function logStartRef(ref: string, mobile: boolean) {
@@ -41,7 +42,7 @@ export async function generateMetadata({
 }: {
     params: Promise<{ lang: Locale }>;
 }): Promise<Metadata> {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const dict = await getDictionary(lang);
     return {
         title: dict.startPage.title,
@@ -57,7 +58,7 @@ export default async function StartPage({
     params: Promise<{ lang: Locale }>;
     searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const query = await searchParams;
     const ref = typeof query.ref === 'string' ? query.ref : query.ref?.[0];
     const setupQuery = new URLSearchParams();

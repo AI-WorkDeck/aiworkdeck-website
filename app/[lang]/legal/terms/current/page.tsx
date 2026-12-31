@@ -5,12 +5,13 @@ import { LegalDoc } from '@/components/legal/LegalDoc';
 import { loadLegalDoc } from '@/content/legal';
 import { cnCurrentVersionLabel } from '@/lib/changes-cn.generated';
 import { NOINDEX } from '@/lib/page-metadata';
+import { routeParams } from '@/lib/route-locale';
 
 /** 国内站：新文字生效前的现行版本。国际站和没有新文字的语言没有这一页。 */
 export const metadata: Metadata = { robots: NOINDEX };
 
 export default async function CurrentTermsPage({ params }: { params: Promise<{ lang: Locale }> }) {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const label = cnCurrentVersionLabel(lang);
     if (!label) notFound();
     const { doc } = await loadLegalDoc('terms', lang, 'current');

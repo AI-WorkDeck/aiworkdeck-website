@@ -28,6 +28,7 @@ import { CommentsSection } from './CommentsSection';
 import { SchoolLogo } from '@/components/user/SchoolLogo';
 import { isPrivatePlugin } from '@/lib/private-plugins';
 import { plural } from '@/lib/plural';
+import { routeParams } from '@/lib/route-locale';
 
 /** 徽章图标映射（DESIGN.md 红线：lucide 线性图标，禁 emoji） */
 const BADGE_ICONS: Record<BadgeId, typeof Medal> = {
@@ -72,7 +73,7 @@ export async function generateMetadata({
 }: {
     params: Promise<{ lang: Locale; username: string }>;
 }): Promise<Metadata> {
-    const { lang, username } = await params;
+    const { lang, username } = await routeParams(params);
     // 不发跨站 hreflang：两站账号体系完全独立，同名用户在另一站不是同一个人
     const alternates = pageAlternates(lang, `/u/${username}`);
     const user = findUserByUsername(decodeURIComponent(username));
@@ -107,7 +108,7 @@ export default async function ContributorPage({
     params: Promise<{ lang: Locale; username: string }>;
     searchParams: Promise<{ from?: string }>;
 }) {
-    const { lang, username } = await params;
+    const { lang, username } = await routeParams(params);
     const { from } = await searchParams;
     const dict = await getDictionary(lang);
     const t = dict.skillsPage;

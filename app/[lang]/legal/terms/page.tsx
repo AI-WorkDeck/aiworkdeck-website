@@ -7,6 +7,7 @@ import { cnUpdateNote } from '@/lib/changes-cn.generated';
 import { SITE_ID } from '@/lib/site-config';
 import { loadLegalDoc } from '@/content/legal';
 import { pageAlternates } from '@/lib/page-metadata';
+import { routeParams } from '@/lib/route-locale';
 
 /**
  * 先按站点、再按语言。两站的缔约主体、适用法与争议解决机构都不同，
@@ -17,7 +18,7 @@ export async function generateMetadata({
 }: {
     params: Promise<{ lang: Locale }>;
 }): Promise<Metadata> {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const { doc } = await loadLegalDoc('terms', lang);
     return {
         title: doc.title,
@@ -33,7 +34,7 @@ export default async function TermsPage({
 }: {
     params: Promise<{ lang: Locale }>;
 }) {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const { doc, referenceNotice } = await loadLegalDoc('terms', lang);
     const links = versionLinks('terms', lang);
     return <LegalDoc doc={doc} notice={cnUpdateNote('terms', lang) ?? (SITE_ID === 'intl' ? privacyNotice(lang)?.text : undefined)} referenceNotice={referenceNotice} relatedResources={links.length > 0

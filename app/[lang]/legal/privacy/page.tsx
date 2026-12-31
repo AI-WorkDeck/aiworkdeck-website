@@ -7,6 +7,7 @@ import { hasLegalDoc, loadLegalDoc } from '@/content/legal';
 import { mobilePrivacyLinks } from '@/content/legal/mobile-privacy-links';
 import { cnUpdateNote } from '@/lib/changes-cn.generated';
 import { pageAlternates } from '@/lib/page-metadata';
+import { routeParams } from '@/lib/route-locale';
 
 /**
  * 先按站点、再按语言。两站的数据控制者、法律框架（个人信息保护法 / GDPR）
@@ -20,7 +21,7 @@ export async function generateMetadata({
 }: {
     params: Promise<{ lang: Locale }>;
 }): Promise<Metadata> {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const { doc } = await loadLegalDoc('privacy', lang);
     return {
         title: doc.title,
@@ -35,7 +36,7 @@ export default async function PrivacyPage({
 }: {
     params: Promise<{ lang: Locale }>;
 }) {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const { doc, referenceNotice } = await loadLegalDoc('privacy', lang);
     const links = mobilePrivacyLinks(lang);
     return <LegalDoc doc={doc} notice={cnUpdateNote('privacy', lang) ?? privacyNotice(lang)?.text} referenceNotice={referenceNotice} relatedResources={

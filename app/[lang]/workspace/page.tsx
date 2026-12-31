@@ -6,16 +6,17 @@ import { getDictionary } from '@/get-dictionary';
 import { brand, brandName } from '@/lib/brand';
 import { pageAlternates } from '@/lib/page-metadata';
 import { WorkspaceTools } from '@/components/sections/WorkspaceTools';
+import { routeParams } from '@/lib/route-locale';
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Locale }> }): Promise<Metadata> {
-  const { lang } = await params;
+  const { lang } = await routeParams(params);
   const dict = await getDictionary(lang);
   const t = dict.workspacePage;
   return { title: t.metaTitle, description: t.metaDescription, alternates: pageAlternates(lang, '/workspace') };
 }
 
 export default async function WorkspacePage({ params }: { params: Promise<{ lang: Locale }> }) {
-  const { lang } = await params;
+  const { lang } = await routeParams(params);
   const dict = await getDictionary(lang);
   const t = dict.workspacePage;
   return <div className="workspace-tools-page"><div className="edition-container">

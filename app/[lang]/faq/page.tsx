@@ -13,6 +13,7 @@ import { communityFaq } from '@/lib/community-faq';
 import { ServicePriceList } from '@/components/pricing/ServicePriceList';
 import { servicePrices } from '@/lib/service-prices';
 import { signupGrantDisplay, signupGrantLine } from '@/lib/signup-grant-display';
+import { routeParams } from '@/lib/route-locale';
 
 // Pricing includes the current, time-limited signup grant.
 export const dynamic = 'force-dynamic';
@@ -88,13 +89,13 @@ function FaqList({ items }: { items: FaqEntry[] }) {
 const answerLink = 'inline-flex min-h-11 items-center gap-1.5 font-medium text-king-forest underline underline-offset-4';
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Locale }> }): Promise<Metadata> {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const t = communityFaq(lang);
     return { title: t.title, description: t.subtitle, alternates: pageAlternates(lang, '/faq', { crossSite: true }) };
 }
 
 export default async function FaqPage({ params }: { params: Promise<{ lang: Locale }> }) {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const t = communityFaq(lang);
     const dict = await getDictionary(lang);
     const pricing = dict.pricingPage;

@@ -116,6 +116,8 @@ jobs:
         run: node scripts/verify-og-card.mjs
       - name: Skill charts, 404 and submit page titles
         run: npx tsx --tsconfig tsconfig.json scripts/verify-charts-and-titles.mts
+      - name: Unknown language segment gives 404, not 500
+        run: npm run test:unknown-lang
       - name: /get-app page for desktop and phone visitors
         run: npx tsx --tsconfig tsconfig.json scripts/verify-get-app.mts
       - name: zh-hant pages have no Simplified text

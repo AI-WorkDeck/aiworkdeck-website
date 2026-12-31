@@ -16,6 +16,7 @@ import { MarketplaceHero } from '../MarketplaceHero';
 import { PluginMarketTags } from '@/components/plugins/PluginMarketTags';
 import { pageAlternates } from '@/lib/page-metadata';
 import { plural } from '@/lib/plural';
+import { routeParams } from '@/lib/route-locale';
 
 export const dynamic = 'force-dynamic';
 
@@ -38,7 +39,7 @@ export async function generateMetadata({
 }: {
     params: Promise<{ lang: Locale }>;
 }): Promise<Metadata> {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const dict = await getDictionary(lang);
     return {
         title: `${dict.pluginsPage.title} · ${dict.marketplacePage.title}`,
@@ -49,7 +50,7 @@ export async function generateMetadata({
 
 /** Marketplace · 插件页签（dev-board#327：原 /plugins 并入） */
 export default async function MarketplacePluginsPage({ params }: { params: Promise<{ lang: Locale }> }) {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const dict = await getDictionary(lang);
     const t = dict.pluginsPage;
     const en = toBaseLocale(lang) === 'en';
