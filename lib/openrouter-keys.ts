@@ -86,6 +86,21 @@ export function queueKeyReplacement(db: Database.Database, userId: string, at: s
 }
 
 /**
+ * 新签发的 key 核对完了，从更换队列里取出来，开始使用（核对完之前一直在队列里，中途停下也有人收）。
+ * 返回 false = 这一行已经不在队列里了（别处处理过），不能用。
+ */
+export function activateNewKey(db: Database.Database, hash: string): boolean {
+  const taken = db.prepare('DELETE FROM openrouter_key_replacement WHERE doneAt IS NULL AND keyId = (SELECT id FROM openrouter_keys WHERE orKeyHash = ?)').run(hash).changes === 1;
+  if (taken) db.prepare('UPDATE openrouter_keys SET disabledAt = NULL WHERE orKeyHash = ?').run(hash);
+  return taken;
+}
+
+/** 刚在远端启用、却不能再用的 key：确保它在更换队列里等着停用，哪怕别处已经收过一次。 */
+export function requeueNewKey(db: Database.Database, hash: string, at: string): void {
+  db.prepare('INSERT INTO openrouter_key_replacement (keyId, requestedAt) SELECT id, ? FROM openrouter_keys WHERE orKeyHash = ? ON CONFLICT(keyId) DO UPDATE SET doneAt = NULL').run(at, hash);
+}
+
+/**
  * 签发返回时账户已经注销：这把 Key 不能交出去，还要去远端停掉。与 Key 落库同一个事务里调用。
  * 收尾可能早已做完，所以重新登记一次收尾（lib/account-closing.ts 每分钟续做，停掉为止）；账户行上的内容不变。
  * 返回 true = 账户已注销。
