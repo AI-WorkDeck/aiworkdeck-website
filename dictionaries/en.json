@@ -756,6 +756,7 @@
     "priceUnavailable": "Paid submissions aren’t open on this site yet. {terms}",
     "termsLink": "See the Terms, section 6.",
     "submitFailed": "Submission failed",
+    "serviceUnavailable": "The service is updating, please try again in a moment",
     "okMsg": "Received {id} v{version}; it is now in the review queue.",
     "networkError": "Network error, please retry",
     "uploading": "Uploading…",
@@ -814,6 +815,7 @@
     "submitBtn": "Submit for review",
     "okMsg": "Received {id} v{version}. It is now in the review queue.",
     "submitFailed": "Submission failed",
+    "serviceUnavailable": "The service is updating, please try again in a moment",
     "networkError": "Network error, please retry",
     "reviewNotice": "Every pack goes through a human security review and is signed by the platform before it goes live, which usually takes 1-3 business days. The outcome shows up under \"My pack submissions\" further down this page, and we email you as well if your account has an address on file.",
     "mineTitle": "My pack submissions",
@@ -1608,6 +1610,7 @@
     "expiredTitle": "Payment not confirmed yet",
     "newCode": "Get a new code",
     "failed": "Payment failed",
+    "serviceUnavailable": "The service is updating, please try again in a moment",
     "retry": "Retry",
     "creating": "Creating order…",
     "amountLabel": "Amount"
@@ -1650,6 +1653,7 @@
     "retryInput": "Try again",
     "timeout": "Payment timed out, please start over",
     "createFailed": "Failed to create order",
+    "serviceUnavailable": "The service is updating, please try again in a moment",
     "networkError": "Network error"
   },
   "featureRequestPage": {
@@ -2549,6 +2553,7 @@
         "expiredTitle": "Payment not confirmed yet",
         "newCode": "Get a new code",
         "failed": "Could not create the order",
+        "serviceUnavailable": "The service is updating, please try again in a moment",
         "retry": "Retry",
         "close": "Not now",
         "back": "Back",

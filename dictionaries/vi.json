@@ -729,6 +729,7 @@
     "priceUnavailable": "Trang này chưa mở nhận nội dung trả phí. {terms}",
     "termsLink": "Xem Điều khoản, mục 6.",
     "submitFailed": "Gửi không thành công",
+    "serviceUnavailable": "Dịch vụ đang được cập nhật, vui lòng thử lại sau",
     "okMsg": "Đã nhận {id} v{version}; hiện đang trong hàng đợi xem xét.",
     "networkError": "Lỗi mạng, vui lòng thử lại",
     "uploading": "Đang tải lên…",
@@ -787,6 +788,7 @@
     "submitBtn": "Gửi để xem xét",
     "okMsg": "Đã nhận {id} v{version}. Hiện đang trong hàng chờ xem xét.",
     "submitFailed": "Gửi không thành công",
+    "serviceUnavailable": "Dịch vụ đang được cập nhật, vui lòng thử lại sau",
     "networkError": "Lỗi mạng, vui lòng thử lại",
     "reviewNotice": "Mọi gói đều trải qua vòng xem xét bảo mật bởi con người và được nền tảng ký trước khi phát hành, thường mất 1-3 ngày làm việc. Kết quả sẽ hiển thị trong \"Bài nộp gói của tôi\" ở phần dưới trang này, và chúng tôi cũng sẽ gửi email cho bạn nếu tài khoản của bạn có địa chỉ email được lưu.",
     "mineTitle": "Bài nộp gói của tôi",
@@ -1578,6 +1580,7 @@
     "expiredTitle": "Thanh toán chưa được xác nhận",
     "newCode": "Lấy mã mới",
     "failed": "Thanh toán thất bại",
+    "serviceUnavailable": "Dịch vụ đang được cập nhật, vui lòng thử lại sau",
     "retry": "Thử lại",
     "creating": "Đang tạo đơn hàng…",
     "amountLabel": "Số tiền"
@@ -1620,6 +1623,7 @@
     "retryInput": "Thử lại",
     "timeout": "Thanh toán quá thời gian, vui lòng bắt đầu lại",
     "createFailed": "Không thể tạo đơn hàng",
+    "serviceUnavailable": "Dịch vụ đang được cập nhật, vui lòng thử lại sau",
     "networkError": "Lỗi mạng"
   },
   "featureRequestPage": {
@@ -2513,6 +2517,7 @@
         "expiredTitle": "Thanh toán chưa được xác nhận",
         "newCode": "Lấy mã mới",
         "failed": "Không thể tạo đơn hàng",
+        "serviceUnavailable": "Dịch vụ đang được cập nhật, vui lòng thử lại sau",
         "retry": "Thử lại",
         "close": "Để sau",
         "back": "Quay lại",
