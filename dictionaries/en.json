@@ -1940,7 +1940,7 @@
           },
           {
             "what": "With a few files that have tracked changes, the editor gets slower as you click in the text, type or use the AI, and may stop responding for a long time. Saving and reopening does not fix it, and hidden bookmarks are added to the file; your text and tracked changes are not affected.",
-            "workaround": "After you open such a file, look at the toolbar above the document. If it shows an \"Inline markup\" list, open it and choose \"Revisions in balloons\". If not, click \"Review\" and choose \"Revisions in balloons\" under \"Markup view\". Do this before you click in the text or type, each time you open the file. If the editor has already stopped responding, wait a few minutes and save as soon as it recovers. If it has not recovered after ten minutes, close the app and open it again. Changes made after the last automatic save may be lost, so please check the file."
+            "workaround": "After you open such a file, look at the toolbar above the document. If it shows an \"Inline markup\" list, open it and choose \"Revisions in balloons\". If not, click \"Review\" and choose \"Revisions in balloons\" under \"Markup view\". Do this before you click in the text or type, each time you open the file. With this setting, a few files may lose the record of one tracked formatting change to a paragraph. If the editor has already stopped responding, wait a few minutes and save as soon as it recovers. If it has not recovered after ten minutes, close the app and open it again. Changes made after the last automatic save may be lost, so please check the file."
           }
         ]
       },
