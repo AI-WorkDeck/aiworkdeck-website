@@ -22,6 +22,8 @@ After building, `node tests/build-output.mjs` verifies the actual source archive
 
 `npm run test:undo-layout-browser` checks that undoing an AI run leaves the page where it was, at the same zoom and without a dark strip above it. It needs `npm run build` and `PUPPETEER_EXECUTABLE_PATH`.
 
+`npm run test:resize-paint-browser` checks that the page is painted again at once when the editor area changes height. Same requirements.
+
 `npm run test:width-change-browser` checks that a new window width or zoom, which the engine counts as an edit, does not block undoing an AI run, mark the document unsaved, ask before leaving or stop a running AI, while a real edit still blocks the undo. Parts can be named: `undo refuse unsaved whileWorking`.
 
 `npm run test:late-fonts-browser` checks that fonts a document needs are added to the running editor without a restart, with nothing typed lost, and covers a failed download and the restart fallback. `npm run test:embedded-objects-browser` checks documents with embedded files (see below). `npm run test:short-document-browser` checks that blank and one-line documents can be edited within seconds of a reload.

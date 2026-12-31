@@ -90,7 +90,7 @@ export class EditorSession{
   };
   this.frame.addEventListener('load',this.attachInput);
   this.frame.src=`${__EDITOR_PAGE__}?uilang=${language==='en'?'en-US':'zh-CN'}${fonts?`&fonts=${encodeURIComponent([...fonts,...SCRIPT_FONT_CATEGORIES].join(','))}`:''}`;container.append(this.frame);
-  this.widthObserver=globalThis.ResizeObserver&&new ResizeObserver(()=>{this.viewChangedAt=Date.now()});this.widthObserver?.observe(this.frame);
+  this.widthObserver=globalThis.ResizeObserver&&new ResizeObserver(()=>{this.viewChangedAt=Date.now();this.paintSoon()});this.widthObserver?.observe(this.frame);
   this.reportBoot();
  }
  reportBoot(){this.onBoot({status:this.bootSlow?'slow':'loading',phase:this.bootPhase,...(this.bootProgress?{progress:this.bootProgress}:{})})}
@@ -100,7 +100,7 @@ export class EditorSession{
   if(error){this.rejectBoot(Error(error));this.onBoot({status:error==='EDITOR_DISPOSED'?'disposed':'error',phase:this.bootPhase,error});this.releaseFrame()}
   else{this.onBoot({status:'ready',phase:this.bootPhase});this.resolveBoot()}
  }
- releaseFrame(){if(this.disposed)return;this.disposed=true;this.composing=false;clearTimeout(this.timer);clearTimeout(this.suspectTimer);this.widthObserver?.disconnect();this.detachInput?.();this.frame.removeEventListener('load',this.attachInput);this.unsubscribe?.();this.executor.dispose();this.frame.remove()}
+ releaseFrame(){if(this.disposed)return;this.disposed=true;this.composing=false;clearTimeout(this.timer);clearTimeout(this.suspectTimer);clearTimeout(this.paintTimer);this.widthObserver?.disconnect();this.detachInput?.();this.frame.removeEventListener('load',this.attachInput);this.unsubscribe?.();this.executor.dispose();this.frame.remove()}
  emit(status,error=null){this.status=status;this.error=error;this.onState({status,error,file:this.file,dirty:!!(this.dirty||this.composing),readOnly:!!this.file&&!!this.readOnly})}
  scheduleSave(edited=true){if(this.loading||!this.file||this.readOnly)return;this.markDirty(edited);this.saveSoon()}
  /** Does not cut short a word still being composed, unlike save(). */
@@ -225,6 +225,8 @@ export class EditorSession{
    this.emit('saved');if(!this.readOnly)void this.rememberOpened();
   }catch(e){this.file=null;this.savedRevision=null;this.dirty=this.unverified=false;this.recoveryBytes=null;this.frame.hidden=true;this.emit('error',e.message);throw e}finally{this.loading=false}
  },{busy:true})}
+ /** A new size clears the canvas, and the engine queues the paint behind other idle work: seconds of black. Ask for it at once. */
+ paintSoon(){clearTimeout(this.paintTimer);this.paintTimer=setTimeout(()=>{if(this.file&&!this.loading&&!this.disposed)this.exec('set_chrome',{repaint:true}).catch(()=>{})},50)}
  /** After a reload: lays the window out again and paints it until the bars that went have given their place to the page. */
  async repaint(){this.frame.contentWindow?.dispatchEvent(new Event('resize'));for(let i=0;i<6;i++){await this.exec('set_chrome',{repaint:true});await new Promise(r=>setTimeout(r,100))}}
  // Runs on a read-only file too: the engine refuses what would change it.
