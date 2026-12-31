@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { randomUUID } from 'crypto';
 import { classifyUpstreamError, receiptKeeper } from './proxy';
+import { runtimeTokenKeyId } from './auth';
 import { bailianConfig, platformProvider } from './config';
 import { retireOpenRouter, authorizeCostCny, reserveCostCny, submitted, pending, prepareToQueue, payloadHash, turnTagFrom } from './billing';
 import { reserveInTurn, sendInTurn } from './queue';
@@ -81,7 +82,7 @@ export async function imageCompletion(userId:string,request:Request,raw:Obj,fetc
     if(!stillAllowed())throw new Error('unauthorized');
     await authorizeCostCny(userId,id,maximumImageCost(prices,input.inputCount),IMAGE_MODEL);
     if(request.signal.aborted)throw new Error('busy');
-    reserveCostCny(userId,id,input.body,IMAGE_MODEL,maximumImageCost(prices,input.inputCount),{...prices,inputCount:input.inputCount},false,turnTagFrom(request));
+    reserveCostCny(userId,id,input.body,IMAGE_MODEL,maximumImageCost(prices,input.inputCount),{...prices,inputCount:input.inputCount},false,turnTagFrom(request),runtimeTokenKeyId(request.headers.get('authorization')||''));
     submitted(userId,id);
   });
   const keeper=receiptKeeper(userId,id,usage=>imageUsageCost(prices,usage,input.inputCount));

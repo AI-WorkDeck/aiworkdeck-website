@@ -3,6 +3,7 @@
 'use client';
 import Link from 'next/link';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { readApiJson } from '@/lib/api-result';
 import { DEVELOPER_PERMISSIONS, type DeveloperData, type DeveloperProfile } from '@/lib/developer-contract';
 
 const initial: DeveloperData = { kind: 'individual', displayName: '', organization: '', contactType: 'email', contact: '', experience: '', plan: '', permissions: [] };
@@ -36,8 +37,8 @@ export function DeveloperDashboard({ lang, t, account }: { lang: string; t: any;
 
   const load = useCallback(async (refreshForm = true) => {
     const res = await fetch('/api/developers', { cache: 'no-store' });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error);
+    const data = await readApiJson(res);
+    if (!res.ok || data.error) throw new Error(data.error);
     setProfile(data.profile);
     setTokens(data.tokens);
     setPlugins(data.plugins);
@@ -54,14 +55,14 @@ export function DeveloperDashboard({ lang, t, account }: { lang: string; t: any;
     setPhase(busyPhase);
     setMessage('');
     try { await action(); }
-    catch (e) { const code = e instanceof Error ? e.message : 'unknown'; setMessage(errors[code] || code); }
+    catch (e) { setMessage(e instanceof Error ? e.message : 'unknown'); }
     finally { setBusy(false); setPhase(''); }
   }
 
   async function request(url: string, method: string, body: unknown) {
     const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    const result = await res.json();
-    if (!res.ok) throw new Error(result.error);
+    const result = await readApiJson(res);
+    if (!res.ok || result.error) throw new Error(result.error);
     return result;
   }
 
@@ -86,7 +87,7 @@ export function DeveloperDashboard({ lang, t, account }: { lang: string; t: any;
       </div>
     </section>
 
-    <p role="status" aria-live="polite" className="min-h-6 text-sm">{busy ? phase : message}</p>
+    <p role="status" aria-live="polite" className="min-h-6 text-sm">{busy ? phase : errors[message] || message}</p>
     {!loaded ? (loadFailed ? <button className={buttonClass} disabled={busy} onClick={() => run(async () => { await load(); })}>{t.loadFailedRetry}</button> : <p>{t.loadingProfile}</p>) : <>
       <section className="rounded-xl border border-neutral-gray-light bg-white p-5 shadow-sm sm:p-6">
         <div className="flex flex-wrap items-center gap-3">

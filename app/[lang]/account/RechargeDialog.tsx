@@ -20,6 +20,7 @@ import type { Locale } from '@/i18n-config';
 import { CountLines } from '@/components/pricing/PaneText';
 import type { ServicePrices } from '@/lib/service-prices';
 import { goToTermsCard } from '@/lib/terms-required';
+import { SERVICE_UNAVAILABLE } from '@/lib/api-result';
 import { askPayment, latestOnly, watchPayment } from '@/lib/watch-payment';
 
 /**
@@ -209,13 +210,13 @@ export function RechargeDialog({ lang, prices, open, initialUnits, onOpenChange,
                     idempotencyKey: crypto.randomUUID(),
                 }),
             });
-            const data = await res.json();
+            const data = await res.json().catch(() => ({ error: SERVICE_UNAVAILABLE }));
             // 等建单时窗口已经关了：这张单不显示，也不去等它
             if (!wanted()) return;
             if (goToTermsCard(data, `${window.location.pathname}?recharge=1&amount=${minor / 100}`)) return;
             if (!data.success) {
                 setStatus('error');
-                setErrorMsg(data.error || t.rechargeFailed);
+                setErrorMsg(data.error === SERVICE_UNAVAILABLE ? dict.authPage.errors.service_unavailable : data.error || t.rechargeFailed);
                 return;
             }
             // 判别联合：没有 present 字段的是老响应，只可能是二维码形态

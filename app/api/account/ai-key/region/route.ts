@@ -24,7 +24,8 @@ export async function POST(request: NextRequest) {
     if (platformProvider() === 'bailian') return reply({ error: 'not_found' }, 404);
     const accountId = await request.json().then(b => b?.accountId, () => null);
     const region = personRegion(request.headers);
-    const runtimeUser = resolveRuntimeUser(request);
+    let runtimeUser;
+    try { runtimeUser = resolveRuntimeUser(request); } catch { return reply({ error: 'not_configured' }, 503); }
     // the gateway checks every call itself: there is no key setting to change
     if (runtimeUser) return reply({ aiRegion: region });
 
