@@ -885,6 +885,7 @@
       "progressThinking": "Düşünüyor, henüz çıktı yok — {seconds} sn geçti",
       "progressReasoning": "Derin düşünme — {chars} akıl yürütme karakteri, {seconds} sn geçti",
       "modelLabel": "Model",
+      "safetyRetentionNote": "Sağlayıcı, güvenlik incelemesi için içeriğin bir kısmını saklayabilir",
       "deepHint": "Derin düşünen modeller daha yavaş ama daha kapsamlıdır — lütfen sabırlı olun",
       "billingCharged": "Bu çalıştırma yaklaşık {amount} tuttu, bakiyenizden ödenir",
       "billingOnHouse": "Bu çalıştırma {amount} tutarındaydı — bakiye yetersiz, bu sefer bizden",
@@ -901,6 +902,7 @@
       "deleteConversation": "Konuşmayı sil",
       "publishedTag": "Yayında",
       "modelLabel": "Model",
+      "safetyRetentionNote": "Sağlayıcı, güvenlik incelemesi için içeriğin bir kısmını saklayabilir",
       "intro": "Yapay zekâya ne tür bir beceri istediğinizi anlatın. Önce temel soruları sorar, sonra eksiksiz bir taslak hazırlar. Konuşmalar otomatik kaydedilir — istediğiniz zaman geri gelebilirsiniz.",
       "starters": [
         "İş sözleşmelerini inceleyen bir beceri",
@@ -1905,6 +1907,10 @@
           {
             "what": "Word bölmeniz 30 Aralık'tan önce açılmış ve o zamandan beri açık kalmışsa, başka bir bilgisayardan dosya çekmeden önce kapatıp yeniden açın.",
             "workaround": "Böyle eski bir bölmede aktarım sırasında yeniden tıklamak, aktarım ücretinin ikinci kez alınmasına yol açabilir; kaydedilmeyen aktarımın ücreti 7 gün sonra otomatik olarak iade edilir."
+          },
+          {
+            "what": "İzlenen değişiklikler içeren az sayıda dosyada, metnin içine tıkladığınızda, yazdığınızda veya yapay zekâyı kullandığınızda düzenleyici giderek yavaşlar, hatta uzun süre yanıt vermeyebilir. Kaydedip yeniden açmak sorunu gidermez ve dosyaya görünmeyen yer işaretleri eklenir; metniniz ve izlenen değişiklikler etkilenmez.",
+            "workaround": "Böyle bir dosyayı açtıktan sonra önce belgenin üstündeki araç çubuğuna bakın. “Satır içi işaretleme” yazan bir açılır liste varsa onu açın ve “Balonlarda değişiklikler” seçeneğini seçin. Yoksa “İnceleme” düğmesine tıklayın ve “İşaretleme görünümü” altında “Balonlarda değişiklikler” seçeneğini seçin. Metnin içine ancak bundan sonra tıklayın veya yazın. Dosyayı her açtığınızda yeniden seçmeniz gerekir. Bu seçimle, az sayıda dosyada paragraf biçimlendirmesine ait tek bir izlenen değişikliğin kaydı kaybolabilir. Düzenleyici zaten yanıt vermiyorsa önce birkaç dakika bekleyin ve düzelir düzelmez kaydedin. On dakika sonra hâlâ düzelmediyse uygulama genellikle normal yolla da kapatılamaz. Uygulamayı çıkmaya zorlayın ve yeniden açın. Mac’te Option+Komut+Esc tuşlarına basın, [[brand]] uygulamasını seçin ve “Çıkmaya Zorla” düğmesine tıklayın. Windows’ta Ctrl+Shift+Esc tuşlarına basarak Görev Yöneticisi’ni açın, “İşlemler” altında [[brand]] uygulamasını seçin ve “Görevi sonlandır” düğmesine tıklayın. Dosyayı yeniden açtıktan sonra, metnin içine tıklamadan önce yine “Balonlarda değişiklikler” seçeneğini seçin. Son otomatik kayıttan sonra yazdıklarınız kaybolur ve yeniden açtığınızda bir uyarı görünmeyebilir; lütfen dosyayı kontrol edin. Böyle bir dosyanın kaydedilmesi birkaç dakika sürebilir; kapatmadan önce kaydın tamamlanmasını bekleyin."
           }
         ]
       },
@@ -1974,7 +1980,7 @@
         "Diller: Japonca, Korece, Arapça veya desteklenen 20 dilden herhangi birine ayarlı bir Mac'te uygulama artık o dilde açılır ve «Sistemi takip et» çalışır. Düzenleyicideki «Kanıta Dayalı Yazım» paneli de uygulama dilini izler.",
         "Başlatma ve güncelleme: uygulamanın yerel hizmeti geç başlarsa, açılış sayfası ile Karşılama sayfasındaki son dosyalar ve model listesi, hizmet hazır olunca kendiliğinden yüklenir. Uygulama güncellemeleri yavaş bir indirme kaynağını bırakıp başka kaynağa geçer, başarısız bir arka plan denetimi artık «Güncelleme tamamlanmadı» göstermez ve geride kalan yükleyici temizlenir. Windows'ta kaldırma işlemi, uygulamanın sakladığı 600 MB'lık yükleyici kopyasını da siler.",
         "Ayrıca: planınızdaki bulut yedekleme alanı dolduğunda, yedekleme ayarları bunu ve yer açmanın yolunu söyler; uygulama da buluta her dakika sormayı bırakır. Çıkar çatışması denetimi sonuçları, iç kural kodları olmadan sade bir dille yazılır.",
-        "0.95.1: uluslararası sitede platform yapay zekâsı artık açık ağırlıklı modellerle çalışıyor: varsayılan olarak DeepSeek V4 modelleri, daha zor işler için Kimi K3. İstekler yalnızca veri saklamayan (sıfır veri saklama) sağlayıcılara gider ve hiçbir zaman Çin anakarasındaki sunuculardan geçmez. Yapay zekâ sohbeti yeniden çalışıyor.",
+        "0.95.1: uluslararası sitede platform yapay zekâsı artık açık ağırlıklı modellerle çalışıyor: varsayılan olarak DeepSeek V4 modelleri, daha zor işler için Kimi K3. O dönemde bu modellere yapılan istekler yalnızca sıfır veri saklama taahhüdü vermiş sağlayıcılara gidiyor ve hiçbir zaman Çin anakarasındaki sunuculardan geçmiyordu. Yapay zekâ sohbeti yeniden çalışıyor.",
         "0.95.2: uluslararası sitede, bakiyeniz yalnızca daha kısa bir yanıta yettiğinde yapay zekâ yanıtları artık hata vermiyor. Bir istek işlenemediğinde mesaj artık sorunun bakiyenizden mi yoksa bizim tarafımızdaki bir sorundan mı kaynaklandığını belirtiyor.",
         "Bilinen sorun: düzenleyicide yapılan izlenen değişiklikler, saat dilimi farkınız kadar kaymış bir saatle kaydedilir (örneğin Word'de bakıldığında Pekin saatiyle 8 saat geç); değişen metin ve yazar doğrudur. Düzeltme sonraki bir güncelleme için planlandı.",
         "Bilinen sorun: yorum eklenmiş metnin kenarında silme yapıp ardından geri alırsanız, yorum artık özgün metnini kapsamayabilir. Yorumun kendisi korunur. Düzeltme, motorun bir sonraki güncellemesiyle gelir.",

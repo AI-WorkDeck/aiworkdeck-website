@@ -921,6 +921,7 @@
       "progressThinking": "Pensando, ainda sem saída — {seconds} s decorridos",
       "progressReasoning": "Pensamento profundo — {chars} caracteres de raciocínio, {seconds} s decorridos",
       "modelLabel": "Modelo",
+      "safetyRetentionNote": "O provedor pode reter parte do conteúdo para análise de segurança",
       "deepHint": "Modelos de raciocínio profundo são mais lentos, porém mais completos — tenha paciência",
       "billingCharged": "Esta execução custou cerca de {amount}, cobertos pelo seu saldo",
       "billingOnHouse": "Esta execução custou {amount} — saldo insuficiente, por nossa conta desta vez",
@@ -937,6 +938,7 @@
       "deleteConversation": "Excluir conversa",
       "publishedTag": "Publicado",
       "modelLabel": "Modelo",
+      "safetyRetentionNote": "O provedor pode reter parte do conteúdo para análise de segurança",
       "intro": "Diga à IA que tipo de skill você deseja. Ela faz as perguntas-chave e depois produz um rascunho completo. As conversas são salvas automaticamente — volte quando quiser.",
       "starters": [
         "Uma skill que analisa contratos de trabalho",
@@ -1945,6 +1947,10 @@
           {
             "what": "Se o seu painel do Word está aberto desde antes de 30 de dezembro, feche-o e abra-o novamente antes de puxar um arquivo de outro computador.",
             "workaround": "Em um painel antigo como esse, clicar novamente durante uma transferência pode cobrar a transferência uma segunda vez; a que não foi salva é reembolsada automaticamente após 7 dias."
+          },
+          {
+            "what": "Em alguns poucos arquivos com alterações controladas, o editor fica cada vez mais lento quando você clica no texto, digita ou usa a IA, e pode até parar de responder por muito tempo. Salvar e reabrir não resolve, e marcadores invisíveis são adicionados ao arquivo; o texto e as alterações controladas não são afetados.",
+            "workaround": "Depois de abrir um arquivo assim, olhe primeiro a barra de ferramentas acima do documento. Se houver uma lista suspensa mostrando “Marcação embutida”, abra-a e escolha “Revisões em balões”. Se não houver, clique em “Revisão” e escolha “Revisões em balões” em “Exibição de marcações”. Só depois clique no texto ou digite. É preciso escolher de novo a cada vez que abrir o arquivo. Com essa opção, alguns poucos arquivos podem perder o registro de uma única alteração controlada de formatação de parágrafo. Se o editor já parou de responder, espere primeiro alguns minutos e salve assim que ele voltar a responder. Se depois de dez minutos ele ainda não tiver voltado, geralmente também não é possível fechar o aplicativo do modo normal. Force o encerramento do aplicativo e abra-o de novo. No Mac, pressione Option+Command+Esc, selecione [[brand]] e clique em “Forçar Encerrar”. No Windows, pressione Ctrl+Shift+Esc para abrir o Gerenciador de Tarefas, selecione [[brand]] em “Processos” e clique em “Finalizar tarefa”. Depois de reabrir o arquivo, escolha de novo “Revisões em balões” antes de clicar no texto. O que você digitou depois do último salvamento automático será perdido, e talvez nenhum aviso apareça ao reabrir; confira o arquivo. Salvar um arquivo assim pode levar vários minutos; espere o salvamento terminar antes de fechá-lo."
           }
         ]
       },
@@ -2014,7 +2020,7 @@
         "Idiomas: em um Mac configurado em japonês, coreano, árabe ou qualquer outro dos 20 idiomas compatíveis, o aplicativo agora abre nesse idioma e «Seguir o sistema» funciona. O painel «Redação fundamentada» do editor também segue o idioma do aplicativo.",
         "Início e atualizações: se o serviço local do aplicativo demora a iniciar, a página de abertura, os arquivos recentes e a lista de modelos da página de boas-vindas carregam sozinhos assim que ele fica pronto. As atualizações deixam uma fonte de download lenta e passam para outra, uma verificação em segundo plano que falha não mostra mais «Atualização incompleta», e um instalador que sobrou é limpo. No Windows, desinstalar também remove a cópia de 600 MB do instalador que o aplicativo guardava.",
         "Também: quando o espaço de backup na nuvem do seu plano está cheio, as configurações de backup avisam e explicam como liberar espaço, e o aplicativo deixa de consultar a nuvem a cada minuto. Os resultados da verificação de conflitos são escritos em palavras simples, sem códigos internos de regras.",
-        "0.95.1: no site internacional, a IA da plataforma agora usa modelos de pesos abertos: modelos DeepSeek V4 por padrão e Kimi K3 para tarefas mais difíceis. As solicitações vão apenas para provedores que não guardam dados (retenção zero de dados) e nunca passam por servidores na China continental. O chat com a IA voltou a funcionar.",
+        "0.95.1: no site internacional, a IA da plataforma agora usa modelos de pesos abertos: modelos DeepSeek V4 por padrão e Kimi K3 para tarefas mais difíceis. Na época, as solicitações a esses modelos iam apenas para provedores que haviam se comprometido com a retenção zero de dados e nunca passavam por servidores na China continental. O chat com a IA voltou a funcionar.",
         "0.95.2: no site internacional, as respostas da IA deixam de falhar quando o seu saldo só cobre uma resposta mais curta. Quando um pedido não pode ser executado, a mensagem agora indica se a causa é o seu saldo ou um problema do nosso lado.",
         "Problema conhecido: as alterações controladas feitas no editor são salvas com a hora deslocada pela diferença do seu fuso horário (por exemplo, 8 horas de atraso no horário de Pequim, ao ver no Word); o texto alterado e o autor estão corretos. Correção prevista para uma atualização futura.",
         "Problema conhecido: depois de excluir algo na borda de um texto comentado e desfazer, o comentário pode deixar de cobrir o texto original. O comentário em si é mantido. A correção vem com a próxima atualização do mecanismo.",
