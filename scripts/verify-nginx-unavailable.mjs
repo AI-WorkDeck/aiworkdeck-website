@@ -8,6 +8,7 @@
  *
  * 守的是：重启那几秒里 POST（登录、付款、AI 对话）也要拿到 503 + 503.json，不是 nginx 的 405 错误页；
  * 上游已经收下请求才断开或超时的，不能带 Retry-After，正文要说明可能已经处理；
+ * 浏览器整页打开的 /api/ 地址（下载一类）拿到的是网页，不是裸 JSON，状态码与 Retry-After 同上；
  * 桌面端的 AI 对话在后两种情况下不能是任何 5xx（桌面端会换新编号重发，再扣一次费）；
  * 上游在的时候，它自己的响应（含 405、503）一个字节都不改。
  *
@@ -31,16 +32,30 @@ const html = fs.readFileSync(path.join(repo, 'deploy/nginx/503.html'), 'utf8');
 
 // --- 假上游：/api/status/<码> 照码回；…/close 收下请求就断开；…/hang 收下不回；…/stream 发出一段就断开 ----------------
 const chat = '/api/account/ai/v1/chat/completions';
+// 浏览器整页打开的 /api/ 地址，和长得像、但由脚本或 <img> 读取的地址
+const pages = [
+  '/api/download?target=mac', '/api/download', '/api/plugins/template?type=web', '/api/transparency/receipt/r1',
+  '/api/quiz/card?type=a&download=1', '/api/cert/c1?layout=seal&download=1',
+  '/api/admin/transparency/export?period=2026', '/api/admin/feedback/f1/attachments/a1', '/api/admin/telemetry?from=a&format=csv',
+  '/api/admin/plugins/p1?version=1&path=a.js', '/api/admin/packs/p1?version=1&archive=a.zip',
+  '/api/admin/sites/us/admin/plugins/p1?version=1&path=a.js', '/api/admin/sites/us/transparency/receipt/r1',
+];
+const notPages = [
+  '/api/downloads', '/api/download/x', '/api/x?next=/api/download', '/api/transparency', '/api/admin/transparency/receipts?id=r1',
+  '/api/quiz/card?type=a', '/api/cert/c1?layout=seal', '/api/admin/telemetry?from=a', '/api/admin/feedback/f1',
+  '/api/admin/plugins/p1', '/api/admin/packs/p1?version=1', '/api/admin/sites/us/admin/plugins/p1',
+];
 const hits = {};
 const upstream = http.createServer((req, res) => {
   const chunks = [];
   req.on('data', (c) => chunks.push(c));
   req.on('end', () => {
-    const key = `${req.method} ${req.url}`;
+    const how = req.headers['x-how'];
+    const key = `${req.method} ${req.url}${how ? ` (${how})` : ''}`;
     hits[key] = (hits[key] || 0) + 1;
-    // 对话接口的路径是固定的，用查询参数选哪一种
-    if (/[/?]close$/.test(req.url)) return req.socket.destroy();
-    if (/[/?]hang$/.test(req.url)) return;
+    // 对话接口的路径是固定的，用查询参数选哪一种；整页打开的地址连参数也固定，用请求头选
+    if (/[/?]close$/.test(req.url) || how === 'close') return req.socket.destroy();
+    if (/[/?]hang$/.test(req.url) || how === 'hang') return;
     if (/[/?]stream$/.test(req.url)) {
       res.writeHead(200, { 'Content-Type': 'text/event-stream' });
       res.write('data: 1\n\n');
@@ -65,7 +80,7 @@ fs.writeFileSync(path.join(dir, 'unavailable.conf'),
   fs.readFileSync(snippet, 'utf8').replaceAll('/www/wwwroot/awd-maintenance', path.join(repo, 'deploy/nginx')));
 fs.writeFileSync(path.join(dir, 'nginx.conf'), `
 daemon off; worker_processes 1; pid nginx.pid; error_log logs/error.log;
-events { worker_connections 64; }
+events { worker_connections 512; }
 http {
   types { text/html html; application/json json; }
   default_type application/octet-stream;
@@ -75,6 +90,7 @@ http {
   proxy_http_version 1.1; proxy_set_header Connection ""; proxy_read_timeout 1s;
   upstream failover { server 127.0.0.1:${deadPort}; server 127.0.0.1:${upstreamPort} backup; }
   map $args $chat_upstream { default 127.0.0.1:${upstreamPort}; down 127.0.0.1:${deadPort}; }
+  map $http_x_how $api_upstream { default 127.0.0.1:${upstreamPort}; "" 127.0.0.1:${deadPort}; }
   limit_req_zone $server_port zone=one:1m rate=1r/m;
   server {
     listen 127.0.0.1:${port};
@@ -85,7 +101,7 @@ http {
     location = ${chat} { proxy_pass http://$chat_upstream; }
     location = /api/failover/close { proxy_pass http://failover; }
     location = /api/limited { limit_req zone=one; proxy_pass http://127.0.0.1:${upstreamPort}/status/200; }
-    location /api/ { proxy_pass http://127.0.0.1:${deadPort}; proxy_request_buffering off; }
+    location /api/ { proxy_pass http://$api_upstream; proxy_request_buffering off; }
     location / { proxy_pass http://127.0.0.1:${deadPort}; }
     location ~ \\.(js|css)$ { try_files $uri @proxy; }
     location @proxy { proxy_pass http://127.0.0.1:${deadPort}; }
@@ -102,8 +118,8 @@ const version = spawnSync(nginx, ['-v'], { encoding: 'utf8' }).stderr.trim();
 const child = spawn(nginx, args, { stdio: 'inherit' });
 
 const agent = new http.Agent({ keepAlive: true, maxSockets: 1 });
-const ask = (method, url, { body, to = port, connection = agent } = {}) => new Promise((ok, fail) => {
-  const req = http.request({ host: '127.0.0.1', port: to, path: url, method, agent: connection, headers: body ? { 'Content-Length': body.length } : {} }, (res) => {
+const ask = (method, url, { body, how, to = port, connection = agent } = {}) => new Promise((ok, fail) => {
+  const req = http.request({ host: '127.0.0.1', port: to, path: url, method, agent: connection, headers: { ...(body && { 'Content-Length': body.length }), ...(how && { 'X-How': how }) } }, (res) => {
     const chunks = [];
     res.on('data', (c) => chunks.push(c));
     // close 在正常收完和中途被切断时都会来；res.complete 分得出是哪一种
@@ -123,7 +139,7 @@ async function unavailable(method, url, want, options, { status, retryAfter } = 
   const r = await ask(method, url, options);
   const h = r.headers;
   console.log(`${method.padEnd(7)} ${url.padEnd(24)} ${r.status} | ${h['content-type']} | Retry-After ${h['retry-after']} | ${h['cache-control']} | ${kind(r.body)}`);
-  const name = `${method} ${url}`;
+  const name = `${method} ${url}${options?.how ? ` (${options.how})` : ''}`;
   check(name, () => assert.strictEqual(r.status, status));
   check(name, () => assert.strictEqual(h['content-type'], want === html ? 'text/html' : 'application/json'));
   check(name, () => assert.strictEqual(h['retry-after'], retryAfter));
@@ -145,6 +161,9 @@ try {
   // 大请求体没读完就回了响应，nginx 会关掉这条连接，所以不用共享的那条
   await unavailable('POST', '/api/large', json, { body: Buffer.alloc(900_000, 'a'), connection: false });
 
+  for (const method of ['GET', 'HEAD']) for (const url of pages) await unavailable(method, url, html);
+  for (const url of notPages) await unavailable('GET', url, json);
+
   // 限流的 503 没有打到上游，也算「没收下」
   await ask('POST', '/api/limited', { body: form });
   await unavailable('POST', '/api/limited', json, { body: form });
@@ -158,11 +177,19 @@ try {
       accepted.push([method, `${dir}/hang`, want, options, { status: 504 }]);
     }
   }
+  for (const [urls, want] of [[pages, html], [notPages, unfinished]]) {
+    for (const url of urls) {
+      // 同一个地址两种都试，各算一次
+      accepted.push(['GET', url, want, { how: 'close', connection: false }, { status: 503 }]);
+      accepted.push(['GET', url, want, { how: 'hang', connection: false }, { status: 504 }]);
+    }
+  }
   // 第一个地址连不上、换到第二个才收下：$upstream_bytes_sent 是 "0, 81" 这种形式
   accepted.push(['POST', '/api/failover/close', unfinished, { body: form, connection: false }, { status: 503 }]);
   await Promise.all(accepted.map((a) => unavailable(...a)));
-  for (const [method, url] of accepted) {
-    check(`${method} ${url}`, () => assert.strictEqual(hits[`${method} ${url}`], 1, `upstream got it ${hits[`${method} ${url}`]} times`));
+  for (const [method, url, , { how }] of accepted) {
+    const key = `${method} ${url}${how ? ` (${how})` : ''}`;
+    check(key, () => assert.strictEqual(hits[key], 1, `upstream got it ${hits[key]} times`));
   }
 
   // 桌面端的 AI 对话：连不上照旧 503；收下之后断开或超时是 409，不能是任何 5xx
@@ -192,6 +219,11 @@ try {
       const [through, direct] = [await ask(method, url, options), await ask(method, url, { ...options, to: upstreamPort })];
       check(`${method} ${url}`, () => assert.deepStrictEqual(plain(through), plain(direct), `differs from upstream, got ${through.status} ${kind(through.body)}`));
     }
+  }
+  // 整页打开的地址：官网在的时候同样原样透传
+  for (const url of pages) {
+    const r = await ask('GET', url, { how: 'up' });
+    check(`${url} (up)`, () => assert.deepStrictEqual([r.status, r.headers['x-upstream'], JSON.parse(r.body).url], [200, 'yes', url]));
   }
   console.log(failures.some((f) => f.includes('/api/status/')) ? '有差异' : '16 个状态码 × 6 种方法，与直连上游相同（含上游自己的 405 与 503）');
 

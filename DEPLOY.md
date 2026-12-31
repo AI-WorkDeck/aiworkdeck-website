@@ -1607,7 +1607,7 @@ ssh -i ~/.ssh/id_ed25519 root@39.97.39.231 'cd /www/wwwroot/www.aiworkdeck.com/n
 
 「没收下」和「收下了没做完」分开回：
 
-| 情况 | 状态码 | `Retry-After` | `/api/` 正文 | 页面正文 |
+| 情况 | 状态码 | `Retry-After` | `/api/` 正文 | 页面正文（含下面列的整页打开的 `/api/`） |
 |---|---|---|---|---|
 | 连不上上游，或 nginx 自己限流 | 503 | 15 | `503.json` | `503.html` |
 | 上游已收下请求，之后断开 | 503 | 不带 | `unfinished.json` | `503.html` |
@@ -1620,6 +1620,20 @@ AI 对话单独回 409，是因为桌面端收到任何 5xx 都会换一个新�
 nginx 不会替客户端重发；客户端要自动重发会扣费的请求，必须带幂等键。
 `unfinished.json` 的 `error` 仍是 `service_unavailable`，因为官网和网页版按这个码显示译文；要分辨「可能已经处理」，看有没有 `Retry-After`。
 官网表单显示的仍是「服务正在更新，请稍后重试」，不会显示 `unfinished.json` 里的 `message`（见 `lib/api-result.ts`）。
+
+有些 `/api/` 地址是浏览器直接打开的，回 JSON 的话用户会看到一段裸文字。这些地址的正文改用 `503.html`，状态码和 `Retry-After` 不变：
+
+| 地址 | 从哪里打开 |
+|---|---|
+| `/api/download` | 下载客户端、安卓安装包 |
+| `/api/plugins/template` | 下载插件模板 |
+| `/api/transparency/receipt/<id>` | 公示页查看收据 |
+| `/api/quiz/card`、`/api/cert/<id>`，带 `download=1` | 保存测试结果图、证书图 |
+| `/api/admin/transparency/export`、`/api/admin/feedback/<id>/attachments/<id>` | 后台导出公示、下载反馈附件 |
+| `/api/admin/telemetry` 带 `format=csv`、`/api/admin/plugins/<id>` 带 `path=`、`/api/admin/packs/<id>` 带 `archive=` | 后台导出 CSV、下载待审文件 |
+
+后台看另一个站时，地址里多一段 `admin/sites/<站点>/`，同样处理。登录和支付的跳转不经过 `/api/`。
+以后加这类链接，要在 `unavailable.conf` 的 `$awd_opens_as_page` 和回归脚本的 `pages` 里各补一条。
 
 #### 安装
 
@@ -1644,6 +1658,22 @@ F=<上表里这台机器的片段路径>
 B=/root/backup/awd-unavailable-$(date +%Y%m%d-%H%M%S); mkdir -p "$B" && echo "$B"
 cp -p "$F" /www/wwwroot/awd-maintenance/503.html /www/wwwroot/awd-maintenance/503.json "$B"/
 cp /root/503.html /root/503.json /root/unfinished.json /www/wwwroot/awd-maintenance/
+chmod 644 /www/wwwroot/awd-maintenance/{503.html,503.json,unfinished.json}
+```
+
+换片段之前，先核对三个静态文件都在、不是空的、nginx 进程用户读得到：
+
+```bash
+U=$(ps -eo user:32,args | awk '/nginx: worker process/ && !/awk/ {print $1; exit}'); echo "nginx 进程用户：${U:?没找到 nginx 工作进程}"
+for f in 503.html 503.json unfinished.json; do
+  runuser -u "$U" -- test -s "/www/wwwroot/awd-maintenance/$f" -a -r "/www/wwwroot/awd-maintenance/$f" && echo "$f 可以" || echo "$f 不行"
+done
+```
+
+**三个都是「可以」才往下走。** 漏了 `unfinished.json` 时，`nginx -t` 和下面的死端口核对都不会报错，
+但上游收下请求后断开或超时会回 404（没有读权限则是 403）。桌面端把 AI 对话的 404 当成模型不可用，会换一个模型重发，再扣一次费。
+
+```bash
 cp /root/unavailable.conf "$F"      # 静态文件先到位，再换片段
 nginx -t && nginx -s reload      # nginx -t 不过就不要 reload，直接走下面的退回
 ```
@@ -1704,7 +1734,7 @@ nginx -t && nginx -s reload
 #### 改这个片段之前
 
 改完跑 `node scripts/verify-nginx-unavailable.mjs`（要有 nginx；不在 PATH 里用 `NGINX_BIN` 指定），
-它起一个真的 nginx 和假上游逐个方法打，CI 里也跑。三条约束：
+它起一个真的 nginx 和假上游逐个方法打，CI 里也跑。四条约束：
 
 **`error_page` 要指向普通 URI，不能指向命名 location（`@xxx`）。** 命名 location 保留原来的请求方法，
 而静态文件只接受 GET / HEAD，POST 会变成 **405** 加 nginx 自己的 HTML 错误页。指向普通 URI 时
