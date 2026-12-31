@@ -233,7 +233,11 @@ npm run build
 pm2 start npm --name "website-nextjs" -- start
 ```
 
-*如果端口 3000 被占用，可以在 `package.json` 的 start 脚本中修改端口，例如 `next start -p 3001`，或者使用命令 `PORT=3001 pm2 start npm --name "website-nextjs" -- start`。*
+*如果端口 3000 被占用，使用命令 `PORT=3001 pm2 start npm --name "website-nextjs" -- start`。*
+
+`npm start` 只听本机的 `127.0.0.1`，外面的访问都经 nginx 转进来；nginx、定时任务和健康检查一律写 `127.0.0.1`，不写 `localhost`
+（有的机器上 `localhost` 指向别的地址）。启动后核对：`ss -ltnp | grep :3000` 只应有 `127.0.0.1:3000`；
+`bash scripts/verify-start-address.sh 3000` 再查本机其他地址连不上、几类页面照常（其中一次用错口令登录，会计一次失败）。
 
 确保服务已启动：
 ```bash
@@ -1373,14 +1377,14 @@ OPENROUTER_CLOSED_BLOCK_POLICIES={"anthropic":"…","openai":"…","google":"…
 10 3 * * * cd <站点目录> && /usr/bin/node scripts/backup-data.mjs --extra plugin-packs=/www/wwwroot/plugin-packs --extra cloud-data=/opt/aiworkdeck/cloud/data >> /var/log/awd-data-backup.log 2>&1
 
 # 奖励 Credits 到期作废
-0 4 * * * curl -fsS -X POST -H "Cookie: awd_admin=$AWD_ADMIN_TOKEN" http://127.0.0.1:3000/api/admin/credits/expire >> /var/log/awd-credits-expire.log 2>&1
+0 4 * * * curl -fsS -X POST -H "X-Awd-Admin-Token: $AWD_ADMIN_TOKEN" http://127.0.0.1:3000/api/admin/credits/expire >> /var/log/awd-credits-expire.log 2>&1
 
 # 遥测 24 个月过期清理（隐私政策已对外承诺，不挂 = 违诺）
-0 5 * * * curl -fsS -X POST -H "Cookie: awd_admin=$AWD_ADMIN_TOKEN" http://127.0.0.1:3000/api/admin/telemetry/purge >> /var/log/awd-telemetry-purge.log 2>&1
+0 5 * * * curl -fsS -X POST -H "X-Awd-Admin-Token: $AWD_ADMIN_TOKEN" http://127.0.0.1:3000/api/admin/telemetry/purge >> /var/log/awd-telemetry-purge.log 2>&1
 
 # 成本台账：拉外部服务余额落快照 + 跌破阈值发预警邮件（dev-board#219）。
 # 不挂 = 日耗推算没有数据点、余额见底只有开后台才看得见。
-30 8 * * * curl -fsS -X POST -H "Cookie: awd_admin=$AWD_ADMIN_TOKEN" http://127.0.0.1:3000/api/admin/costs/refresh >> /var/log/awd-cost-refresh.log 2>&1
+30 8 * * * curl -fsS -X POST -H "X-Awd-Admin-Token: $AWD_ADMIN_TOKEN" http://127.0.0.1:3000/api/admin/costs/refresh >> /var/log/awd-cost-refresh.log 2>&1
 ```
 
 后两条做成 HTTP 端点用 curl 调、而不是新写 `.mjs` 脚本，有两个理由：
@@ -1878,9 +1882,12 @@ OpenRouter 桌面直连保留既有子key机制：按可用金额设limit，并�
   没设、为空、只有空白、太短或相同，只读登录都不启用；后两种会在日志里提示。
 - **只有国内站有**：代码里按站点关死，国际站设了这个变量也不启用（日志里提示一次），登不进，也不认只读会话。
 - **启用、换掉、停用**：改变量后重启网站。换掉或清空后，之前的只读登录立即失效；原口令的登录不受影响。
-- **有效期**：一次登录 12 小时。
+- **有效期**：一次登录 12 小时，两种口令一样。cookie 里是用口令签名的会话，不是口令；换掉 `AWD_ADMIN_TOKEN`，原口令的登录也立即失效。
 - **登录记录**：成功的写在 `admin_audit`（`admin_login`，带角色和 IP）；失败的在网站日志里（`[admin] login refused`，带 IP，不记输入的内容）。
-- **登录次数**：同一 IP 15 分钟内错 30 次就暂停登录，两种口令一起算，与用户登录分开算；已登录的、定时任务和转接不受影响。
+- **定时任务和转接**：在请求头 `X-Awd-Admin-Token` 里带 `AWD_ADMIN_TOKEN`，不用 cookie；只读口令不能这样用。
+- **错误次数**：同一 IP 15 分钟内错 30 次就暂停，与用户登录分开算。登录页、请求头和 cookie 里不对的凭据一起算，
+  所有认后台身份的接口都算（包括社区和用户页评论的管理操作）；没带后台凭据的访客不算。
+  暂停期间已登录的照常用，但同一 IP 带请求头的调用也会被拒。
   IP 取 nginx 设置的 `X-Real-IP`（`lib/client-ip.ts`），所以 nginx 必须设置它，否则访客能自己写一个。
 - **新加后台接口**：默认只读登录不能用。要给它用，先在 `lib/admin-readonly.ts` 里列出，返回经过 `forAdmin`；
   `scripts/verify-admin-readonly.mts` 要求每个后台接口都归好类。
@@ -1907,6 +1914,7 @@ OpenRouter 桌面直连保留既有子key机制：按可用金额设limit，并�
 使用，远端 tab 显示“尚未连接”；远端认证失败、响应站点不符、跳转或网络故障均报连接
 错误，绝不回退到本地数据。上游域名固定为站点配置中的官方 HTTPS 域名，不接受任意 URL。
 普通接口超时 30 秒，附件/资源包下载 5 分钟；上传请求上限 12 MiB，下载流式传输。
+两站版本不同、认口令的办法不一样时（一站已上线，另一站还没有），互看另一站会暂时报认证失败，两站都上线后恢复；各站自己的后台不受影响。
 切换站点会重建面板，清空未保存表单；旧请求只可能完成在原目标，不会改写新站点表单。
 服务端不转发浏览器 Cookie/Authorization，上游 Cookie 和重定向不返回浏览器。
 生产写操作只接受本入口站已登记的 HTTPS Origin（兼容 Nginx 后的内部 HTTP 地址）。

@@ -334,11 +334,12 @@ await check('注销后的付款：发告警邮件，后台清单可标已处理'
     const sent = mails.filter(m => m.text.includes('PAY1')).map(m => JSON.stringify(m));
     assert.equal(sent.length, 1);
     assert.ok(!sent[0].includes('payer') && !sent[0].includes('13900007'));
+    const { newSession } = await import('@/lib/admin');
     const { GET, POST } = await import('@/app/api/admin/closed-payments/route'), { NextRequest } = await import('next/server');
     const req = (cookie: string, body?: object) => new NextRequest('http://localhost/x', { method: body ? 'POST' : 'GET', headers: { cookie }, ...(body ? { body: JSON.stringify(body) } : {}) });
     assert.equal((await GET(req(''))).status, 401);
     assert.equal((await POST(req('', { id: 1 }))).status, 401);
-    const admin = 'awd_admin=synthetic-admin-token';
+    const admin = `awd_admin=${newSession('full')}`;
     const list = async () => (await (await GET(req(admin))).json()).items as { id: number; ref: string; handledAt: string | null; detail: Record<string, unknown> }[];
     const item = (await list()).find(i => i.ref === 'order:PAY1')!;
     assert.equal(item.handledAt, null);

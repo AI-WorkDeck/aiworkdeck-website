@@ -11,10 +11,10 @@ export const dynamic = 'force-dynamic';
  * 有账户跌破阈值时给维护者发预警邮件（72 小时内不重发）。
  *
  * 后台页的「立即刷新」按钮与 cron 打的是同一个端点——只有一份取数与预警逻辑。
- * 鉴权沿用 credits/expire 的既有口径：cron 直接带 awd_admin cookie。
+ * 鉴权沿用 credits/expire 的既有口径：cron 在请求头 X-Awd-Admin-Token 里带口令。
  *
  * crontab（每天早上 8 点半，北京时间上班前把隔夜消耗算进去）：
- *   30 8 * * * curl -fsS -X POST -H "Cookie: awd_admin=$AWD_ADMIN_TOKEN" \
+ *   30 8 * * * curl -fsS -X POST -H "X-Awd-Admin-Token: $AWD_ADMIN_TOKEN" \
  *     http://127.0.0.1:3000/api/admin/costs/refresh >> /var/log/awd-cost-refresh.log 2>&1
  */
 export async function POST(request: NextRequest) {

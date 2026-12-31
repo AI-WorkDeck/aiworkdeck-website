@@ -24,6 +24,7 @@ fs.writeFileSync('data/users.json', '[]');
 
 const { NextRequest } = await import('next/server');
 const { getDb } = await import('@/lib/db');
+const { newSession } = await import('@/lib/admin');
 const { createUser, findOrCreateByEmail, findOrCreateByPhone } = await import('@/lib/users');
 const { createSession } = await import('@/lib/sessions');
 const { deleteAccount, tombstoneUserId } = await import('@/lib/account-deletion');
@@ -49,7 +50,7 @@ globalThis.fetch = (async (_url: unknown, init?: RequestInit) => {
 
 type Handler = (r: InstanceType<typeof NextRequest>) => Promise<Response>;
 async function call(handler: Handler, body: unknown, { token = '', admin = '', ip = '192.0.2.10', method = 'POST' } = {}) {
-    const cookie = [token && `awd_session=${token}`, admin && `awd_admin=${admin}`].filter(Boolean).join('; ');
+    const cookie = [token && `awd_session=${token}`, admin && `awd_admin=${admin === ADMIN ? newSession('full') : admin}`].filter(Boolean).join('; ');
     const res = await handler(new NextRequest('http://localhost/api/test', {
         method, headers: { 'content-type': 'application/json', 'x-real-ip': ip, ...(cookie ? { cookie } : {}) },
         ...(method === 'GET' ? {} : { body: typeof body === 'string' ? body : JSON.stringify(body) }),

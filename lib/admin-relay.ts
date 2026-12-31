@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { ADMIN_COOKIE, adminRole, readonlyDenied } from './admin';
+import { ADMIN_HEADER, adminRole, readonlyDenied } from './admin';
 import { SITE_ID, siteConfig, siteOrigins } from './site-config';
 
 // Explicit route/method allowlist: neither login nor another relay can be reached.
@@ -60,7 +60,7 @@ export async function relayAdmin(request: NextRequest, site: string, parts: stri
   const target = new URL(`/api/${parts.join('/')}`, siteConfig.otherSite.origin);
   target.search = request.nextUrl.search;
   target.searchParams.set('site', site);
-  const headers = new Headers({ Cookie: `${ADMIN_COOKIE}=${encodeURIComponent(token)}; awd_site=${site}` });
+  const headers = new Headers({ [ADMIN_HEADER]: token, Cookie: `awd_site=${site}` });
   const contentType = request.headers.get('content-type');
   if (contentType) headers.set('Content-Type', contentType);
   const range = request.headers.get('range');

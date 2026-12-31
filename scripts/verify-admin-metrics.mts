@@ -245,7 +245,7 @@ assert.equal(withRequests.todo.find(t => t.kind === 'closedPayments')!.count, 1)
 // ---- 分组：照常计入，漏斗可以不算某一组 ----
 {
   const { POST } = await import('@/app/api/admin/groups/route');
-  const post = (body: unknown, authed = true) => POST(new NextRequest('https://console.example/api/admin/groups', { method: 'POST', headers: authed ? { cookie: `awd_admin=${process.env.AWD_ADMIN_TOKEN}` } : {}, body: JSON.stringify(body) }));
+  const post = (body: unknown, authed = true) => POST(new NextRequest('https://console.example/api/admin/groups', { method: 'POST', headers: authed ? { 'x-awd-admin-token': process.env.AWD_ADMIN_TOKEN! } : {}, body: JSON.stringify(body) }));
   assert.equal((await post({ ids: ['lawyer1'], name: '培训' }, false)).status, 401);
   assert.equal((await post({ ids: ['lawyer1', 'nobody'], name: '培训' })).status, 404);
   assert.equal((await siteSummary(false, NOW)).groups.length, 0, '有一个不存在就整批不改');
@@ -515,7 +515,7 @@ if (SITE_ID === 'intl') {
   const { POST: review } = await import('@/app/api/admin/plugins/[id]/route');
   for (const action of ['approve', 'reject', 'revoke']) {
     const res = await review(new NextRequest('https://console.example/api/admin/plugins/x', {
-      method: 'POST', headers: { cookie: `awd_admin=${process.env.AWD_ADMIN_TOKEN}` }, body: JSON.stringify({ version: '1.0.0', action, note: 'n' }),
+      method: 'POST', headers: { 'x-awd-admin-token': process.env.AWD_ADMIN_TOKEN! }, body: JSON.stringify({ version: '1.0.0', action, note: 'n' }),
     }), { params: Promise.resolve({ id: 'x' }) });
     assert.equal(res.status, 409, action);
   }
@@ -567,7 +567,7 @@ const { GET: installsGet } = await import('@/app/api/admin/installs/route');
 const { GET: chargesGet } = await import('@/app/api/admin/charges/route');
 const { POST: markPost } = await import('@/app/api/admin/marks/route');
 const req = (authed: boolean, body?: unknown) => new NextRequest('https://console.example/api/admin/x', {
-  method: body === undefined ? 'GET' : 'POST', headers: authed ? { cookie: `awd_admin=${process.env.AWD_ADMIN_TOKEN}` } : {}, body: body === undefined ? undefined : JSON.stringify(body),
+  method: body === undefined ? 'GET' : 'POST', headers: authed ? { 'x-awd-admin-token': process.env.AWD_ADMIN_TOKEN! } : {}, body: body === undefined ? undefined : JSON.stringify(body),
 });
 const ctx = (id: string) => ({ params: Promise.resolve({ id }) });
 for (const res of [await summaryGet(req(false)), await usersGet(req(false)), await contactGet(req(false), ctx('lawyer1')), await installsGet(req(false)), await chargesGet(req(false)), await markPost(req(false, { kind: 'account', id: 'lawyer1', internal: true }))]) {

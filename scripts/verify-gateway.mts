@@ -1748,7 +1748,7 @@ console.log('\n[31] 企查查 / Tushare / 法宝的成功路径：按次计费�
 
             // 后台 /api/admin/costs 可见最近发生时间、次数与提醒已发出状态，且账目不含用户检索词/密钥
             const adminRes = await adminCostsGET(new NextRequest('https://test.local/api/admin/costs', {
-                headers: { cookie: `awd_admin=${process.env.AWD_ADMIN_TOKEN}` },
+                headers: { 'x-awd-admin-token': process.env.AWD_ADMIN_TOKEN! },
             }));
             assert.strictEqual(adminRes.status, 200);
             const adminJson = await adminRes.json();

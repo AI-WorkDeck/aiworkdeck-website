@@ -59,7 +59,7 @@ const call = async (service: string, op: string, body: unknown, idem: string) =>
     return { status: r.status, replay: r.headers.get('x-gateway-replay'), body: await r.json() };
 };
 const search = (idem: string) => call('search', 'web', { query: 'q' }, idem);
-const cron = async () => (await reconcile(new NextRequest('http://localhost/x', { method: 'POST', headers: { cookie: 'awd_admin=admin-test-token' } }))).json();
+const cron = async () => (await reconcile(new NextRequest('http://localhost/x', { method: 'POST', headers: { 'x-awd-admin-token': 'admin-test-token' } }))).json();
 const row = (idem: string) => db.prepare('SELECT * FROM gateway_request WHERE idempotencyKey = ?').get(idem) as Record<string, unknown>;
 const holds = (text: string) => JSON.stringify(db.prepare('SELECT * FROM gateway_request').all()).includes(text);
 

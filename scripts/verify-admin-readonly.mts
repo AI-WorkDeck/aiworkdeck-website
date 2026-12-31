@@ -31,6 +31,8 @@ const { createCircleFirm } = await import('@/lib/circle-firms');
 const { openReview } = await import('@/lib/closed-account-review');
 const { reserveAttempt, loginAllowed, MAX_IP_FAILURES, WINDOW_MS } = await import('@/lib/login-throttle');
 const { relayAdmin } = await import('@/lib/admin-relay');
+const { newSession } = await import('@/lib/admin');
+const FULL = newSession('full')!; // 全权限会话
 const loginRoute = await import('@/app/api/admin/login/route');
 
 // ---------- 编造的数据 ----------
@@ -173,7 +175,7 @@ assert.deepEqual(classified.filter(x => !found.includes(x)), [], 'these classifi
 const all = [...files('app'), ...files('components'), ...files('lib')];
 assert.deepEqual(all.filter(f => /^\s*['"]use server['"]/m.test(source(f))), [], 'a Server Action needs its own check for the read-only login');
 assert.deepEqual(all.filter(f => !f.startsWith('app/api/admin/') && f.startsWith('app/') && /\b(isAdminRequest|adminRole|bqtAdminGuard)\b/.test(source(f))), OUTSIDE_FILES, 'an interface outside app/api/admin checks the admin login: classify it');
-assert.deepEqual(all.filter(f => /\bADMIN_COOKIE\b|awd_admin['"]/.test(source(f))), ['app/api/admin/login/route.ts', 'lib/admin.ts', 'lib/admin-relay.ts'].sort(), 'only these may read the admin cookie');
+assert.deepEqual(all.filter(f => /\bADMIN_COOKIE\b|awd_admin['"]/.test(source(f))), ['app/api/admin/login/route.ts', 'lib/admin.ts'], 'only these may read the admin cookie');
 // 后台页面本身不在服务端读数据，全部经接口
 for (const f of files('app/[lang]/admin').filter(f => !/^\s*['"]use client['"]/m.test(source(f))))
   assert.ok(!/from '@\/lib\/(db|users|wallet|admin|orders|gift-codes)'|next\/headers|node:fs/.test(source(f)), `${f} reads data on the server`);
@@ -267,7 +269,7 @@ assert.ok(session.value && !session.value.includes(READER), 'the session is not 
 assert.deepEqual([session.httpOnly, session.sameSite, session.maxAge, session.path], [true, 'strict', 12 * 3600, '/']);
 }
 const full = await loginAs(ADMIN);
-assert.equal(full.cookies.get('awd_admin')?.value, ADMIN, 'the admin session is unchanged');
+assert.equal((await call('POST admin/marks', DENY['POST admin/marks'], full.cookies.get('awd_admin')!.value)).status, (await call('POST admin/marks', DENY['POST admin/marks'], FULL)).status, 'the admin password gives a full session');
 assert.equal((await loginAs(`${READER}x`)).status, 401);
 {
   const audit = () => (db.prepare("SELECT detail FROM admin_audit WHERE action = 'admin_login' ORDER BY id").all() as { detail: string }[]).map(r => JSON.parse(r.detail));
@@ -303,6 +305,8 @@ if (intl) {
   console.error = (...a: unknown[]) => { logged.push(a.join(' ')); };
   const res = await loginAs(READER);
   assert.deepEqual([res.status, await res.json(), res.cookies.get('awd_admin')], [401, { error: 'invalid_token' }, undefined]);
+  // the read-only token is a wrong password here, so it counts as a failed attempt; nothing else may change
+  const kept = tables.splice(tables.indexOf('login_attempt'), 1);
   const before = snapshot();
   calls = [];
   for (const [name, args] of [...Object.entries(READ), ...Object.entries(DENY)]) for (const cookie of [session.value, READER]) {
@@ -311,10 +315,11 @@ if (intl) {
     assert.ok(status >= 400, name);
   }
   assert.equal(snapshot(), before);
+  tables.push(...kept);
   const other = await relayAdmin(new NextRequest('http://localhost/api/admin/sites/cn/admin/users', { headers: { cookie: `awd_admin=${session.value}` } }), 'cn', ['admin', 'users']);
   assert.equal(other.status, 401, 'nor the other site');
   assert.deepEqual(calls, []);
-  assert.equal((await call('GET admin/users', [{}], ADMIN)).status, 200, 'the admin login works as before');
+  assert.equal((await call('GET admin/users', [{}], FULL)).status, 200, 'the admin login works as before');
   console.error = original;
   assert.ok(logged.every(l => !l.includes(READER)), 'the log does not show the value');
   console.log('ok - on the international site the read-only token does not sign in, and a correctly signed session is nobody');
@@ -370,12 +375,12 @@ function differences(a: unknown, b: unknown, own: string[], key = ''): string[] 
   if (MAY_DIFFER.includes(key) || own.includes(key) || !a || !b || typeof a !== 'object' || typeof b !== 'object') return [key];
   return [...new Set([...Object.keys(a), ...Object.keys(b)])].flatMap(k => differences((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k], own, Array.isArray(a) ? key : k));
 }
-for (const [name, args] of Object.entries(READ)) { const r = await call(name, args, ADMIN); await r.arrayBuffer(); } // 先跑一遍，建好空目录与缓存
+for (const [name, args] of Object.entries(READ)) { const r = await call(name, args, FULL); await r.arrayBuffer(); } // 先跑一遍，建好空目录与缓存
 if (!intl) {
   const dbOnly = () => JSON.stringify(JSON.parse(snapshot()).db);
   const before = dbOnly();
   for (const [name, args] of Object.entries(READ)) {
-    const [mine, theirs] = [await call(name, args, session.value), await call(name, args, ADMIN)];
+    const [mine, theirs] = [await call(name, args, session.value), await call(name, args, FULL)];
     assert.equal(mine.status, theirs.status, name);
     assert.equal(mine.status, 200, name);
     const [a, b] = [await mine.text(), await theirs.text()];
@@ -419,7 +424,7 @@ if (!intl) {
   const bqt = await json('GET admin/bqt'), [consume] = (await json('GET admin/bqt/consumes')).rows;
   assert.deepEqual([bqt.settings.updatedBy, bqt.audit[0].actor, consume.resolvedBy, consume.requestNo, consume.refId], ['admin', 'admin', 'reissued:admin', '••••5544', '••••5544']);
   // 原口令点开看完整的，和以前一样
-  assert.deepEqual(await (await call('GET admin/users/[id]', [{ id: odd.id }], ADMIN)).json(), { email: ODD_EMAIL, phone: ODD_PHONE });
+  assert.deepEqual(await (await call('GET admin/users/[id]', [{ id: odd.id }], FULL)).json(), { email: ODD_EMAIL, phone: ODD_PHONE });
   console.log(`ok - ${Object.keys(READ).length} reading interfaces work; no contact, name, secret or full payment number; counts, amounts and versions as they are; nothing written`);
 }
 
@@ -481,7 +486,7 @@ if (!intl) {
   assert.deepEqual(calls, [], 'a refused call was relayed');
   assert.equal((await relay('GET admin/users/[id]', DENY['GET admin/users/[id]'], 'nobody')).status, 401);
   for (const [name, args] of [['GET admin/users/[id]', DENY['GET admin/users/[id]']], ['POST admin/pricing', [{}, '', {}]]] as Array<[string, Call]>) {
-    const res = await relay(name, args, ADMIN);
+    const res = await relay(name, args, FULL);
     assert.deepEqual([res.status, await res.json()], [200, { email: 'canarymail@example.invalid' }], 'the admin still relays, and sees everything');
   }
   assert.equal(calls.length, 2);
@@ -503,7 +508,7 @@ if (!intl) {
   assert.equal(attempts(), start, 'logins that succeed are not counted');
   await fail(29, at('192.0.2.10'));
   const ok = await loginAs(ADMIN, at('192.0.2.10'));
-  assert.deepEqual([ok.status, await ok.json(), ok.cookies.get('awd_admin')?.value], [200, { ok: true }, ADMIN], 'under the limit the admin login is what it was');
+  assert.deepEqual([ok.status, await ok.json(), !!ok.cookies.get('awd_admin')?.value], [200, { ok: true }, true], 'under the limit the admin login works');
   await fail(1, at('192.0.2.10')); // 成功既不计数，也不把之前的失败清零
   // 4 满了：两种口令都 429，给不出会话；已登录的不受影响
   const logged = warnings.length;
@@ -513,7 +518,7 @@ if (!intl) {
   }
   assert.equal(warnings.length, logged + 3);
   assert.ok(!warnings.some(w => [ADMIN, READER, 'wrong-'].some(t => w.includes(t))), 'the log does not show what was typed');
-  assert.equal((await call('GET admin/users', [{}], ADMIN, undefined, at('192.0.2.10'))).status, 200);
+  assert.equal((await call('GET admin/users', [{}], FULL, undefined, at('192.0.2.10'))).status, 200);
   if (!intl) assert.equal((await call('GET admin/users', [{}], session.value, undefined, at('192.0.2.10'))).status, 200);
   assert.equal((await loginAs(ADMIN, at('192.0.2.11'))).status, 200, 'another address is not affected');
   db.prepare("UPDATE login_attempt SET failedAt = failedAt - ? WHERE key = 'admin:192.0.2.10'").run(WINDOW_MS);
@@ -539,18 +544,15 @@ if (!intl) {
   assert.equal((await loginAs(ADMIN, { 'x-forwarded-for': '198.51.100.99, 192.0.2.15' })).status, 429);
   console.log('ok - headers the client adds do not give new attempts');
 
-  // 5 直接拿口令调接口的定时任务，和国内到国际的转接，不走登录页
+  // 5 已登录的看另一个站不受影响（其余接口上的计次见 verify-admin-session）
   const counted = attempts();
   const blocked = at('192.0.2.14');
-  for (let i = 0; i < 40; i++) assert.equal((await call('GET admin/charges', [{}], 'wrong-token', undefined, blocked)).status, 401);
-  assert.equal((await call('GET admin/charges', [{}], ADMIN, undefined, blocked)).status, 200);
-  assert.ok(![401, 403, 429].includes((await call('POST admin/credits/expire', [{}], ADMIN, undefined, blocked)).status), 'a timer with the admin token');
   const remote = intl ? 'cn' : 'intl';
   upstream = () => Response.json({ ok: true }, { headers: { 'x-awd-admin-site': remote } });
-  const relayed = await relayAdmin(new NextRequest(`http://localhost/api/admin/sites/${remote}/admin/overview`, { headers: { cookie: `awd_admin=${ADMIN}`, ...blocked } }), remote, ['admin', 'overview']);
+  const relayed = await relayAdmin(new NextRequest(`http://localhost/api/admin/sites/${remote}/admin/overview`, { headers: { cookie: `awd_admin=${FULL}`, ...blocked } }), remote, ['admin', 'overview']);
   assert.equal(relayed.status, 200);
-  assert.equal(attempts(), counted, 'nothing but the login page is counted');
-  console.log('ok - timers and the relay use the token directly: not counted, not affected');
+  assert.equal(attempts(), counted);
+  console.log('ok - a signed-in admin still reaches the other site');
 }
 
 // ---------- 伪造、旧格式、过期、换口令 ----------
@@ -573,10 +575,10 @@ assert.equal(await writeStatus(session.value, forged), 403, 'headers do not rais
 assert.equal(await writeStatus(`${session.value}; awd_admin_role=full; role=full`), 403, 'other cookies do not raise the role');
 console.log('ok - forged, altered, expired and unsigned sessions are nobody; nothing raises the role');
 
-assert.equal(await readStatus(ADMIN), 200);
-assert.notEqual(await writeStatus(ADMIN), 401);
-assert.notEqual(await writeStatus(ADMIN), 403);
-console.log('ok - an existing session (the admin token itself) keeps every right');
+assert.equal(await readStatus(FULL), 200);
+assert.notEqual(await writeStatus(FULL), 401);
+assert.notEqual(await writeStatus(FULL), 403);
+console.log('ok - a full session keeps every right');
 
 const originalError = console.error;
 for (const [label, value] of Object.entries({ unset: undefined, empty: '', blank: '   ', short: 'short-token-15!', 'same as the admin token': ADMIN, 'same with spaces': ` ${ADMIN} `, 'same as the relay token': RELAY })) {
@@ -585,14 +587,14 @@ for (const [label, value] of Object.entries({ unset: undefined, empty: '', blank
   console.error = (...a: unknown[]) => { logged.push(a.join(' ')); };
   const candidate = value?.trim() ?? '';
   const res = await loginAs(candidate);
-  if (candidate === ADMIN) assert.equal(res.cookies.get('awd_admin')?.value, ADMIN, `${label}: the admin token stays the admin token`);
+  if (candidate === ADMIN) assert.match(res.cookies.get('awd_admin')!.value, /^ad\./, `${label}: the admin token stays the admin token`);
   else assert.deepEqual([res.status, await res.json()], [401, { error: 'invalid_token' }], label);
   assert.equal((await loginAs(READER)).status, 401, label);
   assert.equal(await readStatus(session.value), 401, `${label}: an old read-only session ends`);
   assert.equal(await writeStatus(session.value), 401, label);
   assert.equal(await readStatus(mac(candidate, soon)), 401, `${label}: nothing can be signed with it`);
-  assert.equal(await readStatus(ADMIN), 200, label);
-  assert.notEqual(await writeStatus(ADMIN), 403, label);
+  assert.equal(await readStatus(FULL), 200, label);
+  assert.notEqual(await writeStatus(FULL), 403, label);
   console.error = originalError;
   assert.ok(logged.every(l => !candidate || !l.includes(candidate)), 'the log does not show the value');
 }

@@ -13,6 +13,7 @@ process.env.AWD_ADMIN_TOKEN = 'synthetic-admin-only-testing';
 process.env.AWD_PLUGIN_SIGNING_KEY = String(crypto.generateKeyPairSync('ed25519').privateKey.export({ type: 'pkcs8', format: 'pem' }));
 const { createSession } = await import('@/lib/sessions');
 const { getDb, closeDb } = await import('@/lib/db');
+const { newSession } = await import('@/lib/admin');
 const store = await import('@/lib/developers');
 const own = await import('@/app/api/developers/route'); const apply = await import('@/app/api/developers/apply/route');
 const tokens = await import('@/app/api/developers/token/route'); const admin = await import('@/app/api/admin/developers/route');
@@ -21,7 +22,7 @@ const sessions = users.map(u => createSession(u.id).token);
 let count = 0;
 function check(name: string, action: () => void) { action(); console.log('PASS', name); count++; }
 function req(path: string, method = 'GET', body?: unknown, auth: 'none' | 'admin' | number = 0, extra: Record<string, string> = {}) {
-  const cookie = auth === 'admin' ? `awd_admin=${process.env.AWD_ADMIN_TOKEN}` : typeof auth === 'number' ? `awd_session=${sessions[auth]}` : '';
+  const cookie = auth === 'admin' ? `awd_admin=${newSession('full')}` : typeof auth === 'number' ? `awd_session=${sessions[auth]}` : '';
   return new NextRequest(`http://localhost${path}`, { method, headers: { ...(cookie ? { Cookie: cookie } : {}), ...(body ? { 'Content-Type': 'application/json', Origin: 'http://localhost' } : {}), ...extra }, ...(body ? { body: JSON.stringify(body) } : {}) });
 }
 const { sameOriginMutation } = await import('@/lib/developer-api');

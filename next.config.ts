@@ -256,7 +256,15 @@ const nextConfig: NextConfig = {
   },
 
   async rewrites() {
-    return [{ source: "/web", destination: "/web/index.html" }];
+    return {
+      // A page the brand leaves out: middleware.ts sets the header, no such page exists, so the site's own 404 answers.
+      beforeFiles: [{ source: "/:lang([a-z]{2}|zh-hant)/:path*", has: [{ type: "header" as const, key: "x-awd-not-offered" }], destination: "/:lang/not-offered" }],
+      afterFiles: [
+        { source: "/web", destination: "/web/index.html" },
+        { source: "/.well-known/security.txt", destination: "/api/security-txt" },
+      ],
+      fallback: [],
+    };
   },
 
   async redirects() {

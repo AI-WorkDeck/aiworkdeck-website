@@ -105,7 +105,7 @@ const CASES: Record<string, Case> = {
     assert.equal((await collectAutoFigures('2026H1', { includeRemote: true, skipDownloads: true })).remote.ok, false);
     const { NextRequest } = await import('next/server');
     const { relayAdmin } = await import('@/lib/admin-relay');
-    const res = await relayAdmin(new NextRequest('https://www.solodesk.example/api/admin/sites/intl/admin/overview', { headers: { cookie: `awd_admin=${process.env.AWD_ADMIN_TOKEN}` } }), 'intl', ['admin', 'overview']);
+    const res = await relayAdmin(new NextRequest('https://www.solodesk.example/api/admin/sites/intl/admin/overview', { headers: { 'x-awd-admin-token': process.env.AWD_ADMIN_TOKEN! } }), 'intl', ['admin', 'overview']);
     assert.equal(res.status, 400);
   } },
   'one site with our marketing pages': { base: 'onesite', site: 'cn', change: marketing, async check() {
@@ -196,7 +196,7 @@ const CASES: Record<string, Case> = {
   'our own sections are off': { base: 'onesite', site: 'cn', async check() {
     const { middleware } = await import('@/middleware');
     const { NextRequest } = await import('next/server');
-    const status = (p: string) => { const r = middleware(new NextRequest(`https://www.solodesk.example${p}`)); return r?.headers.get('x-middleware-rewrite') ? 404 : r?.status; };
+    const status = (p: string) => { const r = middleware(new NextRequest(`https://www.solodesk.example${p}`)); return r?.headers.get('x-middleware-request-x-awd-not-offered') ? 404 : r?.status; };
     for (const p of ['/quiz', '/membership', '/community', '/community/chat', '/community/new', '/community/post/1', '/pricing', '/pricing/pro/success']) assert.equal(status(`/zh${p}`), 404, p);
     for (const p of ['/api/quiz/save', '/api/community/posts', '/api/community/chat', '/api/community/chat/stream']) assert.equal(status(p), 404, p);
     assert.doesNotMatch(JSON.stringify((await import('@/app/sitemap')).default()), /quiz|membership|community|pricing/);
@@ -465,7 +465,7 @@ async function allPages() {
       }
       if (path.extname(pathname) && fs.existsSync(path.join(ROOT, 'public', pathname))) { res.end(); return; }
       const [, lang, ...rest] = pathname.split('/');
-      const page = middleware(new NextRequest(`https://www.solodesk.example${pathname}`))?.headers.get('x-middleware-rewrite') ? null : find(rest);
+      const page = middleware(new NextRequest(`https://www.solodesk.example${pathname}`))?.headers.get('x-middleware-request-x-awd-not-offered') ? null : find(rest);
       if (!page) { res.statusCode = 404; res.end(); return; }
       const { default: Page } = await import(page.file);
       // The page's own function first: it says notFound() or redirect() by throwing.

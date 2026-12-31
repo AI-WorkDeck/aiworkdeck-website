@@ -245,15 +245,15 @@ try {
     });
     await check('Skill page: menu, default and the model that answers follow the region; so does the admin connection test', async () => {
         const { createSession, SESSION_COOKIE } = await import('@/lib/sessions');
-        const { ADMIN_COOKIE } = await import('@/lib/admin');
+        const { ADMIN_HEADER } = await import('@/lib/admin');
         const { GET: menuGET } = await import('@/app/api/ai/skill-models/route');
         const { POST: draftPOST } = await import('@/app/api/ai/skill-draft/route');
         const { POST: chatPOST } = await import('@/app/api/ai/skill-chat/route');
         const { POST: adminPOST } = await import('@/app/api/admin/ai/route');
         const PRO = 'deepseek/deepseek-v4-pro', CLAUDE = 'anthropic/claude-sonnet-5.5', OTHER = 'x-ai/grok-4.6';
         const saved = catalogue, savedError = console.error;
-        const cookie = `${SESSION_COOKIE}=${createSession(userId).token}; ${ADMIN_COOKIE}=synthetic-admin-token`;
-        const req = (path: string, hs: Record<string, string>, body?: object) => new NextRequest(`http://localhost${path}`, { method: body ? 'POST' : 'GET', headers: { cookie, 'content-type': 'application/json', ...hs }, ...(body ? { body: JSON.stringify(body) } : {}) });
+        const cookie = `${SESSION_COOKIE}=${createSession(userId).token}`;
+        const req = (path: string, hs: Record<string, string>, body?: object) => new NextRequest(`http://localhost${path}`, { method: body ? 'POST' : 'GET', headers: { cookie, [ADMIN_HEADER]: 'synthetic-admin-token', 'content-type': 'application/json', ...hs }, ...(body ? { body: JSON.stringify(body) } : {}) });
         const answeredBy = async (run: () => Promise<Response>) => { sentModels.length = 0; await run(); assert.equal(sentModels.length, 1); return sentModels[0]; };
         const elsewhere = [at('CN'), at('HK'), {}, { 'cf-ipcountry': 'US' }] as Record<string, string>[];
         try {

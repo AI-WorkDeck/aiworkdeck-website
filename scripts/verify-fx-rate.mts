@@ -295,7 +295,7 @@ if (!fx.siteUsesLiveFx()) {
       new NextRequest('http://localhost/api/admin/ai', {
         method: 'PUT',
         body: JSON.stringify(body),
-        headers: { 'content-type': 'application/json', cookie: 'awd_admin=verify-fx-rate-admin-token' },
+        headers: { 'content-type': 'application/json', 'x-awd-admin-token': 'verify-fx-rate-admin-token' },
       })
     );
   seedCfg(null);
@@ -330,7 +330,7 @@ if (!fx.siteUsesLiveFx()) {
   const ov = await (
     await overviewRoute.GET(
       new NextRequest('http://localhost/api/admin/overview', {
-        headers: { cookie: 'awd_admin=verify-fx-rate-admin-token' },
+        headers: { 'x-awd-admin-token': 'verify-fx-rate-admin-token' },
       })
     )
   ).json();

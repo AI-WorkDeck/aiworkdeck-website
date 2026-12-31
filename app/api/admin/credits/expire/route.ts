@@ -15,12 +15,10 @@ export const dynamic = 'force-dynamic';
  * 这里只负责把批次剩余清零并补一行 expire 流水，让用户在流水里看得到发生了什么。
  * 因此漏跑一天不会算错钱，只是流水晚一天出现。
  *
- * 鉴权沿用后台唯一凭据：awd_admin cookie 的值就是 AWD_ADMIN_TOKEN 原文，
- * 所以 cron 直接带 cookie 即可，不必为一个定时任务把 Bearer 也放进 isAdminRequest
- * （那会同时放宽全部 admin 端点的入口）。
+ * 鉴权沿用后台口令：cron 在请求头 X-Awd-Admin-Token 里带 AWD_ADMIN_TOKEN（见 lib/admin.ts）。
  *
  * crontab（每天凌晨 4 点，与 backup-db 的 3 点错开）：
- *   0 4 * * * curl -fsS -X POST -H "Cookie: awd_admin=$AWD_ADMIN_TOKEN" \
+ *   0 4 * * * curl -fsS -X POST -H "X-Awd-Admin-Token: $AWD_ADMIN_TOKEN" \
  *     http://127.0.0.1:3000/api/admin/credits/expire >> /var/log/awd-credits-expire.log 2>&1
  */
 export async function POST(request: NextRequest) {
