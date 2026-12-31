@@ -172,7 +172,7 @@ export const CN_PRIVACY_NEW_DATE: string = '2026-12-30';
  * 1. 回答带 AIGC 信息的后端（dev-board#3046）已在国内站上线并核对，第（5）项说的就是它；
  * 2. 微信小程序的回答已带「AI生成内容」字样并上线，否则把第（1）项改成「苹果、安卓、鸿蒙客户端」。
  */
-export const CN_AI_LABEL: { published: string; effective: string } = { published: '', effective: '' };
+export const CN_AI_LABEL: { published: string; effective: string } = { published: '2027-01-02', effective: '2027-01-10' };
 
 /**
  * 国内站隐私政策和手机隐私政策写明「删除的备份文件在云端最多再保留 30 天」的生效日期（content/legal/deleted-backups.ts）。
