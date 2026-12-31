@@ -43,7 +43,7 @@ const exceptions: Record<string, { values: [number, number, boolean] | [number];
   'cn/cloud_egress': { values: [60], reason: 'OFF pending OSS presigned direct links; current CN ECS egress CNY 0.80/GB, GB/GiB basis unresolved' },
   'intl/cloud_egress': { values: [15], reason: 'OFF pending OSS presigned direct links; intl shared server is monthly, no per-GB cost' },
   'intl/transfer/relay': { values: [7.45601, 9, true], reason: 'Legacy converted retail rate; shared monthly server, OSS internal; presigned direct link refactor pending' },
-  'cn/transfer/relay': { values: [50, 60, false], reason: 'Legacy rate, not real cost: OSS internal to CN ECS CNY 0.80/GB; presigned direct link refactor pending' },
+  'cn/transfer/relay': { values: [50, 60, true], reason: 'Legacy rate, not real cost: OSS internal to CN ECS CNY 0.80/GB; presigned direct link refactor pending' },
 };
 const { acceptPostpaid, registerCreditGrant, POSTPAID_VERSION } = await import('@/lib/postpaid');
 const { recordStorage } = await import('@/lib/postpaid-meter');

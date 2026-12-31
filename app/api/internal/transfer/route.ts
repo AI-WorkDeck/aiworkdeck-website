@@ -138,7 +138,7 @@ export async function POST(request: NextRequest) {
                 const response = withTransaction(() => {
                     const entry = chargeTransfer({ userId: user.id, bytes, credits, exact, refId, idempotencyKey });
                     // 精确计价时这一次随手扣走的整分，可能为 0；退款认 ledgerId，不认这个数。找回的旧扣款以它自己记的为准
-                    const exactCents = entry.meta?.chargeExact ? Number(entry.meta.chargeExact) : exact ? toNumber(exact) : undefined;
+                    const exactCents = entry.meta?.chargeExact ? Number(entry.meta.chargeExact) : undefined;
                     const done = { ok: true, credits: Number(entry.meta?.billedCents ?? credits), ledgerId: entry.id, ...(exactCents !== undefined ? { exactCents } : {}) };
                     if (!idem.markDone(user.id, idempotencyKey, claimed.attempt, done, entry.id)) throw new idem.SupersededError();
                     return done;
