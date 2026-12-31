@@ -394,6 +394,7 @@ export function SkillChatPane({
             onChange={onModelChange}
             disabled={sending}
             ariaLabel={t.modelLabel}
+            safetyNote={t.safetyRetentionNote}
           />
         </span>
       </div>

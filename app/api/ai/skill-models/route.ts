@@ -23,6 +23,7 @@ export async function GET(request: NextRequest) {
       label: m.label,
       note: m.note,
       deep: !!m.deep,
+      safetyRetention: !!m.safetyRetention,
     })),
     defaultModel: (await defaultAiModel(region)).id,
     balanceCents: user ? getBalance(user.id) : null,

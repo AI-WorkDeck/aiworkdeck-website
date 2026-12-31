@@ -492,6 +492,7 @@ export function SubmitForm({ lang, dict, initial }: SubmitFormProps) {
                                     disabled={generating}
                                     onDark
                                     ariaLabel={t.aiAssist.modelLabel}
+                                    safetyNote={t.aiAssist.safetyRetentionNote}
                                 />
                                 {aiModels.find(m => m.id === aiModel)?.deep && (
                                     <span className="text-[12px] text-king-mint-lightest/70">{t.aiAssist.deepHint}</span>

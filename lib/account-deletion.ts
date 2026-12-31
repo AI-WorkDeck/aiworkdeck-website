@@ -301,9 +301,9 @@ async function closeAccount(userId: string, lang: Locale): Promise<DeleteAccount
   // 一条无主的花钱通道。因此这一步失败即**整体中止**，不降级、不留 note 放行。
   const activeKeys = getDb()
     // 含已排队更换、但远端尚未确认停用的 key
-    .prepare(`SELECT id, orKeyHash FROM openrouter_keys WHERE userId = ? AND (disabledAt IS NULL
+    .prepare(`SELECT id, orKeyHash, disabledAt FROM openrouter_keys WHERE userId = ? AND (disabledAt IS NULL
       OR id IN (SELECT keyId FROM openrouter_key_replacement WHERE doneAt IS NULL))`)
-    .all(userId) as { id: number; orKeyHash: string }[];
+    .all(userId) as { id: number; orKeyHash: string; disabledAt: string | null }[];
 
   const keyFailure: DeletionKeyDisableFailed = {
     keyDisableFailed: true,
@@ -370,10 +370,13 @@ async function closeAccount(userId: string, lang: Locale): Promise<DeleteAccount
       // provisioned key：远端已作废，本地落状态并抹掉密文。
       // 行本身留着——orKeyHash 是「这把 key 确实被作废过」的唯一凭据。
       // 只改远端确认停用过的：上面刚停的，和以前就停好的。这中间新签发的、或只在本地排队等更换的，留在原编号上由收尾去停
-      const confirmed = new Set(activeKeys.map(k => k.id));
-      const keys = db.prepare(`SELECT id, disabledAt IS NOT NULL AND NOT EXISTS (SELECT 1 FROM openrouter_key_replacement q WHERE q.keyId = k.id AND q.doneAt IS NULL) AS stopped
-        FROM openrouter_keys k WHERE userId = ?`).all(userId) as { id: number; stopped: number }[];
-      for (const k of keys) if (k.stopped || confirmed.has(k.id)) retireStoppedKey(db, k.id, tombstone, now);
+      const before = new Map(activeKeys.map(k => [k.id, k.disabledAt]));
+      const keys = db.prepare(`SELECT id, disabledAt, disabledAt IS NOT NULL AND NOT EXISTS (SELECT 1 FROM openrouter_key_replacement q WHERE q.keyId = k.id AND q.doneAt IS NULL) AS stopped
+        FROM openrouter_keys k WHERE userId = ?`).all(userId) as { id: number; disabledAt: string | null; stopped: number }[];
+      // 查的时候还没启用、现在却启用了：我们停用它的同时，别处（可能是另一个进程）正好把它启用了，谁先到不知道，不算确认停用。
+      // 这里不去等 withQuotaLock：排在前面的额度同步要连续调用管理接口，每次最多等 15 秒，注销会跟着卡住
+      const startedSince = (k: { id: number; disabledAt: string | null }) => !!before.get(k.id) && !k.disabledAt;
+      for (const k of keys) if (k.stopped || (before.has(k.id) && !startedSince(k))) retireStoppedKey(db, k.id, tombstone, now);
 
       // 自动认定靠邮箱，注销会清空邮箱：先把「内部 / 测试」记下来，免得测试账号的钱回到统计里
       if (accountMarks().get(userId)?.internal) setMark('account', userId, true, now);
