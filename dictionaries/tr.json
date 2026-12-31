@@ -729,6 +729,7 @@
     "priceUnavailable": "Bu sitede ücretli gönderimler henüz açık değil. {terms}",
     "termsLink": "Koşullar, bölüm 6’ya bakın.",
     "submitFailed": "Gönderim başarısız oldu",
+    "serviceUnavailable": "Hizmet güncelleniyor, lütfen birazdan tekrar deneyin",
     "okMsg": "{id} v{version} alındı; şu anda inceleme kuyruğunda.",
     "networkError": "Ağ hatası, lütfen tekrar deneyin",
     "uploading": "Yükleniyor…",
@@ -787,6 +788,7 @@
     "submitBtn": "İncelemeye gönder",
     "okMsg": "{id} v{version} alındı. Artık inceleme kuyruğunda.",
     "submitFailed": "Gönderim başarısız oldu",
+    "serviceUnavailable": "Hizmet güncelleniyor, lütfen birazdan tekrar deneyin",
     "networkError": "Ağ hatası, lütfen tekrar deneyin",
     "reviewNotice": "Her paket, yayına alınmadan önce insan tarafından gerçekleştirilen bir güvenlik incelemesinden geçer ve platform tarafından imzalanır; bu genellikle 1-3 iş günü sürer. Sonuç, bu sayfanın altındaki \"Paket gönderimlerim\" bölümünde görünür; ayrıca hesabınızda kayıtlı bir e-posta adresi varsa size e-posta da gönderiyoruz.",
     "mineTitle": "Paket gönderimlerim",
@@ -1578,6 +1580,7 @@
     "expiredTitle": "Ödeme henüz onaylanmadı",
     "newCode": "Yeni kod al",
     "failed": "Ödeme başarısız oldu",
+    "serviceUnavailable": "Hizmet güncelleniyor, lütfen birazdan tekrar deneyin",
     "retry": "Tekrar dene",
     "creating": "Sipariş oluşturuluyor…",
     "amountLabel": "Tutar"
@@ -1620,6 +1623,7 @@
     "retryInput": "Tekrar dene",
     "timeout": "Ödeme zaman aşımına uğradı, lütfen yeniden başlayın",
     "createFailed": "Sipariş oluşturulamadı",
+    "serviceUnavailable": "Hizmet güncelleniyor, lütfen birazdan tekrar deneyin",
     "networkError": "Ağ hatası"
   },
   "featureRequestPage": {
@@ -1907,6 +1911,10 @@
           {
             "what": "Word bölmeniz 30 Aralık'tan önce açılmış ve o zamandan beri açık kalmışsa, başka bir bilgisayardan dosya çekmeden önce kapatıp yeniden açın.",
             "workaround": "Böyle eski bir bölmede aktarım sırasında yeniden tıklamak, aktarım ücretinin ikinci kez alınmasına yol açabilir; kaydedilmeyen aktarımın ücreti 7 gün sonra otomatik olarak iade edilir."
+          },
+          {
+            "what": "İzlenen değişiklikler içeren az sayıda dosyada, metnin içine tıkladığınızda, yazdığınızda veya yapay zekâyı kullandığınızda düzenleyici giderek yavaşlar, hatta uzun süre yanıt vermeyebilir. Kaydedip yeniden açmak sorunu gidermez ve dosyaya görünmeyen yer işaretleri eklenir; metniniz ve izlenen değişiklikler etkilenmez.",
+            "workaround": "Böyle bir dosyayı açtıktan sonra önce belgenin üstündeki araç çubuğuna bakın. “Satır içi işaretleme” yazan bir açılır liste varsa onu açın ve “Balonlarda değişiklikler” seçeneğini seçin. Yoksa “İnceleme” düğmesine tıklayın ve “İşaretleme görünümü” altında “Balonlarda değişiklikler” seçeneğini seçin. Metnin içine ancak bundan sonra tıklayın veya yazın. Dosyayı her açtığınızda yeniden seçmeniz gerekir. Bu seçimle, az sayıda dosyada paragraf biçimlendirmesine ait tek bir izlenen değişikliğin kaydı kaybolabilir. Düzenleyici zaten yanıt vermiyorsa önce birkaç dakika bekleyin ve düzelir düzelmez kaydedin. On dakika sonra hâlâ düzelmediyse uygulama genellikle normal yolla da kapatılamaz. Uygulamayı çıkmaya zorlayın ve yeniden açın. Mac’te Option+Komut+Esc tuşlarına basın, [[brand]] uygulamasını seçin ve “Çıkmaya Zorla” düğmesine tıklayın. Windows’ta Ctrl+Shift+Esc tuşlarına basarak Görev Yöneticisi’ni açın, “İşlemler” altında [[brand]] uygulamasını seçin ve “Görevi sonlandır” düğmesine tıklayın. Dosyayı yeniden açtıktan sonra, metnin içine tıklamadan önce yine “Balonlarda değişiklikler” seçeneğini seçin. Son otomatik kayıttan sonra yazdıklarınız kaybolur ve yeniden açtığınızda bir uyarı görünmeyebilir; lütfen dosyayı kontrol edin. Böyle bir dosyanın kaydedilmesi birkaç dakika sürebilir; kapatmadan önce kaydın tamamlanmasını bekleyin."
           }
         ]
       },
@@ -2509,6 +2517,7 @@
         "expiredTitle": "Ödeme henüz onaylanmadı",
         "newCode": "Yeni kod al",
         "failed": "Sipariş oluşturulamadı",
+        "serviceUnavailable": "Hizmet güncelleniyor, lütfen birazdan tekrar deneyin",
         "retry": "Tekrar dene",
         "close": "Şimdi değil",
         "back": "Geri",

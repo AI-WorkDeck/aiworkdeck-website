@@ -765,6 +765,7 @@
     "priceUnavailable": "Les soumissions payantes ne sont pas encore ouvertes sur ce site. {terms}",
     "termsLink": "Voir les Conditions, section 6.",
     "submitFailed": "Échec de la soumission",
+    "serviceUnavailable": "Le service est en cours de mise à jour, veuillez réessayer dans un instant",
     "okMsg": "{id} v{version} reçu ; il est désormais dans la file de révision.",
     "networkError": "Erreur réseau, veuillez réessayer",
     "uploading": "Téléchargement en cours…",
@@ -823,6 +824,7 @@
     "submitBtn": "Soumettre pour examen",
     "okMsg": "{id} v{version} reçu. Il est désormais dans la file d'examen.",
     "submitFailed": "Échec de la soumission",
+    "serviceUnavailable": "Le service est en cours de mise à jour, veuillez réessayer dans un instant",
     "networkError": "Erreur réseau, veuillez réessayer",
     "reviewNotice": "Chaque pack passe par une revue de sécurité humaine et est signé par la plateforme avant sa mise en ligne, ce qui prend généralement 1 à 3 jours ouvrés. Le résultat apparaît sous « Mes soumissions de pack » plus bas sur cette page, et nous vous envoyons également un e-mail si votre compte dispose d'une adresse enregistrée.",
     "mineTitle": "Mes soumissions de pack",
@@ -1618,6 +1620,7 @@
     "expiredTitle": "Paiement pas encore confirmé",
     "newCode": "Obtenir un nouveau code",
     "failed": "Le paiement a échoué",
+    "serviceUnavailable": "Le service est en cours de mise à jour, veuillez réessayer dans un instant",
     "retry": "Réessayer",
     "creating": "Création de la commande…",
     "amountLabel": "Montant"
@@ -1660,6 +1663,7 @@
     "retryInput": "Réessayer",
     "timeout": "Le paiement a expiré, veuillez recommencer",
     "createFailed": "Échec de la création de la commande",
+    "serviceUnavailable": "Le service est en cours de mise à jour, veuillez réessayer dans un instant",
     "networkError": "Erreur réseau"
   },
   "featureRequestPage": {
@@ -1947,6 +1951,10 @@
           {
             "what": "Si votre volet Word est resté ouvert depuis avant le 30 décembre, fermez-le puis rouvrez-le avant de récupérer un fichier depuis un autre ordinateur.",
             "workaround": "Dans un tel ancien volet, cliquer à nouveau pendant un transfert peut entraîner une seconde facturation du transfert ; celui qui n'a pas été enregistré est remboursé automatiquement au bout de 7 jours."
+          },
+          {
+            "what": "Avec quelques fichiers contenant des modifications suivies, l'éditeur devient de plus en plus lent lorsque vous cliquez dans le texte, tapez ou utilisez l'IA, et peut même ne plus répondre pendant longtemps. Enregistrer puis rouvrir le fichier n'y change rien, et des signets invisibles s'ajoutent au fichier ; votre texte et les modifications suivies ne sont pas touchés.",
+            "workaround": "Après avoir ouvert un tel fichier, regardez d'abord la barre d'outils au-dessus du document. Si une liste déroulante y affiche « Balisage intégré », ouvrez-la et choisissez « Révisions dans des bulles ». Sinon, cliquez sur « Révision » et choisissez « Révisions dans des bulles » sous « Affichage des révisions ». Ne cliquez dans le texte et ne tapez qu'ensuite. Il faut refaire ce choix à chaque ouverture. Avec ce réglage, quelques fichiers peuvent perdre la trace d'une seule modification suivie de mise en forme de paragraphe. Si l'éditeur ne répond déjà plus, attendez d'abord quelques minutes et enregistrez dès qu'il répond à nouveau. S'il ne répond toujours pas au bout de dix minutes, l'application ne peut généralement plus être fermée normalement. Forcez-la à quitter, puis rouvrez-la. Sur Mac, appuyez sur Option+Commande+Esc, sélectionnez [[brand]] et cliquez sur « Forcer à quitter ». Sous Windows, appuyez sur Ctrl+Maj+Échap pour ouvrir le Gestionnaire des tâches, sélectionnez [[brand]] sous « Processus » et cliquez sur « Fin de tâche ». Après avoir rouvert le fichier, choisissez de nouveau « Révisions dans des bulles » avant de cliquer dans le texte. Ce que vous avez tapé après le dernier enregistrement automatique sera perdu, peut-être sans aucun message à la réouverture ; veuillez vérifier le fichier. L'enregistrement d'un tel fichier peut prendre plusieurs minutes ; attendez qu'il soit terminé avant de fermer le fichier."
           }
         ]
       },
@@ -2556,6 +2564,7 @@
         "expiredTitle": "Paiement pas encore confirmé",
         "newCode": "Obtenir un nouveau code",
         "failed": "Impossible de créer la commande",
+        "serviceUnavailable": "Le service est en cours de mise à jour, veuillez réessayer dans un instant",
         "retry": "Réessayer",
         "close": "Pas maintenant",
         "back": "Retour",

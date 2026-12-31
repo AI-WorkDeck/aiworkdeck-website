@@ -15,6 +15,7 @@ import { formatPrice } from '@/lib/price';
 import { siteConfig } from '@/lib/site-config';
 import { SELLS_ITEMS, SELLS_UNLOCKS } from '@/lib/features';
 import { goToTermsCard } from '@/lib/terms-required';
+import { SERVICE_UNAVAILABLE } from '@/lib/api-result';
 import { askPayment, latestOnly, watchPayment } from '@/lib/watch-payment';
 
 /**
@@ -43,6 +44,7 @@ export interface PurchaseLabels {
     expiredTitle: string;
     newCode: string;
     failed: string;
+    serviceUnavailable: string;
     retry: string;
     creating: string;
     amountLabel: string;
@@ -160,7 +162,7 @@ export function BuyButton({
                     idempotencyKey: `purchase:${skuId}:${priceCents}`,
                 }),
             });
-            const data = await res.json();
+            const data = await res.json().catch(() => ({ error: SERVICE_UNAVAILABLE }));
             if (!wanted()) return; // closed meanwhile
             if (goToTermsCard(data, `${window.location.pathname}?buy=${encodeURIComponent(skuId)}`)) return;
             if (data.success) {
@@ -189,7 +191,7 @@ export function BuyButton({
                 setStatus('success');
             } else {
                 setStatus('error');
-                setErrorMsg(data.error || labels.failed);
+                setErrorMsg(data.error === SERVICE_UNAVAILABLE ? labels.serviceUnavailable : data.error || labels.failed);
             }
         } catch {
             if (!wanted()) return;

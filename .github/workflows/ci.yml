@@ -171,6 +171,13 @@ jobs:
         # 纯逻辑、与站点无关，所以放在这里跑一次，不进下面按站点跑两遍的契约矩阵。
         # 守的是「部署那几分钟里登录注册报的错要说人话」，见 lib/api-result.ts。
         run: npx tsx --tsconfig tsconfig.json scripts/verify-api-result.mts
+      - name: nginx 兜底页回归（上游不在时，提交类请求也要拿到 503）
+        # 起一个真的 nginx 和假上游跑 deploy/nginx/unavailable.conf，只监听 127.0.0.1。
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq nginx > /dev/null
+          nginx -v
+          node scripts/verify-nginx-unavailable.mjs
 
       - name: Origin override for private and staging deployments
         # Unset = production config unchanged; set = this site's origin/host/addin/same-site list only; malformed = build fails.
