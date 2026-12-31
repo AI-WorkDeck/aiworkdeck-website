@@ -915,6 +915,7 @@
       "progressThinking": "Sta ragionando, nessun output per ora — {seconds} s trascorsi",
       "progressReasoning": "Ragionamento approfondito — {chars} caratteri di ragionamento, {seconds} s trascorsi",
       "modelLabel": "Modello",
+      "safetyRetentionNote": "Il fornitore può conservare parte dei contenuti per verifiche di sicurezza",
       "deepHint": "I modelli con ragionamento approfondito sono più lenti ma più accurati — attendere con pazienza",
       "billingCharged": "Questa esecuzione è costata circa {amount}, a carico del tuo saldo",
       "billingOnHouse": "Questa esecuzione è costata {amount} — saldo insufficiente, per conto nostro questa volta",
@@ -931,6 +932,7 @@
       "deleteConversation": "Elimina conversazione",
       "publishedTag": "Pubblicato",
       "modelLabel": "Modello",
+      "safetyRetentionNote": "Il fornitore può conservare parte dei contenuti per verifiche di sicurezza",
       "intro": "Descrivi all'IA il tipo di skill che desideri. Fa le domande chiave e poi produce una bozza completa. Le conversazioni vengono salvate automaticamente — torna quando vuoi.",
       "starters": [
         "Una skill che esamina i contratti di lavoro",
@@ -1941,6 +1943,10 @@
           {
             "what": "Se il riquadro di Word è aperto da prima del 30 dicembre, lo chiuda e lo riapra prima di prelevare un file da un altro computer.",
             "workaround": "In un riquadro vecchio di questo tipo, fare di nuovo clic durante un trasferimento può comportare un secondo addebito del trasferimento; quello non salvato viene rimborsato automaticamente dopo 7 giorni."
+          },
+          {
+            "what": "Con alcuni singoli file che contengono revisioni, l'editor diventa sempre più lento quando si fa clic nel testo, si digita o si usa l'IA, e può persino non rispondere per molto tempo. Salvare e riaprire il file non risolve il problema e nel file si aggiungono segnalibri invisibili; il testo e le revisioni non ne risentono.",
+            "workaround": "Dopo aver aperto un file di questo tipo, guardi prima la barra degli strumenti sopra il documento. Se c'è un elenco a discesa che mostra «Markup incorporato», lo apra e scelga «Revisioni nei fumetti». Se non c'è, faccia clic su «Revisione» e scelga «Revisioni nei fumetti» in «Vista revisioni». Solo dopo faccia clic nel testo o digiti. La scelta va ripetuta a ogni apertura. Con questa impostazione, in alcuni singoli file può andare persa la traccia di una sola revisione relativa alla formattazione di un paragrafo. Se l'editor non risponde già più, attenda prima qualche minuto e salvi appena riprende a rispondere. Se dopo dieci minuti non si è ancora ripreso, di solito non è più possibile chiudere l'app nel modo normale. Forzi l'uscita dall'app e la riapra. Su Mac, prema Opzione+Comando+Esc, selezioni [[brand]] e faccia clic su «Uscita forzata». Su Windows, prema Ctrl+Maiusc+Esc per aprire Gestione attività, selezioni [[brand]] in «Processi» e faccia clic su «Termina attività». Dopo aver riaperto il file, scelga di nuovo «Revisioni nei fumetti» prima di fare clic nel testo. Ciò che ha digitato dopo l'ultimo salvataggio automatico andrà perso, forse senza alcun avviso alla riapertura: controlli il file. Il salvataggio di un file di questo tipo può richiedere alcuni minuti: attenda che sia terminato prima di chiuderlo."
           }
         ]
       },
@@ -2010,7 +2016,7 @@
         "Lingue: su un Mac impostato su giapponese, coreano, arabo o su un'altra delle 20 lingue supportate, l'app ora si apre in quella lingua e «Segui il sistema» funziona. Anche il pannello «Stesura basata sulle fonti» dell'editor segue la lingua dell'app.",
         "Avvio e aggiornamenti: se il servizio locale dell'app è lento ad avviarsi, la pagina di avvio, i file recenti e l'elenco dei modelli della pagina di benvenuto si caricano da soli appena è pronto. Gli aggiornamenti abbandonano una fonte di download lenta e passano a un'altra, un controllo in background non riuscito non mostra più «Aggiornamento non completato», e un programma di installazione rimasto viene eliminato. Su Windows, la disinstallazione rimuove anche la copia da 600 MB del programma di installazione che l'app conservava.",
         "Inoltre: quando lo spazio di backup cloud del vostro piano è pieno, le impostazioni di backup lo dicono e spiegano come liberare spazio, e l'app smette di interrogare il cloud ogni minuto. I risultati del controllo dei conflitti sono scritti con parole semplici, senza codici interni delle regole.",
-        "0.95.1: sul sito internazionale, l'IA della piattaforma ora funziona con modelli a pesi aperti: i modelli DeepSeek V4 come predefiniti e Kimi K3 per i compiti più difficili. Le richieste vanno solo a fornitori che non conservano dati (zero data retention) e non passano mai da server nella Cina continentale. La chat con l'IA funziona di nuovo.",
+        "0.95.1: sul sito internazionale, l'IA della piattaforma ora funziona con modelli a pesi aperti: i modelli DeepSeek V4 come predefiniti e Kimi K3 per i compiti più difficili. All'epoca le richieste a questi modelli andavano solo a fornitori che si erano impegnati a non conservare dati (zero data retention) e non passavano mai da server nella Cina continentale. La chat con l'IA funziona di nuovo.",
         "0.95.2: sul sito internazionale, le risposte dell'IA non falliscono più quando il vostro saldo copre solo una risposta più breve. Quando una richiesta non può essere eseguita, il messaggio ora indica se il motivo è il vostro saldo o un problema da parte nostra.",
         "Problema noto: le revisioni fatte nell'editor vengono salvate con un orario spostato del vostro fuso orario (ad esempio 8 ore in ritardo all'ora di Pechino, visto in Word); il testo modificato e l'autore sono corretti. Correzione prevista in un aggiornamento successivo.",
         "Problema noto: dopo aver eliminato qualcosa al bordo di un testo commentato e aver annullato, il commento può non coprire più il testo originale. Il commento in sé viene conservato. Una correzione arriva con il prossimo aggiornamento del motore.",

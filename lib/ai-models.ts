@@ -1,7 +1,7 @@
 import { INTL_DEFAULT_MODEL, platformModels } from './platform-ai/catalog';
 import { BAILIAN_CHOICE_ONLY, platformProvider } from './platform-ai/config';
 import { modelAllowed, type AiRegion } from './platform-ai/ai-region';
-import { zeroRetentionFilter } from './platform-ai/zero-retention';
+import { safetyRetentionOnly, zeroRetentionFilter } from './platform-ai/zero-retention';
 import { getAiConfig } from '@/lib/ai-config';
 
 /** Skill menu: domestic models follow workspace grants and the live Bailian price catalog.
@@ -15,6 +15,8 @@ export interface AiModelOption {
   note: { zh: string; en: string };
   /** 深推理模型：先长时间输出 reasoning 再落笔，前端构思期要显示思考进度 */
   deep?: boolean;
+  /** 供应方可能为安全审查保留部分内容：菜单里加一句说明 */
+  safetyRetention?: boolean;
   /** 上游总时限（毫秒）。深推理模型给足 5 分钟，普通模型 2 分钟兜底。 */
   timeoutMs: number;
 }
@@ -24,8 +26,9 @@ const DEEP_TIMEOUT_MS = 300_000;
 
 
 export async function listAiModels(region: AiRegion): Promise<AiModelOption[]> {
-  const kept = platformProvider() === 'bailian' ? () => true : await zeroRetentionFilter();
-  return (await platformModels()).filter(m => kept(m.id) && modelAllowed(m.id, region)).map(m => ({ id:m.id,label:m.name,note:{zh:'',en:''},deep:m.supportsReasoning,timeoutMs:m.supportsReasoning?DEEP_TIMEOUT_MS:NORMAL_TIMEOUT_MS }));
+  const cn = platformProvider() === 'bailian';
+  const kept = cn ? () => true : await zeroRetentionFilter(), safety = cn ? () => false : await safetyRetentionOnly();
+  return (await platformModels()).filter(m => kept(m.id) && modelAllowed(m.id, region)).map(m => ({ id:m.id,label:m.name,note:{zh:'',en:''},deep:m.supportsReasoning,safetyRetention:safety(m.id),timeoutMs:m.supportsReasoning?DEEP_TIMEOUT_MS:NORMAL_TIMEOUT_MS }));
 }
 
 /**

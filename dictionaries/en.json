@@ -914,6 +914,7 @@
       "progressThinking": "Thinking it through, no output yet — {seconds}s elapsed",
       "progressReasoning": "Deep thinking — {chars} reasoning characters, {seconds}s elapsed",
       "modelLabel": "Model",
+      "safetyRetentionNote": "The provider may keep some content for safety review",
       "deepHint": "Deep-thinking models are slower but more thorough — please be patient",
       "billingCharged": "This run cost about {amount}, covered by your balance",
       "billingOnHouse": "This run cost {amount} — balance insufficient, on the house this time",
@@ -930,6 +931,7 @@
       "deleteConversation": "Delete conversation",
       "publishedTag": "Published",
       "modelLabel": "Model",
+      "safetyRetentionNote": "The provider may keep some content for safety review",
       "intro": "Tell the AI what kind of skill you want. It asks the key questions, then produces a full draft. Conversations save automatically — come back anytime.",
       "starters": [
         "A skill that reviews employment contracts",
@@ -1939,6 +1941,10 @@
           {
             "what": "If your Word pane has been open since before December 30, close it and open it again before pulling a file from another computer.",
             "workaround": "In such an old pane, clicking again during a transfer may charge the transfer a second time; the one that was not saved is refunded automatically after 7 days."
+          },
+          {
+            "what": "With a few files that have tracked changes, the editor gets slower as you click in the text, type or use the AI, and may stop responding for a long time. Saving and reopening does not fix it, and hidden bookmarks are added to the file; your text and tracked changes are not affected.",
+            "workaround": "After you open such a file, look at the toolbar above the document. If it shows an \"Inline markup\" list, open it and choose \"Revisions in balloons\". If not, click \"Review\" and choose \"Revisions in balloons\" under \"Markup view\". Do this before you click in the text or type, each time you open the file. With this setting, a few files may lose the record of one tracked formatting change to a paragraph. If the editor has already stopped responding, wait a few minutes and save as soon as it recovers. If it has not recovered after ten minutes, the app usually cannot be closed the normal way. Force quit it and open it again. On a Mac, press Option+Command+Esc, select [[brand]] and click Force Quit. On Windows, press Ctrl+Shift+Esc to open Task Manager, select [[brand]] under Processes and click End task. After you reopen the file, choose \"Revisions in balloons\" again before you click in the text. Anything typed after the last automatic save will be lost, possibly with no message when you reopen, so please check the file. Saving such a file can take several minutes; wait until it is saved before you close it."
           }
         ]
       },
@@ -2008,7 +2014,7 @@
         "Languages: on a Mac set to Japanese, Korean, Arabic or any other of the 20 supported languages, the app now opens in that language and “Follow system” works. The Grounded Writing panel in the editor follows the app language too.",
         "Starting and updating: if the app's local service is slow to start, the launch page and the Welcome page's recent files and model list load by themselves once it is ready. App updates move on from a slow download source, a failed background check no longer shows “Update incomplete”, and a leftover installer is cleaned up. On Windows, uninstalling also removes the 600 MB installer copy the app kept.",
         "Also: when your plan's cloud backup space is full, backup settings say so and how to free space, and the app stops asking the cloud every minute. Conflict check results read in plain words, without internal rule codes.",
-        "0.95.1: on the international site, platform AI now runs on open-weight models: DeepSeek V4 by default and Kimi K3 for harder tasks. Requests go only to providers that keep no data (zero data retention), and never to hosts in mainland China. AI chat works again.",
+        "0.95.1: on the international site, platform AI now runs on open-weight models: DeepSeek V4 by default and Kimi K3 for harder tasks. At the time, requests to these models went only to providers that had committed to zero data retention, and never to hosts in mainland China. AI chat works again.",
         "0.95.2: on the international site, AI replies no longer fail when your balance only covers a shorter answer. When a request can't run, the message now says whether it is your balance or a problem on our side.",
         "Known issue: Tracked changes made in the editor are saved with a time shifted by your time zone offset (for example 8 hours late in Beijing time when viewed in Word); the changed text and the author are correct. Fix planned for a later update.",
         "Known issue: After deleting at the edge of commented text and then undoing, the comment may no longer cover its original text. The comment itself is kept. A fix comes with the next engine update.",

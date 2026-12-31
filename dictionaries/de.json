@@ -914,6 +914,7 @@
       "progressThinking": "Denkt nach, noch keine Ausgabe — {seconds} s vergangen",
       "progressReasoning": "Tiefes Nachdenken — {chars} Reasoning-Zeichen, {seconds} s vergangen",
       "modelLabel": "Modell",
+      "safetyRetentionNote": "Der Anbieter kann einen Teil der Inhalte für Sicherheitsprüfungen aufbewahren",
       "deepHint": "Modelle mit vertieftem Nachdenken sind langsamer, aber gründlicher — bitte haben Sie Geduld",
       "billingCharged": "Dieser Durchlauf hat etwa {amount} gekostet, gedeckt durch Ihr Guthaben",
       "billingOnHouse": "Dieser Durchlauf hat {amount} gekostet — Guthaben unzureichend, diesmal auf Kosten des Hauses",
@@ -930,6 +931,7 @@
       "deleteConversation": "Unterhaltung löschen",
       "publishedTag": "Veröffentlicht",
       "modelLabel": "Modell",
+      "safetyRetentionNote": "Der Anbieter kann einen Teil der Inhalte für Sicherheitsprüfungen aufbewahren",
       "intro": "Beschreiben Sie der KI, welche Art von Skill Sie möchten. Sie stellt die wichtigsten Fragen und erstellt dann einen vollständigen Entwurf. Unterhaltungen werden automatisch gespeichert — kehren Sie jederzeit zurück.",
       "starters": [
         "Ein Skill, der Arbeitsverträge prüft",
@@ -1939,6 +1941,10 @@
           {
             "what": "Wenn Ihr Word-Aufgabenbereich seit vor dem 30. Dezember geöffnet ist, schließen Sie ihn und öffnen Sie ihn erneut, bevor Sie eine Datei von einem anderen Computer holen.",
             "workaround": "In einem solchen alten Aufgabenbereich kann ein erneuter Klick während einer Übertragung dazu führen, dass die Übertragung ein zweites Mal berechnet wird; die nicht gespeicherte wird nach 7 Tagen automatisch erstattet."
+          },
+          {
+            "what": "Bei einzelnen Dateien mit nachverfolgten Änderungen wird der Editor immer langsamer, wenn Sie in den Text klicken, tippen oder die KI verwenden, und reagiert unter Umständen lange Zeit nicht. Speichern und erneutes Öffnen hilft nicht, und in der Datei kommen unsichtbare Textmarken hinzu. Ihr Text und die nachverfolgten Änderungen sind nicht betroffen.",
+            "workaround": "Sehen Sie nach dem Öffnen einer solchen Datei zuerst in die Symbolleiste über dem Dokument. Steht dort eine Auswahlliste mit der Anzeige „Markierungen inline“, öffnen Sie sie und wählen Sie „Revisionen in Sprechblasen“. Wenn nicht, klicken Sie auf „Überprüfen“ und wählen Sie unter „Markierungsansicht“ die Option „Revisionen in Sprechblasen“. Klicken oder tippen Sie erst danach in den Text. Wählen Sie die Option bei jedem Öffnen erneut. Mit dieser Einstellung kann in einzelnen Dateien die Aufzeichnung einer einzigen nachverfolgten Änderung an der Absatzformatierung verloren gehen. Wenn der Editor bereits nicht mehr reagiert, warten Sie zuerst einige Minuten und speichern Sie sofort, sobald er wieder reagiert. Reagiert er nach zehn Minuten immer noch nicht, lässt sich die App meist auch nicht mehr normal schließen. Beenden Sie die App dann sofort und öffnen Sie sie erneut. Auf dem Mac: Drücken Sie Option+Command+Esc, wählen Sie [[brand]] aus und klicken Sie auf „Sofort beenden“. Unter Windows: Drücken Sie Strg+Umschalt+Esc, um den Task-Manager zu öffnen, wählen Sie unter „Prozesse“ [[brand]] aus und klicken Sie auf „Task beenden“. Wählen Sie nach dem erneuten Öffnen der Datei wieder zuerst „Revisionen in Sprechblasen“, bevor Sie in den Text klicken. Was Sie nach der letzten automatischen Speicherung getippt haben, geht verloren, beim erneuten Öffnen möglicherweise ohne Hinweis; bitte prüfen Sie die Datei. Das Speichern einer solchen Datei kann einige Minuten dauern; schließen Sie sie erst, wenn das Speichern abgeschlossen ist."
           }
         ]
       },
@@ -2008,7 +2014,7 @@
         "Sprachen: Auf einem Mac, der auf Japanisch, Koreanisch, Arabisch oder eine andere der 20 unterstützten Sprachen eingestellt ist, öffnet sich die App jetzt in dieser Sprache, und „System folgen“ funktioniert. Auch das Panel „Quellengestütztes Schreiben“ im Editor folgt der App-Sprache.",
         "Start und Updates: Startet der lokale Dienst der App langsam, laden die Startseite sowie die zuletzt geöffneten Dateien und die Modellliste auf der Willkommensseite von selbst, sobald er bereit ist. App-Updates wechseln von einer langsamen Downloadquelle zu einer anderen, eine fehlgeschlagene Prüfung im Hintergrund zeigt nicht mehr „Update unvollständig“ an, und ein übrig gebliebenes Installationsprogramm wird bereinigt. Unter Windows entfernt die Deinstallation auch die 600 MB große Kopie des Installationsprogramms, die die App aufbewahrt hat.",
         "Außerdem: Ist der Cloud-Sicherungsspeicher Ihres Tarifs voll, sagen das die Sicherungseinstellungen und erklären, wie Sie Platz schaffen, und die App fragt die Cloud nicht mehr jede Minute an. Ergebnisse der Interessenkonfliktprüfung sind in verständlichen Worten verfasst, ohne interne Regelcodes.",
-        "0.95.1: Auf der internationalen Website nutzt die Plattform-KI jetzt Open-Weight-Modelle: standardmäßig DeepSeek-V4-Modelle, für schwierigere Aufgaben Kimi K3. Anfragen gehen nur an Anbieter, die keine Daten speichern (Zero Data Retention), und nie über Server in Festlandchina. Der KI-Chat funktioniert wieder.",
+        "0.95.1: Auf der internationalen Website nutzt die Plattform-KI jetzt Open-Weight-Modelle: standardmäßig DeepSeek-V4-Modelle, für schwierigere Aufgaben Kimi K3. Damals gingen Anfragen an diese Modelle nur an Anbieter, die Zero Data Retention zugesagt hatten, und nie über Server in Festlandchina. Der KI-Chat funktioniert wieder.",
         "0.95.2: Auf der internationalen Website schlagen KI-Antworten nicht mehr fehl, wenn Ihr Guthaben nur für eine kürzere Antwort reicht. Wenn eine Anfrage nicht ausgeführt werden kann, steht in der Meldung jetzt, ob Ihr Guthaben der Grund ist oder ein Problem auf unserer Seite.",
         "Bekanntes Problem: Im Editor nachverfolgte Änderungen werden mit einer um Ihren Zeitzonenunterschied verschobenen Uhrzeit gespeichert (zum Beispiel 8 Stunden zu spät in Pekinger Zeit, wenn Sie sie in Word ansehen); der geänderte Text und die Person sind richtig. Die Korrektur ist für ein späteres Update geplant.",
         "Bekanntes Problem: Wenn Sie am Rand von kommentiertem Text etwas löschen und das dann rückgängig machen, deckt der Kommentar möglicherweise nicht mehr den ursprünglichen Text ab. Der Kommentar selbst bleibt erhalten. Eine Korrektur kommt mit dem nächsten Engine-Update.",
