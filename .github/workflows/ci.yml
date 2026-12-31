@@ -368,7 +368,7 @@ jobs:
         run: |
           site="$RUNNER_TEMP/site"; mkdir "$site"
           cp -R .next public package.json next.config.ts "$site"; ln -s "$PWD/node_modules" "$site/node_modules"
-          (cd "$site" && npm start -- -p 3100 > "$RUNNER_TEMP/start.log" 2>&1) &
+          (cd "$site" && AWD_ADMIN_TOKEN="$(openssl rand -hex 24)" npm start -- -p 3100 > "$RUNNER_TEMP/start.log" 2>&1) &
           curl -sf -o /dev/null --retry 40 --retry-delay 1 --retry-all-errors http://127.0.0.1:3100/zh/start || { echo 'the site does not answer'; tail -30 "$RUNNER_TEMP/start.log"; exit 1; }
           bash scripts/verify-start-address.sh 3100
           npx tsx scripts/verify-brand-pages.mts http://127.0.0.1:3100 zh en || { tail -30 "$RUNNER_TEMP/start.log"; exit 1; }

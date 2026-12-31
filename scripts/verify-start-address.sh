@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# 对着已经用 npm start 起好的站查：只有本机的 127.0.0.1 连得上，带着 nginx 的请求头各类地址照常。
+# 对着已经用 npm start 起好、设了 AWD_ADMIN_TOKEN 的站查：只有本机的 127.0.0.1 连得上，带着 nginx 的请求头各类地址照常。
 # 用法：bash scripts/verify-start-address.sh <端口>
 set -euo pipefail
 port="${1:?usage: verify-start-address.sh <port>}"
