@@ -43,6 +43,8 @@ const bridgeSignIn = async (userId: string, account: string) => {
 const aiWorks = (ai: string, userId: string) => resolveRuntimeUser(bearer(ai))?.id === userId;
 
 const addinLabel = process.env.NEXT_PUBLIC_AWD_SITE === 'intl' ? 'Office Add-in' : 'Office 插件';
+/** These rounds stand for days of use; one account has a limit of sign-ins in a quarter of an hour (lib/login-throttle.ts). */
+const later = () => getDb().prepare("DELETE FROM login_attempt WHERE scope = 'signin'").run();
 const atMostTen = (userId: string) => assert.ok(countActiveKeys(userId) <= MAX_ACTIVE_KEYS, 'Never more than 10 keys in total');
 /** Age every key the account has now, so later sign-ins are strictly newer. */
 const age = (userId: string) => getDb().prepare("UPDATE api_keys SET createdAt = strftime('%Y-%m-%dT%H:%M:%fZ', createdAt, '-1 day') WHERE userId = ?").run(userId);
@@ -62,6 +64,7 @@ assert.equal(findUserByApiKey(desktop)?.id, full, 'The old desktop still works')
 assert.equal(findUserByApiKey(second)?.id, full, 'Only a boolean true marks a bridge key');
 assert.ok(aiWorks(last, full), 'AI on the phone still works');
 // More desktops: the newest phone key is kept while any other key can go, then the oldest desktop goes.
+later();
 for (let i = 0; i < 7; i++) { await signIn('full', { deviceName: `Desktop ${i} (Mac)` }); atMostTen(full); }
 assert.ok(findUserByApiKey(desktop) && aiWorks(last, full), 'Nine desktops and the newest phone key fit');
 await signIn('full', { deviceName: 'Desktop 10 (Mac)' });
@@ -84,6 +87,7 @@ const laptop = await signIn('old', { deviceName: 'Laptop (Mac)' });
 for (let i = 0; i < 12; i++) { age(oldServer); await signIn('old', { deviceName: addinLabel }); atMostTen(oldServer); }
 assert.equal(findUserByApiKey(laptop)?.id, oldServer, 'Old-server sign-ins do not push out the desktop either');
 const oldAi = issueRuntimeToken(oldServer, bearer(await signIn('old', { deviceName: addinLabel })));
+later();
 for (let i = 0; i < 11; i++) await signIn('old', { deviceName: `Desktop ${i} (Mac)` });
 assert.ok(aiWorks(oldAi, oldServer), 'The newest phone / add-in key is kept for old servers too');
 
