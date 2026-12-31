@@ -14,6 +14,12 @@ export const T = {
     scopes: { all: '全部', cn: '国内', intl: '国际' },
     sites: { cn: '国内站', intl: '国际站' },
     noData: '暂无数据',
+    readonly: {
+        banner: '只读登录',
+        denied: '只读登录只能看，不能修改、搜索或下载。',
+        otherSite: '只读登录只能看本站的数据。要看另一个站，请用管理口令登录。',
+        hidden: '这一页是用户自己写的内容，只读登录看不到。',
+    },
     login: { title: '登录后台', token: '管理口令', submit: '进入', wrong: '口令不正确', off: '服务器还没有设置管理口令', offline: '暂时连不上，请稍后再试' },
 
     northStar: '本周在用的律师',

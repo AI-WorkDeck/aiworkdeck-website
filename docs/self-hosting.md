@@ -46,6 +46,7 @@ This table is complete. `DEPLOY.md` is the log of our own servers; you do not ne
 |---|---|---|---|
 | `NEXT_PUBLIC_AWD_SITE` | required | the build makes the `cn` site | `cn` or `intl` |
 | `AWD_ADMIN_TOKEN` | required | `/zh/admin` is closed | `openssl rand -hex 24`; at least 16 characters |
+| `AWD_ADMIN_READONLY_TOKEN` | optional | no read-only login to `/zh/admin` | China site (`NEXT_PUBLIC_AWD_SITE=cn`) only, ignored on the international site; `openssl rand -hex 24`; at least 16 characters, different from `AWD_ADMIN_TOKEN` |
 | `AWD_KEY_ENCRYPTION_SECRET` | required | no AI and no stored keys | `openssl rand -hex 32`; never change it later, and keep a copy |
 | `AWD_RUNTIME_TOKEN_SECRET` | recommended | AI tokens are signed with `AWD_KEY_ENCRYPTION_SECRET` | `openssl rand -hex 32`; at least 32 characters and a value of its own. Setting or changing it ends the AI tokens already issued: apps fetch a new one, phones and Office add-ins may have to sign in again |
 | `GW_SIGNUP_GRANT_CENTS` | **decide** | **every new account gets 1990, that is ¥19.90 (`cn`) or $19.90 (`intl`), and you pay the AI provider for it** | your choice, in fen or US cents; `0` gives nothing |
@@ -212,6 +213,7 @@ server {
     proxy_set_header Host $host;
     proxy_set_header X-Forwarded-Host $host;
     proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Real-IP $remote_addr;   # sign-in limits count by this address
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     proxy_buffering off;                       # AI answers arrive word by word
     proxy_read_timeout 300s;

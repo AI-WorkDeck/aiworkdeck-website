@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { NextRequest, NextResponse } from 'next/server';
 import { AccountRequestError, adminOpenRequest, adminUpdateRequest, readBody, requestError } from '@/lib/account-requests';
-import { isAdminRequest } from '@/lib/admin';
+import { adminDenied, isAdminRequest } from '@/lib/admin';
 
 export const dynamic = 'force-dynamic';
 
 type Context = { params: Promise<{ id: string }> };
 async function answer(request: NextRequest, context: Context, run: (id: string) => unknown) {
   try {
-    if (!isAdminRequest(request)) throw new AccountRequestError('unauthorized', 401);
+    if (!isAdminRequest(request)) return adminDenied(request, requestError(new AccountRequestError('unauthorized', 401)));
     return NextResponse.json(await run((await context.params).id), { headers: { 'Cache-Control': 'no-store' } });
   } catch (e) { return requestError(e); }
 }

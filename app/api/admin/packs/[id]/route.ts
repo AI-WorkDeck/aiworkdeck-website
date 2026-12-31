@@ -1,7 +1,7 @@
 import fs from 'fs';
 import { Readable } from 'stream';
 import { NextRequest, NextResponse } from 'next/server';
-import { isAdminRequest } from '@/lib/admin';
+import { adminDenied, forAdmin, isAdminRequest } from '@/lib/admin';
 import {
     approvePack,
     getPack,
@@ -40,7 +40,7 @@ async function notifyAuthor(id: string, version: string, action: ReviewAction, n
  */
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     if (!isAdminRequest(request)) {
-        return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+        return adminDenied(request, NextResponse.json({ error: 'unauthorized' }, { status: 401 }));
     }
     const { id } = await params;
     let body: { version?: string; action?: string; note?: string };
@@ -93,7 +93,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
  */
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     if (!isAdminRequest(request)) {
-        return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+        return adminDenied(request, NextResponse.json({ error: 'unauthorized' }, { status: 401 }));
     }
     const { id } = await params;
     const version = request.nextUrl.searchParams.get('version') || '';
@@ -101,7 +101,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
     if (!version) {
         const entry = getPack(id);
-        return entry ? NextResponse.json({ pack: entry }) : NextResponse.json({ error: 'not_found' }, { status: 404 });
+        return entry ? NextResponse.json(forAdmin(request, { pack: entry })) : NextResponse.json({ error: 'not_found' }, { status: 404 });
     }
 
     if (archive) {
@@ -120,5 +120,5 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
     const pack = getPack(id, version);
     if (!pack) return NextResponse.json({ error: 'not_found' }, { status: 404 });
-    return NextResponse.json({ pack, inspection: readPackInspection(id, version) || {} });
+    return NextResponse.json(forAdmin(request, { pack, inspection: readPackInspection(id, version) || {} }));
 }

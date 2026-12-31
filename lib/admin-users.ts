@@ -51,7 +51,9 @@ export function maskEmail(email: string): string {
   return domain ? `${name.slice(0, 1)}***@${domain}` : '';
 }
 export function maskPhone(phone: string): string {
-  return phone ? `${phone.slice(0, 3)}****${phone.slice(-4)}` : '';
+  // 7 位以内留前 3 后 4 等于没遮
+  if (phone.replace(/\D/g, '').length <= 7) return phone && '****';
+  return `${phone.slice(0, 3)}****${phone.slice(-4)}`;
 }
 
 function devicesByUser(published: string | null): Map<string, AdminDevice[]> {

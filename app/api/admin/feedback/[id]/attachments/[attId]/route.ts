@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { isAdminRequest } from '@/lib/admin';
+import { adminDenied, isAdminRequest } from '@/lib/admin';
 import { inboxConfigured, inboxFetch } from '@/lib/feedback-inbox';
 
 export const dynamic = 'force-dynamic';
@@ -14,7 +14,7 @@ export async function GET(
   { params }: { params: Promise<{ id: string; attId: string }> },
 ) {
   if (!isAdminRequest(request)) {
-    return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+    return adminDenied(request, NextResponse.json({ error: 'unauthorized' }, { status: 401 }));
   }
   if (!inboxConfigured()) {
     return NextResponse.json({ error: 'not_configured' }, { status: 503 });

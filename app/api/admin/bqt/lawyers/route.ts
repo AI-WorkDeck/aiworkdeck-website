@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { NextRequest, NextResponse } from 'next/server';
+import { forAdmin } from '@/lib/admin';
 import { bqtAdminGuard, listBqtLawyers } from '@/lib/bqt-admin';
 
 export const dynamic = 'force-dynamic';
@@ -11,5 +12,5 @@ export async function GET(request: NextRequest) {
   const denied = bqtAdminGuard(request);
   if (denied) return denied;
   const sp = request.nextUrl.searchParams;
-  return NextResponse.json(listBqtLawyers({ q: sp.get('q')?.slice(0, 80) ?? undefined, page: Number(sp.get('page')) || 1 }));
+  return NextResponse.json(forAdmin(request, listBqtLawyers({ q: sp.get('q')?.slice(0, 80) ?? undefined, page: Number(sp.get('page')) || 1 })));
 }

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { isAdminRequest } from '@/lib/admin';
+import { adminDenied, isAdminRequest } from '@/lib/admin';
 import { reconcileAllQuotas } from '@/lib/ai-quota';
 import { reconcileStalePending } from '@/lib/ai-alloc';
 import { reclaimExpiredHolds } from '@/lib/gateway/spend';
@@ -38,7 +38,7 @@ const STALE_IN_FLIGHT_MS = 15 * 60 * 1000;
  */
 export async function POST(request: NextRequest) {
     if (!isAdminRequest(request)) {
-        return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+        return adminDenied(request, NextResponse.json({ error: 'unauthorized' }, { status: 401 }));
     }
     // 历史 pending 先清，避免它与新的用量回抄在同一个账户上交错
     await reconcileStalePending();
