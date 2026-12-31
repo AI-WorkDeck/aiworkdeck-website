@@ -3246,6 +3246,10 @@
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "AI 모델 이용 가능 지역 판단에는 CC BY 4.0 라이선스의 IP to Country Lite 데이터베이스를 사용합니다."
   },
+  "desktopUpdateNote": {
+    "wait": "파일 압축을 풀거나 가져오는 중이라면 끝날 때까지 기다린 다음 1분 뒤에 업데이트하세요.",
+    "quit": "먼저 [[brand]] 앱을 종료한 다음 설치 프로그램을 실행하세요."
+  },
   "accountReady": {
     "title": "계정이 준비되었습니다",
     "signedInAs": "계정: {account}",
