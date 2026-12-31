@@ -3,7 +3,7 @@
 
 import type { Locale } from '@/i18n-config';
 import { isDate, longDate } from '@/lib/long-date';
-import { aiLabelNote, aiLabelOn } from './ai-label-cn';
+import { laterNote } from './later-updates-cn';
 import { fillOpen, requireFilled } from './open-values';
 import { CLIENT_VERSION_FROM, CLIENT_VERSION_PUBLISHED_DATE, CN_LEGAL_PUBLISHED_DATE, CN_MAIL_MOVED_DATE, CN_PRIVACY_NEW_DATE, DELETED_BACKUPS_DATE, FREE_CREDIT_RULE_DATE, MATTER_MEMORY_DATE, SITE_ID, WECHAT_PAY_DATE, WECHAT_PAY_PUBLISHED_DATE } from '@/lib/site-config';
 import { legalShownIn } from './shown-language';
@@ -83,7 +83,8 @@ const dates = (text: string, lang: 'zh' | 'en') => text.replaceAll('{published}'
 export function cnUpdateNote(page: LegalPage, lang: Locale, base = `/${lang}/legal`): string | undefined {
     if (SITE_ID !== 'cn') return undefined;
     const as = shown(lang);
-    if ((page === 'terms' || page === 'mobile-privacy') && aiLabelOn(page)) return aiLabelNote(page, as, currentVersionPath(page, base));
+    const later = laterNote(page, as, currentVersionPath(page, base));
+    if (later) return later;
     const corrections = base.startsWith('/mobile-account/') ? `${base}/privacy?scope=general#corrections` : `${base}/privacy#corrections`;
     const matterLater = page === 'privacy' ? MATTER_MEMORY_LATER[as](longDate(MATTER_MEMORY_DATE, as)) : '';
     const lastLater = page === 'terms' ? FREE_CREDIT_LATER[as](longDate(FREE_CREDIT_RULE_DATE, as)) : DELETED_BACKUPS_LATER[as](longDate(DELETED_BACKUPS_DATE, as));

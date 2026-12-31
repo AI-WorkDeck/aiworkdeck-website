@@ -734,8 +734,9 @@ remote addr 恒是 nginx 自己，判它等于没判），所以这条 404 与�
 
 手机端（iOS / 小程序 / 安卓 / 鸿蒙）登录的是 Java 云后端，与官网账户是两个身份空间；
 官网这边开一条窄口子让云后端代用户解析账号、读余额、下充值单、查单、销号，走
-`POST /api/internal/account`。八个 action：`resolve` / `wx-phone` / `balance` /
-`create-recharge` / `confirm-appstore` / `query` / `delete-account` / `sign-in-changes`
+`POST /api/internal/account`。十个 action：`resolve` / `wx-phone` / `balance` /
+`create-recharge` / `confirm-appstore` / `query` / `delete-account` / `sign-in-changes` /
+`content-check` / `waive-turn`（后两个只供国内站的个人助理做内容检查，见本节末）
 （`sign-in-changes` 见 doc/password-login.md；env `AWD_SIGN_IN_CHANGE_READERS` 列出要确认读过注销行的服务器：国内站 `cloud,case`，国际站 `cloud`，国际站的案件库服务器上线时加上 `case`；名字要与各服务器的 `account.sign-in-changes.reader` 一致，一个名字只给一台服务器用，测试机不要用生产的名字；不配则注销行最多留 7 天。**先升级云端与案件库服务器、再上这一版官网**：不报 reader 的旧版服务器读不到注销行，会停在那里等升级，`delete-account` 见 §7.6，`confirm-appstore` 与 `create-recharge` 的 iOS 内购分叉见 §7.8）。
 同 §7.4，鉴权是共享密钥，不是 Bearer awdk_：
 
@@ -815,6 +816,26 @@ curl -sS -i -X POST -H 'content-type: application/json' -d '{}' \
 
 密钥配错一个字符就会让全量用户被告知「还没关联统一账户」、而日志里一条痕迹都没有——
 这是第一版真实存在的形态，两种 404 分开就是为了堵它。
+
+**个人助理的内容检查（dev-board#3046，只在国内站）**：
+
+- `{"action":"content-check","stage":"question|answer","text":"…"}` → `200 {"verdict":"ALLOW|BLOCK|REVIEW"}`。
+  固定用平台现有的 `qwen3.8-flash`（`CONTENT_CHECK_MODEL`）判断，不跟着默认模型变，不接新的供应商，也不需要新的 env。换模型或改提示词都要重跑真实样本。每次调用在 `admin_audit` 追加一行
+  `content_check_cost`（阶段、模型、耗时、费用、token 数，不含文字和账户），费用由平台承担，用户的用量里看不到。
+  国际站或模型没配置回 503 `not_available`；超时、供应商报错、模型回了三个词以外的内容回 503 `check_failed`。
+  全站同时最多 8 个检查，再来的不排队，直接回 503 `check_failed`。
+- `{"action":"waive-turn","accountId":…,"turnTag":"<32 位小写十六进制>"}` → `200 {"waived":n,"pending":n}`。
+  检查没能完成、用户没看到回答时，云后端用它把这一轮的模型费用转为平台承担。国际站回 503 `not_available`。`pending` 是还没有用量凭据的调用，
+  由恢复任务退还。重复调用没有影响。
+
+每月费用：`SELECT substr(ts,1,7), count(*), sum(json_extract(detail,'$.costCny')) FROM admin_audit WHERE action='content_check_cost' GROUP BY 1;`
+
+每天平台成本（北京时间）到 20 元时，日志里写一行 `[ALERT] [content-check]`，每天一次；服务不停，要人去查是不是有账户在大量提问。
+
+**先上这一版官网，再升级云后端**：反过来的话，新的云后端调不到检查，个人助理会一直提示稍后重试。
+
+隐私文字的日期在 `lib/site-config.ts` 的 `CN_MODEL_CHECK`：发布日起显示公告和新文本，生效日最早是发布次日（隐私政策第十二条）。
+**云后端在生效日当天或之后才升级**，否则会在新文字生效前就把内容送去判断。`qwen3.8-flash` 只在中国内地推理；它不在授权或可用快照里，或不在 `BAILIAN_AVAILABLE_MODELS_FILE` 的 `mainlandModels` 里（读不出名单也算）时，一次都不调用，回 `check_failed`，不换别的模型，个人助理会一直提示稍后重试。
 
 ### 7.6 小程序虚拟支付充值与注销传导（dev-board#427 / #434，**仅大陆站**）
 
