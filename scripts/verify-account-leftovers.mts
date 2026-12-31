@@ -203,6 +203,8 @@ const activeFiles = () => JSON.stringify(['profile-sections.json', 'quiz-results
     (k, v) => (k === 'passwordHash' || k === 'passwordVersion' ? undefined : v));
 const activeFilesBefore = activeFiles();
 
+const issueRecords = db.prepare('SELECT count(*) AS n, count(at) AS at, count(keyId) AS k, count(purpose) AS p FROM runtime_token_issue').get();
+
 // ---- 1. 没有订单、只有试用额度的账户 ----
 assert.ok('deletedAt' in await deleteAccount(plain.id));
 assert.deepEqual(stillLinked(plain.id).filter(c => c !== 'sign_in_change.userId'), [], '试用额度与计次不应留下');
@@ -228,6 +230,10 @@ assert.deepEqual(Object.entries(keptRow).filter(([, v]) => v !== '').map(([k]) =
 assert.match(String(keptRow.username), /^deleted-/);
 ok('AI 出境同意记录原样保留，账户行里没有能认出人的资料');
 const tomb = tombstoneUserId(author.id);
+// 签发记录只去掉账户编号：不删，也不换成能和别的记录连起来的占位值
+assert.deepEqual(db.prepare('SELECT count(*) AS n, count(at) AS at, count(keyId) AS k, count(purpose) AS p FROM runtime_token_issue').get(), issueRecords);
+assert.equal(rows('runtime_token_issue', 'userId', ''), 1);
+assert.equal(rows('runtime_token_issue', 'userId', tomb), 0);
 assert.equal(money([tomb]), moneyBefore);
 ok('财务行保留：行数、金额、日期、单号一字不差，只换掉账户编号');
 const order = db.prepare('SELECT payerOpenid, providerRef FROM orders WHERE userId=?').get(tomb) as Record<string, unknown>;

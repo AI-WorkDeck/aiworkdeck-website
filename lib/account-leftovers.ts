@@ -49,7 +49,8 @@ const RULES: Rule[] = [
   remove('ai_turn_ledger', 'accountId = @id'),
   // 登录凭据、开发者资料与外部绑定。快照按绑定的外部编号存，要排在绑定行之前；仍被别的账户绑定的不删
   remove('api_keys'),
-  remove('runtime_token_issue'),
+  // 签发记录：只去掉账户编号，其余留满 12 个月（lib/platform-ai/auth.ts）。置空而不用占位值，免得和别的记录连起来
+  { table: 'runtime_token_issue', action: 'unlink', where: 'userId = @id', set: "userId = ''" },
   remove('password_credential'),
   remove('password_setup_ticket'),
   remove('developer_profile'),

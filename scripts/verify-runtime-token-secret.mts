@@ -28,6 +28,7 @@ globalThis.fetch = async (resource) => {
     architecture: { input_modalities: ['text'], output_modalities: ['text'] }, supported_parameters: ['tools'] }] });
   throw new Error(`Unexpected network blocked: ${url}`);
 };
+const mail = await (await import('./fake-mail.mjs')).fakeMail();
 const { getDb, withTransaction } = await import('../lib/db');
 const { createUser } = await import('../lib/users');
 const { issueLoginKey, listApiKeys, revokeApiKey } = await import('../lib/api-keys');
@@ -181,11 +182,28 @@ for (const n of [1, 2]) {
   assert.deepEqual([got.status, got.body.provider, issued()], [200, 'bailian', n], JSON.stringify(got.body.error));
   assert.equal(resolveRuntimeUser(bearer(got.body.apiKey))?.id, buyer.id);
 }
+// The record cannot be written: 503 (never 401), no token, one mail an hour to the maintainer. A mail that did not go out is tried again.
+process.env.AWD_COST_ALERT_EMAIL = 'ops@test.local';
+getDb().exec("CREATE TRIGGER no_record BEFORE INSERT ON runtime_token_issue BEGIN SELECT RAISE(ABORT, 'full'); END");
+mail.replies.push('no');
+for (const mails of [0, 1, 1]) {
+  got = await fetchKey();
+  assert.deepEqual([got.status, got.body.error, got.body.apiKey, issued()], [503, 'upstream_failed', undefined, 2]);
+  await new Promise(r => setTimeout(r, 1500));
+  assert.equal(mail.mails.length, mails);
+}
+assert.deepEqual(mail.mails[0].to, ['ops@test.local']);
+assert.match(mail.mails[0].text, /runtime_token_issue[^]*SQLITE_CONSTRAINT/);
+assert.ok([buyer.id, buyerKey, 'awdai_', 'buyer'].every(s => !mail.mails[0].text.includes(s)));
+getDb().exec('DROP TRIGGER no_record');
+got = await fetchKey();
+assert.deepEqual([got.status, issued()], [200, 3]);
+assert.equal(resolveRuntimeUser(bearer(got.body.apiKey))?.id, buyer.id);
 mark(NEW);
 for (const wrong of [undefined, OTHER]) {
   setSecret(wrong);
   got = await fetchKey();
-  assert.deepEqual([got.status, got.body.error, issued()], [503, 'not_configured', 2]);
+  assert.deepEqual([got.status, got.body.error, issued()], [503, 'not_configured', 3]);
 }
 
 // 9. Records go after 12 months.
@@ -194,4 +212,5 @@ getDb().prepare('UPDATE runtime_token_issue SET at = ? WHERE id = ?').run('2026-
 getDb().prepare('UPDATE runtime_token_issue SET at = ? WHERE id = ?').run('2026-01-31T00:00:01.000Z', rows()[1].id);
 assert.equal(purgeRuntimeTokenIssues(new Date('2027-01-31T00:00:00.000Z')), 1);
 assert.equal(rows().length, total - 1);
+mail.stop();
 console.log('verify-runtime-token-secret: ok');

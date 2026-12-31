@@ -5,6 +5,8 @@ import { getDb } from '../db';
 import { hashApiKey, isBridgeKeyExpired, recordClient, type ApiKeyRow } from '../api-keys';
 import { findUserById, isDeletedUser } from '../users';
 import { SITE_ID } from '../site-config';
+import { brandName } from '../brand';
+import { sendNotifyMail } from '../mail-notify';
 import { runtimeTokenSecret } from './config';
 function signature(payload: string) {
   const secret = runtimeTokenSecret();
@@ -29,9 +31,27 @@ export function runtimeTokenFor(userId: string, request: Request) {
 export function issueRuntimeToken(userId: string, request: Request): string {
   const { row, token } = runtimeTokenFor(userId, request);
   // Recorded before it is handed out: no record, no token. 'bridge' = the cloud backend, for a phone, an add-in or the web page.
-  getDb().prepare('INSERT INTO runtime_token_issue (at, userId, keyId, purpose) VALUES (?, ?, ?, ?)')
-    .run(new Date().toISOString(), userId, row.id, row.bridge ? 'bridge' : 'account_key');
+  try {
+    getDb().prepare('INSERT INTO runtime_token_issue (at, userId, keyId, purpose) VALUES (?, ?, ?, ?)')
+      .run(new Date().toISOString(), userId, row.id, row.bridge ? 'bridge' : 'account_key');
+  } catch (e) {
+    alertNotRecorded(e);
+    throw e;
+  }
   return token;
+}
+let alertedAt = -Infinity;
+/** Mail to the maintainer, at most one an hour (per process). Kept off the database: that is what just failed. */
+function alertNotRecorded(e: unknown): void {
+  const code = String((e as { code?: unknown } | null)?.code ?? 'UNKNOWN');
+  console.error('[platform-ai] token not issued, its record could not be written:', code);
+  if (Date.now() - alertedAt < 3_600_000) return;
+  alertedAt = Date.now();
+  void sendNotifyMail({
+    to: process.env.AWD_COST_ALERT_EMAIL,
+    subject: `[${brandName('zh')}] AI 令牌的签发记录写不进去`,
+    text: `${SITE_ID} 站：签发记录（runtime_token_issue 表）写不进去，这段时间不发新令牌，用户领取时看到「暂时不可用」。已经领到的令牌照常能用。请检查官网的数据库和磁盘空间。\n\n错误代码：${code}\n\n恢复前一小时最多发一封。\n`,
+  }).then(sent => { if (!sent) alertedAt = -Infinity; });
 }
 /** Records of issued tokens are kept for 12 months. */
 export function purgeRuntimeTokenIssues(now = new Date()): number {
