@@ -6,21 +6,24 @@ export const dynamic = 'force-dynamic';
 
 /**
  * 官网「提交需求」表单入口。公开无登录（最该被听见的正是还没注册的人），
- * 闸门：蜜罐字段 + 本进程按 IP 限流 + 云端收件箱自身的每日配额。
+ * 闸门：蜜罐字段 + 本进程按 IP 限流（每小时、每天）+ 云端收件箱自身的每日配额。
  */
 
-/** 每 IP 每小时最多 5 次（单进程内存即可，PM2 单实例，口径同 skill-draft 的限流） */
-const RATE_WINDOW_MS = 60 * 60 * 1000;
-const RATE_MAX = 5;
+/** 每 IP 每小时最多 5 次、24 小时最多 20 次（单进程内存即可，PM2 单实例，口径同 skill-draft 的限流） */
+const HOUR_MS = 60 * 60 * 1000;
+const HOUR_MAX = 5;
+const DAY_MS = 24 * HOUR_MS;
+const DAY_MAX = 20;
 const hits = new Map<string, number[]>();
 
-function rateLimited(ip: string): boolean {
+function rateLimited(ip: string): 'rate_limited' | 'quota' | null {
   const now = Date.now();
-  const list = (hits.get(ip) || []).filter(t => now - t < RATE_WINDOW_MS);
-  if (list.length >= RATE_MAX) return true;
+  const list = (hits.get(ip) || []).filter(t => now - t < DAY_MS);
+  if (list.filter(t => now - t < HOUR_MS).length >= HOUR_MAX) return 'rate_limited';
+  if (list.length >= DAY_MAX) return 'quota';
   list.push(now);
   hits.set(ip, list);
-  return false;
+  return null;
 }
 
 function clientIp(request: NextRequest): string {
@@ -44,8 +47,9 @@ export async function POST(request: NextRequest) {
   if (!input) return NextResponse.json({ ok: false, error: 'invalid' }, { status: 400 });
 
   const ip = clientIp(request);
-  if (rateLimited(ip)) {
-    return NextResponse.json({ ok: false, error: 'rate_limited' }, { status: 429 });
+  const limited = rateLimited(ip);
+  if (limited) {
+    return NextResponse.json({ ok: false, error: limited }, { status: 429 });
   }
 
   const lang = typeof body.lang === 'string' && body.lang.length <= 8 ? body.lang : 'zh';

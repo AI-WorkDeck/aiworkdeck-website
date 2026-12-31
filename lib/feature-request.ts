@@ -22,6 +22,14 @@ import { siteConfig, mailLinkOrigin, offeredBase } from '@/lib/site-config';
 
 const FALLBACK_FILE = path.join(process.cwd(), 'data', 'feature-requests-fallback.jsonl');
 
+// 接口公开，留底和它的邮件都要有上限。次数只记在本进程内存里（PM2 单实例），重启后清零。
+const FALLBACK_MAX_BYTES = 5 * 1024 * 1024;
+const FALLBACK_MAX_PER_DAY = 200;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const FALLBACK_MAIL_PAUSE_MS = 30 * 60 * 1000;
+let keptAt: number[] = [];
+let fallbackMailAt = -Infinity;
+
 export const TEXT_MAX = 2000;
 export const CONTACT_MAX = 120;
 
@@ -87,7 +95,10 @@ async function ingestToInbox(input: FeatureRequestInput): Promise<SubmitOutcome 
     return { ok: false, error: 'unreachable' };
   }
 
-  if (res.status === 429) return { ok: false, error: 'quota' };
+  if (res.status === 429) {
+    console.warn('[feature-request] 收件箱限流: status=429');
+    return { ok: false, error: 'quota' };
+  }
   if (!res.ok) {
     console.warn('[feature-request] 收件箱拒收: status=%s', res.status);
     return { ok: false, error: 'unreachable' };
@@ -103,10 +114,20 @@ async function ingestToInbox(input: FeatureRequestInput): Promise<SubmitOutcome 
   }
 }
 
-/** 收件箱没收下时本地留底，人工回捞口径与 failed-submissions.jsonl 一致。返回是否写成。 */
+/** 收件箱没收下时本地留底，人工回捞口径与 failed-submissions.jsonl 一致。返回是否写成；到了上限就不写。 */
 function logFallback(input: FeatureRequestInput): boolean {
+  const now = Date.now();
+  keptAt = keptAt.filter(t => now - t < DAY_MS);
+  if (keptAt.length >= FALLBACK_MAX_PER_DAY) {
+    console.error('[feature-request] 24 小时内留底已满 %s 条，这条没有写', FALLBACK_MAX_PER_DAY);
+    return false;
+  }
   try {
     fs.mkdirSync(path.dirname(FALLBACK_FILE), { recursive: true });
+    if ((fs.statSync(FALLBACK_FILE, { throwIfNoEntry: false })?.size ?? 0) >= FALLBACK_MAX_BYTES) {
+      console.error('[feature-request] 留底文件已到 5 MB，这条没有写');
+      return false;
+    }
     fs.appendFileSync(
       FALLBACK_FILE,
       JSON.stringify({
@@ -117,6 +138,7 @@ function logFallback(input: FeatureRequestInput): boolean {
         contact: input.contact || null,
       }) + '\n',
     );
+    keptAt.push(now);
     return true;
   } catch (e) {
     console.error('[feature-request] 本地留底也失败了:', e);
@@ -127,10 +149,19 @@ function logFallback(input: FeatureRequestInput): boolean {
 /**
  * 即时通知邮件，best-effort：没配收件人/凭据、发送失败都只 warn，不影响提交结果。
  * 邮件经外部服务发出，只写编号、站点、类型、时间和后台链接；用户写的内容与联系方式只在后台看。
+ * 留底的邮件（带 notTaken）全站每 30 分钟最多一封；没发成的不算，下一条留底再试。
  */
 async function notifyByMail(feedbackId: number | null, notTaken?: NotTaken): Promise<void> {
   const to = (process.env.AWD_FEATURE_REQUEST_NOTIFY_TO || '').trim();
   if (!to) return;
+  const lastMailAt = fallbackMailAt;
+  if (notTaken) {
+    if (Date.now() - lastMailAt < FALLBACK_MAIL_PAUSE_MS) {
+      console.warn('[feature-request] 已留底，30 分钟内发过留底通知，这条不发邮件');
+      return;
+    }
+    fallbackMailAt = Date.now(); // 先占位，同时到的几条只发一封
+  }
 
   const adminLink = feedbackId == null
     ? `${mailLinkOrigin('cn')}/${offeredBase('zh')}/admin?tab=feedback`
@@ -143,9 +174,10 @@ async function notifyByMail(feedbackId: number | null, notTaken?: NotTaken): Pro
     `类型：需求\n` +
     `时间：${new Date(Date.now() + 8 * 3_600_000).toISOString().slice(0, 16).replace('T', ' ')}（北京时间）\n` +
     `后台查看：${adminLink}\n` +
-    (notTaken ? `（云端收件箱当时${notTaken === 'quota' ? '限流，没有收下' : '不可达'}，后台里没有这条，内容只在官网服务器的 data/feature-requests-fallback.jsonl）\n` : '');
+    (notTaken ? `（云端收件箱当时${notTaken === 'quota' ? '限流，没有收下' : '不可达'}，后台里没有这条，内容只在官网服务器的 data/feature-requests-fallback.jsonl。之后 30 分钟内如果还有留底，不再另发邮件，请直接看这个文件）\n` : '');
 
-  await sendNotifyMail({ to, subject, text });
+  const sent = await sendNotifyMail({ to, subject, text });
+  if (notTaken && !sent) fallbackMailAt = lastMailAt;
 }
 
 /**
@@ -159,7 +191,7 @@ export async function submitFeatureRequest(input: FeatureRequestInput): Promise<
     return outcome;
   }
   if (outcome.error !== 'quota' && outcome.error !== 'unreachable') return { ok: false, error: outcome.error };
-  // 收件箱限流或不可达：留底 + 邮件（邮件里注明原因和只在本地留底），仍算成功；留底没写成就不能说收到了
+  // 收件箱限流或不可达：留底 + 邮件（邮件里注明原因和只在本地留底），仍算成功；留底没写成（含到了上限）就不能说收到了
   if (!logFallback(input)) return { ok: false, error: 'server' };
   await notifyByMail(null, outcome.error);
   return { ok: true, id: null };
