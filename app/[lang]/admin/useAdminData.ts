@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { loadFailure } from './adminApi';
 import { useAdminSite } from './AdminWorkspace';
 
 /** 取一份后台数据。登录过期时回到登录页；晚到的旧响应丢弃。 */
@@ -16,7 +17,11 @@ export function useAdminData<T>(path: string) {
             const res = await fetch(path);
             if (mine !== seq.current) return;
             if (res.status === 401) return needLogin();
-            if (!res.ok) return setError(res.status === 503 ? copy.notConnected : copy.unavailable);
+            if (!res.ok) {
+                const message = await loadFailure(res, copy);
+                if (mine === seq.current) setError(message);
+                return;
+            }
             const body = await res.json();
             if (mine === seq.current) setData(body);
         } catch {
