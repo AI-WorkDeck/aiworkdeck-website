@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { CN_AI_LABEL, CN_LABEL_CHOICE, MATTER_MEMORY_DATE, SITE_ID } from '@/lib/site-config';
+import { CLIENT_VERSION_FROM, CN_AI_LABEL, CN_LABEL_CHOICE, MATTER_MEMORY_DATE, SITE_ID } from '@/lib/site-config';
 import type { LegalDocument } from './types';
 import { checkUpdateDates, updatePhase, type LaterUpdate, type UpdateDates } from './update-dates-cn';
 
@@ -50,13 +50,14 @@ const TEXT: Record<'zh' | 'en', LabelChoice> = {
 
 /**
  * 服务条款第十五条：中间要有完整的七天。它接在 CN_AI_LABEL 那几段后面、引用其中第 2 项，所以两个日期都不能早于那一次。
- * 发布日还要晚于 MATTER_MEMORY_DATE，原因同 checkModelCheckDates：否则隐私政策的页顶说明会漏掉那一次。
+ * 发布日还要晚于 MATTER_MEMORY_DATE 和 CLIENT_VERSION_FROM，原因同 checkModelCheckDates：否则隐私政策的页顶说明会漏掉那两次。
  */
 export function checkLabelChoiceDates(dates: UpdateDates = CN_LABEL_CHOICE, label: UpdateDates = CN_AI_LABEL, matterMemory = MATTER_MEMORY_DATE): void {
     checkUpdateDates('CN_LABEL_CHOICE', dates, 8, '生效日与发布日之间要有完整的七天（服务条款第十五条）。');
     if (!dates.published) return;
     if (!label.published || !label.effective || dates.published < label.published || dates.effective < label.effective) throw new Error('CN_LABEL_CHOICE 要在 CN_AI_LABEL 填好之后才能填，发布日和生效日都不能早于它；两处都在 lib/site-config.ts。');
     if (dates.published <= matterMemory) throw new Error(`CN_LABEL_CHOICE 的发布日（${dates.published}）不能早于或等于 MATTER_MEMORY_DATE（${matterMemory}），至少晚一天；两处都在 lib/site-config.ts。`);
+    if (dates.published <= CLIENT_VERSION_FROM) throw new Error(`CN_LABEL_CHOICE 的发布日（${dates.published}）不能早于或等于 CLIENT_VERSION_FROM（${CLIENT_VERSION_FROM}），至少晚一天；两处都在 lib/site-config.ts。`);
 }
 if (SITE_ID === 'cn') checkLabelChoiceDates();
 

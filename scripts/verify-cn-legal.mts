@@ -400,12 +400,18 @@ const all = async (lang: (typeof i18n.locales)[number]) => ({
 }
 // The update on asking for no visible label (dev-board#3062): it follows the clause on AI labels, so it is compared with the texts that have that one.
 {
-    const label = ['2026-12-31', '2027-01-08'], choice = ['2027-01-10', '2027-01-18'], dates = (d: string[]) => ({ published: d[0], effective: d[1] });
+    const label = ['2027-01-01', '2027-01-09'], choice = ['2027-01-10', '2027-01-18'], dates = (d: string[]) => ({ published: d[0], effective: d[1] });
     checkAiLabelDates(dates(label)); checkLabelChoiceDates(dates(choice), dates(label)); checkLabelChoiceDates(dates(['', '']), dates(['', '']));
     for (const [bad, first, message] of [[[choice[0], ''], label, /同时填写/], [[choice[0], addDays(choice[0], 7)], label, /完整的七天/], [choice, ['', ''], /CN_AI_LABEL/], [choice, [addDays(choice[0], 1), choice[1]], /CN_AI_LABEL/], [choice, [label[0], addDays(choice[1], 1)], /CN_AI_LABEL/]] as const)
         assert.throws(() => checkLabelChoiceDates(dates([...bad]), dates([...first])), (e: Error) => /CN_LABEL_CHOICE/.test(e.message) && message.test(e.message), `refused dates: ${bad} after ${first}`);
     for (const days of [-1, 0]) assert.throws(() => checkLabelChoiceDates(dates(choice), dates(label), addDays(choice[0], -days)), /MATTER_MEMORY_DATE/);
     checkLabelChoiceDates(dates(choice), dates(label), addDays(choice[0], -1));
+    // It changes the privacy policy too, so it is published after the day the software version update takes effect, like the model check.
+    if (cn) {
+        const check = (days: number) => checkLabelChoiceDates(dates([addDays(CLIENT_VERSION_FROM, days), addDays(CLIENT_VERSION_FROM, days + 8)]), dates(label), addDays(CLIENT_VERSION_FROM, -2));
+        for (const days of [-1, 0]) assert.throws(() => check(days), (e: Error) => e.message.includes(`CN_LABEL_CHOICE 的发布日（${addDays(CLIENT_VERSION_FROM, days)}）`) && e.message.includes(`CLIENT_VERSION_FROM（${CLIENT_VERSION_FROM}）`), `${days} days from ${CLIENT_VERSION_FROM}`);
+        check(1);
+    }
     Object.assign(CN_LABEL_CHOICE, dates([choice[0], choice[0]]));
     const loading = import(new URL('../content/legal/label-choice-cn.ts?wrong-dates', import.meta.url).href);
     await (cn ? assert.rejects(loading, /CN_LABEL_CHOICE/, 'wrong dates are refused when the module is loaded') : loading);

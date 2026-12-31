@@ -187,7 +187,7 @@ export const DELETED_BACKUPS_DATE: string = '2026-12-31';
 export const CN_MODEL_CHECK: { published: string; effective: string } = { published: '', effective: '' };
 
 /**
- * 国内站写明「电脑端默认加 AI 可见标识、可以申请不加」那次更新（content/legal/label-choice-cn.ts）的发布日和生效日，写法同 CN_AI_LABEL，两个日期都不能早于它，中间要有完整的七天；发布日必须晚于 MATTER_MEMORY_DATE。
+ * 国内站写明「电脑端默认加 AI 可见标识、可以申请不加」那次更新（content/legal/label-choice-cn.ts）的发布日和生效日，写法同 CN_AI_LABEL，两个日期都不能早于它，中间要有完整的七天；发布日必须晚于 MATTER_MEMORY_DATE 和下面的 CLIENT_VERSION_FROM。
  * 留空时条款、隐私政策都不变，接口告诉桌面端条款还没生效：桌面端一律带标识、不提供「不加」。生效日就是桌面端记下的条款版本，生效后不能再改。
  * 以后标识义务有变化，要用新的版本，并在 lib/label-request.ts 的清理里写上旧版本的申请从哪天起失效，否则它们会一直留到注销。
  */
