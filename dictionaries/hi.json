@@ -3279,6 +3279,10 @@
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "AI मॉडल के लिए देश की पहचान IP to Country Lite डेटाबेस से की जाती है, जो CC BY 4.0 लाइसेंस के अंतर्गत है।"
   },
+  "desktopUpdateNote": {
+    "wait": "यदि फ़ाइलें अनज़िप या इम्पोर्ट हो रही हैं, तो उसके पूरा होने तक रुकें और फिर एक मिनट बाद अपडेट करें।",
+    "quit": "इंस्टॉलर चलाने से पहले [[brand]] से बाहर निकलें।"
+  },
   "accountReady": {
     "title": "आपका खाता तैयार है",
     "signedInAs": "खाता: {account}",

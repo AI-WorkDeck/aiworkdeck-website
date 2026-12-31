@@ -23,7 +23,7 @@ const TEXT: Record<'zh' | 'en', AiLabel> = {
         paragraphs: [
             '**AI 生成内容的标识**',
             '1. 本服务使用人工智能技术生成文字内容。为便于你识别，我们按照下列方式添加标识：',
-            '（1）手机端个人助理的每条回答附有“AI生成内容”字样；',
+            '（1）苹果和安卓客户端个人助理的每条回答附有“AI生成内容”字样；',
             '（2）你点击手机端个人助理回答下方的复制按钮时，复制所得文字的首行带有“AI生成内容”字样；',
             '（3）你将手机端个人助理的对话保存到项目时，每条回答之前带有“AI 生成内容，请核实后使用。”字样；',
             '（4）电脑端 AI 对话区域显示“AI生成内容仅供参考，不构成正式意见，请自负责任使用。”字样；',
@@ -49,7 +49,7 @@ const TEXT: Record<'zh' | 'en', AiLabel> = {
         paragraphs: [
             '**Labels on AI-generated content**',
             '1. The Service uses artificial intelligence to generate text. To help you recognise it, we label it as follows:',
-            '(1) every answer of the personal assistant on the phone carries the words "AI-generated content";',
+            '(1) every answer of the personal assistant in the iOS and Android apps carries the words "AI-generated content";',
             '(2) when you use the copy button below an answer of the personal assistant on the phone, the first line of the copied text carries the words "AI-generated content";',
             '(3) when you save a conversation with the personal assistant on the phone to a project, each answer is preceded by the words "AI-generated content. Verify before use.";',
             '(4) the AI chat area on the computer shows the words "AI-generated content is for reference only and does not constitute a formal legal opinion. Use at your own risk.";',
