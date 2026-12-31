@@ -2,7 +2,7 @@ import { getDb, withTransaction } from './db';
 import { getExchangeRateInfo } from './ai-config';
 import { getUserMarginMultiplier } from './circle-firms';
 import { settleUsage, withQuotaLock } from './ai-quota';
-import type { OrKeyRow } from './openrouter-keys';
+import { requeueNewKey, type OrKeyRow } from './openrouter-keys';
 import { releaseBudgetKey } from './postpaid-openrouter';
 import * as mgmt from './openrouter-mgmt';
 import { perRequestSettleEnabled, settlePendingGenerationsLocked } from './platform-ai/or-generations';
@@ -112,6 +112,7 @@ export async function rotateRetiredAccount(opts: { dryRun?: boolean } = {}): Pro
 /**
  * 回读某用户（不传则全部）已退役 key 的迟到用量，用铸造账号（旧账号）的 key 结算。
  * 收口条件：超过宽限期，或用量连续 ROTATION_STABLE_MS 没变化，或远端已 404。
+ * 远端又是启用状态（迟到的启用请求）：不收口，重新排进更换队列再停。
  */
 export async function settleRotatedKeys(userId?: string, now = new Date()): Promise<{ checked: number; settledCents: number; failed: number }> {
   const rows = getDb()
@@ -125,9 +126,9 @@ export async function settleRotatedKeys(userId?: string, now = new Date()): Prom
     const done = () => getDb().prepare('UPDATE openrouter_rotated_key SET doneAt = ?, lastCheckedAt = ? WHERE keyId = ?').run(iso, iso, row.id);
     try {
       await withQuotaLock(row.userId, async () => {
-        let usage: number;
+        let usage: number, disabled: boolean;
         try {
-          usage = (await mgmt.getKey(row.orKeyHash)).usageUsd;
+          ({ usageUsd: usage, disabled } = await mgmt.getKey(row.orKeyHash));
         } catch (e) {
           if (e instanceof mgmt.OpenRouterMgmtError && e.kind === 'client_error' && e.status === 404) { done(); return; }
           throw e;
@@ -137,6 +138,7 @@ export async function settleRotatedKeys(userId?: string, now = new Date()): Prom
         const lastChangedAt = changed ? iso : row.lastChangedAt ?? row.retiredAt;
         getDb().prepare('UPDATE openrouter_rotated_key SET lastCheckedAt = ?, lastUsageUsd = ?, lastChangedAt = ? WHERE keyId = ?')
           .run(iso, usage, lastChangedAt, row.id);
+        if (!disabled) { requeueNewKey(getDb(), row.orKeyHash, iso); return; }
         if (now.getTime() - Date.parse(row.retiredAt) >= ROTATION_GRACE_MS || now.getTime() - Date.parse(lastChangedAt) >= ROTATION_STABLE_MS) done();
       });
     } catch {
@@ -178,7 +180,9 @@ export async function replacePendingKeysLocked(userId: string): Promise<void> {
       const inBudget = releaseBudgetKey(db, userId, row.orKeyHash, usage);
       if (usage != null) {
         if (!inBudget) settleUsage(row, usage, getExchangeRateInfo().rate, getUserMarginMultiplier(userId), now);
-        db.prepare('INSERT OR IGNORE INTO openrouter_rotated_key (keyId, retiredAt, lastCheckedAt, lastUsageUsd, lastChangedAt) VALUES (?, ?, ?, ?, ?)')
+        // 已在清单里的（停过又被启用的）从头再核对一轮
+        db.prepare(`INSERT INTO openrouter_rotated_key (keyId, retiredAt, lastCheckedAt, lastUsageUsd, lastChangedAt) VALUES (?, ?, ?, ?, ?)
+          ON CONFLICT(keyId) DO UPDATE SET retiredAt = excluded.retiredAt, lastCheckedAt = excluded.lastCheckedAt, lastUsageUsd = excluded.lastUsageUsd, lastChangedAt = excluded.lastChangedAt, doneAt = NULL`)
           .run(row.id, now, now, usage, now);
       }
       db.prepare('UPDATE openrouter_key_replacement SET doneAt = ? WHERE keyId = ?').run(now, row.id);
@@ -186,17 +190,22 @@ export async function replacePendingKeysLocked(userId: string): Promise<void> {
   }
 }
 
-/** 定时任务（instrumentation.ts，每分钟）：做完更换队列，并每小时回读一次已停用 key 的迟到用量。 */
+/**
+ * 定时任务（instrumentation.ts，每分钟）：先回读已停用 key 的迟到用量，再做完更换队列。
+ * 停用满一分钟回读第一次（这时在途的启用请求早已超时，迟到生效的在这里看得出来），之后每小时一次；又被启用的当轮就停掉。
+ */
 export async function finishKeyReplacements(now = new Date()): Promise<{ failed: number }> {
   if (!mgmt.isMgmtConfigured()) return { failed: 0 };
   let failed = 0;
   const users = (sql: string, ...args: string[]) => (getDb().prepare(sql).all(...args) as { userId: string }[]).map(r => r.userId);
+  const before = (ms: number) => new Date(now.getTime() - ms).toISOString();
+  for (const userId of users(`SELECT DISTINCT k.userId FROM openrouter_rotated_key r JOIN openrouter_keys k ON k.id = r.keyId
+      JOIN openrouter_key_replacement q ON q.keyId = r.keyId WHERE r.doneAt IS NULL
+      AND (r.lastCheckedAt < ? OR (r.lastCheckedAt <= r.retiredAt AND r.retiredAt < ?))`, before(3600_000), before(60_000))) {
+    await settleRotatedKeys(userId, now);
+  }
   for (const userId of users('SELECT DISTINCT k.userId FROM openrouter_key_replacement q JOIN openrouter_keys k ON k.id = q.keyId WHERE q.doneAt IS NULL')) {
     try { await withQuotaLock(userId, () => replacePendingKeysLocked(userId)); } catch { failed++; }
-  }
-  for (const userId of users(`SELECT DISTINCT k.userId FROM openrouter_rotated_key r JOIN openrouter_keys k ON k.id = r.keyId
-      JOIN openrouter_key_replacement q ON q.keyId = r.keyId WHERE r.doneAt IS NULL AND r.lastCheckedAt < ?`, new Date(now.getTime() - 3600_000).toISOString())) {
-    await settleRotatedKeys(userId, now);
   }
   return { failed };
 }

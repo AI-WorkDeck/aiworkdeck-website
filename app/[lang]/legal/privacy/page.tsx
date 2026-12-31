@@ -8,6 +8,9 @@ import { mobilePrivacyLinks } from '@/content/legal/mobile-privacy-links';
 import { cnUpdateNote } from '@/lib/changes-cn.generated';
 import { pageAlternates } from '@/lib/page-metadata';
 
+/** 到发布日和生效日的北京时间 0 点要自己变，不能停在构建那一刻。 */
+export const dynamic = 'force-dynamic';
+
 /**
  * 先按站点、再按语言。两站的数据控制者、法律框架（个人信息保护法 / GDPR）
  * 与跨境传输事实都不同——`generateMetadata` 与页面本体必须走同一个出口。

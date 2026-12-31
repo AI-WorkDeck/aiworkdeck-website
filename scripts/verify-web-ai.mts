@@ -10,6 +10,7 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import type { WebInput } from '@/lib/web-ai/contract';
+import { countryMmdb, FIXTURE_NETWORKS, fixtureIp } from './fixtures/mmdb-country-fixture';
 
 assert.ok(!fs.existsSync('package.json') && !fs.existsSync('data'), 'Run only in a fresh temporary cwd; never reuse real data');
 fs.mkdirSync('data');
@@ -19,6 +20,9 @@ Object.assign(process.env, { NEXT_PUBLIC_AWD_SITE: 'intl', NODE_ENV: 'production
 const originalFetch = globalThis.fetch;
 const WEB_MODEL_ID = 'qwen/qwen3-235b-a22b-2507';
 let providerCalls = 0, generationCalls = 0;
+const OPUS = 'anthropic/claude-opus-5.5';
+let opusListed = true;
+const sentModels: unknown[] = [];
 let providerReply: () => Promise<Response> = async () => { throw new Error('Unexpected provider request'); };
 let generationReply: (id: string) => Response = () => new Response('{}', { status: 404 });
 let lastProviderBody: Record<string, unknown> = {};
@@ -27,11 +31,12 @@ globalThis.fetch = async (resource, init) => {
   assert.equal(url.origin, 'https://openrouter.ai', 'Unexpected network blocked');
   if (url.pathname === '/api/v1/chat/completions') {
     providerCalls++;
-    lastProviderBody = JSON.parse(String(init?.body));
+    lastProviderBody = JSON.parse(String(init?.body)); sentModels.push(lastProviderBody.model);
     assert.equal(new Headers(init?.headers).get('authorization'), 'Bearer synthetic-web-test-key');
     return providerReply();
   }
-  if (url.pathname === '/api/v1/endpoints/zdr') return Response.json({ data: [{ model_id: WEB_MODEL_ID, provider_name: 'DeepInfra', tag: 'deepinfra/fp8', safety_retention: false, pricing: { prompt: '0.0000001', completion: '0.0000004' } }] });
+  if (url.pathname === '/api/v1/endpoints/zdr') return Response.json({ data: [{ model_id: WEB_MODEL_ID, provider_name: 'DeepInfra', tag: 'deepinfra/fp8', safety_retention: false, pricing: { prompt: '0.0000001', completion: '0.0000004' } },
+    ...(opusListed ? ['Google', 'Amazon Bedrock'].map(provider_name => ({ model_id: OPUS, provider_name, tag: provider_name, safety_retention: false, pricing: { prompt: '0.000004', completion: '0.00002' } })) : [])] });
   if (url.pathname === '/api/v1/generation') { generationCalls++; return generationReply(url.searchParams.get('id')!); }
   throw new Error(`Unexpected network blocked: ${url.pathname}`);
 };
@@ -383,7 +388,7 @@ try {
   await check('Existing migration37 receipts survive migrations38..53 and repeated database opens', () => {
     const requests = db.prepare('SELECT * FROM web_ai_request ORDER BY userId,requestId').all();
     const ledgers = db.prepare('SELECT COUNT(*) n FROM wallet_ledger').get();
-    const laterTables = ['web_ai_consent', 'plugin_subscription_payment', 'bqt_entitlement_snapshot', 'bqt_consume', 'bqt_settings_audit', 'bqt_settings', 'postpaid_shadow_event', 'postpaid_shadow_meter', 'postpaid_shadow_unmapped', 'postpaid_repayment_reversal', 'postpaid_repayment', 'postpaid_debt', 'postpaid_cleanup_claim', 'postpaid_case', 'postpaid_payment_review', 'postpaid_policy', 'postpaid_grant', 'postpaid_meter', 'postpaid_usage', 'postpaid_egress', 'postpaid_export', 'postpaid_external_budget', 'bqt_monthly_grant', 'bqt_user_binding', 'bqt_scan_session', 'user_circle_binding', 'circle_firms', 'appstore_subscription_transaction', 'appstore_subscription', 'appstore_subscription_account', 'skill_ai_request', 'platform_ai_request', 'bailian_retired_key', 'openrouter_rotated_key', 'plugin_submission_token', 'developer_review', 'developer_profile', 'captcha_challenge', 'web_ai_agent_run', 'password_setup_ticket', 'password_credential'];
+    const laterTables = ['runtime_token_signer', 'runtime_token_issue', 'web_ai_consent', 'plugin_subscription_payment', 'bqt_entitlement_snapshot', 'bqt_consume', 'bqt_settings_audit', 'bqt_settings', 'postpaid_shadow_event', 'postpaid_shadow_meter', 'postpaid_shadow_unmapped', 'postpaid_repayment_reversal', 'postpaid_repayment', 'postpaid_debt', 'postpaid_cleanup_claim', 'postpaid_case', 'postpaid_payment_review', 'postpaid_policy', 'postpaid_grant', 'postpaid_meter', 'postpaid_usage', 'postpaid_egress', 'postpaid_export', 'postpaid_external_budget', 'bqt_monthly_grant', 'bqt_user_binding', 'bqt_scan_session', 'user_circle_binding', 'circle_firms', 'appstore_subscription_transaction', 'appstore_subscription', 'appstore_subscription_account', 'skill_ai_request', 'platform_ai_request', 'bailian_retired_key', 'openrouter_rotated_key', 'plugin_submission_token', 'developer_review', 'developer_profile', 'captcha_challenge', 'web_ai_agent_run', 'password_setup_ticket', 'password_credential'];
     // Recreate a real v37 boundary: remove every later table along with its version marker.
     // All tables here belong to this script's guarded synthetic temporary cwd.
     db.transaction(() => {
@@ -399,7 +404,7 @@ try {
     try {
       assert.equal((db.prepare('SELECT MAX(version) v FROM schema_version').get() as {v:number}).v, 37);
       closeDb(); db = getDb();
-      assert.equal((db.prepare('SELECT MAX(version) v FROM schema_version').get() as {v:number}).v, 82);
+      assert.equal((db.prepare('SELECT MAX(version) v FROM schema_version').get() as {v:number}).v, 87);
       assert.deepEqual(db.prepare('SELECT * FROM web_ai_request ORDER BY userId,requestId').all(), requests);
       assert.deepEqual(db.prepare('SELECT COUNT(*) n FROM wallet_ledger').get(), ledgers);
       for (const table of laterTables) {
@@ -710,6 +715,84 @@ try {
     assert.equal(cap.reason, null);
     assert.equal(getBalance(other.id), 100); assert.equal(providerCalls, before);
     assert.throws(() => settleRequest(a.id, b.requestId, 0.01), /submitted/, 'A late receipt must not silently charge a refunded user');
+  });
+  // ---------------- Claude Opus on the international site (dev-board#2989) ----------------
+  fs.mkdirSync('data/geoip', { recursive: true });
+  fs.writeFileSync('data/geoip/dbip-country-lite.mmdb', countryMmdb(FIXTURE_NETWORKS, new Date(Date.now() - 86_400_000)));
+  const { clearZeroRetentionCache } = await import('@/lib/platform-ai/zero-retention');
+  const from = (country: string) => ({ 'x-real-ip': fixtureIp(country) });
+  const caps = async (a: Account | undefined, headers: Record<string, string>) => {
+    const r = getReq('/api/web/capabilities', a); for (const [k, v] of Object.entries(headers)) r.headers.set(k, v);
+    return await (await capabilities(r)).json();
+  };
+  const switchOn = () => Object.assign(process.env, { AI_REGION_COUNTRY_SOURCE: 'geoip', AI_CLOSED_WEIGHT_FAMILIES: 'anthropic' });
+  switchOn();
+  const HOLD = Math.ceil((LIMITS.contextBytes + 4096) * 4 / 1e4 + 4096 * 20 / 1e4), quoted = () => input({ quotedMaxCents: HOLD });
+  await check('Allowed region: Opus answers with its own caps and settings; hold, quote, receipt and charge agree', async () => {
+    const a = user(1000), cap = await caps(a, from('US')), b = quoted();
+    assert.equal(cap.sendQuote, true); assert.equal(cap.maxChargeCents, b.quotedMaxCents);
+    assert.equal(cap.model, OPUS); assert.equal(cap.limits.outputTokens, 4096); assert.equal(cap.limits.agentOutputTokens, 6144);
+    assert.equal(cap.maxChargeCents, Math.ceil((LIMITS.contextBytes + 4096) * 4 / 1e4 + 4096 * 20 / 1e4));
+    assert.equal((await caps(undefined, from('US'))).model, OPUS, 'the page before sign-in shows the same model');
+    providerReply = async () => sse('An answer.', 0.05);
+    const frames = await events(await POST(request(b, a, from('US')))), row = getRequest(a.id, b.requestId)!;
+    assert.equal(lastProviderBody.model, OPUS); assert.equal(lastProviderBody.max_tokens, 4096);
+    assert.deepEqual(lastProviderBody.reasoning, { effort: 'low' }); assert.ok(!('temperature' in lastProviderBody));
+    assert.deepEqual(lastProviderBody.provider, { zdr: true, data_collection: 'deny', only: ['Amazon Bedrock', 'Google'], ignore: ['DeepSeek', 'Moonshot AI', 'Alibaba', 'Baidu', 'SiliconFlow', 'StreamLake'], max_price: { prompt: 4, completion: 20, request: 0 }, allow_fallbacks: true, require_parameters: true });
+    assert.deepEqual([row.model, row.state, row.reserveCents, row.chargedCents], [OPUS, 'settled', cap.maxChargeCents, 5]);
+    assert.equal(frames.find(e => e.event === 'usage')?.data.model, OPUS); assert.equal(getBalance(a.id), 995);
+  });
+  await check('Mainland, Hong Kong, Macau, unknown, forged headers and a switched-off family keep the present model', async () => {
+    const a = user(1000), forged = { 'cf-ipcountry': 'US', 'x-vercel-ip-country': 'US', 'x-geo-country': 'US' };
+    for (const headers of [from('CN'), from('HK'), from('MO'), from('XX'), {}, forged, { ...from('CN'), ...forged }] as Record<string, string>[]) {
+      const b = input(); providerReply = async () => sse('An answer.');
+      assert.equal((await caps(a, headers)).model, WEB_MODEL, JSON.stringify(headers));
+      await events(await POST(request(b, a, headers)));
+      assert.equal(lastProviderBody.model, WEB_MODEL, JSON.stringify(headers)); assert.equal(lastProviderBody.temperature, 0.3);
+      assert.equal(getRequest(a.id, b.requestId)!.model, WEB_MODEL);
+      db.prepare('UPDATE web_ai_request SET createdAt=? WHERE userId=?').run(new Date(Date.now() - 120_000).toISOString(), a.id);
+    }
+    process.env.AI_CLOSED_WEIGHT_FAMILIES = '';
+    try { assert.equal((await caps(a, from('US'))).model, WEB_MODEL); } finally { switchOn(); }
+    process.env.WEB_AI_MODEL = 'chosen/by-admin';
+    try { assert.equal((await caps(a, from('US'))).model, WEB_MODEL, 'an administrator\'s choice wins'); } finally { delete process.env.WEB_AI_MODEL; }
+    opusListed = false; clearZeroRetentionCache();
+    try { assert.equal((await caps(a, from('US'))).model, WEB_MODEL, 'no host that keeps nothing'); } finally { opusListed = true; clearZeroRetentionCache(); }
+  });
+  await check('Opus refused by the supplier: the present model answers once, and receipt and charge name it', async () => {
+    const a = user(1000), b = quoted(), start = sentModels.length; let n = 0;
+    providerReply = async () => ++n === 1 ? new Response('{}', { status: 404 }) : sse('A completed answer.', 0.01);
+    const frames = await events(await POST(request(b, a, from('US')))), row = getRequest(a.id, b.requestId)!;
+    assert.deepEqual(sentModels.slice(start), [OPUS, WEB_MODEL]);
+    assert.deepEqual([row.model, row.state, row.chargedCents], [WEB_MODEL, 'settled', 1]); assert.equal(getBalance(a.id), 999);
+    assert.equal(frames.find(e => e.event === 'usage')?.data.model, WEB_MODEL); assert.equal(frames.at(-1)?.event, 'done');
+    const c = quoted(), again = sentModels.length; providerReply = async () => new Response('{}', { status: 403 });
+    await events(await POST(request(c, a, from('US'))));
+    assert.deepEqual(sentModels.slice(again), [OPUS, WEB_MODEL], 'never more than one other try');
+    assert.equal(getRequest(a.id, c.requestId)!.state, 'released'); assert.equal(getBalance(a.id), 999);
+  });
+  await check('An uncertain Opus failure is not sent to another model', async () => {
+    const a = user(1000), b = quoted(), start = sentModels.length; providerReply = async () => new Response('{}', { status: 500 });
+    await events(await POST(request(b, a, from('US'))));
+    assert.deepEqual(sentModels.slice(start), [OPUS]); assert.equal(getRequest(a.id, b.requestId)!.state, 'usage_pending');
+  });
+  await check('A page that showed a lower price is never held for more: the present model answers at its own price', async () => {
+    const usual = (await caps(undefined, from('CN'))); assert.ok(!('sendQuote' in usual));
+    for (const extra of [{}, { quotedMaxCents: usual.maxChargeCents }, { quotedMaxCents: HOLD - 1 }]) {
+      const a = user(1000), b = input(extra); providerReply = async () => sse('An answer.', 0.01);
+      await events(await POST(request(b, a, from('US'))));
+      const row = getRequest(a.id, b.requestId)!;
+      assert.equal(lastProviderBody.model, WEB_MODEL, JSON.stringify(extra)); assert.ok(row.reserveCents <= usual.maxChargeCents);
+    }
+    for (const bad of [0, -1, 1.5, '35', 10001, null]) assert.throws(() => validateInput(input({ quotedMaxCents: bad as number })), /invalid_request/, String(bad));
+  });
+  await check('Permission withdrawn between reservation and sending: Opus is not asked at all', async () => {
+    const { responseStream } = await import('@/lib/web-ai/service'), { priceCapFor } = await import('@/lib/web-ai/contract');
+    const a = user(1000), b = validateInput(input()), start = sentModels.length;
+    reserveRequest(a.id, b, 1, 1, undefined, priceCapFor(OPUS), OPUS); providerReply = async () => sse('An answer.');
+    await new Response(responseStream(a.id, b, 'synthetic-web-test-key', () => false)).text();
+    assert.deepEqual(sentModels.slice(start), [WEB_MODEL]);
+    assert.deepEqual([getRequest(a.id, b.requestId)!.model, getRequest(a.id, b.requestId)!.state], [WEB_MODEL, 'settled']);
   });
 } finally {
   globalThis.fetch = originalFetch;

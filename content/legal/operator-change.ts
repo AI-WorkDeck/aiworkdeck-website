@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /**
  * Everything the default brand says about the change of the company that runs its international site, and its later
- * additions to the privacy policy. Import it from
+ * additions to the terms and the privacy policy. Import it from
  * '@/lib/operator-change.generated' (npm run brand), which leads another brand to operator-change-none.ts instead:
  * that keeps these companies and texts out of its build.
  */
@@ -12,6 +12,7 @@ import type en from './operator-change-texts/en.json';
 export { operatorAnnouncement } from './announcement-intl';
 export { crossBorderNotice } from './cross-border-intl';
 export { operatorLine } from './earlier-accounts-intl';
+export { withFreeCreditRule } from './free-credit-rule';
 export { withPrivacyAdditions } from './privacy-additions';
 export { privacyNotice } from './privacy-notice';
 export { versionLinks } from './version-links';
