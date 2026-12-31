@@ -2174,6 +2174,19 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
       );
     `),
   },
+  {
+    // Code requests that our own backend passes on for a user (lib/relay-source.ts). relayed: counts towards the
+    // backend's own limit. relay_signature: signatures already used, for two minutes. 76 is reserved by this change; later migrations may already be applied.
+    version: 76,
+    up(d) {
+      for (const table of ['sms_send_log', 'mail_send_log']) {
+        if (!(d.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).some(c => c.name === 'relayed')) {
+          d.exec(`ALTER TABLE ${table} ADD COLUMN relayed INTEGER NOT NULL DEFAULT 0`);
+        }
+      }
+      d.exec('CREATE TABLE IF NOT EXISTS relay_signature (signature TEXT PRIMARY KEY, expiresAt INTEGER NOT NULL)');
+    },
+  },
   // 「内部 / 测试」标记，见 lib/account-marks.ts。只存 id 与真假，不存姓名、原因等文字。
   {
     version: 77,
