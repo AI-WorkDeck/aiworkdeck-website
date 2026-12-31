@@ -536,7 +536,7 @@ function receiptHTML(m){
 }
 async function checkReceipt(id){
  const projectId=state.projectId,conversationId=historyStore.data(projectId).activeId,messages=state.messages;const owner=messages.find(m=>m.role==='assistant'&&(m.requestId===id||m.agent?.requests.some(r=>r.requestId===id)));const m=owner?.agent?owner.agent.requests.find(r=>r.requestId===id):owner;if(!m)return;
- try{const r=await fetch('/api/web/requests/'+encodeURIComponent(id)+'?lang='+language,{credentials:'same-origin',cache:'no-store'});const data=await r.json();if(!r.ok||data.requestId!==id)throw Error(data.error?.message||t('费用状态待核对','Billing status unverified'));m.receipt=data;delete m.receiptError}catch(e){m.receiptError=e.message}
+ try{const r=await fetch('/api/web/requests/'+encodeURIComponent(id)+'?lang='+language,{credentials:'same-origin',cache:'no-store'});const data=await r.json().catch(()=>null);if(!r.ok||data?.requestId!==id)throw Error(data?.error?.message||t('费用状态待核对','Billing status unverified'));m.receipt=data;delete m.receiptError}catch(e){m.receiptError=e.message}
  const box=document.querySelector(`[data-receipt="${id}"]`);if(box)box.outerHTML=receiptHTML(m);if(owner?.agent&&state.messages===messages)renderMessages();await historyStore.updateReceipt(projectId,conversationId,id,m);
 }
 async function checkActiveRequest(){const id=state.capabilities?.activeRequest?.requestId;if(!id)return;let m=state.messages.find(m=>(m.requestId===id||m.agent?.requests.some(r=>r.requestId===id))&&m.role==='assistant');if(!m){m={role:'assistant',content:t('账户中有未决 AI 请求。','Your account has a pending AI request.'),requestId:id};state.messages.push(m);renderMessages();await saveMessages()}await checkReceipt(id);await refreshCapabilities()}

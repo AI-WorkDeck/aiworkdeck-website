@@ -115,4 +115,41 @@ for (const file of fs.readdirSync(path.join(repo, 'dictionaries')).filter(name =
 }
 console.log('[6] 付款、投稿、注销都说「稍后再试」  OK');
 
+// --- 7. 开发者中心：读资料、提交申请、令牌都不显示错误码 ------------------------
+// 三处共用 load / request，错误在显示时统一翻译；读资料那条以前跳过了翻译。
+const dashboard = read('app/[lang]/plugins/developer/DeveloperDashboard.tsx');
+assert.ok(!/\.json\(\)/.test(dashboard), '开发者中心不许裸读 res.json()，要用 readApiJson');
+assert.strictEqual((dashboard.match(/await readApiJson\(res\)/g) ?? []).length, 2, '开发者中心的 load 和 request 都要用 readApiJson');
+assert.match(dashboard, /\{busy \? phase : errors\[message\] \|\| message\}/, '开发者中心显示错误时要换成当前语言');
+assert.match(read('app/[lang]/plugins/developer/page.tsx'), /service_unavailable: dict\.authPage\.errors\.service_unavailable/, '开发者中心要拿到「稍后再试」的译文');
+for (const file of fs.readdirSync(path.join(repo, 'dictionaries')).filter(name => name.endsWith('.json'))) {
+  assert.ok(JSON.parse(read(`dictionaries/${file}`)).authPage?.errors?.[SERVICE_UNAVAILABLE], `dictionaries/${file} 缺 authPage.errors.${SERVICE_UNAVAILABLE}`);
+}
+console.log('[7] 开发者中心三处都说「稍后再试」  OK');
+
+// --- 8. 后台：官网正在更新，不说成「没设口令」「尚未连接」 ----------------------
+const { loadFailure, transportMessage } = await import('@/app/[lang]/admin/adminApi');
+const copy = JSON.parse(read('dictionaries/zh.json')).adminSites;
+const answer = (body: string, status: number) => new Response(body, { status });
+const away = JSON.stringify({ error: SERVICE_UNAVAILABLE, message: 'The service is updating, please try again in a moment.' });
+assert.strictEqual(await loadFailure(answer(away, 503), copy), copy.unavailable, '后台读数：官网正在更新');
+assert.strictEqual(await loadFailure(answer('<html>503</html>', 503), copy), copy.unavailable, '后台读数：读不出 JSON 的 503');
+assert.strictEqual(await loadFailure(answer('{}', 500), copy), copy.unavailable, '后台读数：500 照旧');
+for (const error of ['relay_not_configured', 'ai_not_configured', 'not_configured']) {
+  assert.strictEqual(await loadFailure(answer(JSON.stringify({ error }), 503), copy), copy.notConnected, `后台读数：${error} 仍说尚未连接`);
+  assert.strictEqual(transportMessage({ status: 503, error }, copy), copy.notConnected, `后台面板：${error} 仍说尚未连接`);
+}
+assert.strictEqual(transportMessage({ status: 503, error: SERVICE_UNAVAILABLE }, copy), copy.unavailable, '后台面板：官网正在更新');
+assert.strictEqual(transportMessage({ status: 503, error: 'http_503' }, copy), copy.unavailable, '后台面板：读不出 JSON 的 503');
+assert.strictEqual(transportMessage({ status: 400, error: 'bad_request' }, copy), null, '后台面板：业务错误照旧交给面板');
+for (const rel of ['useAdminData.ts', 'sections/GiftSection.tsx', 'sections/PricingSection.tsx', 'sections/AiSection.tsx', 'telemetry/TelemetryDashboard.tsx']) {
+  const src = read(`app/[lang]/admin/${rel}`);
+  assert.match(src, /await loadFailure\(res, copy\)/, `${rel} 读数失败要用 loadFailure`);
+  assert.ok(!src.includes('copy.notConnected'), `${rel} 不许自己按状态码说「尚未连接」`);
+}
+const login = read('app/[lang]/admin/Login.tsx');
+assert.match(login, /\.json\(\)\.catch\(\(\) => \(\{ error: SERVICE_UNAVAILABLE \}\)\)/, '后台登录：读不出 JSON 要当成官网不在');
+assert.match(login, /error === SERVICE_UNAVAILABLE \? T\.login\.offline : res\.status === 503 \? T\.login\.off : T\.login\.wrong/, '后台登录：先认官网不在，再说没设口令');
+console.log('[8] 后台登录和读数分得清「正在更新」与「没配置」  OK');
+
 console.log('verify-api-result: 全部通过');
