@@ -9,6 +9,7 @@ import { PRO_VALUES, proName, proPerks, proRenewal, proText, sentences, SITE_PRO
 import { PaneText } from '@/components/pricing/PaneText';
 import { proCheckoutMode } from '@/lib/pro-purchase-flag';
 import { goToTermsCard } from '@/lib/terms-required';
+import { SERVICE_UNAVAILABLE } from '@/lib/api-result';
 import { askPayment, latestOnly, watchPayment } from '@/lib/watch-payment';
 
 /**
@@ -49,6 +50,7 @@ export interface ProTexts {
         expiredTitle: string;
         newCode: string;
         failed: string;
+        serviceUnavailable: string;
         retry: string;
         close: string;
         terms: string;
@@ -193,7 +195,7 @@ function ProCheckoutModal({
             window.location.href = `/${lang}/account?next=${encodeURIComponent(`${currentPath}?checkout=pro`)}`;
             return { redirected: true as const, res, data: null };
         }
-        const data = await res.json();
+        const data = await res.json().catch(() => ({ error: SERVICE_UNAVAILABLE }));
         return { redirected: false as const, res, data };
     }, [lang]);
 
@@ -219,7 +221,7 @@ function ProCheckoutModal({
             if (goToTermsCard(data, `${window.location.pathname}?checkout=pro`)) return;
             if (!data?.success) {
                 setStep('error');
-                setErrorMsg(data?.error || labels.failed);
+                setErrorMsg(data?.error === SERVICE_UNAVAILABLE ? labels.serviceUnavailable : data?.error || labels.failed);
                 return;
             }
             if (data.status === 'paid') {
@@ -244,7 +246,7 @@ function ProCheckoutModal({
             setStep('error');
             setErrorMsg(labels.failed);
         }
-    }, [introOffer, labels.failed, pro.introNote, orders, requestOrder, router]);
+    }, [introOffer, labels.failed, labels.serviceUnavailable, pro.introNote, orders, requestOrder, router]);
 
     const handleOpen = useCallback(() => {
         nonce.current = crypto.randomUUID();

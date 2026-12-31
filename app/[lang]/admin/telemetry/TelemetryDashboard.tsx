@@ -1,5 +1,6 @@
 'use client';
 
+import { loadFailure } from '../adminApi';
 import { useAdminSite } from '../AdminWorkspace';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -73,7 +74,7 @@ export function TelemetryDashboard() {
         return;
       }
       if (!res.ok) {
-        setError(res.status === 503 ? copy.notConnected : copy.unavailable);
+        setError(await loadFailure(res, copy));
         return;
       }
       setData(await res.json());

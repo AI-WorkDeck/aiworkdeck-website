@@ -756,6 +756,7 @@
     "priceUnavailable": "Kostenpflichtige Einreichungen sind auf dieser Website noch nicht geöffnet. {terms}",
     "termsLink": "Siehe Nutzungsbedingungen, Abschnitt 6.",
     "submitFailed": "Einreichung fehlgeschlagen",
+    "serviceUnavailable": "Der Dienst wird aktualisiert, bitte versuchen Sie es gleich noch einmal",
     "okMsg": "{id} v{version} erhalten; es befindet sich nun in der Prüfwarteschlange.",
     "networkError": "Netzwerkfehler, bitte erneut versuchen",
     "uploading": "Wird hochgeladen…",
@@ -814,6 +815,7 @@
     "submitBtn": "Zur Prüfung einreichen",
     "okMsg": "{id} v{version} erhalten. Es befindet sich jetzt in der Prüfwarteschlange.",
     "submitFailed": "Einreichung fehlgeschlagen",
+    "serviceUnavailable": "Der Dienst wird aktualisiert, bitte versuchen Sie es gleich noch einmal",
     "networkError": "Netzwerkfehler, bitte erneut versuchen",
     "reviewNotice": "Jedes Paket durchläuft eine manuelle Sicherheitsprüfung und wird vor der Veröffentlichung von der Plattform signiert, was in der Regel 1-3 Werktage dauert. Das Ergebnis erscheint unter „Meine Paket-Einreichungen“ weiter unten auf dieser Seite, und wir senden Ihnen zusätzlich eine E-Mail, wenn für Ihr Konto eine Adresse hinterlegt ist.",
     "mineTitle": "Meine Paket-Einreichungen",
@@ -1608,6 +1610,7 @@
     "expiredTitle": "Zahlung noch nicht bestätigt",
     "newCode": "Neuen Code anfordern",
     "failed": "Zahlung fehlgeschlagen",
+    "serviceUnavailable": "Der Dienst wird aktualisiert, bitte versuchen Sie es gleich noch einmal",
     "retry": "Erneut versuchen",
     "creating": "Bestellung wird erstellt…",
     "amountLabel": "Betrag"
@@ -1650,6 +1653,7 @@
     "retryInput": "Erneut versuchen",
     "timeout": "Zahlung abgelaufen, bitte beginnen Sie von vorn",
     "createFailed": "Bestellung konnte nicht erstellt werden",
+    "serviceUnavailable": "Der Dienst wird aktualisiert, bitte versuchen Sie es gleich noch einmal",
     "networkError": "Netzwerkfehler"
   },
   "featureRequestPage": {
@@ -1939,8 +1943,8 @@
             "workaround": "In einem solchen alten Aufgabenbereich kann ein erneuter Klick während einer Übertragung dazu führen, dass die Übertragung ein zweites Mal berechnet wird; die nicht gespeicherte wird nach 7 Tagen automatisch erstattet."
           },
           {
-            "what": "Bei einzelnen Dateien mit nachverfolgten Änderungen wird der Editor immer langsamer, wenn Sie in den Text klicken, tippen oder die KI verwenden, und reagiert unter Umständen mehrere Minuten lang nicht. Speichern und erneutes Öffnen hilft nicht, und in der Datei kommen unsichtbare Textmarken hinzu. Ihr Text und die nachverfolgten Änderungen sind nicht betroffen.",
-            "workaround": "Klicken Sie nach dem Öffnen einer solchen Datei zuerst auf „Überprüfen“ und wählen Sie unter „Markierungsansicht“ die Option „Revisionen in Sprechblasen“, bevor Sie in den Text klicken oder tippen. Ist das Fenster breit genug, steht diese Option direkt in der Symbolleiste. Wählen Sie sie bei jedem Öffnen erneut. Wenn der Editor bereits nicht mehr reagiert, warten Sie einige Minuten, erzwingen Sie nicht das Beenden und speichern Sie zuerst, sobald er wieder reagiert."
+            "what": "Bei einzelnen Dateien mit nachverfolgten Änderungen wird der Editor immer langsamer, wenn Sie in den Text klicken, tippen oder die KI verwenden, und reagiert unter Umständen lange Zeit nicht. Speichern und erneutes Öffnen hilft nicht, und in der Datei kommen unsichtbare Textmarken hinzu. Ihr Text und die nachverfolgten Änderungen sind nicht betroffen.",
+            "workaround": "Sehen Sie nach dem Öffnen einer solchen Datei zuerst in die Symbolleiste über dem Dokument. Steht dort eine Auswahlliste mit der Anzeige „Markierungen inline“, öffnen Sie sie und wählen Sie „Revisionen in Sprechblasen“. Wenn nicht, klicken Sie auf „Überprüfen“ und wählen Sie unter „Markierungsansicht“ die Option „Revisionen in Sprechblasen“. Klicken oder tippen Sie erst danach in den Text. Wählen Sie die Option bei jedem Öffnen erneut. Mit dieser Einstellung kann in einzelnen Dateien die Aufzeichnung einer einzigen nachverfolgten Änderung an der Absatzformatierung verloren gehen. Wenn der Editor bereits nicht mehr reagiert, warten Sie zuerst einige Minuten und speichern Sie sofort, sobald er wieder reagiert. Reagiert er nach zehn Minuten immer noch nicht, lässt sich die App meist auch nicht mehr normal schließen. Beenden Sie die App dann sofort und öffnen Sie sie erneut. Auf dem Mac: Drücken Sie Option+Command+Esc, wählen Sie [[brand]] aus und klicken Sie auf „Sofort beenden“. Unter Windows: Drücken Sie Strg+Umschalt+Esc, um den Task-Manager zu öffnen, wählen Sie unter „Prozesse“ [[brand]] aus und klicken Sie auf „Task beenden“. Wählen Sie nach dem erneuten Öffnen der Datei wieder zuerst „Revisionen in Sprechblasen“, bevor Sie in den Text klicken. Was Sie nach der letzten automatischen Speicherung getippt haben, geht verloren, beim erneuten Öffnen möglicherweise ohne Hinweis; bitte prüfen Sie die Datei. Das Speichern einer solchen Datei kann einige Minuten dauern; schließen Sie sie erst, wenn das Speichern abgeschlossen ist."
           }
         ]
       },
@@ -2549,6 +2553,7 @@
         "expiredTitle": "Zahlung noch nicht bestätigt",
         "newCode": "Neuen Code anfordern",
         "failed": "Bestellung konnte nicht erstellt werden",
+        "serviceUnavailable": "Der Dienst wird aktualisiert, bitte versuchen Sie es gleich noch einmal",
         "retry": "Erneut versuchen",
         "close": "Nicht jetzt",
         "back": "Zurück",

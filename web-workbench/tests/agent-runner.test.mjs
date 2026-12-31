@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { runDocumentAgent } from '../src/agent-runner.js';
+import { streamChat } from '../src/chat.js';
 
 const initial = () => ({ runId: 'run-1', document: { id: 'file-1', name: 'notes.docx', version: 3, text: 'source' }, targets: [{ targetId: 'target-1', kind: 'paragraph', paragraphIndex: 0, text: 'source' }] });
 const capabilities = (per = 10, total = per * 4) => ({ agentEnabled: true, currency: 'CNY', agent: { maxChargeCents: per, maxRunChargeCents: total } });
@@ -298,4 +299,13 @@ test('a step refused for a withdrawn consent is no open charge; the paid step be
   assert.equal(refused.chargeStatus, 'settled');
   assert.equal(refused.chargedCents, 4);
   assert.equal((await twoSteps()).requests.length, 2, 'refused after the reservation: that call still has to be looked up');
+});
+
+test('a website that is away is asked once, never again on its own', async () => {
+  let asked = 0;
+  const fetcher = async () => { asked++; return new Response(JSON.stringify({ error: 'service_unavailable', message: 'The service is updating.' }), { status: 503 }); };
+  const record = await run({ stream: (payload, options) => streamChat(payload, { ...options, fetcher }) });
+  assert.equal(asked, 1);
+  assert.equal(record.status, 'failed');
+  assert.equal(record.error.code, 'service_unavailable');
 });

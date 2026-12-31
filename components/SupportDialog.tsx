@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Loader2, CheckCircle, XCircle } from 'lucide-react';
 import { formatSiteAmount, siteConfig } from '@/lib/site-config';
+import { SERVICE_UNAVAILABLE } from '@/lib/api-result';
 import type { getDictionary } from '@/get-dictionary';
 
 interface SupportDialogProps {
@@ -108,8 +109,8 @@ export function SupportDialog({ open, onOpenChange, t }: SupportDialogProps) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ amount: amountNum, kind: 'support', anonymous: stripe, description: t.orderDescription, idempotencyKey: attemptKey.current }),
       });
-      const data = await response.json();
-      if (!response.ok || !data.success) throw new Error(data.error || t.createFailed);
+      const data = await response.json().catch(() => ({ error: SERVICE_UNAVAILABLE }));
+      if (!response.ok || !data.success) throw new Error(data.error === SERVICE_UNAVAILABLE ? t.serviceUnavailable : data.error || t.createFailed);
       if (requestId !== activeRequest.current) return;
       if (data.present === 'redirect') {
         const url = new URL(data.redirectUrl);

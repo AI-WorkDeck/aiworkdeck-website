@@ -765,6 +765,7 @@
     "priceUnavailable": "Este sitio aún no acepta envíos de pago. {terms}",
     "termsLink": "Consulta los Términos, sección 6.",
     "submitFailed": "Error en el envío",
+    "serviceUnavailable": "El servicio se está actualizando, inténtelo de nuevo en un momento",
     "okMsg": "Recibido {id} v{version}; ahora está en la cola de revisión.",
     "networkError": "Error de red, por favor reintente",
     "uploading": "Subiendo…",
@@ -823,6 +824,7 @@
     "submitBtn": "Enviar para revisión",
     "okMsg": "Recibido {id} v{version}. Ahora está en la cola de revisión.",
     "submitFailed": "Error en el envío",
+    "serviceUnavailable": "El servicio se está actualizando, inténtelo de nuevo en un momento",
     "networkError": "Error de red, por favor reintente",
     "reviewNotice": "Cada Pack pasa por una revisión de seguridad humana y es firmado por la plataforma antes de publicarse, lo que normalmente tarda entre 1 y 3 días laborables. El resultado aparece en «Mis envíos de Packs» más abajo en esta página, y también le enviaremos un correo electrónico si su cuenta tiene una dirección registrada.",
     "mineTitle": "Mis envíos de Packs",
@@ -1618,6 +1620,7 @@
     "expiredTitle": "Pago aún no confirmado",
     "newCode": "Obtener un código nuevo",
     "failed": "El pago ha fallado",
+    "serviceUnavailable": "El servicio se está actualizando, inténtelo de nuevo en un momento",
     "retry": "Reintentar",
     "creating": "Creando el pedido…",
     "amountLabel": "Importe"
@@ -1660,6 +1663,7 @@
     "retryInput": "Inténtalo de nuevo",
     "timeout": "El pago ha superado el tiempo de espera, vuelve a empezar",
     "createFailed": "No se pudo crear el pedido",
+    "serviceUnavailable": "El servicio se está actualizando, inténtelo de nuevo en un momento",
     "networkError": "Error de red"
   },
   "featureRequestPage": {
@@ -1949,8 +1953,8 @@
             "workaround": "En un panel antiguo como ese, volver a hacer clic durante una transferencia puede hacer que la transferencia se cobre por segunda vez; la que no se haya guardado se reembolsa automáticamente a los 7 días."
           },
           {
-            "what": "Con algunos archivos concretos que tienen cambios registrados con el control de cambios, el editor se vuelve cada vez más lento al hacer clic en el texto, escribir o usar la IA, e incluso puede dejar de responder durante varios minutos. Guardar y volver a abrir el archivo no lo soluciona, y se añaden al archivo marcadores invisibles; el texto y los cambios registrados no se ven afectados.",
-            "workaround": "Después de abrir un archivo así, haga clic primero en «Revisión» y elija «Revisiones en globos» en «Vista de revisiones», antes de hacer clic en el texto o escribir. Si la ventana es lo bastante ancha, esta opción aparece directamente en la barra de herramientas. Debe elegirla de nuevo cada vez que abra el archivo. Si el editor ya no responde, espere unos minutos, no fuerce el cierre y guarde en cuanto se recupere."
+            "what": "Con algunos archivos concretos que tienen cambios registrados con el control de cambios, el editor se vuelve cada vez más lento al hacer clic en el texto, escribir o usar la IA, e incluso puede dejar de responder durante mucho tiempo. Guardar y volver a abrir el archivo no lo soluciona, y se añaden al archivo marcadores invisibles; el texto y los cambios registrados no se ven afectados.",
+            "workaround": "Después de abrir un archivo así, mire primero la barra de herramientas situada encima del documento. Si hay una lista desplegable que muestra «Marcado integrado», ábrala y elija «Revisiones en globos». Si no la hay, haga clic en «Revisión» y elija «Revisiones en globos» en «Vista de revisiones». Solo después haga clic en el texto o escriba. Debe elegirlo de nuevo cada vez que abra el archivo. Con esta opción, algunos archivos concretos pueden perder el registro de un solo cambio de formato de párrafo. Si el editor ya no responde, espere primero unos minutos y guarde en cuanto se recupere. Si a los diez minutos sigue sin recuperarse, normalmente tampoco se puede cerrar la aplicación de la forma habitual. Fuerce la salida de la aplicación y vuelva a abrirla. En un Mac, pulse Opción+Comando+Esc, seleccione [[brand]] y haga clic en «Forzar salida». En Windows, pulse Ctrl+Mayús+Esc para abrir el Administrador de tareas, seleccione [[brand]] en «Procesos» y haga clic en «Finalizar tarea». Después de volver a abrir el archivo, elija de nuevo «Revisiones en globos» antes de hacer clic en el texto. Lo que haya escrito después del último guardado automático se perderá, y es posible que no aparezca ningún aviso al volver a abrirlo; compruebe el archivo. Guardar un archivo así puede tardar varios minutos; espere a que termine de guardarse antes de cerrarlo."
           }
         ]
       },
@@ -2560,6 +2564,7 @@
         "expiredTitle": "Pago aún no confirmado",
         "newCode": "Obtener un código nuevo",
         "failed": "No se ha podido crear el pedido",
+        "serviceUnavailable": "El servicio se está actualizando, inténtelo de nuevo en un momento",
         "retry": "Reintentar",
         "close": "Ahora no",
         "back": "Atrás",
