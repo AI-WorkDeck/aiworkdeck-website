@@ -18,7 +18,7 @@ import { closedAccounts, findUserById, updateTermsAcceptance, type TermsAgreemen
  */
 export const TERMS_VERSION: string | null = TERMS_CHANGED ? INTL_TERMS_VERSION : null;
 
-export function needsTermsConsent(user: User): boolean {
+export function needsTermsConsent(user: Pick<User, 'termsVersion'>): boolean {
   return TERMS_VERSION !== null && user.termsVersion !== TERMS_VERSION;
 }
 
@@ -35,8 +35,8 @@ export const TERMS_REQUIRED = {
 /** 已经和美国公司签约、只是同意过旧版本的账户：不是换约，说法不同，code 一样，客户端照旧打开同意卡片。 */
 export const TERMS_UPDATE_REQUIRED = {
   code: TERMS_REQUIRED.code,
-  zh: '充值或购买前，需要在官网账户页同意更新后的隐私政策。其他功能不受影响。',
-  en: 'Before you top up or buy, open your account page on the website and agree to the updated Privacy Policy. Everything else keeps working.',
+  zh: '充值或购买前，需要在官网账户页同意更新后的服务条款和隐私政策。其他功能不受影响。',
+  en: 'Before you top up or buy, open your account page on the website and agree to the updated Terms and Privacy Policy. Everything else keeps working.',
 } as const;
 
 /** 不能换约的账户在网页上下单时的提示，同样不能含上面说的几个词。 */

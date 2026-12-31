@@ -16,7 +16,7 @@ export async function POST(request: NextRequest) {
   } catch {
     // body 不合法与 key 不存在同响应，不泄露差异
   }
-  const user = findUserByApiKey(key);
+  const user = findUserByApiKey(key, { userAgent: request.headers.get('user-agent') });
   if (!user) {
     return NextResponse.json({ valid: false });
   }

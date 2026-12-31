@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { Locale, LOCALE_META, toBaseLocale } from '@/i18n-config';
 
 interface MembershipTier {
@@ -24,25 +23,18 @@ function tierName(t: { nameZh: string; nameEn: string }, lang: Locale): string {
     return toBaseLocale(lang) === 'zh' ? t.nameZh : t.nameEn;
 }
 
-/**
- * 本页公开、不需要登录即可访问。这张卡片是唯一因人而异的部分：
- * 登录了就叠加显示「你的当前等级」，没登录就什么都不渲染——不报错、不占位，
- * 静默跳过（未登录访问 GET /api/account/membership 会 401，属预期）。
- */
+/** 你的当前等级；取不到就不渲染，不打扰。 */
 export function MembershipYourStatus({ lang, dict }: { lang: Locale; dict: any }) {
     const t = dict.membership;
     const [data, setData] = useState<MembershipData | null>(null);
-    const [guest, setGuest] = useState(false);
 
     useEffect(() => {
         let cancelled = false;
         (async () => {
             try {
-                const res = await fetch('/api/account/membership?optional=1');
+                const res = await fetch('/api/account/membership');
                 if (!res.ok) return; // 其余失败静默
                 const json = await res.json();
-                // 未登录：给一行提示让访客知道登录后这里有个人化进度（不再走 401，控制台不报错）
-                if (json?.signedIn === false) { if (!cancelled) setGuest(true); return; }
                 if (!cancelled) setData(json);
             } catch {
                 // 静默跳过：网络失败不打扰这个公开页
@@ -53,18 +45,7 @@ export function MembershipYourStatus({ lang, dict }: { lang: Locale; dict: any }
         };
     }, []);
 
-    if (!data) {
-        return guest ? (
-            <p className="mb-10 text-sm text-neutral-gray-medium">
-                <Link
-                    href={`/${lang}/account?next=/${lang}/membership`}
-                    className="text-king-forest underline underline-offset-4 hover:text-king-forest-darker"
-                >
-                    {t.yourStatusLoginHint}
-                </Link>
-            </p>
-        ) : null;
-    }
+    if (!data) return null;
 
     const currentThreshold = data.tiers.find(tr => tr.key === data.tier.key)?.threshold ?? 0;
     const progress = data.nextTier

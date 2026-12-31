@@ -7,7 +7,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { pollBqtScanSession } from '@/lib/bqt-auth';
 import { createSession, sessionCookieOptions, SESSION_COOKIE } from '@/lib/sessions';
 import { countActiveKeys, issueLoginKey } from '@/lib/api-keys';
-import { grantTrialSafely } from '@/lib/trial';
 import { withTransaction } from '@/lib/db';
 import { auditLoginKey } from '@/lib/firm-audit-account';
 
@@ -27,7 +26,6 @@ export async function GET(request: NextRequest) {
   }
 
   const user = res.user;
-  grantTrialSafely(user.id);
 
   if (issueKey) {
     const activeBefore = countActiveKeys(user.id);

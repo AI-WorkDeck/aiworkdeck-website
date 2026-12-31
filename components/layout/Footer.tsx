@@ -73,7 +73,6 @@ export async function Footer({ lang, dict }: FooterProps) {
                 { href: `/${lang}/community`, label: f.forum },
                 { href: `/${lang}/contributors`, label: f.contributors },
                 { href: `/${lang}/community/chat`, label: nav.chatroom },
-                { href: `/${lang}/membership`, label: f.membership },
                 { href: `/${lang}/quiz`, label: f.quiz },
             ],
         },
@@ -116,7 +115,7 @@ export async function Footer({ lang, dict }: FooterProps) {
                     <div className="flex-1 grid grid-cols-2 md:grid-cols-4 gap-8 text-sm">
                         {groups.map((group) => (
                             <div key={group.title} className="flex min-w-0 flex-col">
-                                <h4 className="text-xs font-semibold text-neutral-gray-dark mb-3">{group.title}</h4>
+                                <h2 className="text-xs font-semibold text-neutral-gray-dark mb-3">{group.title}</h2>
                                 {group.links.map((link) => (
                                     <Link
                                         key={link.href}
@@ -124,8 +123,8 @@ export async function Footer({ lang, dict }: FooterProps) {
                                         target={link.external ? '_blank' : undefined}
                                         rel={link.external ? 'noopener noreferrer' : undefined}
                                         className={link.highlight
-                                            ? 'inline-flex min-h-11 items-center rounded-sm text-king-forest font-medium leading-snug hover:underline transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest'
-                                            : 'inline-flex min-h-11 items-center rounded-sm text-neutral-gray-dark leading-snug hover:text-king-forest transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest'}
+                                            ? 'inline-flex min-h-11 items-center rounded-sm [overflow-wrap:anywhere] text-king-forest font-medium leading-snug hover:underline transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest'
+                                            : 'inline-flex min-h-11 items-center rounded-sm [overflow-wrap:anywhere] text-neutral-gray-dark leading-snug hover:text-king-forest transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest'}
                                     >
                                         {link.label}
                                     </Link>

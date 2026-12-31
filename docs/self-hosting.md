@@ -47,12 +47,16 @@ This table is complete. `DEPLOY.md` is the log of our own servers; you do not ne
 | `NEXT_PUBLIC_AWD_SITE` | required | the build makes the `cn` site | `cn` or `intl` |
 | `AWD_ADMIN_TOKEN` | required | `/zh/admin` is closed | `openssl rand -hex 24`; at least 16 characters |
 | `AWD_KEY_ENCRYPTION_SECRET` | required | no AI and no stored keys | `openssl rand -hex 32`; never change it later, and keep a copy |
+| `AWD_RUNTIME_TOKEN_SECRET` | recommended | AI tokens are signed with `AWD_KEY_ENCRYPTION_SECRET` | `openssl rand -hex 32`; at least 32 characters and a value of its own. Setting or changing it ends the AI tokens already issued: apps fetch a new one, phones and Office add-ins may have to sign in again |
 | `GW_SIGNUP_GRANT_CENTS` | **decide** | **every new account gets 1990, that is ¥19.90 (`cn`) or $19.90 (`intl`), and you pay the AI provider for it** | your choice, in fen or US cents; `0` gives nothing |
 | `GW_SIGNUP_GRANT_START_AT`, `GW_SIGNUP_GRANT_END_AT` | optional | the gift has no start or end | a time such as `2027-01-31T23:59:59+08:00` |
 | `NEXT_PUBLIC_AWD_ORIGIN_OVERRIDE`, `NEXT_PUBLIC_AWD_ADDIN_ORIGIN_OVERRIDE`, `NEXT_PUBLIC_AWD_INTL_CONTACT_EMAIL` | optional | the addresses of `brand.json` | only for a test server with another address |
 | `NEXT_PUBLIC_BASE_URL` | optional | the address of the site | only if payment answers must go to another address |
 | `AWD_WEB_FONTS` | optional | the build downloads the fonts from Google Fonts | set `npm` in the environment of the build, not in `.env.local`, where Google cannot be reached, for example in mainland China; the same fonts then come from npm packages |
 | `AWD_CODE_SEND_DAILY_CAP` | optional | at most 2000 sign-in codes a day | raise it when you grow |
+| `AWD_RELAY_SOURCE_IPS` | optional | signed client-address forwarding is off | comma-separated exact backend source addresses; requires the relay secret too |
+| `AWD_RELAY_SECRET` | optional | relay headers are ignored; existing limits and password queues stay unchanged | at least 32 characters, shared only with your own backend; enable only after the privacy notice covers forwarding client addresses |
+| `AWD_RELAY_SEND_CAP` | optional | 200 relayed codes per 10 minutes when forwarding is enabled | a positive integer; per-user limits still apply; signature format and examples: `doc/relay-client-ip.md` |
 
 If nobody can buy credits on your site, the gift is all a new user has: with `0` they cannot use AI until you give them a
 gift code in `/zh/admin`.
@@ -63,6 +67,7 @@ gift code in `/zh/admin`.
 |---|---|---|---|
 | `AWD_SMS_ACCESS_KEY_ID`, `AWD_SMS_ACCESS_KEY_SECRET` | `cn`: required | nobody new can sign up | Aliyun: a RAM user with the right `AliyunDysmsFullAccess` |
 | `AWD_SMS_SIGN_NAME`, `AWD_SMS_TEMPLATE_CODE` | `cn`: required, here or as `messaging.sms` in `brand.json` | the same | Aliyun SMS: a signature and a template for codes; the variable in the template is `${code}` |
+| `AWD_SMS_GF_ACCESS_KEY_ID`, `AWD_SMS_GF_ACCESS_KEY_SECRET`, `AWD_SMS_GF_SIGN_NAME`, `AWD_SMS_GF_TEMPLATE_CODE` | `cn`: optional, all four | only the original SMS account sends codes | a second Aliyun SMS account, with its own signature and code template; brand defaults apply only to the original account |
 | `AWD_MAIL_SMTP_USERNAME`, `AWD_MAIL_SMTP_PASSWORD`, `AWD_MAIL_SMTP_FROM` | `cn`: optional, all three | no code and no notices by email. The mainland site never sends through Resend | Aliyun DirectMail: a verified domain, a sender address and its SMTP password; `Name <no-reply@send.example.com>` |
 | `AWD_MAIL_RESEND_KEY`, `AWD_MAIL_FROM` | `intl`: required; `cn`: not used | `intl`: no code by email, people sign up with a password only and their address is not checked; no notices by email | resend.com: an API key, and a domain that Resend shows as verified; `Name <no-reply@send.example.com>` |
 | `NEXT_PUBLIC_AWD_ALIYUN_CAPTCHA_SCENE_ID`, `NEXT_PUBLIC_AWD_ALIYUN_CAPTCHA_PREFIX`, `AWD_ALIYUN_CAPTCHA_ACCESS_KEY_ID`, `AWD_ALIYUN_CAPTCHA_ACCESS_KEY_SECRET` | `cn`: strongly advised, all four | no human check. Programs can ask for codes and you pay for each SMS; only the limits per address and per day protect you | Aliyun Captcha 2.0: the scene from the list of scenes, the prefix from the card with the basic data of the instance on the overview page, and a RAM user with the right to use the captcha |
@@ -71,6 +76,13 @@ gift code in `/zh/admin`.
 | `ACCOUNT_REQUESTS_ENABLED` | optional | `intl`: people can send a request about their account, also when they cannot sign in; `cn`: they cannot | `true` or `false`; you answer in `/zh/admin` |
 | `ACCOUNT_REQUEST_RETENTION_YEARS` | optional | a completed request is deleted after 3 years | whole years, 1 to 99 |
 | `AUTH_REVIEW_ACCOUNT_IDENTITY`, `AUTH_REVIEW_ACCOUNT_CODE` | optional | no fixed code | an address and six digits for the people who check your app for a store; empty them afterwards |
+
+The `AWD_SMS_GF` prefix selects the optional second account. Keep the original account configured for resends. To use the
+second account first, set `data/sms-route.json` to `{"gongfuPercent":100,"receiptTimeoutSec":15}`. If it rejects the send,
+reports failed delivery, or has no delivery receipt within the timeout (3–45 seconds, default 15), the original account
+resends the same code without counting another request. A missing or invalid file, or `gongfuPercent: 0`, uses only the
+original account. The file is read on each request; no restart is needed. When the second account rejects a send, or both
+accounts fail, `AWD_COST_ALERT_EMAIL` gets one email per reason per hour, with the reason code and the count.
 
 ### AI
 
@@ -112,7 +124,7 @@ Needed only if you have a `pricing.json`. Without these settings the prices are 
 | `AWD_SIGN_IN_CHANGE_READERS` | required with the cloud backend | a deleted account may stay on the backend | `cloud`, or `cloud,case` with a case library |
 | `AWD_FIRM_AUDIT_URL`, `AWD_FIRM_AUDIT_SECRET` | with a case library | it gets no record of changes in law firms | its internal address, and a secret as above |
 | `AWD_FEEDBACK_INBOX_BASE`, `AWD_FEEDBACK_INBOX_TOKEN` | optional | `/zh/admin` shows no feedback | the cloud backend; its `FEEDBACK_OPTIMIZER_TOKEN` |
-| `AWD_FEATURE_REQUEST_NOTIFY_TO`, `AWD_COST_ALERT_EMAIL` | optional | no email about wishes, or about costs | your address; needs the email settings above |
+| `AWD_FEATURE_REQUEST_NOTIFY_TO`, `AWD_COST_ALERT_EMAIL` | optional | no email about wishes, or about costs and failed text messages | your address; needs the email settings above |
 | `PLUGIN_ALLOWED_ORIGINS` | optional | the Office add-in from another address cannot ask the website | the addresses, with commas |
 | `AWD_REVALIDATE_TOKEN` | optional | a new version appears on the download page after five minutes | a random text, for a call after a release |
 | `AWD_DL_AUTH_KEY` | optional | download links without a signature | only if your CDN asks for signed addresses |

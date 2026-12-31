@@ -1,4 +1,5 @@
 import { getAiConfig } from './ai-config';
+import { brand } from './brand';
 import { SITE_PRICING } from './saas-pricing';
 
 /**
@@ -43,6 +44,12 @@ export const FEATURE_PRODUCTS: FeatureProduct[] = [
     defaultPriceCents: SITE_PRICING.unlocks?.['stage.unlimited'] ?? 0,
   },
 ];
+
+/**
+ * 这两项对所有账户免费（业主 2026-12-26，item 722）；其他品牌照自己的价格卖。仍留在目录里：已发布的桌面端会照旧发起购买，
+ * 服务端答「已拥有」、不扣款，桌面端随即刷新并解锁；已经买过的记录也还要显示名称。
+ */
+export const isFreeFeature = (feature: string): boolean => brand.isDefault && FEATURE_PRODUCTS.some(p => p.key === feature);
 
 export function getFeatureProduct(key: string): (FeatureProduct & { priceCents: number }) | undefined {
   const product = FEATURE_PRODUCTS.find(p => p.key === key);

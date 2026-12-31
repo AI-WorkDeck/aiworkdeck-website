@@ -96,7 +96,8 @@ await check('qwen4-max is listed with its price and hint, thinking off unless as
   assert.equal(ask(q4).enable_thinking,false);assert.equal(ask(model).enable_thinking,false);assert.equal(ask(q4,{enable_thinking:true}).enable_thinking,true);
 }));
 await check('no mainland default is ever qwen4-max: normal, qwen3.8-max gone, qwen4-max alone',async()=>{
-  const {defaultAiModel}=await import('@/lib/ai-models');
+  const menu=await import('@/lib/ai-models'),{aiRegion}=await import('@/lib/platform-ai/ai-region');
+  const defaultAiModel=()=>menu.defaultAiModel(aiRegion(new Headers()));
   const defaults=async(u=user())=>[(await (await modelsFor(u)).json()).defaultModel,(await (await keyRoute(accountRequest(u))).json()).defaultModel,(await defaultAiModel()).id];
   await withQwen4(['qwen4-max','qwen3.8-max','glm-5.3'],async()=>{
     assert.deepEqual(await defaults(),['qwen3.8-max','qwen3.8-max','qwen3.8-max']);
@@ -347,7 +348,7 @@ await check('Q24: turn tag is stored per call and turn-cost sums only the caller
   const cost=async(token:string|null,tag:string)=>turnCostRoute(new Request(`https://www.aiworkdeck.com/api/account/ai/turn-cost?tag=${encodeURIComponent(tag)}`,{headers:token?{Authorization:`Bearer ${token}`}:{}}));
   const b=user(),tok=issueRuntimeToken(b.id,accountRequest(b)),tag='0123456789abcdef0123456789abcdef';
   const ids=[randomUUID(),randomUUID()];
-  for(const id of ids){const r=await chat(tagged(tok,tag,id));assert.equal(r.status,200);assert.equal(requestRow(b.id,id)?.state,'settled');assert.equal(requestRow(b.id,id)?.turnTag,tag);}
+  for(const id of ids){const r=await chat(tagged(tok,tag,id));assert.equal(r.status,200);assert.equal(requestRow(b.id,id)?.state,'settled');assert.equal(requestRow(b.id,id)?.turnTag,tag);assert.equal(requestRow(b.id,id)?.keyId,b.keyId,'the call records which account key it came from');}
   const charged=1;assert.ok(ids.every(id=>Number(requestRow(b.id,id)!.chargeExact)<1),'shown as the smallest amount, never as free');
   const ok=await (await cost(tok,tag)).json();
   assert.deepEqual(ok,{code:0,data:{cents:charged,currency:'CNY',calls:2,pending:0,subscriptionCents:0,walletCents:charged,bqtCents:0}});
@@ -376,4 +377,5 @@ await check('Q24: subscription-funded settle is reported as subscriptionCents',a
   reserve(b.id,id,{x:'q24-sub'},model,100,10,false,tag);submitted(b.id,id);const row=settle(b.id,id,{prompt_tokens:100,completion_tokens:10});
   const t=turnCost(b.id,tag);assert.equal(row.chargedCents,0);assert.equal(t.cents,1);assert.equal(t.subscriptionCents,1);assert.equal(t.walletCents,0);
 });
+await check('the public model list exists on the international site only',async()=>{const {GET}=await import('@/app/api/ai/offered-models/route');assert.equal((await GET(new Request('http://localhost/api/ai/offered-models'))).status,404);});
 globalThis.fetch=originalFetch;closeDb();console.log(`PASS ${counted} platform AI checks; isolated synthetic data only`);

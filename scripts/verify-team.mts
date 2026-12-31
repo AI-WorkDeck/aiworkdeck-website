@@ -114,6 +114,7 @@ const inviteIdRoute = await import('@/app/api/account/team/invites/[id]/route');
 const acceptRoute = await import('@/app/api/account/team/invites/[id]/accept/route');
 const memberRoute = await import('@/app/api/account/team/members/[accountId]/route');
 const usageRoute = await import('@/app/api/account/team/usage/route');
+const consentRoute = await import('@/app/api/account/team/consent/route');
 const summaryRoute = await import('@/app/api/account/team/summary/route');
 const aliasRoute = await import('@/app/api/account/team/projects/[projectKey]/alias/route');
 const joinRoute = await import('@/app/api/account/team/join/route');
@@ -481,7 +482,7 @@ const patchTeam = async (key: string, body: unknown) =>
         '看板没开就上报'
     );
     assert.strictEqual(
-        (db.prepare('SELECT COUNT(*) n FROM team_usage_daily').get() as { n: number }).n,
+        (db.prepare('SELECT COUNT(*) n FROM team_usage_daily_device').get() as { n: number }).n,
         0,
         '被拒的上报一行都不该落库'
     );
@@ -512,6 +513,10 @@ const patchTeam = async (key: string, body: unknown) =>
     const memberSees = await read(await teamRoute.GET(req('/api/account/team', keys.member)), 200, 'GET /team');
     assert.strictEqual(memberSees.team.workloadBoardEnabled, true, '成员的 GET /team 也拿到算好的开关');
     ok('未入所团队：OWNER 可打开看板，GET /team 对全队回 workloadBoardEnabled=true');
+    // 统一起算日为最晚同意时刻的次日，后续基础用例回溯建队/开看板时刻以便上报 D0/D1
+    const baseEarlier = new Date(Date.now() - 10 * 86_400_000).toISOString();
+    db.prepare('UPDATE team SET workload_board_enabled_at = ? WHERE id = ?').run(baseEarlier, teamId);
+    db.prepare('UPDATE team_member SET joinedAt = ? WHERE teamId = ?').run(baseEarlier, teamId);
 }
 {
     // 第一版：故意超上限、带项目名、两个项目
@@ -536,14 +541,14 @@ const patchTeam = async (key: string, body: unknown) =>
 
     const stored = JSON.parse(
         (db
-            .prepare('SELECT payload FROM team_usage_daily WHERE accountId = ? AND date = ?')
+            .prepare('SELECT payload FROM team_usage_daily_device WHERE accountId = ? AND date = ?')
             .get(ids.owner, D0) as { payload: string }).payload
     );
     assert.strictEqual(stored.activeMinutes, 16 * 60, 'activeMinutes 必须截到 16 小时');
     ok('activeMinutes 超 16 小时 → 截断而不是拒收');
 
     const labels = db
-        .prepare('SELECT projectLabel FROM team_project_daily WHERE accountId = ? AND date = ?')
+        .prepare('SELECT projectLabel FROM team_project_daily_device WHERE accountId = ? AND date = ?')
         .all(ids.owner, D0) as Array<{ projectLabel: string | null }>;
     assert.deepStrictEqual(
         labels.map(r => r.projectLabel).sort(),
@@ -568,11 +573,11 @@ const patchTeam = async (key: string, body: unknown) =>
     );
     const dayRows = (
         db
-            .prepare('SELECT COUNT(*) AS n FROM team_usage_daily WHERE accountId = ? AND date = ?')
+            .prepare('SELECT COUNT(*) AS n FROM team_usage_daily_device WHERE accountId = ? AND date = ?')
             .get(ids.owner, D0) as { n: number }
     ).n;
     const projRows = db
-        .prepare('SELECT projectKey FROM team_project_daily WHERE accountId = ? AND date = ?')
+        .prepare('SELECT projectKey FROM team_project_daily_device WHERE accountId = ? AND date = ?')
         .all(ids.owner, D0) as Array<{ projectKey: string }>;
     assert.strictEqual(dayRows, 1, '同一 (accountId, date) 只能有一行');
     assert.deepStrictEqual(projRows.map(r => r.projectKey), ['aaa'], '重传少掉的项目行必须消失');
@@ -620,7 +625,7 @@ const patchTeam = async (key: string, body: unknown) =>
     const dropped = (
         db
             .prepare(
-                'SELECT projectLabel FROM team_project_daily WHERE accountId = ? AND projectKey = ?'
+                'SELECT projectLabel FROM team_project_daily_device WHERE accountId = ? AND projectKey = ?'
             )
             .get(ids.admin, 'aaa') as { projectLabel: string | null }
     ).projectLabel;
@@ -1335,6 +1340,10 @@ const leaveFirm = async (key: string, target: string) =>
         200,
         '重新并入'
     );
+    const subEarlier = new Date(Date.now() - 10 * 86_400_000).toISOString();
+    db.prepare('UPDATE team SET firm_joined_at = ? WHERE id = ?').run(subEarlier, subTeamId);
+    db.prepare('UPDATE team_member SET joinedAt = ? WHERE teamId = ?').run(subEarlier, subTeamId);
+    db.prepare('UPDATE firm SET workload_board_enabled_at = ?').run(subEarlier);
     ok('重置后的律所码可用（重新并入）');
 }
 
@@ -1349,11 +1358,26 @@ console.log('\n[13] summary 的 scope=firm 三种视角');
             `summary ${query}`
         );
 
-    // 子团队出一天数据
+    // 子团队刚并入律所：未重新同意前上报 403，带上当前 consentEpoch 重新同意后上报成功
+    const subTeamView = await read(await teamRoute.GET(req('/api/account/team', keys.nophone)), 200, '子团队 GET /team');
+    assert.strictEqual(subTeamView.memberConsentRequired, true, '并入律所后须重新同意');
+    await expectErr(
+        await usageRoute.POST(
+            jreq('/api/account/team/usage', keys.nophone, 'POST', {
+                date: D0,
+                aiTurns: 7,
+                activeMinutes: 60,
+            })
+        ),
+        403,
+        'firm_reconsent_required',
+        '子团队并入律所未重新同意前上报'
+    );
     await read(
         await usageRoute.POST(
             jreq('/api/account/team/usage', keys.nophone, 'POST', {
                 date: D0,
+                consentEpoch: subTeamView.team.consentEpoch,
                 aiTurns: 7,
                 activeMinutes: 60,
                 appStarts: 1,
@@ -1362,7 +1386,7 @@ console.log('\n[13] summary 的 scope=firm 三种视角');
             })
         ),
         200,
-        '子团队上报'
+        '子团队重新同意后上报'
     );
 
     const teamScope = await sum(keys.owner, 'range=7&scope=team');
@@ -1452,8 +1476,8 @@ console.log('\n[13b] 看板关掉：旧数据保留但不展示，再打开照�
     const beforeTeam = await sum(keys.owner, 'range=7&scope=team');
     assert.ok(before.kpi.activeMinutes > 0, '前提：关之前看板上有工时');
     const stored = () =>
-        (db.prepare('SELECT COUNT(*) n FROM team_usage_daily').get() as { n: number }).n +
-        (db.prepare('SELECT COUNT(*) n FROM team_project_daily').get() as { n: number }).n;
+        (db.prepare('SELECT COUNT(*) n FROM team_usage_daily_device').get() as { n: number }).n +
+        (db.prepare('SELECT COUNT(*) n FROM team_project_daily_device').get() as { n: number }).n;
     const storedBefore = stored();
 
     await read(await patchFirm(keys.owner, { workloadBoardEnabled: false }), 200, '总部 OWNER 关律所看板');
@@ -1788,6 +1812,719 @@ console.log('\n[17] 移除之前的邀请，与被移除 / 降级的 ADMIN 发�
     rebind(z.id, z.ident);
     await expectErr(await accept(z.key, zInvite), 404, 'invite_not_found', '降级前的邀请');
     ok('降级之前的 ADMIN 邀请不能用来恢复 ADMIN');
+}
+
+// ===========================================================================
+console.log('\n[18] 复核修复：看板开启时刻 / 换队不挪旧日 / 换律所隔离与重征同意 / 多设备合并与旧桌面兼容');
+// ===========================================================================
+{
+    let seq = 0;
+    const mkUser = (label: string) => {
+        const idx = ++seq;
+        const idVal = MAIL_SITE ? `tm-rev${idx}@test.local` : `138000009${String(idx).padStart(2, '0')}`;
+        const user = MAIL_SITE ? findOrCreateByEmail(idVal).user : findOrCreateByPhone(idVal).user;
+        return {
+            id: user.id,
+            key: generateApiKey(user.id).key!.plaintextKey,
+            ident: idVal,
+            label,
+        };
+    };
+    const D2 = dayBefore(2);
+
+    // --- 18.1 看板开启时刻 workloadBoardEnabledAt（第 1 条） ---
+    const uBoard = mkUser('board-owner');
+    await read(await teamRoute.POST(jreq('/api/account/team', uBoard.key, 'POST', { name: '开启时刻团队' })), 200, '建队');
+    const vOff = await read(await teamRoute.GET(req('/api/account/team', uBoard.key)), 200, '关态 GET');
+    assert.strictEqual(vOff.team.workloadBoardEnabled, false);
+    assert.strictEqual(vOff.team.workloadBoardEnabledAt, null, '看板未开启时 workloadBoardEnabledAt 必须为 null');
+    await read(await patchTeam(uBoard.key, { workloadBoardEnabled: true }), 200, '开启看板');
+    const vOn = await read(await teamRoute.GET(req('/api/account/team', uBoard.key)), 200, '开态 GET');
+    assert.strictEqual(vOn.team.workloadBoardEnabled, true);
+    assert.strictEqual(typeof vOn.team.workloadBoardEnabledAt, 'string', '开启后必须记录 workloadBoardEnabledAt');
+    assert.ok(vOn.team.workloadBoardEnabledAt.length >= 20);
+    await read(await patchTeam(uBoard.key, { workloadBoardEnabled: false }), 200, '关闭看板');
+    const vOff2 = await read(await teamRoute.GET(req('/api/account/team', uBoard.key)), 200, '关闭后 GET');
+    assert.strictEqual(vOff2.team.workloadBoardEnabledAt, null, '关闭后 workloadBoardEnabledAt 清回 null');
+    ok('18.1 看板开启/关闭准确维护 workloadBoardEnabledAt');
+
+    // --- 18.2 换团队 + 重置台账重传旧日子：旧团队数据不得被挪走（第 2 条） ---
+    const ownerA = mkUser('ownerA');
+    const ownerB = mkUser('ownerB');
+    const mover = mkUser('mover');
+    await read(await teamRoute.POST(jreq('/api/account/team', ownerA.key, 'POST', { name: '甲团队' })), 200, '建甲团队');
+    await read(await patchTeam(ownerA.key, { workloadBoardEnabled: true }), 200, '甲团队开看板');
+    const viewA = await read(await teamRoute.GET(req('/api/account/team', ownerA.key)), 200, '甲团队码');
+    const codeA = viewA.joinCode;
+    await read(await joinRoute.POST(jreq('/api/account/team/join', mover.key, 'POST', { code: codeA })), 200, 'mover 进甲团队');
+
+    await read(await teamRoute.POST(jreq('/api/account/team', ownerB.key, 'POST', { name: '乙团队' })), 200, '建乙团队');
+    await read(await patchTeam(ownerB.key, { workloadBoardEnabled: true }), 200, '乙团队开看板');
+    const viewB = await read(await teamRoute.GET(req('/api/account/team', ownerB.key)), 200, '乙团队码');
+    const codeB = viewB.joinCode;
+
+    const earlier18 = new Date(Date.now() - 10 * 86_400_000).toISOString();
+    db.prepare('UPDATE team SET workload_board_enabled_at = ? WHERE id IN (?, ?)').run(earlier18, viewA.team.id, viewB.team.id);
+    db.prepare('UPDATE team_member SET joinedAt = ? WHERE teamId IN (?, ?)').run(earlier18, viewA.team.id, viewB.team.id);
+
+    // mover 在甲团队上传 D1
+    await read(
+        await postUsage(mover.key, {
+            date: D1,
+            deviceId: 'dev-mover-1',
+            activeMinutes: 60,
+            aiTurns: 4,
+            projects: [{ projectKey: 'case-a', label: '甲队案件', minutes: 60, aiTurns: 4 }],
+        }),
+        200,
+        'mover 在甲团队上报 D1'
+    );
+    // mover 离开甲团队并加入乙团队
+    await read(await del(mover.key, mover.id), 200, 'mover 退甲团队');
+    await read(await joinRoute.POST(jreq('/api/account/team/join', mover.key, 'POST', { code: codeB })), 200, 'mover 进乙团队');
+    db.prepare('UPDATE team_member SET joinedAt = ? WHERE teamId = ? AND accountId = ?').run(earlier18, viewB.team.id, mover.id);
+    const moverViewB = await read(await teamRoute.GET(req('/api/account/team', mover.key)), 200, 'mover 进乙团队视图');
+    // 模拟桌面重置台账后在乙团队（带新队同意纪元）重传同一天 D1
+    await read(
+        await postUsage(mover.key, {
+            date: D1,
+            deviceId: 'dev-mover-1',
+            consentEpoch: moverViewB.team.consentEpoch,
+            activeMinutes: 45,
+            aiTurns: 2,
+            projects: [{ projectKey: 'case-b', label: '乙队案件', minutes: 45, aiTurns: 2 }],
+        }),
+        200,
+        'mover 在乙团队上报 D1'
+    );
+    const sumA = await read(await summaryRoute.GET(req('/api/account/team/summary?range=7', ownerA.key)), 200, '甲团队 summary');
+    const sumB = await read(await summaryRoute.GET(req('/api/account/team/summary?range=7', ownerB.key)), 200, '乙团队 summary');
+    assert.strictEqual(sumA.kpi.activeMinutes, 60, '换团队重传同一天不得把甲团队旧日子挪走');
+    assert.ok(sumA.projects.some((p: any) => p.projectKey === 'case-a' && p.minutes === 60), '甲团队项目明细保留');
+    assert.strictEqual(sumB.kpi.activeMinutes, 45, '乙团队只有乙团队口径的 45 分钟');
+    assert.ok(!sumB.projects.some((p: any) => p.projectKey === 'case-a'), '乙团队不得出现甲团队旧项目');
+    ok('18.2 换团队后重传旧日子：甲团队数据原样保留，两队互不覆盖');
+
+    // --- 18.3 换律所：新律所只算并入后的日子，旧律所期间不给看，并重新征求每位成员同意（第 3 条） ---
+    const f1Head = mkUser('f1Head');
+    const f2Head = mkUser('f2Head');
+    const subOwner = mkUser('subOwner');
+    const subMem = mkUser('subMem');
+    await read(await teamRoute.POST(jreq('/api/account/team', f1Head.key, 'POST', { name: '一号总部' })), 200, '建一号总部');
+    await read(await firmRoute.POST(jreq('/api/account/team/firm', f1Head.key, 'POST', { name: '旧律所' })), 200, '建旧律所');
+    await read(await patchFirm(f1Head.key, { workloadBoardEnabled: true }), 200, '旧律所开看板');
+    const f1Code = (await read(await teamRoute.GET(req('/api/account/team', f1Head.key)), 200, '旧律所码')).firm.joinCode;
+
+    await read(await teamRoute.POST(jreq('/api/account/team', f2Head.key, 'POST', { name: '二号总部' })), 200, '建二号总部');
+    await read(await firmRoute.POST(jreq('/api/account/team/firm', f2Head.key, 'POST', { name: '新律所' })), 200, '建新律所');
+    await read(await patchFirm(f2Head.key, { workloadBoardEnabled: true }), 200, '新律所开看板');
+    const f2Code = (await read(await teamRoute.GET(req('/api/account/team', f2Head.key)), 200, '新律所码')).firm.joinCode;
+
+    const moveTeam = await read(await teamRoute.POST(jreq('/api/account/team', subOwner.key, 'POST', { name: '调动团队' })), 200, '建调动团队');
+    const moveTeamId = moveTeam.team.id;
+    const moveCode = (await read(await teamRoute.GET(req('/api/account/team', subOwner.key)), 200, '调动团队码')).joinCode;
+    await read(await joinRoute.POST(jreq('/api/account/team/join', subMem.key, 'POST', { code: moveCode })), 200, '成员加入调动团队');
+
+    // 并入旧律所（回溯到 10 天前以便在旧律所上报 D1，之后再于 D1 并入新律所并上报 D0）
+    await read(await firmJoinRoute.POST(jreq('/api/account/team/firm/join', subOwner.key, 'POST', { code: f1Code })), 200, '并入旧律所');
+    const f1OldIso = new Date(Date.now() - 10 * 86_400_000).toISOString();
+    db.prepare('UPDATE firm SET workload_board_enabled_at = ? WHERE headTeamId IN (SELECT teamId FROM team_member WHERE accountId IN (?, ?))').run(f1OldIso, f1Head.id, f2Head.id);
+    db.prepare('UPDATE team SET firm_joined_at = ? WHERE id = ?').run(f1OldIso, moveTeamId);
+    db.prepare('UPDATE team_member SET joinedAt = ? WHERE teamId = ?').run(f1OldIso, moveTeamId);
+    const vInF1 = await read(await teamRoute.GET(req('/api/account/team', subMem.key)), 200, '成员看旧律所');
+    assert.strictEqual(vInF1.memberConsentRequired, true, '并入律所后必须重新征求成员同意');
+    assert.strictEqual(typeof vInF1.team.consentEpoch, 'string');
+    assert.strictEqual(typeof vInF1.team.firmJoinedAt, 'string');
+    assert.strictEqual(typeof vInF1.myJoinedAt, 'string');
+
+    // 未带新 consentEpoch 上报 → 403 firm_reconsent_required
+    await expectErr(
+        await postUsage(subMem.key, { date: D2, activeMinutes: 50, aiTurns: 3 }),
+        403,
+        'firm_reconsent_required',
+        '并入旧律所前未重新同意就上报'
+    );
+    // 带上旧律所 consentEpoch 同意并上报 D2（旧律所期间）
+    const epochF1 = vInF1.team.consentEpoch;
+    await read(
+        await postUsage(subMem.key, {
+            date: D2,
+            deviceId: 'dev-sub-1',
+            consentEpoch: epochF1,
+            activeMinutes: 50,
+            aiTurns: 3,
+            projects: [{ projectKey: 'old-firm-case', label: '旧律所机密案件', minutes: 50, aiTurns: 3 }],
+        }),
+        200,
+        '成员同意旧律所后上报'
+    );
+    db.prepare('UPDATE team_usage_daily_device SET receivedAt = ? WHERE teamId = ? AND date = ?').run(new Date(Date.now() - 4 * 86_400_000).toISOString(), moveTeamId, D2);
+    db.prepare('UPDATE team_project_daily_device SET receivedAt = ? WHERE teamId = ? AND date = ?').run(new Date(Date.now() - 4 * 86_400_000).toISOString(), moveTeamId, D2);
+    const vInF1After = await read(await teamRoute.GET(req('/api/account/team', subMem.key)), 200, '同意后 GET');
+    assert.strictEqual(vInF1After.memberConsentRequired, false, '同意并上报后不再提示需重新同意');
+    const f1Sum = await read(await summaryRoute.GET(req('/api/account/team/summary?range=7&scope=firm', f1Head.key)), 200, '旧律所汇总');
+    assert.strictEqual(f1Sum.kpi.activeMinutes, 50);
+    assert.ok(f1Sum.projects.some((p: any) => p.projectKey === 'old-firm-case'));
+
+    // 调动团队退出旧律所、并入新律所（把新律所并入时刻设为 2 天前，起算日早于 D0 且晚于 D2）
+    await read(await leaveFirm(subOwner.key, moveTeamId), 200, '退旧律所');
+    await read(await firmJoinRoute.POST(jreq('/api/account/team/firm/join', subOwner.key, 'POST', { code: f2Code })), 200, '并入新律所');
+    const f2JoinIso = new Date(Date.now() - 2 * 86_400_000).toISOString();
+    db.prepare('UPDATE team SET firm_joined_at = ? WHERE id = ?').run(f2JoinIso, moveTeamId);
+
+    // 新律所汇总立刻查：0 分钟，绝不得看到旧律所的 old-firm-case 或 旧律所机密案件
+    const f2SumBefore = await read(await summaryRoute.GET(req('/api/account/team/summary?range=7&scope=firm', f2Head.key)), 200, '新律所并入后立刻查汇总');
+    assert.strictEqual(f2SumBefore.kpi.activeMinutes, 0, '新律所不得看见旧律所期间的工时');
+    assert.deepStrictEqual(f2SumBefore.projects, [], '新律所不得看见旧律所期间的项目名/项目');
+    assert.ok(!JSON.stringify(f2SumBefore).includes('old-firm-case'), '新律所汇总不得泄露旧律所 projectKey');
+    assert.ok(!JSON.stringify(f2SumBefore).includes('旧律所机密案件'), '新律所汇总不得泄露旧律所项目名');
+
+    // 新律所要求每位成员（含团队 OWNER 与普通成员）重新同意
+    const vF2Owner = await read(await teamRoute.GET(req('/api/account/team', subOwner.key)), 200, 'OWNER 看新律所');
+    const vF2Mem = await read(await teamRoute.GET(req('/api/account/team', subMem.key)), 200, 'MEMBER 看新律所');
+    assert.strictEqual(vF2Owner.memberConsentRequired, true, '换律所后 OWNER 也必须重新同意');
+    assert.strictEqual(vF2Mem.memberConsentRequired, true, '换律所后 MEMBER 必须重新同意');
+    assert.notStrictEqual(vF2Mem.team.consentEpoch, epochF1, '换律所后 consentEpoch 必须变化');
+
+    // 用旧 epoch 或不带 epoch（模拟旧桌面）上报一律 403
+    await expectErr(
+        await postUsage(subMem.key, { date: D0, consentEpoch: epochF1, activeMinutes: 10 }),
+        403,
+        'firm_reconsent_required',
+        '用旧律所 epoch 上报'
+    );
+    await expectErr(
+        await postUsage(subMem.key, { date: D0, activeMinutes: 10 }),
+        403,
+        'firm_reconsent_required',
+        '旧桌面不带 epoch 上报'
+    );
+    // 试图补传并入新律所之前的日期 D2 → 403 date_before_firm_join
+    await expectErr(
+        await postUsage(subMem.key, { date: D2, consentEpoch: vF2Mem.team.consentEpoch, activeMinutes: 20 }),
+        403,
+        'date_before_firm_join',
+        '补传并入新律所之前的日子'
+    );
+    // 成员用新 epoch 上报并入后次日起算日及之后的 D0 → 200，新律所只算这 25 分钟
+    await read(
+        await postUsage(subMem.key, {
+            date: D0,
+            deviceId: 'dev-sub-1',
+            consentEpoch: vF2Mem.team.consentEpoch,
+            activeMinutes: 25,
+            aiTurns: 1,
+            projects: [{ projectKey: 'new-firm-case', label: '新律所案件', minutes: 25, aiTurns: 1 }],
+        }),
+        200,
+        '成员同意新律所后上报'
+    );
+    const f2SumAfter = await read(await summaryRoute.GET(req('/api/account/team/summary?range=7&scope=firm', f2Head.key)), 200, '新律所并入后新数据汇总');
+    assert.strictEqual(f2SumAfter.kpi.activeMinutes, 25, '新律所只算并入后的 25 分钟，不算旧律所的 50 分钟');
+    assert.deepStrictEqual(f2SumAfter.projects.map((p: any) => p.projectKey), ['new-firm-case']);
+    ok('18.3 换律所：旧律所数据对新律所完全不可见，并强制所有成员重新同意，拒收并入前日期');
+
+    // --- 18.4 多设备按设备分开存再相加 + 旧桌面无 deviceId 兼容且不重复相加（第 7 条） ---
+    const devOwner = mkUser('devOwner');
+    const devTeamRes = await read(await teamRoute.POST(jreq('/api/account/team', devOwner.key, 'POST', { name: '多设备团队' })), 200, '建多设备团队');
+    await read(await patchTeam(devOwner.key, { workloadBoardEnabled: true, shareProjectNames: true }), 200, '多设备团队开看板');
+    db.prepare('UPDATE team SET workload_board_enabled_at = ? WHERE id = ?').run(earlier18, devTeamRes.team.id);
+    db.prepare('UPDATE team_member SET joinedAt = ? WHERE teamId = ?').run(earlier18, devTeamRes.team.id);
+
+    await read(
+        await postUsage(devOwner.key, {
+            date: D0,
+            deviceId: 'dev-laptop',
+            activeMinutes: 77,
+            aiTurns: 3,
+            unassignedTasks: 2,
+            projects: [{ projectKey: 'p-multi', label: '跨电脑案件', minutes: 77, aiTurns: 3 }],
+        }),
+        200,
+        '笔记本上报 D0'
+    );
+    await read(
+        await postUsage(devOwner.key, {
+            date: D0,
+            deviceId: 'dev-office',
+            activeMinutes: 30,
+            aiTurns: 2,
+            unassignedTasks: 1,
+            projects: [{ projectKey: 'p-multi', label: '跨电脑案件', minutes: 30, aiTurns: 2 }],
+        }),
+        200,
+        '办公室电脑上报 D0'
+    );
+    const devSum1 = await read(await summaryRoute.GET(req('/api/account/team/summary?range=7', devOwner.key)), 200, '双设备汇总');
+    assert.strictEqual(devSum1.kpi.activeMinutes, 107, '两台电脑同一天 77 + 30 = 107 分钟');
+    assert.strictEqual(devSum1.kpi.aiTurns, 5);
+    assert.strictEqual(devSum1.kpi.unassignedTasks, 3, '两台电脑未分派待办相加');
+    assert.strictEqual(devSum1.members[0].activeDays, 1, '同一天两台设备只计 1 个活跃天');
+    assert.deepStrictEqual(devSum1.members[0].daily, [{ date: D0, activeMinutes: 107 }], '成员日明细合并为 1 条');
+    assert.strictEqual(devSum1.projects[0].minutes, 107);
+
+    // 笔记本重传 D0（幂等覆盖 dev-laptop，保留 dev-office 的 30 分钟）
+    await read(
+        await postUsage(devOwner.key, {
+            date: D0,
+            deviceId: 'dev-laptop',
+            activeMinutes: 80,
+            aiTurns: 4,
+            unassignedTasks: 2,
+            projects: [{ projectKey: 'p-multi', label: '跨电脑案件', minutes: 80, aiTurns: 4 }],
+        }),
+        200,
+        '笔记本重传 D0'
+    );
+    const devSum2 = await read(await summaryRoute.GET(req('/api/account/team/summary?range=7', devOwner.key)), 200, '笔记本重传后汇总');
+    assert.strictEqual(devSum2.kpi.activeMinutes, 110, '80 + 30 = 110（幂等覆盖单设备）');
+
+    // 旧桌面不带 deviceId 传 D1 两次：不得重复相加
+    await read(
+        await postUsage(devOwner.key, {
+            date: D1,
+            activeMinutes: 40,
+            aiTurns: 1,
+            projects: [{ projectKey: 'p-legacy', label: '旧桌面案件', minutes: 40, aiTurns: 1 }],
+        }),
+        200,
+        '旧桌面首传 D1'
+    );
+    await read(
+        await postUsage(devOwner.key, {
+            date: D1,
+            activeMinutes: 45,
+            aiTurns: 2,
+            projects: [{ projectKey: 'p-legacy', label: '旧桌面案件', minutes: 45, aiTurns: 2 }],
+        }),
+        200,
+        '旧桌面重传 D1'
+    );
+    const devSum3 = await read(await summaryRoute.GET(req('/api/account/team/summary?range=7', devOwner.key)), 200, '旧桌面重传后汇总');
+    assert.strictEqual(devSum3.kpi.activeMinutes, 155, 'D0(110) + D1(45) = 155，旧桌面重传不重复相加');
+    assert.strictEqual(devSum3.members[0].activeDays, 2);
+
+    // 多设备单日合计同样受 16 小时上限约束
+    await read(await postUsage(devOwner.key, { date: D2, deviceId: 'dev-laptop', activeMinutes: 600 }), 200, 'D2 设备1');
+    await read(await postUsage(devOwner.key, { date: D2, deviceId: 'dev-office', activeMinutes: 500 }), 200, 'D2 设备2');
+    const devSum4 = await read(await summaryRoute.GET(req('/api/account/team/summary?range=7', devOwner.key)), 200, 'D2 上限汇总');
+    const d2Row = devSum4.members[0].daily.find((d: any) => d.date === D2);
+    assert.strictEqual(d2Row.activeMinutes, 16 * 60, '跨设备单日合计仍截断至 16 小时');
+    ok('18.4 多设备按设备分开存再相加、旧桌面无 deviceId 兼容且不重复相加、跨设备 16h 封顶');
+
+    // ===========================================================================
+    console.log('\n[19] PR #392 复核必改 1–6 与小问题 3、5');
+    // ===========================================================================
+    const pastIso = (daysAgo: number) => new Date(Date.now() - daysAgo * 86_400_000).toISOString();
+    const backdateTeamAll = (tId: string, iso: string) => {
+        db.prepare('UPDATE team SET workload_board_enabled_at = CASE WHEN workload_board_enabled = 1 THEN ? ELSE workload_board_enabled_at END, firm_joined_at = CASE WHEN firmId IS NOT NULL THEN ? ELSE firm_joined_at END WHERE id = ?').run(iso, iso, tId);
+        db.prepare('UPDATE team_member SET joinedAt = ? WHERE teamId = ?').run(iso, tId);
+        const fRow = db.prepare('SELECT firmId FROM team WHERE id = ?').get(tId) as { firmId: string | null } | undefined;
+        if (fRow?.firmId) {
+            db.prepare('UPDATE firm SET workload_board_enabled_at = CASE WHEN workload_board_enabled = 1 THEN ? ELSE workload_board_enabled_at END WHERE id = ?').run(iso, fRow.firmId);
+        }
+    };
+    const postConsent = async (key: string | undefined, body: unknown) =>
+        consentRoute.POST(jreq('/api/account/team/consent', key, 'POST', body));
+
+    // --- 19.1 起算日 usageStartDate（时区换算、新旧桌面处理、重开看板、跨队老桌面防漏）---
+    {
+        const uStart = mkUser('start-owner');
+        const tStartRes = await read(await teamRoute.POST(jreq('/api/account/team', uStart.key, 'POST', { name: '起算日团队' })), 200, '建起算日团队');
+        const tStartId = tStartRes.team.id;
+        const vStartOff = await read(await teamRoute.GET(req('/api/account/team', uStart.key)), 200, '关态 GET');
+        assert.strictEqual(vStartOff.usageStartDate, null, '看板关着时 usageStartDate 必须为 null');
+        await read(await patchTeam(uStart.key, { workloadBoardEnabled: true }), 200, '开看板');
+
+        // 东八区 2026-12-30 01:00 = UTC 2026-12-29T17:00:00.000Z：两站下起算日都必须是 2026-12-31（不能漏放 2026-12-29 或 2026-12-30）
+        db.prepare('UPDATE team SET workload_board_enabled_at = ? WHERE id = ?').run('2026-12-29T17:00:00.000Z', tStartId);
+        db.prepare('UPDATE team_member SET joinedAt = ? WHERE teamId = ?').run('2026-12-20T00:00:00.000Z', tStartId);
+        const vTz1 = await read(await teamRoute.GET(req('/api/account/team', uStart.key)), 200, '凌晨时刻 GET');
+        assert.strictEqual(vTz1.usageStartDate, '2026-12-31', 'UTC 17:00 对应北京/UTC+14 均已入 12-30，起算日为次日 12-31');
+
+        // UTC 2026-12-29T11:00:00.000Z：北京为 12-29 19:00 → 起算日 12-30；国际站按 UTC+14 为 12-30 01:00 → 起算日 12-31
+        db.prepare('UPDATE team SET workload_board_enabled_at = ? WHERE id = ?').run('2026-12-29T11:00:00.000Z', tStartId);
+        const vTz2 = await read(await teamRoute.GET(req('/api/account/team', uStart.key)), 200, 'CN vs INTL 时区区分 GET');
+        assert.strictEqual(vTz2.usageStartDate, MAIL_SITE ? '2026-12-31' : '2026-12-30', '国内站按北京日期+1，国际站按 UTC+14+1');
+
+        // 把起算日锚定到 D1（即开启时刻为 D2 前），测试新桌面 403、老桌面 200 ignored 不落库
+        const d3Iso = pastIso(3);
+        backdateTeamAll(tStartId, d3Iso);
+        const vAnchored = await read(await teamRoute.GET(req('/api/account/team', uStart.key)), 200, '锚定起算日 GET');
+        const startDay: string = vAnchored.usageStartDate;
+        assert.ok(typeof startDay === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(startDay), 'usageStartDate 应为 YYYY-MM-DD');
+        const beforeStartDay = dayBefore(5);
+        assert.ok(beforeStartDay < startDay, 'D-5 必早于起算日');
+
+        // 新桌面带 deviceId 上报早于起算日 → 403，不落库
+        await expectErr(
+            await postUsage(uStart.key, { date: beforeStartDay, deviceId: 'dev-new-start', activeMinutes: 88, projects: [{ projectKey: 'pre-start', label: '开启前案子', minutes: 88 }] }),
+            403,
+            'date_before_usage_start',
+            '新桌面早于起算日上报'
+        );
+        // 老桌面不带新字段上报早于起算日 → 200 { ignored: true }，不落库，让老桌面继续往后传
+        const legacyEarly = await read(
+            await postUsage(uStart.key, { date: beforeStartDay, activeMinutes: 88, projects: [{ projectKey: 'pre-start', label: '开启前案子', minutes: 88 }] }),
+            200,
+            '老桌面早于起算日上报'
+        );
+        assert.strictEqual(legacyEarly.ignored, true, '老桌面早于起算日应返回 ignored: true');
+        assert.strictEqual(legacyEarly.projects, 0);
+        const preStartRows = (db.prepare('SELECT COUNT(*) n FROM team_usage_daily_device WHERE teamId = ? AND date = ?').get(tStartId, beforeStartDay) as { n: number }).n;
+        assert.strictEqual(preStartRows, 0, '被忽略的老桌面旧日不得落库');
+
+        // 老桌面随后传 startDay（合法日）→ 200 且正常落库
+        const legacyValid = await read(
+            await postUsage(uStart.key, { date: startDay, activeMinutes: 35, aiTurns: 2 }),
+            200,
+            '老桌面跳过旧日后传起算日当天'
+        );
+        assert.strictEqual(legacyValid.ignored, undefined, '合法日不该标 ignored');
+        const validRows = (db.prepare('SELECT COUNT(*) n FROM team_usage_daily_device WHERE teamId = ? AND date = ?').get(tStartId, startDay) as { n: number }).n;
+        assert.strictEqual(validRows, 1, '合法日应正常落库');
+
+        // 重新开启看板：起算日跟着新的开启时刻走，撤回期间不补（D0 尚未上报过，且早于重开后的起算日）
+        await read(await patchTeam(uStart.key, { workloadBoardEnabled: false }), 200, '关闭看板');
+        await read(await patchTeam(uStart.key, { workloadBoardEnabled: true }), 200, '重新开启看板');
+        const vReopen = await read(await teamRoute.GET(req('/api/account/team', uStart.key)), 200, '重开后 GET');
+        assert.ok(vReopen.usageStartDate > D0, '重开后起算日应推进到新开启时刻次日（晚于今日）');
+        await expectErr(
+            await postUsage(uStart.key, { date: D0, deviceId: 'dev-new-start', activeMinutes: 44 }),
+            403,
+            'date_before_usage_start',
+            '重开看板后撤回期 D0 不可补传'
+        );
+        const legacyGap = await read(await postUsage(uStart.key, { date: D0, activeMinutes: 44 }), 200, '老桌面传撤回期 D0 应被忽略');
+        assert.strictEqual(legacyGap.ignored, true);
+        assert.strictEqual(
+            (db.prepare('SELECT COUNT(*) n FROM team_usage_daily_device WHERE teamId = ? AND date = ?').get(tStartId, D0) as { n: number }).n,
+            0,
+            '撤回期数据绝不得落库'
+        );
+
+        // 本人以前在别的团队传过数据、换队后上报没带同意编号 → 403 firm_reconsent_required
+        const tOtherOwner = mkUser('other-owner');
+        const tOtherRes = await read(await teamRoute.POST(jreq('/api/account/team', tOtherOwner.key, 'POST', { name: '新团队乙' })), 200, '建新团队乙');
+        await read(await patchTeam(tOtherOwner.key, { workloadBoardEnabled: true }), 200, '新团队乙开看板');
+        backdateTeamAll(tOtherRes.team.id, pastIso(10));
+        const otherCode = (await read(await teamRoute.GET(req('/api/account/team', tOtherOwner.key)), 200, '新团队乙码')).joinCode;
+
+        const switcher = mkUser('team-switcher');
+        const tOldOwner = mkUser('old-owner');
+        const tOldRes = await read(await teamRoute.POST(jreq('/api/account/team', tOldOwner.key, 'POST', { name: '旧团队甲' })), 200, '建旧团队甲');
+        await read(await patchTeam(tOldOwner.key, { workloadBoardEnabled: true }), 200, '旧团队甲开看板');
+        const oldCode = (await read(await teamRoute.GET(req('/api/account/team', tOldOwner.key)), 200, '旧团队甲码')).joinCode;
+        await read(await joinRoute.POST(jreq('/api/account/team/join', switcher.key, 'POST', { code: oldCode })), 200, '进旧团队甲');
+        backdateTeamAll(tOldRes.team.id, pastIso(10));
+        await read(await postUsage(switcher.key, { date: D2, activeMinutes: 50 }), 200, '在旧团队甲上报过数据');
+        await read(await del(switcher.key, switcher.id), 200, '退旧团队甲');
+        await read(await joinRoute.POST(jreq('/api/account/team/join', switcher.key, 'POST', { code: otherCode })), 200, '进新团队乙');
+        db.prepare('UPDATE team_member SET joinedAt = ? WHERE teamId = ? AND accountId = ?').run(pastIso(5), tOtherRes.team.id, switcher.id);
+        const vSwitched = await read(await teamRoute.GET(req('/api/account/team', switcher.key)), 200, '换队后 GET');
+        assert.strictEqual(vSwitched.memberConsentRequired, true, '曾在别队传过数据，入新队必须要求重新同意');
+        await expectErr(
+            await postUsage(switcher.key, { date: D0, activeMinutes: 30 }),
+            403,
+            'firm_reconsent_required',
+            '曾在别队传过数据、入新队未带同意编号必须 403'
+        );
+        // 带上新队同意编号后放行
+        await read(
+            await postUsage(switcher.key, { date: D0, deviceId: 'dev-sw', consentEpoch: vSwitched.team.consentEpoch, activeMinutes: 30 }),
+            200,
+            '带上新队同意编号后正常上报'
+        );
+        ok('19.1 起算日（CN/INTL 时区、新桌面 403 / 老桌面 200 ignored、重开看板推进、跨队无编号 403）全通过');
+    }
+
+    // --- 19.2 同律所换子团队隔离 & 总部跨子团队按天合并受 16h 上限（必改 1） ---
+    {
+        const azHead = mkUser('az-head');
+        const azOwnerA = mkUser('az-owner-a');
+        const azOwnerB = mkUser('az-owner-b');
+        const azMover = mkUser('az-mover');
+        const hRes = await read(await teamRoute.POST(jreq('/api/account/team', azHead.key, 'POST', { name: 'AZ总部' })), 200, '建AZ总部');
+        await read(await firmRoute.POST(jreq('/api/account/team/firm', azHead.key, 'POST', { name: 'AZ律所' })), 200, '建AZ律所');
+        await read(await patchFirm(azHead.key, { workloadBoardEnabled: true }), 200, 'AZ律所开看板');
+        const azFirmCode = (await read(await teamRoute.GET(req('/api/account/team', azHead.key)), 200, 'AZ律所码')).firm.joinCode;
+
+        const aRes = await read(await teamRoute.POST(jreq('/api/account/team', azOwnerA.key, 'POST', { name: 'AZ-A子队' })), 200, '建A子队');
+        const bRes = await read(await teamRoute.POST(jreq('/api/account/team', azOwnerB.key, 'POST', { name: 'AZ-B子队' })), 200, '建B子队');
+        await read(await firmJoinRoute.POST(jreq('/api/account/team/firm/join', azOwnerA.key, 'POST', { code: azFirmCode })), 200, 'A并入AZ所');
+        await read(await firmJoinRoute.POST(jreq('/api/account/team/firm/join', azOwnerB.key, 'POST', { code: azFirmCode })), 200, 'B并入AZ所');
+
+        const codeAzA = (await read(await teamRoute.GET(req('/api/account/team', azOwnerA.key)), 200, 'A码')).joinCode;
+        const codeAzB = (await read(await teamRoute.GET(req('/api/account/team', azOwnerB.key)), 200, 'B码')).joinCode;
+        await read(await joinRoute.POST(jreq('/api/account/team/join', azMover.key, 'POST', { code: codeAzA })), 200, 'azMover进A');
+        backdateTeamAll(hRes.team.id, pastIso(10));
+        backdateTeamAll(aRes.team.id, pastIso(10));
+        backdateTeamAll(bRes.team.id, pastIso(10));
+
+        const vA = await read(await teamRoute.GET(req('/api/account/team', azMover.key)), 200, 'azMover在A');
+        await read(
+            await postUsage(azMover.key, {
+                date: D0,
+                deviceId: 'dev-az-1',
+                consentEpoch: vA.team.consentEpoch,
+                activeMinutes: 600,
+                aiTurns: 5,
+                projects: [{ projectKey: 'secret-subA', label: 'A队保密客户案', minutes: 600, aiTurns: 5 }],
+            }),
+            200,
+            'azMover在A上报D0 600m'
+        );
+
+        // 换到同律所 B 子团队，尚未在 B 上报
+        await read(await del(azMover.key, azMover.id), 200, 'azMover退A');
+        await read(await joinRoute.POST(jreq('/api/account/team/join', azMover.key, 'POST', { code: codeAzB })), 200, 'azMover进B');
+        db.prepare('UPDATE team_member SET joinedAt = ? WHERE teamId = ? AND accountId = ?').run(pastIso(8), bRes.team.id, azMover.id);
+
+        const sumB1 = await read(await summaryRoute.GET(req('/api/account/team/summary?range=7&scope=firm', azOwnerB.key)), 200, 'B负责人查firm汇总');
+        const moverInB = sumB1.members.find((m: any) => m.accountId === azMover.id);
+        assert.ok(moverInB, 'B子团队名册有azMover');
+        assert.strictEqual(moverInB.activeMinutes, 0, 'B子团队负责人不得看到A子团队的工时');
+        assert.strictEqual(moverInB.activeDays, 0, 'B子团队负责人不得看到A子团队活跃天');
+        assert.deepStrictEqual(moverInB.daily, [], 'B子团队负责人不得看到A子团队日明细');
+        assert.strictEqual(moverInB.currentProject, null, 'B子团队负责人不得看到A子团队保密项目名');
+        assert.ok(!JSON.stringify(sumB1).includes('secret-subA'), 'B汇总不得泄露secret-subA');
+        assert.ok(!JSON.stringify(sumB1).includes('A队保密客户案'), 'B汇总不得泄露A队保密客户案');
+
+        // azMover 同日在 B 上报 500m → 总部查 scope=firm：按天合并为 1 天、受 16h(960m) 上限
+        const vB = await read(await teamRoute.GET(req('/api/account/team', azMover.key)), 200, 'azMover在B');
+        await read(
+            await postUsage(azMover.key, {
+                date: D0,
+                deviceId: 'dev-az-1',
+                consentEpoch: vB.team.consentEpoch,
+                activeMinutes: 500,
+                aiTurns: 3,
+                projects: [{ projectKey: 'proj-subB', label: 'B队案件', minutes: 500, aiTurns: 3 }],
+            }),
+            200,
+            'azMover在B上报D0 500m'
+        );
+        const sumHead = await read(await summaryRoute.GET(req('/api/account/team/summary?range=7&scope=firm', azHead.key)), 200, '总部查firm汇总');
+        const moverInHead = sumHead.members.find((m: any) => m.accountId === azMover.id);
+        assert.strictEqual(moverInHead.activeDays, 1, '同一个人同日跨子团队只算 1 个活跃天');
+        assert.strictEqual(moverInHead.daily.length, 1, 'daily 同日合并为 1 行');
+        assert.strictEqual(moverInHead.daily[0].activeMinutes, 16 * 60, '跨子团队同日合计仍受 16 小时上限');
+        assert.strictEqual(moverInHead.activeMinutes, 16 * 60);
+        ok('19.2 同律所换子团队明细隔离 + 总部跨子团队按天合并及 16h 封顶');
+    }
+
+    // --- 19.3 老桌面升级去重：unassignedTasks 不翻倍 + replaceLegacy 原子替换 + 双机仍相加（必改 2） ---
+    {
+        const upOwner = mkUser('upgrade-owner');
+        const upTeam = await read(await teamRoute.POST(jreq('/api/account/team', upOwner.key, 'POST', { name: '升级去重团队' })), 200, '建升级团队');
+        await read(await patchTeam(upOwner.key, { workloadBoardEnabled: true, shareProjectNames: true }), 200, '升级团队开看板');
+        backdateTeamAll(upTeam.team.id, pastIso(15));
+        const D5 = dayBefore(5);
+
+        // 跨日升级：D5 老桌面 unassignedTasks=4，D1 新桌面 unassignedTasks=4 → 合计必须是 4
+        await read(await postUsage(upOwner.key, { date: D5, activeMinutes: 30, unassignedTasks: 4 }), 200, 'D5老桌面');
+        await read(await postUsage(upOwner.key, { date: D1, deviceId: 'dev-upgraded', activeMinutes: 40, unassignedTasks: 4 }), 200, 'D1新桌面');
+        const sumCross = await read(await summaryRoute.GET(req('/api/account/team/summary?range=30', upOwner.key)), 200, '跨日升级汇总');
+        assert.strictEqual(sumCross.kpi.unassignedTasks, 4, '新设备快照不早于老桌面时不得再加老桌面未分派待办');
+
+        // 同日升级带 replaceLegacy: true → 同一事务删掉当日 legacy 行并用新设备替换，不翻倍
+        await read(
+            await postUsage(upOwner.key, {
+                date: D0,
+                activeMinutes: 60,
+                unassignedTasks: 3,
+                projects: [{ projectKey: 'up-case', label: '案子1', minutes: 60 }],
+            }),
+            200,
+            'D0老桌面先报'
+        );
+        await read(
+            await postUsage(upOwner.key, {
+                date: D0,
+                deviceId: 'dev-upgraded',
+                replaceLegacy: true,
+                activeMinutes: 70,
+                unassignedTasks: 3,
+                projects: [{ projectKey: 'up-case', label: '案子1', minutes: 70 }],
+            }),
+            200,
+            'D0新桌面带replaceLegacy重传'
+        );
+        const sumReplace = await read(await summaryRoute.GET(req('/api/account/team/summary?range=7', upOwner.key)), 200, 'replaceLegacy汇总');
+        const d0Day = sumReplace.members[0].daily.find((d: any) => d.date === D0);
+        assert.strictEqual(d0Day.activeMinutes, 70, 'replaceLegacy 后 D0 应为 70 分钟而非 60+70=130');
+        assert.strictEqual(sumReplace.projects.find((p: any) => p.projectKey === 'up-case')?.minutes, 70, '项目时长也应替换而非翻倍');
+        assert.strictEqual(sumReplace.kpi.unassignedTasks, 3, '未分派待办为 3 而非 6');
+        const leftLegacy = (db.prepare("SELECT COUNT(*) n FROM team_usage_daily_device WHERE teamId = ? AND accountId = ? AND date = ? AND deviceId = 'legacy'").get(upTeam.team.id, upOwner.id, D0) as { n: number }).n;
+        assert.strictEqual(leftLegacy, 0, 'legacy 行应已在同一事务内删除');
+
+        // 没带 replaceLegacy 的真实两台电脑（一台老桌面 + 一台新桌面）同日仍相加
+        await read(await postUsage(upOwner.key, { date: D2, activeMinutes: 40 }), 200, 'D2老桌面电脑A');
+        await read(await postUsage(upOwner.key, { date: D2, deviceId: 'dev-second-pc', activeMinutes: 50 }), 200, 'D2新桌面电脑B无replaceLegacy');
+        const sumTwoPc = await read(await summaryRoute.GET(req('/api/account/team/summary?range=7', upOwner.key)), 200, '真实双机汇总');
+        const d2Day = sumTwoPc.members[0].daily.find((d: any) => d.date === D2);
+        assert.strictEqual(d2Day.activeMinutes, 90, '无 replaceLegacy 时一老一新两台电脑同日照旧相加 40+50=90');
+        ok('19.3 老桌面升级去重（unassignedTasks 不翻倍、replaceLegacy 原子替换、无标记双机仍相加）');
+    }
+
+    // --- 19.4 必改 5：补齐 4 处测试缺口（/consent 端点、updateFirm enabledAt、退所重入同所 M5、跨所建新所总部 M4）---
+    {
+        // (a) POST /api/account/team/consent: 401 / 404 / 409 stale_consent_epoch / 200
+        await expectErr(await postConsent(undefined, { consentEpoch: 'x' }), 401, 'unauthorized', '未登录调 /consent');
+        const lone = mkUser('consent-lone');
+        await expectErr(await postConsent(lone.key, { consentEpoch: 'x' }), 404, 'no_team', '无团队调 /consent');
+
+        // (b) updateFirm workloadBoardEnabledAt 开启 / 幂等保持 / 关闭清 null（打红 M9）
+        const mHead = mkUser('m9-head');
+        const mSub = mkUser('m9-sub');
+        const mHeadTeam = await read(await teamRoute.POST(jreq('/api/account/team', mHead.key, 'POST', { name: 'M9总部' })), 200, 'M9总部');
+        await read(await firmRoute.POST(jreq('/api/account/team/firm', mHead.key, 'POST', { name: 'M9律所' })), 200, 'M9律所');
+        const vf0 = await read(await teamRoute.GET(req('/api/account/team', mHead.key)), 200, 'M9初始');
+        assert.strictEqual(vf0.team.workloadBoardEnabledAt, null);
+        const fOn1 = await read(await patchFirm(mHead.key, { workloadBoardEnabled: true }), 200, 'M9开律所看板');
+        assert.strictEqual(typeof fOn1.firm.workloadBoardEnabledAt, 'string', 'updateFirm 开启必须写入 workloadBoardEnabledAt');
+        const vf1 = await read(await teamRoute.GET(req('/api/account/team', mHead.key)), 200, 'M9开后GET');
+        assert.strictEqual(vf1.team.workloadBoardEnabledAt, fOn1.firm.workloadBoardEnabledAt);
+        const fOn2 = await read(await patchFirm(mHead.key, { workloadBoardEnabled: true }), 200, 'M9幂等再开');
+        assert.strictEqual(fOn2.firm.workloadBoardEnabledAt, fOn1.firm.workloadBoardEnabledAt, '重复开启保持原开启时刻');
+        const fOff = await read(await patchFirm(mHead.key, { workloadBoardEnabled: false }), 200, 'M9关律所看板');
+        assert.strictEqual(fOff.firm.workloadBoardEnabledAt, null, 'updateFirm 关闭清回 null');
+        await read(await patchFirm(mHead.key, { workloadBoardEnabled: true }), 200, 'M9再开');
+        const mFirmCode = (await read(await teamRoute.GET(req('/api/account/team', mHead.key)), 200, 'M9所码')).firm.joinCode;
+
+        // 子团队并入 M9 律所 → 用 /consent 测试 409 与 200（打红 M8）
+        const mSubTeam = await read(await teamRoute.POST(jreq('/api/account/team', mSub.key, 'POST', { name: 'M9子队' })), 200, 'M9子队');
+        await read(await firmJoinRoute.POST(jreq('/api/account/team/firm/join', mSub.key, 'POST', { code: mFirmCode })), 200, 'M9子队入所');
+        const vSubNeed = await read(await teamRoute.GET(req('/api/account/team', mSub.key)), 200, 'M9子队待同意');
+        assert.strictEqual(vSubNeed.memberConsentRequired, true);
+        await expectErr(await postConsent(mSub.key, {}), 409, 'stale_consent_epoch', '缺 epoch 调 /consent');
+        await expectErr(await postConsent(mSub.key, { consentEpoch: 'firm:wrong:epoch' }), 409, 'stale_consent_epoch', '旧 epoch 调 /consent');
+        const cOk = await read(await postConsent(mSub.key, { consentEpoch: vSubNeed.team.consentEpoch }), 200, '正确 epoch 调 /consent');
+        assert.strictEqual(cOk.memberConsentRequired, false);
+        assert.strictEqual(cOk.consentEpoch, vSubNeed.team.consentEpoch);
+        const vSubDone = await read(await teamRoute.GET(req('/api/account/team', mSub.key)), 200, '同意后 GET');
+        assert.strictEqual(vSubDone.memberConsentRequired, false);
+
+        // (c) 退出 M9 律所后重新并入【同一 M9 律所】→ 同一 firmId，单靠 allowedInFirmScope 屏蔽旧数据（单独打红 M5）
+        backdateTeamAll(mHeadTeam.team.id, pastIso(15));
+        backdateTeamAll(mSubTeam.team.id, pastIso(15));
+        await read(await postConsent(mSub.key, { consentEpoch: (await read(await teamRoute.GET(req('/api/account/team', mSub.key)), 200, '重读epoch')).team.consentEpoch }), 200, '回溯后重确认');
+        await read(
+            await postUsage(mSub.key, {
+                date: D2,
+                deviceId: 'dev-m5',
+                activeMinutes: 75,
+                projects: [{ projectKey: 'm5-old-stay', label: '前次入所旧案', minutes: 75 }],
+            }),
+            200,
+            '首次在M9律所上报D2'
+        );
+        // 把 receivedAt 也回溯到 5 天前，模拟历史期上报
+        db.prepare('UPDATE team_usage_daily_device SET receivedAt = ? WHERE teamId = ? AND date = ?').run(pastIso(5), mSubTeam.team.id, D2);
+        db.prepare('UPDATE team_project_daily_device SET receivedAt = ? WHERE teamId = ? AND date = ?').run(pastIso(5), mSubTeam.team.id, D2);
+        // 退所后重新并入【同一律所 M9】
+        await read(await leaveFirm(mSub.key, mSubTeam.team.id), 200, 'M5退M9所');
+        await read(await firmJoinRoute.POST(jreq('/api/account/team/firm/join', mSub.key, 'POST', { code: mFirmCode })), 200, 'M5重新并入同一M9所');
+        const sumRejoinSame = await read(await summaryRoute.GET(req('/api/account/team/summary?range=7&scope=firm', mHead.key)), 200, '重入同所立刻查汇总');
+        assert.strictEqual(sumRejoinSame.kpi.activeMinutes, 0, '退所重入同一律所后，前次入所的旧数据不得出现在本次入所汇总（打红 M5）');
+        assert.deepStrictEqual(sumRejoinSame.projects, []);
+
+        // (d) 退所后自己建【新律所 M4】成为总部团队 → teamId === headTeamId，单靠 SQL AND firmId = ? 屏蔽 M9 旧数据（单独打红 M4）
+        await read(await leaveFirm(mSub.key, mSubTeam.team.id), 200, 'M4退M9所');
+        await read(await firmRoute.POST(jreq('/api/account/team/firm', mSub.key, 'POST', { name: 'M4新建律所' })), 200, 'M4子队自建新所当总部');
+        await read(await patchFirm(mSub.key, { workloadBoardEnabled: true }), 200, 'M4新所开看板');
+        const sumM4 = await read(await summaryRoute.GET(req('/api/account/team/summary?range=7&scope=firm', mSub.key)), 200, 'M4新所总部查汇总');
+        assert.strictEqual(sumM4.kpi.activeMinutes, 0, '前旧律所 firmId 的历史行不得泄漏进自建新所总部汇总（打红 M4）');
+        assert.deepStrictEqual(sumM4.projects, []);
+        ok('19.4 /consent 全路径(M8)、updateFirm enabledAt(M9)、重入同所隔离(M5)、旧所退所建新所隔离(M4)');
+    }
+
+    // --- 19.5 回滚期 NULL firm_consent_epoch 处理（必改 6） ---
+    {
+        // (a) 独立团队（不在任何律所）且 firm_consent_epoch = NULL → 视为已同意，照常上报
+        const rbSolo = mkUser('rb-solo');
+        const rbSoloTeam = await read(await teamRoute.POST(jreq('/api/account/team', rbSolo.key, 'POST', { name: '回滚独立队' })), 200, '建回滚独立队');
+        await read(await patchTeam(rbSolo.key, { workloadBoardEnabled: true }), 200, '独立队开看板');
+        backdateTeamAll(rbSoloTeam.team.id, pastIso(10));
+        db.prepare('UPDATE team_member SET firm_consent_epoch = NULL WHERE teamId = ? AND accountId = ?').run(rbSoloTeam.team.id, rbSolo.id);
+        const vRbSolo = await read(await teamRoute.GET(req('/api/account/team', rbSolo.key)), 200, '独立队NULL纪元GET');
+        assert.strictEqual(vRbSolo.memberConsentRequired, false, '不在律所且同意编号为 NULL 时视为已同意');
+        await read(await postUsage(rbSolo.key, { date: D0, activeMinutes: 20 }), 200, '独立队NULL纪元照常上报');
+
+        // (b) 已在律所里的团队且 firm_consent_epoch = NULL（即便回滚期并入导致 firm_joined_at 为 NULL）→ 仍要重新同意！
+        const rbFirmHead = mkUser('rb-firm-head');
+        const rbFirmSub = mkUser('rb-firm-sub');
+        await read(await teamRoute.POST(jreq('/api/account/team', rbFirmHead.key, 'POST', { name: '回滚总部' })), 200, '建回滚总部');
+        await read(await firmRoute.POST(jreq('/api/account/team/firm', rbFirmHead.key, 'POST', { name: '回滚律所' })), 200, '建回滚律所');
+        await read(await patchFirm(rbFirmHead.key, { workloadBoardEnabled: true }), 200, '回滚律所开看板');
+        const rbFirmCode = (await read(await teamRoute.GET(req('/api/account/team', rbFirmHead.key)), 200, '回滚所码')).firm.joinCode;
+        const rbSubTeam = await read(await teamRoute.POST(jreq('/api/account/team', rbFirmSub.key, 'POST', { name: '回滚并入子队' })), 200, '建回滚子队');
+        await read(await firmJoinRoute.POST(jreq('/api/account/team/firm/join', rbFirmSub.key, 'POST', { code: rbFirmCode })), 200, '子队并入回滚律所');
+        backdateTeamAll(rbSubTeam.team.id, pastIso(10));
+        // 模拟回滚期 v82 代码并入：firm_joined_at = NULL 且 firm_consent_epoch = NULL
+        db.prepare('UPDATE team SET firm_joined_at = NULL WHERE id = ?').run(rbSubTeam.team.id);
+        db.prepare('UPDATE team_member SET firm_consent_epoch = NULL WHERE teamId = ?').run(rbSubTeam.team.id);
+        const vRbFirm = await read(await teamRoute.GET(req('/api/account/team', rbFirmSub.key)), 200, '律所内NULL纪元GET');
+        assert.strictEqual(vRbFirm.memberConsentRequired, true, '团队在律所里且同意编号为空时必须仍要求重新同意（不可按无并入时刻放行）');
+        await expectErr(
+            await postUsage(rbFirmSub.key, { date: D0, activeMinutes: 20 }),
+            403,
+            'firm_reconsent_required',
+            '回滚期并入律所且无同意编号上报必须 403'
+        );
+        ok('19.5 回滚期 NULL 同意编号：独立团队照常上报，律所内团队（含无并入时刻）仍须重新同意');
+    }
+
+    // --- 19.6 小问题 3（同日换律所不覆写旧所当日行）& 小问题 5（退所后看板保持关闭） ---
+    {
+        // 小问题 5：独立团队开看板 → 入所 → 退所 → 看板必须保持关闭
+        const s5Head = mkUser('s5-head');
+        const s5Sub = mkUser('s5-sub');
+        await read(await teamRoute.POST(jreq('/api/account/team', s5Head.key, 'POST', { name: 'S5总部' })), 200, 'S5总部');
+        await read(await firmRoute.POST(jreq('/api/account/team/firm', s5Head.key, 'POST', { name: 'S5律所' })), 200, 'S5律所');
+        const s5Code = (await read(await teamRoute.GET(req('/api/account/team', s5Head.key)), 200, 'S5码')).firm.joinCode;
+        const s5SubTeam = await read(await teamRoute.POST(jreq('/api/account/team', s5Sub.key, 'POST', { name: 'S5子队' })), 200, 'S5子队');
+        await read(await patchTeam(s5Sub.key, { workloadBoardEnabled: true }), 200, 'S5子队独立时先开看板');
+        await read(await firmJoinRoute.POST(jreq('/api/account/team/firm/join', s5Sub.key, 'POST', { code: s5Code })), 200, 'S5子队入所');
+        await read(await leaveFirm(s5Sub.key, s5SubTeam.team.id), 200, 'S5子队退所');
+        const vS5After = await read(await teamRoute.GET(req('/api/account/team', s5Sub.key)), 200, 'S5退所后GET');
+        assert.strictEqual(vS5After.team.workloadBoardEnabled, false, '退所后看板必须保持关闭，由管理者重新打开');
+        assert.strictEqual(vS5After.team.workloadBoardEnabledAt, null);
+
+        // 小问题 3：同日换律所 → 新律所起算日为次日，当日上报被拒/忽略，旧律所当日行原样保留不被覆盖
+        const s3F1 = mkUser('s3-f1');
+        const s3F2 = mkUser('s3-f2');
+        const s3Sub = mkUser('s3-sub');
+        await read(await teamRoute.POST(jreq('/api/account/team', s3F1.key, 'POST', { name: 'S3甲总部' })), 200, 'S3甲总部');
+        const s3Firm1 = await read(await firmRoute.POST(jreq('/api/account/team/firm', s3F1.key, 'POST', { name: 'S3甲所' })), 200, 'S3甲所');
+        await read(await patchFirm(s3F1.key, { workloadBoardEnabled: true }), 200, 'S3甲所开看板');
+        const s3Code1 = (await read(await teamRoute.GET(req('/api/account/team', s3F1.key)), 200, 'S3甲码')).firm.joinCode;
+
+        await read(await teamRoute.POST(jreq('/api/account/team', s3F2.key, 'POST', { name: 'S3乙总部' })), 200, 'S3乙总部');
+        await read(await firmRoute.POST(jreq('/api/account/team/firm', s3F2.key, 'POST', { name: 'S3乙所' })), 200, 'S3乙所');
+        await read(await patchFirm(s3F2.key, { workloadBoardEnabled: true }), 200, 'S3乙所开看板');
+        const s3Code2 = (await read(await teamRoute.GET(req('/api/account/team', s3F2.key)), 200, 'S3乙码')).firm.joinCode;
+
+        const s3Team = await read(await teamRoute.POST(jreq('/api/account/team', s3Sub.key, 'POST', { name: 'S3调动队' })), 200, 'S3调动队');
+        await read(await firmJoinRoute.POST(jreq('/api/account/team/firm/join', s3Sub.key, 'POST', { code: s3Code1 })), 200, 'S3入甲所');
+        backdateTeamAll(s3Team.team.id, pastIso(10));
+        const vS3F1 = await read(await teamRoute.GET(req('/api/account/team', s3Sub.key)), 200, 'S3甲所视图');
+        await read(await postUsage(s3Sub.key, { date: D0, deviceId: 'dev-s3', consentEpoch: vS3F1.team.consentEpoch, activeMinutes: 55 }), 200, '在甲所上报D0');
+
+        // 同日退出甲所并入乙所
+        await read(await leaveFirm(s3Sub.key, s3Team.team.id), 200, 'S3退甲所');
+        await read(await firmJoinRoute.POST(jreq('/api/account/team/firm/join', s3Sub.key, 'POST', { code: s3Code2 })), 200, 'S3并入乙所');
+        const vS3F2 = await read(await teamRoute.GET(req('/api/account/team', s3Sub.key)), 200, 'S3乙所视图');
+        await expectErr(
+            await postUsage(s3Sub.key, { date: D0, deviceId: 'dev-s3', consentEpoch: vS3F2.team.consentEpoch, activeMinutes: 25 }),
+            403,
+            'date_before_firm_join',
+            '同日并入乙所后，当日 D0 不可上报到乙所'
+        );
+        const f1RowCount = (db.prepare('SELECT COUNT(*) n FROM team_usage_daily_device WHERE teamId = ? AND accountId = ? AND date = ? AND firmId = ?').get(s3Team.team.id, s3Sub.id, D0, s3Firm1.firm.id) as { n: number }).n;
+        assert.strictEqual(f1RowCount, 1, '旧律所甲的当日行必须原样保留、不得被乙所覆盖');
+        ok('19.6 小问题 3（同日换律所不覆写旧所当日行）与小问题 5（退所后看板保持关闭）');
+    }
 }
 
 console.log(`\n全部通过：${passed} 项`);

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { loadFailure } from '../adminApi';
 import { useAdminSite } from '../AdminWorkspace';
 import { LoadState } from '../LoadState';
 import { ConfigStatus, Notice, Panel, SectionHeader, StatusDot, TableShell, TableSkeleton, Thead, TD, TD_NUM, TH, TH_RIGHT, TR } from '../ui';
@@ -88,7 +89,7 @@ export function PricingSection() {
         setLoadError('');
         const res = await fetch('/api/admin/pricing').catch(() => null);
         if (res?.status === 401) return needLogin();
-        if (!res?.ok) return setLoadError(!res ? copy.networkError : res.status === 503 ? copy.notConnected : copy.unavailable);
+        if (!res?.ok) return setLoadError(res ? await loadFailure(res, copy) : copy.networkError);
         const d: PricingData = await res.json();
         setPricing(d);
         setPricingDrafts(

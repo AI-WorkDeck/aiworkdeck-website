@@ -88,6 +88,9 @@
   --gx-btn-bottom: #11302B;  /* Pine 45% + Obsidian 55% */
   --gx-btn-light-text: #0B1F1C;
   --gx-open-bg: #0c1512;
+  --gx-pane-label: #a3e2c6;   /* pricing page, dark pane: small label */
+  --gx-pane-body: #b9c6c0;    /* pricing page, dark pane: lines */
+  --gx-pane-note: #cfdad5;    /* pricing page, dark pane: note beside the button */
 }
 
 @theme inline {
@@ -144,6 +147,31 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
   overflow-x: hidden;
+  text-autospace: normal;
+}
+
+/* TYP-14：代码、网址、文件名与输入框不做中英文自动留空 */
+code,
+pre,
+kbd,
+samp,
+var,
+.font-mono,
+input,
+textarea,
+[data-no-autospace] {
+  text-autospace: no-autospace;
+}
+
+/* TYP-15：价格、步骤号、统计数与表格数字使用等宽数字；把 Inter / system-ui 放苹方前保证 tnum 生效 */
+.awd-num {
+  font-family: var(--font-interface), system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.site-shell table th,
+.site-shell table td {
+  font-variant-numeric: tabular-nums;
 }
 
 html {
