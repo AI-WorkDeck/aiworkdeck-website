@@ -1849,6 +1849,10 @@
             "workaround": "Save the file first, ask again without an attachment, and check the answer against the original."
           },
           {
+            "what": "If a file has tracked changes and you save it after AI has read it, floating images next to a deletion may be lost, and deleted footnotes and endnotes may no longer show as deleted.",
+            "workaround": "Save a copy of the original first, and check these places after saving."
+          },
+          {
             "what": "After a folder is renamed, if you create a new folder with the old name, adding a file with a name already used in the renamed folder may say \"a file with this name already exists\".",
             "workaround": "Give the file another name and it goes in. (Only projects whose files are stored in the app.)"
           },

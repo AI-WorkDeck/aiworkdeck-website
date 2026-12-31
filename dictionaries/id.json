@@ -1819,6 +1819,10 @@
             "workaround": "Simpan berkas terlebih dahulu, tanyakan lagi tanpa lampiran, dan periksa jawabannya terhadap berkas asli."
           },
           {
+            "what": "Jika berkas memiliki perubahan terlacak dan Anda menyimpannya setelah AI membacanya, gambar mengambang di samping bagian yang dihapus mungkin hilang, dan catatan kaki serta catatan akhir yang dihapus mungkin tidak lagi ditampilkan sebagai dihapus.",
+            "workaround": "Simpan salinan berkas asli terlebih dahulu, lalu periksa bagian-bagian ini setelah menyimpan."
+          },
+          {
             "what": "Setelah folder diganti namanya, jika Anda membuat folder baru dengan nama lama, menambahkan berkas dengan nama yang sudah dipakai di folder yang diganti namanya mungkin memunculkan “berkas dengan nama ini sudah ada”.",
             "workaround": "Beri nama lain pada berkas itu dan berkas akan bisa masuk. (Hanya proyek yang berkasnya disimpan di dalam aplikasi.)"
           },

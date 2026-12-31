@@ -1859,6 +1859,10 @@
             "workaround": "Enregistrez d'abord le fichier, reposez la question sans pièce jointe et vérifiez la réponse par rapport à l'original."
           },
           {
+            "what": "Si un fichier contient des modifications suivies et que vous l'enregistrez après que l'IA l'a lu, les images flottantes situées à côté d'une suppression peuvent être perdues, et les notes de bas de page et de fin supprimées peuvent ne plus apparaître comme supprimées.",
+            "workaround": "Enregistrez d'abord une copie de l'original, puis vérifiez ces endroits après l'enregistrement."
+          },
+          {
             "what": "Après avoir renommé un dossier, si vous créez un nouveau dossier avec l'ancien nom, ajouter un fichier portant un nom déjà utilisé dans le dossier renommé peut afficher « un fichier portant ce nom existe déjà ».",
             "workaround": "Donnez un autre nom au fichier et il sera ajouté. (Uniquement les projets dont les fichiers sont conservés dans l'application.)"
           },

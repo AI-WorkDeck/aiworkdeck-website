@@ -1851,6 +1851,10 @@
             "workaround": "Salvi prima il file, ripeta la domanda senza allegati e confronti la risposta con l'originale."
           },
           {
+            "what": "Se un file contiene revisioni e lo salva dopo che l'IA lo ha letto, le immagini mobili accanto a un'eliminazione potrebbero andare perse e le note a piè di pagina e di chiusura eliminate potrebbero non risultare più come eliminate.",
+            "workaround": "Salvi prima una copia dell'originale e controlli questi punti dopo il salvataggio."
+          },
+          {
             "what": "Dopo aver rinominato una cartella, se crea una nuova cartella con il vecchio nome, l'aggiunta di un file con un nome già usato nella cartella rinominata può mostrare «esiste già un file con questo nome».",
             "workaround": "Dia al file un altro nome e verrà aggiunto. (Solo per i progetti i cui file sono conservati nell'app.)"
           },

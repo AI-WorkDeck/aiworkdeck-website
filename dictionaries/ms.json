@@ -1819,6 +1819,10 @@
             "workaround": "Simpan fail dahulu, tanya sekali lagi tanpa lampiran, dan semak jawapan berbanding fail asal."
           },
           {
+            "what": "Jika fail mempunyai perubahan yang dijejaki dan anda menyimpannya selepas AI membacanya, imej terapung di sebelah bahagian yang dipadam mungkin hilang, dan nota kaki serta nota hujung yang dipadam mungkin tidak lagi dipaparkan sebagai dipadam.",
+            "workaround": "Simpan salinan fail asal dahulu, kemudian semak tempat-tempat ini selepas menyimpan."
+          },
+          {
             "what": "Selepas folder dinamakan semula, jika anda mencipta folder baharu dengan nama lama, menambah fail dengan nama yang sudah digunakan dalam folder yang dinamakan semula itu mungkin memaparkan “fail dengan nama ini sudah wujud”.",
             "workaround": "Beri fail itu nama lain dan ia akan dapat dimasukkan. (Hanya projek yang failnya disimpan di dalam aplikasi.)"
           },

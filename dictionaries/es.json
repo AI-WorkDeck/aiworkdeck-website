@@ -1859,6 +1859,10 @@
             "workaround": "Guarde primero el archivo, vuelva a preguntar sin adjuntos y compare la respuesta con el original."
           },
           {
+            "what": "Si un archivo tiene cambios registrados con el control de cambios y usted lo guarda después de que la IA lo haya leído, las imágenes flotantes que están junto a una eliminación pueden perderse, y las notas al pie y las notas al final eliminadas pueden dejar de mostrarse como eliminadas.",
+            "workaround": "Guarde primero una copia del original y compruebe estos lugares después de guardar."
+          },
+          {
             "what": "Después de cambiar el nombre de una carpeta, si crea una carpeta nueva con el nombre anterior, al añadir un archivo con un nombre ya usado en la carpeta renombrada puede aparecer «ya existe un archivo con este nombre».",
             "workaround": "Ponga otro nombre al archivo y se añadirá. (Solo en proyectos cuyos archivos se guardan dentro de la aplicación.)"
           },

@@ -1849,6 +1849,10 @@
             "workaround": "Sla het bestand eerst op, stel de vraag opnieuw zonder bijlage en controleer het antwoord aan de hand van het origineel."
           },
           {
+            "what": "Als een bestand bijgehouden wijzigingen bevat en u het opslaat nadat AI het heeft gelezen, kunnen zwevende afbeeldingen naast een verwijdering verloren gaan en worden verwijderde voetnoten en eindnoten mogelijk niet meer als verwijderd weergegeven.",
+            "workaround": "Sla eerst een kopie van het origineel op en controleer deze plaatsen na het opslaan."
+          },
+          {
             "what": "Als u na het hernoemen van een map een nieuwe map met de oude naam maakt, kan bij het toevoegen van een bestand met een naam die al in de hernoemde map voorkomt de melding verschijnen dat er al een bestand met deze naam bestaat.",
             "workaround": "Geef het bestand een andere naam, dan wordt het toegevoegd. (Alleen projecten waarvan de bestanden in de app worden bewaard.)"
           },
