@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { isAdminRequest } from '@/lib/admin';
+import { adminDenied, isAdminRequest } from '@/lib/admin';
 import { deleteSkill, getSkill, setSkillFeatured } from '@/lib/skills-store';
 import { evaluateUserBadges } from '@/lib/badges';
 
@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 
 export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   if (!isAdminRequest(request)) {
-    return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+    return adminDenied(request, NextResponse.json({ error: 'unauthorized' }, { status: 401 }));
   }
   const { id } = await params;
   if (!deleteSkill(id)) {
@@ -18,7 +18,7 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   if (!isAdminRequest(request)) {
-    return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+    return adminDenied(request, NextResponse.json({ error: 'unauthorized' }, { status: 401 }));
   }
   const { id } = await params;
   try {

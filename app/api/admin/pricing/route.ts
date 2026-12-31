@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { isAdminRequest } from '@/lib/admin';
+import { adminDenied, forAdmin, isAdminRequest } from '@/lib/admin';
 import { listPricing, findPricing, upsertPricing } from '@/lib/gateway/pricing';
 import { getThresholds } from '@/lib/gateway/config';
 import { signupGrantStats, isWithinGrantWindow } from '@/lib/signup-grant';
@@ -18,10 +18,10 @@ export const dynamic = 'force-dynamic';
  */
 export async function GET(request: NextRequest) {
     if (!isAdminRequest(request)) {
-        return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+        return adminDenied(request, NextResponse.json({ error: 'unauthorized' }, { status: 401 }));
     }
     const t = getThresholds();
-    return NextResponse.json({
+    return NextResponse.json(forAdmin(request, {
         pricing: listPricing(),
         signupGrant: {
             amountCents: t.signupGrantCents,
@@ -31,7 +31,7 @@ export async function GET(request: NextRequest) {
             active: t.signupGrantCents > 0 && isWithinGrantWindow(new Date().toISOString()),
             granted: signupGrantStats(),
         },
-    });
+    }));
 }
 
 function badRequest(field: string) {
@@ -47,7 +47,7 @@ function badRequest(field: string) {
  */
 export async function POST(request: NextRequest) {
     if (!isAdminRequest(request)) {
-        return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+        return adminDenied(request, NextResponse.json({ error: 'unauthorized' }, { status: 401 }));
     }
     let body: Record<string, unknown>;
     try {

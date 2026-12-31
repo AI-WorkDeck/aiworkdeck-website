@@ -22,7 +22,7 @@ const U = T.users;
 const hasVersion = (u: AdminUser, version: string) => version === NO_VERSION ? !u.devices.length : u.devices.some(d => d.version === version);
 
 export function UsersSection({ toCheck = false }: { toCheck?: boolean }) {
-    const { fetch } = useAdminSite();
+    const { fetch, readonly } = useAdminSite();
     const { data, error, reload } = useAdminData<{ currency: string; days: number; users: AdminUser[]; versions?: AdminVersions | null }>('/api/admin/users');
     const [query, setQuery] = useState('');
     const [show, setShow] = useState<Show>(toCheck ? 'check' : 'real');
@@ -184,6 +184,7 @@ export function UsersSection({ toCheck = false }: { toCheck?: boolean }) {
                                     <td className={`${TD} whitespace-nowrap`}>
                                         {!u.phone && !u.email ? '—' : c
                                             ? [c.phone, c.email].filter(Boolean).map(v => <span key={v} className="block select-all">{v}</span>)
+                                            : readonly ? u.phone || u.email
                                             : <button type="button" onClick={() => reveal(u)} title={U.reveal} className="min-h-8 text-start hover:text-king-forest hover:underline">{u.phone || u.email}</button>}
                                     </td>
                                     <td className={`${TD} whitespace-nowrap`}>{u.lastWorkDay ? day(u.lastWorkDay) : <span className="text-neutral-gray-medium">{U.never}</span>}</td>

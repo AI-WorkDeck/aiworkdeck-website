@@ -46,6 +46,7 @@ This table is complete. `DEPLOY.md` is the log of our own servers; you do not ne
 |---|---|---|---|
 | `NEXT_PUBLIC_AWD_SITE` | required | the build makes the `cn` site | `cn` or `intl` |
 | `AWD_ADMIN_TOKEN` | required | `/zh/admin` is closed | `openssl rand -hex 24`; at least 16 characters |
+| `AWD_ADMIN_READONLY_TOKEN` | optional | no read-only login to `/zh/admin` | China site (`NEXT_PUBLIC_AWD_SITE=cn`) only, ignored on the international site; `openssl rand -hex 24`; at least 16 characters, different from `AWD_ADMIN_TOKEN` |
 | `AWD_KEY_ENCRYPTION_SECRET` | required | no AI and no stored keys | `openssl rand -hex 32`; never change it later, and keep a copy |
 | `AWD_RUNTIME_TOKEN_SECRET` | recommended | AI tokens are signed with `AWD_KEY_ENCRYPTION_SECRET` | `openssl rand -hex 32`; at least 32 characters and a value of its own. Setting or changing it ends the AI tokens already issued: apps fetch a new one, phones and Office add-ins may have to sign in again |
 | `GW_SIGNUP_GRANT_CENTS` | **decide** | **every new account gets 1990, that is ¥19.90 (`cn`) or $19.90 (`intl`), and you pay the AI provider for it** | your choice, in fen or US cents; `0` gives nothing |
@@ -54,6 +55,9 @@ This table is complete. `DEPLOY.md` is the log of our own servers; you do not ne
 | `NEXT_PUBLIC_BASE_URL` | optional | the address of the site | only if payment answers must go to another address |
 | `AWD_WEB_FONTS` | optional | the build downloads the fonts from Google Fonts | set `npm` in the environment of the build, not in `.env.local`, where Google cannot be reached, for example in mainland China; the same fonts then come from npm packages |
 | `AWD_CODE_SEND_DAILY_CAP` | optional | at most 2000 sign-in codes a day | raise it when you grow |
+| `AWD_RELAY_SOURCE_IPS` | optional | signed client-address forwarding is off | comma-separated exact backend source addresses; requires the relay secret too |
+| `AWD_RELAY_SECRET` | optional | relay headers are ignored; existing limits and password queues stay unchanged | at least 32 characters, shared only with your own backend; enable only after the privacy notice covers forwarding client addresses |
+| `AWD_RELAY_SEND_CAP` | optional | 200 relayed codes per 10 minutes when forwarding is enabled | a positive integer; per-user limits still apply; signature format and examples: `doc/relay-client-ip.md` |
 
 If nobody can buy credits on your site, the gift is all a new user has: with `0` they cannot use AI until you give them a
 gift code in `/zh/admin`.
@@ -209,6 +213,7 @@ server {
     proxy_set_header Host $host;
     proxy_set_header X-Forwarded-Host $host;
     proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Real-IP $remote_addr;   # sign-in limits count by this address
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     proxy_buffering off;                       # AI answers arrive word by word
     proxy_read_timeout 300s;
