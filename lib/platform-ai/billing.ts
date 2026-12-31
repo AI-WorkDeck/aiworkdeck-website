@@ -21,7 +21,7 @@ export interface PlatformRequest {
   userId:string; requestId:string; payloadHash:string; state:string; model:string;
   reserveCents:number; reserveLedgerId:number; fundingJson:string; priceJson:string; thinking:number;
   exchangeRate:number; margin:number; createdAt:string; updatedAt:string; costCny:number|null; costUsd:number|null;
-  chargedCents:number|null; usageJson:string|null; errorCode:string|null; turnTag?:string|null; settleLedgerId?:number|null; chargeExact?:string|null;
+  chargedCents:number|null; usageJson:string|null; errorCode:string|null; turnTag?:string|null; keyId?:number|null; settleLedgerId?:number|null; chargeExact?:string|null;
 }
 export const requestRow=(userId:string,id:string)=>getDb().prepare('SELECT * FROM platform_ai_request WHERE userId=? AND requestId=?').get(userId,id) as PlatformRequest|undefined;
 /** Q24: `X-AWD-Turn` is a 32-hex opaque hash from the desktop. Anything else is ignored, never rejected. */
@@ -126,8 +126,8 @@ function maxCostCnyFor(model:PlatformModel,inputTokens:number,outputTokens:numbe
   const output=Math.max(...relevant.map(t=>thinking?(t.thinkingOutput??t.output):t.output));
   return (inputTokens*input+outputTokens*output)/1e6;
 }
-export function reserve(userId:string,id:string,payload:unknown,model:PlatformModel,inputTokens:number,outputTokens:number,thinking:boolean,turnTag:string|null=null) {
-  return reserveCostCny(userId,id,payload,model.id,maxCostCnyFor(model,inputTokens,outputTokens,thinking),model,thinking,turnTag);
+export function reserve(userId:string,id:string,payload:unknown,model:PlatformModel,inputTokens:number,outputTokens:number,thinking:boolean,turnTag:string|null=null,keyId:number|null=null) {
+  return reserveCostCny(userId,id,payload,model.id,maxCostCnyFor(model,inputTokens,outputTokens,thinking),model,thinking,turnTag,keyId);
 }
 /** Points-funded requests use the BQT margin; wallet-funded ones keep the user's (Circle/global) margin. */
 function reserveTerms(userId:string,maxCostCny:number,bqtLine:boolean) {
@@ -159,7 +159,8 @@ export function prepareToQueue(userId:string,id:string,payload:unknown) {
   assertNewRequest(userId,id,()=>payloadHash(payload));
   recoverPending();
 }
-export function reserveCostCny(userId:string,id:string,payload:unknown,modelId:string,maxCostCny:number,priceSnapshot:unknown,thinking=false,turnTag:string|null=null) {
+/** keyId = the account key behind the token that made this call; null for calls made without one (paid Skills). */
+export function reserveCostCny(userId:string,id:string,payload:unknown,modelId:string,maxCostCny:number,priceSnapshot:unknown,thinking=false,turnTag:string|null=null,keyId:number|null=null) {
   const hash=payloadHash(payload);
   const linked=isBqtEligibleModel(modelId)?bqtLinkedLawyer(userId):null;
   const bqtTerms=linked?reserveTerms(userId,maxCostCny,true):null;
@@ -173,8 +174,8 @@ export function reserveCostCny(userId:string,id:string,payload:unknown,modelId:s
     // Points first. A second concurrent points request (check-then-deduct race) goes to the wallet instead.
     if(bqt&&!bqtHasActiveRequest(db,userId)) {
       const {cents,margin,exchangeRate}=bqtTerms!, now=new Date().toISOString();
-      db.prepare(`INSERT INTO platform_ai_request(userId,requestId,payloadHash,state,model,reserveCents,reserveLedgerId,fundingJson,priceJson,thinking,exchangeRate,margin,createdAt,updatedAt,turnTag)
-        VALUES (?,?,?,'reserved',?,?,?,?,?,?,?,?,?,?,?)`).run(userId,id,hash,modelId,cents,bqtReserveLedgerId(db),bqtFundingJson(bqt.lawyerId),JSON.stringify(priceSnapshot),thinking?1:0,exchangeRate,margin,now,now,turnTag);
+      db.prepare(`INSERT INTO platform_ai_request(userId,requestId,payloadHash,state,model,reserveCents,reserveLedgerId,fundingJson,priceJson,thinking,exchangeRate,margin,createdAt,updatedAt,turnTag,keyId)
+        VALUES (?,?,?,'reserved',?,?,?,?,?,?,?,?,?,?,?,?)`).run(userId,id,hash,modelId,cents,bqtReserveLedgerId(db),bqtFundingJson(bqt.lawyerId),JSON.stringify(priceSnapshot),thinking?1:0,exchangeRate,margin,now,now,turnTag,keyId);
       return requestRow(userId,id)!;
     }
     const {cents,margin,exchangeRate}=walletTerms;
@@ -182,8 +183,8 @@ export function reserveCostCny(userId:string,id:string,payload:unknown,modelId:s
     const excludeSourceKinds=isDeepSeekModelId(modelId)?undefined:[CIRCLE_DEEPSEEK_SOURCE_KIND];
     const ledger=spendCredits(db,{userId,amountCents:cents,funding,ledgerKind:'ai_alloc',nowIso:now,excludeSourceKinds,
       meta:{service:'platform_ai',provider:'bailian',phase:'reserve',requestId:id,model:modelId}});
-    db.prepare(`INSERT INTO platform_ai_request(userId,requestId,payloadHash,state,model,reserveCents,reserveLedgerId,fundingJson,priceJson,thinking,exchangeRate,margin,createdAt,updatedAt,turnTag)
-      VALUES (?,?,?,'reserved',?,?,?,?,?,?,?,?,?,?,?)`).run(userId,id,hash,modelId,cents,ledger.id,JSON.stringify(funding),JSON.stringify(priceSnapshot),thinking?1:0,exchangeRate,margin,now,now,turnTag);
+    db.prepare(`INSERT INTO platform_ai_request(userId,requestId,payloadHash,state,model,reserveCents,reserveLedgerId,fundingJson,priceJson,thinking,exchangeRate,margin,createdAt,updatedAt,turnTag,keyId)
+      VALUES (?,?,?,'reserved',?,?,?,?,?,?,?,?,?,?,?,?)`).run(userId,id,hash,modelId,cents,ledger.id,JSON.stringify(funding),JSON.stringify(priceSnapshot),thinking?1:0,exchangeRate,margin,now,now,turnTag,keyId);
     return requestRow(userId,id)!;
   });
 }

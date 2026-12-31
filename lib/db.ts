@@ -2249,6 +2249,14 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
       `);
     },
   },
+  {
+    // Which account key a platform AI call came from. NULL = made before this, or without a key.
+    version: 87,
+    up(d) {
+      const cols = (d.prepare('PRAGMA table_info(platform_ai_request)').all() as { name: string }[]).map(c => c.name);
+      if (!cols.includes('keyId')) d.exec('ALTER TABLE platform_ai_request ADD COLUMN keyId INTEGER;');
+    },
+  },
 ];
 
 /**
