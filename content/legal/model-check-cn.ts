@@ -29,12 +29,12 @@ const TEXT: Record<'zh' | 'en', ModelCheck> = {
             ['use', '第二条所述的安全检查只按规则处理单条内容，不用于评价你个人。', '第二条所述的安全检查只处理单条内容：提问先按规则、再由大模型判断，规则已能确定应当拦截的不再交给大模型；回答由大模型判断。检查不用于评价你个人。'],
             ['third-parties', '本次提问、必要的历史对话、文件片段及图片', '本次提问、必要的历史对话、文件片段及图片；判断个人助理内容是否违法时，为该条提问或回答的正文'],
             ['third-parties', '模型推理、用量计量及结算', '模型推理（包括生成回答，以及判断个人助理的提问和回答是否违法）、用量计量及结算'],
-            ['retention', '收件箱连不上时，「提交需求」', '收件箱连不上或限流时，「提交需求」'],
+            ['retention', '收件箱连不上时，「提交需求」', '收件箱连不上或暂时限制接收时，「提交需求」'],
         ],
         mobile: [
             ['assistant', '必要查询内容会发送至企查查或北大法宝。', '必要查询内容会发送至企查查或北大法宝。为履行法定的内容安全义务，我们还会将你的当次提问和助理的该条回答的正文分别发送至阿里云百炼，由平台使用的大模型判断是否违法，不另外附带历史对话、账户信息、项目摘要或文件；提问按规则已能确定应当拦截的不再发送。'],
         ],
-        note: '本次更新第二条、第五条、第六条和第八条：写明自生效日起，个人助理的提问除按规则检查外，提问和回答还会经阿里云百炼由平台使用的大模型判断是否违法，并写明发送的内容范围；检查日志自生效日起增加回答的内容编号（如有），以及由规则还是模型作出判断；第八条写明自生效日起，反馈收件箱限流时，「提交需求」表单的内容和联系方式也会先存在网站服务器的备用文件中。其他内容不变。',
+        note: '本次更新第二条、第五条、第六条和第八条：写明自生效日起，个人助理的提问除按规则检查外，提问和回答还会经阿里云百炼由平台使用的大模型判断是否违法，并写明发送的内容范围；检查日志自生效日起增加回答的内容编号（如有），以及由规则还是模型作出判断；第八条写明自生效日起，反馈收件箱暂时限制接收时，「提交需求」表单的内容和联系方式也会先存在网站服务器的备用文件中。其他内容不变。',
         mobileNote: '本次更新第八条：写明自生效日起，为履行内容安全义务，个人助理的提问和回答还会经阿里云百炼由平台使用的大模型判断是否违法，并写明发送的内容范围。其他内容不变。',
         list: '**个人助理的内容检查：** 自 {effective}起，你在手机端使用个人助理时，我们还会将你的提问和助理的回答逐条发送至下列第一类模型中的 Qwen3.8-Flash，判断是否违法。只发送该条正文，不另外附带历史对话、账户信息、项目资料或文件；提问按规则已能确定应当拦截的不发送。',
         listUse: ['网页版；手机采集整理；自动写作审读。不在菜单里', '网页版；手机采集整理；自动写作审读；个人助理内容检查（自 {effective}起）。不在菜单里'],
@@ -84,7 +84,7 @@ export const modelCheckUpdate: LaterUpdate = {
     note: (page, lang) => page === 'privacy' ? TEXT[lang].note : TEXT[lang].mobileNote,
     title: { zh: '《隐私政策》和《移动端隐私政策》更新', en: 'Updated Privacy Policy and Mobile Privacy Policy' },
     announcement: {
-        zh: '[《隐私政策》](/{lang}/legal/privacy)和[《移动端隐私政策》](/{lang}/legal/mobile-privacy)写明：自 {effective}起，手机端个人助理的提问除按规则检查外，提问和回答还会经阿里云百炼由平台使用的大模型判断是否违法。只发送该条提问或回答的正文，不另外附带历史对话、账户信息、项目资料或文件。所用模型见[《平台 AI 模型与接收方名单》](/{lang}/legal/ai-models)。《隐私政策》还写明：自同日起，反馈收件箱限流时，网站「提交需求」表单的内容和联系方式也会先存在网站服务器的备用文件中。新文本同日生效。',
+        zh: '[《隐私政策》](/{lang}/legal/privacy)和[《移动端隐私政策》](/{lang}/legal/mobile-privacy)写明：自 {effective}起，手机端个人助理的提问除按规则检查外，提问和回答还会经阿里云百炼由平台使用的大模型判断是否违法。只发送该条提问或回答的正文，不另外附带历史对话、账户信息、项目资料或文件。所用模型见[《平台 AI 模型与接收方名单》](/{lang}/legal/ai-models)。《隐私政策》还写明：自同日起，反馈收件箱暂时限制接收时，网站「提交需求」表单的内容和联系方式也会先存在网站服务器的备用文件中。新文本同日生效。',
         en: 'The [Privacy Policy](/{lang}/legal/privacy) and the [Mobile Privacy Policy](/{lang}/legal/mobile-privacy) now state that questions to the personal assistant on the phone are checked by rules, and that from {effective} a large language model on Alibaba Cloud Model Studio also judges whether questions and answers are illegal. We send only the text of that question or answer and do not attach conversation history, account information, project materials or files. For the models, see [Platform AI models and recipients](/{lang}/legal/ai-models). The Privacy Policy also states that, from the same date, when the feedback inbox is limiting submissions, the content and contact details from the "Request a feature" form on the website are also first kept in a fallback file on the website server. The new texts take effect on the same day.',
     },
 };
