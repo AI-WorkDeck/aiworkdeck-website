@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 export async function streamChat(payload,{signal,onEvent,fetcher=fetch}={}){
  const response=await fetcher('/api/web/chat',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(payload),signal});
- if(!response.ok){let data;try{data=await response.json()}catch{}const err=Error(data?.error?.message||`HTTP ${response.status}`);err.code=data?.error?.code||`HTTP_${response.status}`;err.status=response.status;throw err}
+ if(!response.ok){let data;try{data=await response.json()}catch{}
+  // An answer without our own {error:{code,message}} and a gateway status: the website itself is away, not the AI service.
+  const away=!data?.error?.code&&[502,503,504].includes(response.status);
+  const err=Error(data?.error?.message||(away?'service_unavailable':`HTTP ${response.status}`));err.code=data?.error?.code||(away?'service_unavailable':`HTTP_${response.status}`);err.status=response.status;throw err}
  if(!response.body||!response.headers.get('content-type')?.includes('text/event-stream'))throw Error('INVALID_AI_RESPONSE');
  const reader=response.body.getReader(),decoder=new TextDecoder();let buffer='',done=false;
  try{while(true){const chunk=await reader.read();buffer=(buffer+decoder.decode(chunk.value,{stream:!chunk.done})).replace(/\r\n/g,'\n');let at;

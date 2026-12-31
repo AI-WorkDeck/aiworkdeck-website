@@ -167,10 +167,24 @@ export const CN_LEGAL_PUBLISHED_DATE: string = '2026-12-29';
 export const CN_PRIVACY_NEW_DATE: string = '2026-12-30';
 
 /**
+ * 国内站服务条款增加「AI 生成内容的标识」那次更新（content/legal/ai-label-cn.ts）的发布日和生效日，YYYY-MM-DD，都从北京时间 0 点算。
+ * 留空就不显示，条款和手机隐私政策不变。两个日期要一起填，中间要有完整的七天。填之前先确认：
+ * 1. 回答带 AIGC 信息的后端（dev-board#3046）已在国内站上线并核对，第（5）项说的就是它；
+ * 2. 第（1）项只写已经上架、回答带「AI生成内容」字样的客户端，现在是苹果和安卓。微信小程序带字样的新版发布后、鸿蒙版上架后再补。
+ */
+export const CN_AI_LABEL: { published: string; effective: string } = { published: '2027-01-02', effective: '2027-01-10' };
+
+/**
  * 国内站隐私政策和手机隐私政策写明「删除的备份文件在云端最多再保留 30 天」的生效日期（content/legal/deleted-backups.ts）。
  * 随服务器更新（12-30 夜里）上线；服务器更新改期，这里跟着改，不要让文字先于服务器生效。
  */
 export const DELETED_BACKUPS_DATE: string = '2026-12-31';
+
+/**
+ * 国内站隐私政策写明「个人助理的提问和回答由大模型判断是否违法」那次更新（content/legal/model-check-cn.ts）的发布日和生效日，写法同 CN_AI_LABEL。
+ * 发布日必须晚于上面的 MATTER_MEMORY_DATE 和下面的 CLIENT_VERSION_FROM，不能同一天，否则构建失败；生效日最早是发布次日。做这项判断的云后端（dev-board#3046）要在生效日当天或之后才能在国内站上线。
+ */
+export const CN_MODEL_CHECK: { published: string; effective: string } = { published: '', effective: '' };
 
 /**
  * 国内站手机隐私政策写明微信支付和微信 Open SDK（content/legal/wechat-pay.ts）：发布日，和生效日。
@@ -178,6 +192,13 @@ export const DELETED_BACKUPS_DATE: string = '2026-12-31';
  */
 export const WECHAT_PAY_PUBLISHED_DATE: string = '2026-12-31';
 export const WECHAT_PAY_DATE: string = '2027-01-01';
+
+/**
+ * 国内站隐私政策写明「软件版本」（content/legal/client-version.ts）：发布日，和生效日。生效日最早是发布次日；上线改期，两个日期都跟着改。
+ * 服务器从生效日零点（北京时间）起，才在账户 Key 上记桌面端版本。为空就是关：国际站等自己的隐私文字生效再开，其他品牌不记。
+ */
+export const CLIENT_VERSION_PUBLISHED_DATE: string = '2026-12-31';
+export const CLIENT_VERSION_FROM: string = brand.isDefault && SITE_ID === 'cn' ? '2027-01-02' : '';
 
 /** 国内站邮件全部改由境内的阿里云邮件推送发送的日期，写进更正说明。 */
 export const CN_MAIL_MOVED_DATE: string = '2026-12-29';

@@ -5,6 +5,7 @@ import { AlertTriangle, CheckCircle2, Clock, FileArchive, RefreshCw, Upload, XCi
 import { Button } from '@/components/ui/button';
 import { FormNotice } from '@/components/ui/notice';
 import { isLocale, LOCALE_META, toBaseLocale } from '@/i18n-config';
+import { SERVICE_UNAVAILABLE } from '@/lib/api-result';
 
 /**
  * 原生资源包（native pack）提交表单。
@@ -52,7 +53,7 @@ function putFile(
     url: string,
     file: File,
     onProgress: (ratio: number) => void
-): Promise<{ ok: boolean; message?: string }> {
+): Promise<{ ok: boolean; error?: string; message?: string }> {
     return new Promise(resolve => {
         const xhr = new XMLHttpRequest();
         xhr.open('PUT', url);
@@ -66,13 +67,13 @@ function putFile(
                 resolve({ ok: true });
                 return;
             }
-            let message = '';
+            let body: { error?: string; message?: string } | null = null;
             try {
-                message = JSON.parse(xhr.responseText)?.message || '';
+                body = JSON.parse(xhr.responseText);
             } catch {
-                message = '';
+                body = null;
             }
-            resolve({ ok: false, message });
+            resolve({ ok: false, error: body?.error, message: body?.message });
         };
         xhr.onerror = () => resolve({ ok: false });
         xhr.send(file);
@@ -112,6 +113,10 @@ export function SubmitPackForm({ lang, t }: { lang: string; t: any }) {
         return () => clearInterval(timer);
     }, [hasPending, loadMine]);
 
+    // 官网自己不在时的兜底正文带英文 message，不能照搬到界面上
+    const failureText = (data: { error?: string; message?: string }, fallback: string) =>
+        data.error === SERVICE_UNAVAILABLE ? t.serviceUnavailable : data.message || fallback;
+
     const submit = async () => {
         setBusy(true);
         setError('');
@@ -126,7 +131,7 @@ export function SubmitPackForm({ lang, t }: { lang: string; t: any }) {
             });
             const draft = await res.json().catch(() => ({}));
             if (!res.ok) {
-                setError(draft.message || t.submitFailed);
+                setError(failureText(draft, t.submitFailed));
                 return;
             }
 
@@ -147,7 +152,7 @@ export function SubmitPackForm({ lang, t }: { lang: string; t: any }) {
                     setProgress(prev => ({ ...prev, [item.name]: ratio }))
                 );
                 if (!result.ok) {
-                    setError(result.message || t.networkError);
+                    setError(failureText(result, t.networkError));
                     return;
                 }
             }
@@ -158,7 +163,7 @@ export function SubmitPackForm({ lang, t }: { lang: string; t: any }) {
             });
             const finalized = await finalizeRes.json().catch(() => ({}));
             if (!finalizeRes.ok) {
-                setError(finalized.message || t.submitFailed);
+                setError(failureText(finalized, t.submitFailed));
                 return;
             }
             setOkMsg(t.okMsg.replace('{id}', finalized.pack.id).replace('{version}', finalized.pack.version));

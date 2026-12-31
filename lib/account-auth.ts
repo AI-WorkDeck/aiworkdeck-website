@@ -12,7 +12,7 @@ export function resolveKeyUser(request: Request, opts: { allowBridge?: boolean }
   const header = request.headers.get('authorization') || '';
   const match = /^Bearer\s+(\S+)$/i.exec(header.trim());
   if (!match) return null;
-  const user = findUserByApiKey(match[1], opts);
+  const user = findUserByApiKey(match[1], { ...opts, userAgent: request.headers.get('user-agent') });
   return user ?? null;
 }
 

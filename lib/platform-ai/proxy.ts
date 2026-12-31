@@ -13,6 +13,7 @@ import { canCircleUserCallOverseasModel } from '../circle-firms';
 import { getAiConfig, getExchangeRateInfo } from '../ai-config';
 import { bqtLinkedLawyer } from '../bqt-member';
 import { modelAllowed } from './ai-region';
+import { runtimeTokenKeyId } from './auth';
 import { requestRegion } from './person-region';
 import { mul, toNumber, type Dec } from '../ai-carry';
 type Obj=Record<string,any>;
@@ -203,6 +204,7 @@ export async function chatCompletion(userId:string,request:Request,fetcher:typeo
   const id=request.headers.get('x-request-id')||randomUUID();
   if(!/^[A-Za-z0-9_-]{8,128}$/.test(id))throw new AiGatewayError('invalid_request');
   if(isBailian)await retireOpenRouter(userId);
+  const keyId=runtimeTokenKeyId(request.headers.get('authorization')||'');
   prepareToQueue(userId,id,input.body);
   let priceOf!:(usage:Obj)=>Dec;
   const turn=await reserveInTurn({userId,id,hash:payloadHash(input.body),lane:'text',bytes:Buffer.byteLength(JSON.stringify(input.body)),signal:request.signal},async()=>{
@@ -216,12 +218,12 @@ export async function chatCompletion(userId:string,request:Request,fetcher:typeo
       const maxCostCny=((input.inputTokens*inputPrice+input.outputTokens*outputPrice)/1e6+(dearest?.perCall??0))*exchange;
       await authorizeCostCny(userId,id,maxCostCny,model.id);
       if(request.signal.aborted)throw new Error('busy');
-      reserveCostCny(userId,id,input.body,model.id,maxCostCny,{model,exchange,international:true},input.thinking,turnTagFrom(request));
+      reserveCostCny(userId,id,input.body,model.id,maxCostCny,{model,exchange,international:true},input.thinking,turnTagFrom(request),keyId);
       priceOf=usage=>mul(usage.cost,exchange);
     } else {
       await authorizeReserve(userId,id,model,input.inputTokens,input.outputTokens,input.thinking);
       if(request.signal.aborted)throw new Error('busy');
-      const {createdAt}=reserve(userId,id,input.body,model,input.inputTokens,input.outputTokens,input.thinking,turnTagFrom(request));
+      const {createdAt}=reserve(userId,id,input.body,model,input.inputTokens,input.outputTokens,input.thinking,turnTagFrom(request),keyId);
       priceOf=usage=>usageCostCnyExact(model,usage,input.thinking,createdAt);
     }
     submitted(userId,id);

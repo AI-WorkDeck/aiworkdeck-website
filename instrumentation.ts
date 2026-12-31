@@ -19,6 +19,7 @@ export async function register() {
         const { clearExpiredResponses } = await import('@/lib/gateway/idempotency');
         const { purgeFinishedRequests } = await import('@/lib/account-requests');
         const { purgeTermsAgreements } = await import('@/lib/terms-consent');
+        const { purgeRuntimeTokenIssues } = await import('@/lib/platform-ai/auth');
         const { tickPkulawCreditsMonitor } = await import('@/lib/cost-ledger');
         const { purgeCodeSendRecords } = await import('@/lib/code-send-guard');
         setInterval(() => {
@@ -35,6 +36,8 @@ export async function register() {
             // 网关返回内容过了重试时间就清，每小时的对账任务兜底
             try { clearExpiredResponses(); } catch { /* next minute */ }
             try { purgeFinishedRequests(); } catch { /* next minute */ }
+            // 满 12 个月的 AI 令牌签发记录
+            try { purgeRuntimeTokenIssues(); } catch { /* next minute */ }
             // 注销满保留期的条款同意记录
             try { purgeTermsAgreements(); } catch (e) { console.error('[terms] clean-up skipped:', e instanceof Error ? e.message : 'error'); }
             // 发码记录满 24 小时、登录失败记录满 15 分钟就删（里面有网络地址），不等下一次触发

@@ -756,6 +756,7 @@
     "priceUnavailable": "Kostenpflichtige Einreichungen sind auf dieser Website noch nicht geöffnet. {terms}",
     "termsLink": "Siehe Nutzungsbedingungen, Abschnitt 6.",
     "submitFailed": "Einreichung fehlgeschlagen",
+    "serviceUnavailable": "Der Dienst wird aktualisiert, bitte versuchen Sie es gleich noch einmal",
     "okMsg": "{id} v{version} erhalten; es befindet sich nun in der Prüfwarteschlange.",
     "networkError": "Netzwerkfehler, bitte erneut versuchen",
     "uploading": "Wird hochgeladen…",
@@ -814,6 +815,7 @@
     "submitBtn": "Zur Prüfung einreichen",
     "okMsg": "{id} v{version} erhalten. Es befindet sich jetzt in der Prüfwarteschlange.",
     "submitFailed": "Einreichung fehlgeschlagen",
+    "serviceUnavailable": "Der Dienst wird aktualisiert, bitte versuchen Sie es gleich noch einmal",
     "networkError": "Netzwerkfehler, bitte erneut versuchen",
     "reviewNotice": "Jedes Paket durchläuft eine manuelle Sicherheitsprüfung und wird vor der Veröffentlichung von der Plattform signiert, was in der Regel 1-3 Werktage dauert. Das Ergebnis erscheint unter „Meine Paket-Einreichungen“ weiter unten auf dieser Seite, und wir senden Ihnen zusätzlich eine E-Mail, wenn für Ihr Konto eine Adresse hinterlegt ist.",
     "mineTitle": "Meine Paket-Einreichungen",
@@ -912,6 +914,7 @@
       "progressThinking": "Denkt nach, noch keine Ausgabe — {seconds} s vergangen",
       "progressReasoning": "Tiefes Nachdenken — {chars} Reasoning-Zeichen, {seconds} s vergangen",
       "modelLabel": "Modell",
+      "safetyRetentionNote": "Der Anbieter kann einen Teil der Inhalte für Sicherheitsprüfungen aufbewahren",
       "deepHint": "Modelle mit vertieftem Nachdenken sind langsamer, aber gründlicher — bitte haben Sie Geduld",
       "billingCharged": "Dieser Durchlauf hat etwa {amount} gekostet, gedeckt durch Ihr Guthaben",
       "billingOnHouse": "Dieser Durchlauf hat {amount} gekostet — Guthaben unzureichend, diesmal auf Kosten des Hauses",
@@ -928,6 +931,7 @@
       "deleteConversation": "Unterhaltung löschen",
       "publishedTag": "Veröffentlicht",
       "modelLabel": "Modell",
+      "safetyRetentionNote": "Der Anbieter kann einen Teil der Inhalte für Sicherheitsprüfungen aufbewahren",
       "intro": "Beschreiben Sie der KI, welche Art von Skill Sie möchten. Sie stellt die wichtigsten Fragen und erstellt dann einen vollständigen Entwurf. Unterhaltungen werden automatisch gespeichert — kehren Sie jederzeit zurück.",
       "starters": [
         "Ein Skill, der Arbeitsverträge prüft",
@@ -1606,6 +1610,7 @@
     "expiredTitle": "Zahlung noch nicht bestätigt",
     "newCode": "Neuen Code anfordern",
     "failed": "Zahlung fehlgeschlagen",
+    "serviceUnavailable": "Der Dienst wird aktualisiert, bitte versuchen Sie es gleich noch einmal",
     "retry": "Erneut versuchen",
     "creating": "Bestellung wird erstellt…",
     "amountLabel": "Betrag"
@@ -1648,6 +1653,7 @@
     "retryInput": "Erneut versuchen",
     "timeout": "Zahlung abgelaufen, bitte beginnen Sie von vorn",
     "createFailed": "Bestellung konnte nicht erstellt werden",
+    "serviceUnavailable": "Der Dienst wird aktualisiert, bitte versuchen Sie es gleich noch einmal",
     "networkError": "Netzwerkfehler"
   },
   "featureRequestPage": {
@@ -1817,8 +1823,8 @@
             "workaround": "Gesetzesvorschriften werden möglicherweise nicht als „ungeprüft“ gekennzeichnet, wenn Sie nicht bei Ihrem [[brand]]-Konto angemeldet sind (die Rechtsdatenbank wird dann nicht durchsucht), wenn Ihr Guthaben aufgebraucht ist, Ihre Anmeldung abgelaufen oder das Netzwerk ausgefallen ist, oder wenn die Suche nichts findet. Prüfen Sie die Vorschriften anhand des Originaltexts, bevor Sie sich darauf stützen. Die nächste Version ergänzt die meisten fehlenden Kennzeichnungen, vergleicht den Inhalt aber noch nicht mit dem Originaltext."
           },
           {
-            "what": "Wenn Sie direkt nach dem Öffnen einer Datei oder dem Wechsel zu ihr zu tippen beginnen, oder während Ihr Computer langsam reagiert, werden die ersten Buchstaben oder sogar ein ganzes Wort möglicherweise nicht eingegeben oder landen in einer anderen geöffneten Datei und werden dort automatisch gespeichert. Es erscheint keine Meldung.",
-            "workaround": "Klicken Sie nach einem Dateiwechsel zuerst in den Text und warten Sie, bis Ihre Eingabe zu sehen ist, bevor Sie weitertippen. Fehlt etwas, prüfen Sie auch Ihre anderen geöffneten Dateien. Die nächste Version wird dies verbessern."
+            "what": "Klicken Sie nach dem Wechsel zu einer anderen geöffneten Datei zuerst in den Text, bevor Sie tippen, und tippen Sie weiter, sobald Ihre Eingabe zu sehen ist. Wenn Sie tippen, ohne vorher in den Text zu klicken, wird die Eingabe nicht übernommen, und es erscheint keine Meldung. In seltenen Fällen kann sie in einer anderen geöffneten Datei landen. Die ersten Buchstaben können auch verloren gehen, wenn Sie direkt nach dem Öffnen einer Datei tippen oder während Ihr Computer langsam reagiert.",
+            "workaround": "Fehlt etwas, prüfen Sie auch Ihre anderen geöffneten Dateien. Die nächste Version wird dies verbessern."
           },
           {
             "what": "Wenn Sie zu einer anderen Unterhaltung wechseln, während die KI ein Dokument bearbeitet, werden einige der in dieser Zeit vorgenommenen Änderungen möglicherweise nicht in die Datei geschrieben, und Sie erhalten nicht unbedingt einen Hinweis.",
@@ -1846,7 +1852,11 @@
           },
           {
             "what": "Wenn Sie die KI zu einer Word-Datei mit nachverfolgten Änderungen befragen, behandelt sie Klauseln, die durch diese Änderungen gelöscht wurden, möglicherweise als weiterhin gültig, falls die Datei noch nicht gespeichert ist oder Ihre Nachricht einen Anhang enthält.",
-            "workaround": "Speichern Sie zuerst die Datei, fragen Sie ohne Anhang erneut und prüfen Sie die Antwort anhand des Originals."
+            "workaround": "Speichern Sie zuerst eine Kopie des Originals und dann die Datei, fragen Sie ohne Anhang erneut und prüfen Sie die Antwort anhand des Originals."
+          },
+          {
+            "what": "Wenn eine Datei nachverfolgte Änderungen enthält und Sie sie speichern, nachdem die KI sie gelesen hat, können frei positionierte Bilder neben einer Löschung verloren gehen, und gelöschte Fuß- und Endnoten sowie ganze gelöschte Tabellenzeilen werden möglicherweise nicht mehr als gelöscht angezeigt.",
+            "workaround": "Speichern Sie zuerst eine Kopie des Originals und prüfen Sie diese Stellen nach dem Speichern."
           },
           {
             "what": "Wenn Sie nach dem Umbenennen eines Ordners einen neuen Ordner mit dem alten Namen anlegen, kann beim Hinzufügen einer Datei, deren Name im umbenannten Ordner schon verwendet wird, „Eine Datei mit diesem Namen ist bereits vorhanden“ erscheinen.",
@@ -1931,6 +1941,10 @@
           {
             "what": "Wenn Ihr Word-Aufgabenbereich seit vor dem 30. Dezember geöffnet ist, schließen Sie ihn und öffnen Sie ihn erneut, bevor Sie eine Datei von einem anderen Computer holen.",
             "workaround": "In einem solchen alten Aufgabenbereich kann ein erneuter Klick während einer Übertragung dazu führen, dass die Übertragung ein zweites Mal berechnet wird; die nicht gespeicherte wird nach 7 Tagen automatisch erstattet."
+          },
+          {
+            "what": "Bei einzelnen Dateien mit nachverfolgten Änderungen wird der Editor immer langsamer, wenn Sie in den Text klicken, tippen oder die KI verwenden, und reagiert unter Umständen lange Zeit nicht. Speichern und erneutes Öffnen hilft nicht, und in der Datei kommen unsichtbare Textmarken hinzu. Ihr Text und die nachverfolgten Änderungen sind nicht betroffen.",
+            "workaround": "Sehen Sie nach dem Öffnen einer solchen Datei zuerst in die Symbolleiste über dem Dokument. Steht dort eine Auswahlliste mit der Anzeige „Markierungen inline“, öffnen Sie sie und wählen Sie „Revisionen in Sprechblasen“. Wenn nicht, klicken Sie auf „Überprüfen“ und wählen Sie unter „Markierungsansicht“ die Option „Revisionen in Sprechblasen“. Klicken oder tippen Sie erst danach in den Text. Wählen Sie die Option bei jedem Öffnen erneut. Mit dieser Einstellung kann in einzelnen Dateien die Aufzeichnung einer einzigen nachverfolgten Änderung an der Absatzformatierung verloren gehen. Wenn der Editor bereits nicht mehr reagiert, warten Sie zuerst einige Minuten und speichern Sie sofort, sobald er wieder reagiert. Reagiert er nach zehn Minuten immer noch nicht, lässt sich die App meist auch nicht mehr normal schließen. Beenden Sie die App dann sofort und öffnen Sie sie erneut. Auf dem Mac: Drücken Sie Option+Command+Esc, wählen Sie [[brand]] aus und klicken Sie auf „Sofort beenden“. Unter Windows: Drücken Sie Strg+Umschalt+Esc, um den Task-Manager zu öffnen, wählen Sie unter „Prozesse“ [[brand]] aus und klicken Sie auf „Task beenden“. Wählen Sie nach dem erneuten Öffnen der Datei wieder zuerst „Revisionen in Sprechblasen“, bevor Sie in den Text klicken. Was Sie nach der letzten automatischen Speicherung getippt haben, geht verloren, beim erneuten Öffnen möglicherweise ohne Hinweis; bitte prüfen Sie die Datei. Das Speichern einer solchen Datei kann einige Minuten dauern; schließen Sie sie erst, wenn das Speichern abgeschlossen ist."
           }
         ]
       },
@@ -2000,7 +2014,7 @@
         "Sprachen: Auf einem Mac, der auf Japanisch, Koreanisch, Arabisch oder eine andere der 20 unterstützten Sprachen eingestellt ist, öffnet sich die App jetzt in dieser Sprache, und „System folgen“ funktioniert. Auch das Panel „Quellengestütztes Schreiben“ im Editor folgt der App-Sprache.",
         "Start und Updates: Startet der lokale Dienst der App langsam, laden die Startseite sowie die zuletzt geöffneten Dateien und die Modellliste auf der Willkommensseite von selbst, sobald er bereit ist. App-Updates wechseln von einer langsamen Downloadquelle zu einer anderen, eine fehlgeschlagene Prüfung im Hintergrund zeigt nicht mehr „Update unvollständig“ an, und ein übrig gebliebenes Installationsprogramm wird bereinigt. Unter Windows entfernt die Deinstallation auch die 600 MB große Kopie des Installationsprogramms, die die App aufbewahrt hat.",
         "Außerdem: Ist der Cloud-Sicherungsspeicher Ihres Tarifs voll, sagen das die Sicherungseinstellungen und erklären, wie Sie Platz schaffen, und die App fragt die Cloud nicht mehr jede Minute an. Ergebnisse der Interessenkonfliktprüfung sind in verständlichen Worten verfasst, ohne interne Regelcodes.",
-        "0.95.1: Auf der internationalen Website nutzt die Plattform-KI jetzt Open-Weight-Modelle: standardmäßig DeepSeek-V4-Modelle, für schwierigere Aufgaben Kimi K3. Anfragen gehen nur an Anbieter, die keine Daten speichern (Zero Data Retention), und nie über Server in Festlandchina. Der KI-Chat funktioniert wieder.",
+        "0.95.1: Auf der internationalen Website nutzt die Plattform-KI jetzt Open-Weight-Modelle: standardmäßig DeepSeek-V4-Modelle, für schwierigere Aufgaben Kimi K3. Damals gingen Anfragen an diese Modelle nur an Anbieter, die Zero Data Retention zugesagt hatten, und nie über Server in Festlandchina. Der KI-Chat funktioniert wieder.",
         "0.95.2: Auf der internationalen Website schlagen KI-Antworten nicht mehr fehl, wenn Ihr Guthaben nur für eine kürzere Antwort reicht. Wenn eine Anfrage nicht ausgeführt werden kann, steht in der Meldung jetzt, ob Ihr Guthaben der Grund ist oder ein Problem auf unserer Seite.",
         "Bekanntes Problem: Im Editor nachverfolgte Änderungen werden mit einer um Ihren Zeitzonenunterschied verschobenen Uhrzeit gespeichert (zum Beispiel 8 Stunden zu spät in Pekinger Zeit, wenn Sie sie in Word ansehen); der geänderte Text und die Person sind richtig. Die Korrektur ist für ein späteres Update geplant.",
         "Bekanntes Problem: Wenn Sie am Rand von kommentiertem Text etwas löschen und das dann rückgängig machen, deckt der Kommentar möglicherweise nicht mehr den ursprünglichen Text ab. Der Kommentar selbst bleibt erhalten. Eine Korrektur kommt mit dem nächsten Engine-Update.",
@@ -2196,6 +2210,7 @@
         "missingPlatform": "Diese Version enthält keinen {platform}-Build.",
         "allReleases": "Frühere Builds finden Sie auf der Releases-Seite",
         "whatsNew": "Neuigkeiten in dieser Version",
+        "specDetailsAria": "Details zu Open Source, Installation und Sprachen",
         "openSourceNote": "Was Sie herunterladen, ist die Community Edition: Die Desktop-App ist Open Source unter der AGPLv3, und der Quellcode befindet sich auf {repo}. AI-Chat, Texterkennung und Transkription werden nach Nutzung bezahlt; mit dem Gratisguthaben bei der Registrierung können Sie sie zuerst testen. Preise: {pricing}.",
         "openSourceRepo": "GitHub",
         "openSourcePricing": "Preisseite",
@@ -2205,7 +2220,8 @@
         "addinMac": "macOS-Installationsprogramm (.dmg)",
         "addinWin": "Windows-Installationsprogramm (.exe)",
         "addinWps": "WPS-Ein-Klick-Installation",
-        "addinNote": "Das macOS-Installationsprogramm ist von Apple notarisiert; klicken Sie auf „Zulassen“, wenn macOS um Zugriff auf Daten anderer Apps bittet. Wählen Sie unter Windows „Trotzdem ausführen“, falls SmartScreen erscheint. Die WPS-Installationsseite erfordert WPS Office auf diesem Rechner; erlauben Sie dem Browser, WPS Office zu öffnen, falls Sie danach gefragt werden."
+        "addinNote": "Das macOS-Installationsprogramm ist von Apple notarisiert; klicken Sie auf „Zulassen“, wenn macOS um Zugriff auf Daten anderer Apps bittet. Wählen Sie unter Windows „Trotzdem ausführen“, falls SmartScreen erscheint. Die WPS-Installationsseite erfordert WPS Office auf diesem Rechner; erlauben Sie dem Browser, WPS Office zu öffnen, falls Sie danach gefragt werden.",
+        "addinDetailsAria": "Installationsdetails zum Office-/WPS-Add-in"
       },
       "login": {
         "title": "Desktop-App öffnen und anmelden",
@@ -2537,6 +2553,7 @@
         "expiredTitle": "Zahlung noch nicht bestätigt",
         "newCode": "Neuen Code anfordern",
         "failed": "Bestellung konnte nicht erstellt werden",
+        "serviceUnavailable": "Der Dienst wird aktualisiert, bitte versuchen Sie es gleich noch einmal",
         "retry": "Erneut versuchen",
         "close": "Nicht jetzt",
         "back": "Zurück",
@@ -3305,6 +3322,10 @@
     "dataCreditsTitle": "Datenquellen",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "Die Länderzuordnung für KI-Modelle nutzt die Datenbank IP to Country Lite, lizenziert unter CC BY 4.0."
+  },
+  "desktopUpdateNote": {
+    "wait": "Wenn gerade Dateien entpackt oder importiert werden, warten Sie, bis der Vorgang abgeschlossen ist, und dann noch eine Minute, bevor Sie aktualisieren.",
+    "quit": "Beenden Sie [[brand]], bevor Sie das Installationsprogramm ausführen."
   },
   "accountReady": {
     "title": "Ihr Konto ist bereit",

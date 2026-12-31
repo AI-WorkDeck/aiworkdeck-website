@@ -167,9 +167,9 @@ function SiteChoice({ t, edition, currentHost, setupPath }: { t: Awaited<ReturnT
                         {t.accountNote}
                     </p>
                     <ul className="space-y-1.5">
-                        <li><strong className="font-medium text-neutral-gray-dark">{siteConfigOf('cn').host}</strong> — {t.cnSiteDesc}</li>
-                        <li><strong className="font-medium text-neutral-gray-dark">{siteConfigOf('intl').host}</strong> — {t.intlSiteDesc}</li>
-                        {US_SITE_ORIGIN && <li><strong className="font-medium text-neutral-gray-dark">{new URL(US_SITE_ORIGIN).host}</strong> — {t.usSiteDesc}</li>}
+                        <li><strong data-no-autospace className="font-medium text-neutral-gray-dark">{siteConfigOf('cn').host}</strong> — {t.cnSiteDesc}</li>
+                        <li><strong data-no-autospace className="font-medium text-neutral-gray-dark">{siteConfigOf('intl').host}</strong> — {t.intlSiteDesc}</li>
+                        {US_SITE_ORIGIN && <li><strong data-no-autospace className="font-medium text-neutral-gray-dark">{new URL(US_SITE_ORIGIN).host}</strong> — {t.usSiteDesc}</li>}
                     </ul>
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-neutral-gray-light/60 pt-3">
                         <p className="text-[11.5px] text-neutral-gray-medium">
