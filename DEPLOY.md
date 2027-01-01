@@ -1856,7 +1856,7 @@ OpenRouter 仍是桌面直连和异步回抄，边界见 `doc/desktop-contract.m
 
 ## 149 元 Pro 的周期额度与分账（dev-board #1187/#1189）
 
-`lib/saas-pricing.ts` 的 `SUBSCRIPTION_LIMITS` 是默认额度单一来源：74500 cents / 30 天、20000 cents / 7 天，即 745 / 200 Credits。2026-10-11 用户追加要求按 ¥149 对应 745 Credits 同步更新周/月额度；周 200 沿用此前对应方案。两道上限同时生效，前三周各用 200 后本周期只剩 145。价格仍为149元、微信一次性购买30天，不是自动续费。
+`lib/saas-pricing.ts` 的 `SUBSCRIPTION_LIMITS` 是默认额度单一来源：74500 cents / 30 天、20000 cents / 7 天，即 745 / 200 Credits。2026-10-11 用户追加要求按 ¥149 对应 745 Credits 同步更新周/月额度；周 200 沿用此前对应方案。两道上限同时生效，前三周各用 200 后本周期只剩 145。国际站自 dev-board#2991 起为 20 Credits / 30 天，不设周上限（`weeklyCents` 等于 `monthlyCents`，界面不出现「周」）；此前已付款的周期仍按 100 / 27 到期为止。上线前先做一次只读核对：国际站当前有效 Pro 订阅的总人数（只取合计，不列姓名）。价格仍为149元、微信一次性购买30天，不是自动续费。
 
 数据库新增 `subscription_period`、`subscription_usage`、`subscription_preferences`。每笔已付 `pro_payment` 幂等补周期，含旧付款、预续费及历史年付；每周期快照额度，调默认值不会追改已发周期。充值/奖励 `credit_lots` 与 `wallet_ledger.amountCents` 继续只记钱包余额变动；服务消费 meta 同时记 `billedCents/subscriptionCents/walletCents`，周期消耗另在 usage 表。网关失败退款回原周期、原周，不转成钱包、不补到新周期。Pro订单整单退款未新增支付通道。
 

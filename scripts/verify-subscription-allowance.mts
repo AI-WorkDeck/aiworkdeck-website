@@ -8,9 +8,12 @@ const { getDb, withTransaction } = await import('@/lib/db');
 const { subscriptionSnapshot, setWalletFallback, provisionSubscriptionPeriods, SUBSCRIPTION_LIMITS } = await import('@/lib/subscription');
 const { grantCredits, getBalance, getRefundableCents, getSpendableBalance, spendCredits, refundSpend, InsufficientCreditsError } = await import('@/lib/credits');
 const { listEntitlements } = await import('@/lib/purchases');
-// Allowance is in the site currency's cents: CNY 745 / 200 Credits on cn, USD 100 / 27 on intl (lib/saas-pricing.ts).
+// Allowance is in the site currency's cents: CNY 745 / 200 a week on cn, USD 20 without a weekly limit on intl
+// (lib/saas-pricing.ts). Payments without an order record, as made by provision() below, are from before orders kept
+// their terms: on intl they keep the earlier 100 / 27.
 const usd = (await import('@/lib/site-config')).siteConfig.currency === 'USD';
 const [MONTHLY, WEEKLY] = usd ? [10000, 2700] : [74500, 20000];
+assert.deepEqual([SUBSCRIPTION_LIMITS.monthlyCents, SUBSCRIPTION_LIMITS.weeklyCents], usd ? [2000, 2000] : [74500, 20000]);
 const db = getDb();
 // Anchored to today (UTC midnight): listEntitlements() filters by the real clock, so a fixed
 // date made the derived Pro features vanish once now + 60 days passed (CI red from 2026-12-10).
@@ -25,7 +28,7 @@ withTransaction(d => grantCredits(d,{userId:'alice',pool:'topup',amountCents:100
 let snap = subscriptionSnapshot('alice',now);
 assert.equal(snap.monthlyLimitCents,MONTHLY,`Pro grants ${MONTHLY / 100} Credits per 30 days`);
 assert.equal(snap.weeklyLimitCents,WEEKLY,`Pro caps each 7-day window at ${WEEKLY / 100} Credits`);
-assert.equal(snap.availableCents,SUBSCRIPTION_LIMITS.weeklyCents);
+assert.equal(snap.availableCents,WEEKLY);
 assert.equal(getSpendableBalance('alice',now),snap.availableCents);
 assert.equal(getBalance('alice',now),10000);
 assert.equal(getRefundableCents('alice',now),10000);
@@ -78,7 +81,26 @@ for (const [n, available] of [[0,WEEKLY],[7,WEEKLY],[14,WEEKLY],[21,MONTHLY - 3 
     if (state.availableCents) withTransaction(d=>spendCredits(d,{userId:'alice',amountCents:state.availableCents,ledgerKind:'ai_alloc',nowIso:day(n)}));
 }
 assert.equal(subscriptionSnapshot('alice',day(28)).availableCents,0);
-assert.equal(subscriptionSnapshot('alice',day(28)).monthlyUsedCents,SUBSCRIPTION_LIMITS.monthlyCents);
+assert.equal(subscriptionSnapshot('alice',day(28)).monthlyUsedCents,MONTHLY);
+// Bought before and after the change: the paid period keeps what it was sold with, the next one gets today's allowance.
+const sold = (ref: string, start: number, credits: object) => {
+    db.prepare("INSERT INTO orders(id,outTradeNo,description,amountCents,status,userId,kind,skuId,channel,currency,createdAt,terms) VALUES (?,?,?,?,'paid','mover','subscription','pro_monthly','test',?,?,?)")
+        .run(ref,ref,ref,1999,usd ? 'USD' : 'CNY',now,JSON.stringify({ credits }));
+    provision('mover',ref,day(start),day(start + 30));
+};
+sold('mover-before',0,{ monthlyCents: MONTHLY, weeklyCents: WEEKLY });
+sold('mover-after',30,{ monthlyCents: SUBSCRIPTION_LIMITS.monthlyCents, weeklyCents: SUBSCRIPTION_LIMITS.weeklyCents });
+const shown = (n: number) => { const s = subscriptionSnapshot('mover',day(n)); return [s.monthlyLimitCents,s.weeklyLimitCents,s.availableCents,s.weeklyStart,s.weeklyEnd]; };
+assert.deepEqual(shown(29),[MONTHLY,WEEKLY,WEEKLY,day(28),day(30)],'the old allowance holds to the last day of the paid period');
+assert.deepEqual(shown(30),usd ? [2000,2000,2000,day(30),day(60)] : [74500,20000,20000,day(30),day(37)]);
+if (usd) {
+    // No weekly limit: all of it in one go, and nothing comes back after seven days.
+    withTransaction(d => spendCredits(d,{userId:'mover',amountCents:1500,ledgerKind:'ai_alloc',nowIso:day(31)}));
+    assert.deepEqual(shown(45).slice(0,3),[2000,2000,500]);
+    withTransaction(d => spendCredits(d,{userId:'mover',amountCents:500,ledgerKind:'ai_alloc',nowIso:day(45)}));
+    const s = subscriptionSnapshot('mover',day(59));
+    assert.deepEqual([s.availableCents,s.monthlyUsedCents,s.weeklyUsedCents],[0,2000,2000]);
+}
 console.log('PASS: independent wallet/allowance, hard week/month gate, opt-in, refund idempotency, old payment repair, renewal/yearly, permanent entitlement');
 
 // OpenRouter is a mocked management boundary: no live credentials or paid calls.
@@ -105,21 +127,21 @@ mgmt.__setFetchForTests(async (_url, options) => {
     return Response.json({data:{hash:'test-hash',limit:remoteLimit,usage:remoteUsage,disabled:false}});
 });
 let quota = await syncAiQuota('ai');
-assert.equal(quota.creditsCents,SUBSCRIPTION_LIMITS.weeklyCents);
-assert.equal(remoteLimit,SUBSCRIPTION_LIMITS.weeklyCents/100,'wallet must not expand key without consent');
+assert.equal(quota.creditsCents,WEEKLY);
+assert.equal(remoteLimit,WEEKLY/100,'wallet must not expand key without consent');
 remoteUsage=1;
 await Promise.all([syncAiQuota('ai'),syncAiQuota('ai')]);
 assert.equal(subscriptionSnapshot('ai').monthlyUsedCents,100,'concurrent reads settle once');
 assert.equal(getBalance('ai'),10000);
 setWalletFallback('ai',true);
 await syncAiQuota('ai');
-assert.equal(remoteLimit,(SUBSCRIPTION_LIMITS.weeklyCents+10000)/100);
+assert.equal(remoteLimit,(WEEKLY+10000)/100);
 setWalletFallback('ai',false);
 patchFails=true;
 await assert.rejects(syncAiQuota('ai'),'failed lowering is not reported as success');
 patchFails=false;
 await syncAiQuota('ai');
-assert.equal(remoteLimit,SUBSCRIPTION_LIMITS.weeklyCents/100);
+assert.equal(remoteLimit,WEEKLY/100);
 // Usage authorized before expiry must settle the original allowance, and polling must not unlock cash.
 remoteUsage = 2;
 db.prepare("UPDATE subscription_period SET endsAt=? WHERE userId='ai'").run(expired);
@@ -148,8 +170,8 @@ mgmt.__setFetchForTests(null);
 console.log('PASS: AI key capped to consented budget, usage charged once under concurrent sync, lowering failure is visible');
 } else {
   const {domesticQuota}=await import('@/lib/platform-ai/billing');
-  assert.equal(domesticQuota('ai').creditsCents,SUBSCRIPTION_LIMITS.weeklyCents);
-  setWalletFallback('ai',true);assert.equal(domesticQuota('ai').creditsCents,SUBSCRIPTION_LIMITS.weeklyCents+10000);
+  assert.equal(domesticQuota('ai').creditsCents,WEEKLY);
+  setWalletFallback('ai',true);assert.equal(domesticQuota('ai').creditsCents,WEEKLY+10000);
   setWalletFallback('ai',false);db.prepare("UPDATE subscription_period SET endsAt=? WHERE userId='ai'").run(expired);
   db.prepare("UPDATE entitlements SET expiresAt=? WHERE userId='ai' AND feature='pro'").run(expired);
   assert.equal(domesticQuota('ai').creditsCents,0);setWalletFallback('ai',true);assert.equal(domesticQuota('ai').creditsCents,10000);

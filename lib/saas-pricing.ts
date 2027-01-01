@@ -101,6 +101,11 @@ export const SUBSCRIPTION_LIMITS_USD = limits(USD);
 /** This deployment's allowance: CNY fen on the mainland site, USD cents on the international site. */
 export const SUBSCRIPTION_LIMITS: { monthlyCents: number; weeklyCents: number; cloudStorageBytes: number; relayBytes: number } =
     IS_USD_SITE ? SUBSCRIPTION_LIMITS_USD : SUBSCRIPTION_LIMITS_CNY;
+/** What Pro included before orders kept their own terms, for those orders only. Never change these numbers. */
+export const SUBSCRIPTION_LIMITS_BEFORE_TERMS: { monthlyCents: number; weeklyCents: number } =
+    IS_USD_SITE ? { monthlyCents: 10000, weeklyCents: 2700 } : { monthlyCents: 74500, weeklyCents: 20000 };
+/** false when the weekly amount is the whole allowance: then no text names a week. */
+export const hasWeeklyLimit = ({ monthlyCents, weeklyCents }: { monthlyCents: number; weeklyCents: number }): boolean => weeklyCents < monthlyCents;
 
 /** 整数金额不带小数：¥10、¥4.43。 */
 export const shortAmount = (cents: number): string => formatSiteAmount(cents).replace(/\.00$/, '');
@@ -125,13 +130,15 @@ export const fillAmounts = (text: string, values: Record<string, string>): strin
     return text.replace(/\{(\w+)\}/g, (all, key) => key in values ? (rtl ? `\u2066${values[key]}\u2069` : values[key]) : all);
 };
 export const proText = (text: string): string => fillAmounts(text, PRO_VALUES);
+/** The answer about what Pro includes: the one without a week where Pro has no weekly limit. `p` = dict.pricingPage.saasFaq.allowance */
+export const allowanceAnswer = (p: { a: string; aNoWeek: string }): string => proText(hasWeeklyLimit(SUBSCRIPTION_LIMITS) ? p.a : p.aNoWeek);
 
 /** 我们自己的页面上只写「Pro」；其他品牌写它自己的套餐名。`p` = dict.pricingPage.pro */
 export const proName = (p: { title: string }): string => brand.isDefault ? 'Pro' : p.title;
 /** Pro 包含什么，一行一条。另卖两项功能的其他品牌多一行：我们这里两项功能对所有账户免费。`panes` = dict.pricingPage.panes */
 export const proPerks = (p: { perk2: string }, panes: Record<'aiUse' | 'weekly' | 'storage', string>): string[] => {
     const unlocks = SITE_PRICING.unlocks;
-    return [panes.aiUse, panes.weekly, panes.storage, ...(!brand.isDefault && unlocks?.['clipboard.unlimited'] && unlocks['stage.unlimited'] ? [p.perk2] : [])];
+    return [panes.aiUse, ...(hasWeeklyLimit(SUBSCRIPTION_LIMITS) ? [panes.weekly] : []), panes.storage, ...(!brand.isDefault && unlocks?.['clipboard.unlimited'] && unlocks['stage.unlimited'] ? [p.perk2] : [])];
 };
 
 /** 「不自动扣款。在 iPhone 上买的会自动续费。」App Store 订阅只在国内站有，国际站只说前一句。`p` = dict.pricingPage.pro */

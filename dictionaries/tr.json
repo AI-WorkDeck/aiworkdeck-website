@@ -1488,6 +1488,7 @@
     "proNextWeeklyResetLabel": "Sonraki haftalık sıfırlama: {date}",
     "proPeriodEndsLabel": "Dönem bitişi: {date}",
     "proAllowanceNote": "Dahili kota önce tüketilir. Haftalık veya dönem üst sınırına ulaşıldığında yükleme bakiyenizi kullanmak için aşağıdaki düğmeyi etkinleştirin.",
+    "proAllowanceNoteNoWeek": "Dahil olan kota önce tüketilir. Kota bittiğinde yükleme bakiyenizi kullanmak için aşağıdaki düğmeyi etkinleştirin.",
     "proFallbackToggleLabel": "Dahili kota tükendiğinde yükleme bakiyesini kullan",
     "subscriptionAllowanceEntryLabel": "Abonelik dahili kotası",
     "developerCenterTitle": "Eklenti ve Beceri geliştirici merkezi",
@@ -2586,7 +2587,8 @@
       },
       "allowance": {
         "q": "Hak ile cüzdan bakiyesi arasındaki fark nedir?",
-        "a": "Yüklediğiniz para sona ermez ve kullandığınız kadar ödersiniz. Pro, her 30 gün için {monthly} değerinde AI kullanımı içerir, haftada en çok {weekly}; kullanılmayan kısım aktarılmaz."
+        "a": "Yüklediğiniz para sona ermez ve kullandığınız kadar ödersiniz. Pro, her 30 gün için {monthly} değerinde AI kullanımı içerir, haftada en çok {weekly}; kullanılmayan kısım aktarılmaz.",
+        "aNoWeek": "Yüklediğiniz para sona ermez ve kullandığınız kadar ödersiniz. Pro, her 30 gün için {monthly} değerinde AI kullanımı içerir; kullanılmayan kısım aktarılmaz."
       },
       "storage": {
         "q": "Aktarım depolaması ile bulut depolaması arasındaki fark nedir?",

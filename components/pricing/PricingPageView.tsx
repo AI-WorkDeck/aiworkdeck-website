@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode } from 'react';
 import Link from 'next/link';
-import { COMMERCIAL_LICENSE_URL, proRenewal, proText, SITE_SAAS_PRICING } from '@/lib/saas-pricing';
+import { allowanceAnswer, COMMERCIAL_LICENSE_URL, proRenewal, proText, SITE_SAAS_PRICING } from '@/lib/saas-pricing';
 import { LICENSE_URL } from '@/lib/structured-data';
 import { signupGrantDisplay, signupGrantLine } from '@/lib/signup-grant-display';
 import { SITE_ID, siteConfig, US_SITE_ORIGIN } from '@/lib/site-config';
@@ -49,7 +49,7 @@ export function PricingPageView({
     const titleParts: string[] = hero ? [hero.title] : t.heroTitle.match(/[^.。।]+[.。।]?/g) ?? [t.heroTitle];
     const faqItems: PricingFaqItem[] = [
         ...(SITE_SAAS_PRICING.proIntroMonthly ? [{ id: 'intro', q: t.saasFaq.intro.q, a: `${proText(t.pro.introNote)} ${proRenewal(t.pro)}` }] : []),
-        ...(SELLS_PRO && SELLS_TOP_UP ? [{ id: 'allowance', q: t.saasFaq.allowance.q, a: brand.isDefault ? `${proText(t.saasFaq.allowance.a)} ${t.pro.excludes}` : proText(t.saasFaq.allowance.a) }] : []),
+        ...(SELLS_PRO && SELLS_TOP_UP ? [{ id: 'allowance', q: t.saasFaq.allowance.q, a: brand.isDefault ? `${allowanceAnswer(t.saasFaq.allowance)} ${t.pro.excludes}` : allowanceAnswer(t.saasFaq.allowance) }] : []),
         ...(SELLS_PRO ? [{ id: 'storage', q: t.saasFaq.storage.q, a: t.saasFaq.storage.a }] : []),
         ...(isIntl || !brand.isDefault ? [] : [{ id: 'seats', q: t.saasFaq.seats.q, a: t.saasFaq.seats.a }]),
         ...(MARKETING ? [{ id: 'agpl', q: t.saasFaq.agpl.q, a: t.saasFaq.agpl.a, legalPending: true }] : []),

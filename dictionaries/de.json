@@ -1518,6 +1518,7 @@
     "proNextWeeklyResetLabel": "Nächster wöchentlicher Reset: {date}",
     "proPeriodEndsLabel": "Ende des Zeitraums: {date}",
     "proAllowanceNote": "Das Habenkontingent wird zuerst verbraucht. Aktivieren Sie den Schalter unten, um bei Erreichen des Wochen- oder Zeitraumlimits auf Ihr Guthaben zurückzugreifen.",
+    "proAllowanceNoteNoWeek": "Das enthaltene Kontingent wird zuerst verbraucht. Aktivieren Sie den Schalter unten, um danach Ihr aufgeladenes Guthaben zu verwenden.",
     "proFallbackToggleLabel": "Guthaben verwenden, wenn das Habenkontingent aufgebraucht ist",
     "subscriptionAllowanceEntryLabel": "Inbegriffenes Abonnementkontingent",
     "developerCenterTitle": "Entwicklercenter für Plugins und Skills",
@@ -2622,7 +2623,8 @@
       },
       "allowance": {
         "q": "Worin unterscheiden sich Kontingent und Wallet-Guthaben?",
-        "a": "Aufgeladenes Guthaben verfällt nicht, und Sie zahlen, was Sie nutzen. Pro enthält je 30 Tage AI-Nutzung im Wert von {monthly}, höchstens {weekly} pro Woche; Nichtgenutztes wird nicht übertragen."
+        "a": "Aufgeladenes Guthaben verfällt nicht, und Sie zahlen, was Sie nutzen. Pro enthält je 30 Tage AI-Nutzung im Wert von {monthly}, höchstens {weekly} pro Woche; Nichtgenutztes wird nicht übertragen.",
+        "aNoWeek": "Aufgeladenes Guthaben verfällt nicht, und Sie zahlen, was Sie nutzen. Pro enthält je 30 Tage AI-Nutzung im Wert von {monthly}; Nichtgenutztes wird nicht übertragen."
       },
       "storage": {
         "q": "Worin unterscheiden sich Relais-Speicher und Cloud-Speicher?",

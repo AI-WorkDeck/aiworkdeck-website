@@ -57,7 +57,6 @@ if (!site) {
                 assert.ok(!text.includes(form.split(/\{count\}|\*/).sort((a, b) => b.length - a.length)[0].trim()), `intl/${lang}: no number of contracts until it is measured`);
             }
             assert.ok(text.includes('$1.99') && text.includes('$19.99'), `intl/${lang}: USD Pro intro and standard prices`);
-            assert.ok(/\$100/.test(text), `intl/${lang}: USD allowance shown`);
         } else {
             assert.ok(text.includes(dict.pricingPage.pro.iphone), `cn/${lang}: bought on iPhone it renews`);
             assert.ok(text.includes('¥149') && text.includes('¥9.9'), `cn/${lang}: CNY Pro price stays`);
@@ -68,6 +67,19 @@ if (!site) {
     for (const file of fs.readdirSync(path.join(repo, 'dictionaries')).filter(f => f.endsWith('.json'))) {
         const lang = file.replace(/\.json$/, '');
         const dict = await getDictionary(lang);
+        // What Pro includes, on the page and in its answer: with the week where there is a weekly limit, without it elsewhere.
+        const page = renderToStaticMarkup(React.createElement(PricingPageView, { lang: lang as 'en', t: dict.pricingPage, unlocks: 'unlocks', grantLabels: dict.common?.grant })).replace(/<[^>]+>/g, '\n').replace(/[\u2066\u2069]/g, '');
+        const amounts = (page.match(/[$¥][\d.,]*\d/g) ?? []);
+        const named = (amount: string) => amounts.filter(a => a === amount).length;
+        const week = dict.pricingPage.panes.weekly.replace('{weekly}', site === 'intl' ? '$20' : '¥200');
+        // Amounts stand in their own tags, so compare the sentence without white space.
+        const flat = (s: string) => s.replace(/\s+/g, '');
+        const namesWeek = flat(page).includes(flat(week));
+        if (site === 'intl') {
+            assert.deepEqual([named('$20'), named('$100'), named('$27'), namesWeek], [2, 0, 0, false], `intl/${lang}: $20 for 30 days, no weekly limit`);
+        } else {
+            assert.deepEqual([named('¥745'), named('¥200'), namesWeek], [2, 2, true], `cn/${lang}: ¥745 for 30 days, ¥200 a week`);
+        }
         const text = renderToStaticMarkup(React.createElement(PricingTeaser, { lang: lang as 'en', dict })).replace(/<[^>]+>/g, ' ');
         if (site === 'intl') {
             assert.ok(!/¥|CNY|R\$|元|يوان|юан|หยวน|위안|NDT/.test(text), `intl/${lang}: home teaser has no yuan price`);

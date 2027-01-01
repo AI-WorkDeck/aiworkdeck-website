@@ -1518,6 +1518,7 @@
     "proNextWeeklyResetLabel": "Volgende wekelijkse herstelling: {date}",
     "proPeriodEndsLabel": "Einde van de periode: {date}",
     "proAllowanceNote": "Het inbegrepen quotum wordt eerst verbruikt. Schakel de optie hieronder in om terug te vallen op uw opwaardeersaldo wanneer de wekelijkse of periodieke limiet is bereikt.",
+    "proAllowanceNoteNoWeek": "Het inbegrepen tegoed wordt eerst verbruikt. Schakel de optie hieronder in om daarna uw opwaardeersaldo te gebruiken.",
     "proFallbackToggleLabel": "Opwaardeersaldo gebruiken wanneer het inbegrepen quotum is uitgeput",
     "subscriptionAllowanceEntryLabel": "Inbegrepen abonnementsquotum",
     "developerCenterTitle": "Plugin & Skill ontwikkelaarscentrum",
@@ -2622,7 +2623,8 @@
       },
       "allowance": {
         "q": "Wat is het verschil tussen toelage en portemonneesaldo?",
-        "a": "Bijgeladen tegoed vervalt niet en u betaalt wat u gebruikt. Pro bevat per 30 dagen AI-gebruik ter waarde van {monthly}, hooguit {weekly} per week; wat u niet gebruikt, gaat niet mee."
+        "a": "Bijgeladen tegoed vervalt niet en u betaalt wat u gebruikt. Pro bevat per 30 dagen AI-gebruik ter waarde van {monthly}, hooguit {weekly} per week; wat u niet gebruikt, gaat niet mee.",
+        "aNoWeek": "Bijgeladen tegoed vervalt niet en u betaalt wat u gebruikt. Pro bevat per 30 dagen AI-gebruik ter waarde van {monthly}; wat u niet gebruikt, gaat niet mee."
       },
       "storage": {
         "q": "Wat is het verschil tussen relay-opslag en cloudopslag?",

@@ -1528,6 +1528,7 @@
     "proNextWeeklyResetLabel": "Próximo reinicio semanal: {date}",
     "proPeriodEndsLabel": "Fin del periodo: {date}",
     "proAllowanceNote": "La franquicia incluida se consume primero. Activa el interruptor de abajo para usar tu saldo de recarga cuando se alcance el límite semanal o del periodo.",
+    "proAllowanceNoteNoWeek": "La franquicia incluida se consume primero. Activa el interruptor de abajo para usar tu saldo de recarga cuando se agote.",
     "proFallbackToggleLabel": "Usar saldo de recarga cuando se agote la franquicia incluida",
     "subscriptionAllowanceEntryLabel": "Franquicia incluida en la suscripción",
     "developerCenterTitle": "Centro de desarrolladores de plugins y Skills",
@@ -2633,7 +2634,8 @@
       },
       "allowance": {
         "q": "¿En qué se diferencian el saldo de crédito y el monedero?",
-        "a": "El saldo que recargas no caduca y pagas lo que usas. Pro incluye {monthly} de uso de AI cada 30 días, hasta {weekly} por semana; lo no usado no se acumula."
+        "a": "El saldo que recargas no caduca y pagas lo que usas. Pro incluye {monthly} de uso de AI cada 30 días, hasta {weekly} por semana; lo no usado no se acumula.",
+        "aNoWeek": "El saldo que recargas no caduca y pagas lo que usas. Pro incluye {monthly} de uso de AI cada 30 días; lo no usado no se acumula."
       },
       "storage": {
         "q": "¿En qué se diferencian el almacenamiento de retransmisión y el almacenamiento en la nube?",

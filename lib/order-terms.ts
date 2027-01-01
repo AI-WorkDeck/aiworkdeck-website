@@ -10,7 +10,7 @@ import { getProProduct, isProSku, isProTestSku, isLegacyProSku } from './pro-pro
 import { parsePluginSubSku } from './plugin-subscriptions';
 import { getSkill } from './skills-store';
 import { getPlugin } from './plugins-store';
-import { SUBSCRIPTION_LIMITS } from './saas-pricing';
+import { SUBSCRIPTION_LIMITS, SUBSCRIPTION_LIMITS_BEFORE_TERMS } from './saas-pricing';
 import { SITE_ID, type SiteId } from './site-config';
 import { brand } from './brand';
 import { AUTHOR_PERCENT } from './features';
@@ -59,7 +59,9 @@ export function currentTerms({ kind, skuId, shopProductId }: { kind: OrderKind; 
 
 /** Orders from before this record are the default brand's, sold on the site whose database holds them. */
 export function termsOf(order: Order): OrderTerms {
-  return order.terms ?? { ...currentTerms({ kind: order.kind, skuId: order.skuId }), ...SOLD_BEFORE_TERMS };
+  if (order.terms) return order.terms;
+  const terms = { ...currentTerms({ kind: order.kind, skuId: order.skuId }), ...SOLD_BEFORE_TERMS };
+  return terms.credits ? { ...terms, credits: { ...SUBSCRIPTION_LIMITS_BEFORE_TERMS } } : terms;
 }
 
 /** false: another brand or site sold it, for example when a database was copied. It is reported and never given out here. */

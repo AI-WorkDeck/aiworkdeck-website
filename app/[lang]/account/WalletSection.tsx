@@ -9,7 +9,7 @@ import { RechargeDialog } from './RechargeDialog';
 import { SELLS_TOP_UP } from '@/lib/features';
 import { amountMinor } from '@/lib/top-up';
 import { formatSiteAmount, siteConfig } from '@/lib/site-config';
-import { fillAmounts, shortAmount } from '@/lib/saas-pricing';
+import { fillAmounts, hasWeeklyLimit, shortAmount } from '@/lib/saas-pricing';
 import type { ServicePrices } from '@/lib/service-prices';
 import type { SubscriptionSnapshot } from '@/lib/subscription';
 
@@ -205,6 +205,8 @@ export function WalletSection({ lang, dict, prices, paymentClosed }: {
         }
     };
     const dateLocale = LOCALE_META[lang].bcp47;
+    // The plan in force decides, not today's price list: a period bought earlier can still have a weekly limit.
+    const hasWeek = !!data?.subscription && hasWeeklyLimit({ monthlyCents: data.subscription.monthlyLimitCents, weeklyCents: data.subscription.weeklyLimitCents });
 
     const totalPages = data ? Math.max(Math.ceil(data.total / PAGE_SIZE), 1) : 1;
     const tb = t.bqtMember;
@@ -322,10 +324,10 @@ export function WalletSection({ lang, dict, prices, paymentClosed }: {
                 <section className="mb-6 rounded-xl border border-king-forest/20 bg-king-forest/5 p-5" aria-label={t.proAllowanceTitle}>
                     <h3 className="font-semibold text-king-forest">{t.proAllowanceTitle}</h3>
                     <p className="mt-2 text-sm">{t.proPeriodUsedLabel.replace('{cap}', formatYuan(data.subscription.monthlyLimitCents))}: {formatYuan(data.subscription.monthlyUsedCents)}</p>
-                    <p className="mt-1 text-sm">{t.proWeekUsedLabel.replace('{cap}', formatYuan(data.subscription.weeklyLimitCents))}: {formatYuan(data.subscription.weeklyUsedCents)}</p>
+                    {hasWeek && <p className="mt-1 text-sm">{t.proWeekUsedLabel.replace('{cap}', formatYuan(data.subscription.weeklyLimitCents))}: {formatYuan(data.subscription.weeklyUsedCents)}</p>}
                     <p className="mt-1 text-sm">{t.proAvailableNowLabel.replace('{avail}', formatYuan(data.subscription.availableCents))}</p>
-                    <p className="mt-2 text-xs text-neutral-gray-medium">{t.proNextWeeklyResetLabel.replace('{date}', data.subscription.weeklyEnd ? new Date(data.subscription.weeklyEnd).toLocaleString(dateLocale) : '—')} · {t.proPeriodEndsLabel.replace('{date}', data.subscription.periodEnd ? new Date(data.subscription.periodEnd).toLocaleString(dateLocale) : '—')}</p>
-                    <p className="mt-2 text-xs text-neutral-gray-medium">{t.proAllowanceNote}</p>
+                    <p className="mt-2 text-xs text-neutral-gray-medium">{hasWeek && <>{t.proNextWeeklyResetLabel.replace('{date}', data.subscription.weeklyEnd ? new Date(data.subscription.weeklyEnd).toLocaleString(dateLocale) : '—')} · </>}{t.proPeriodEndsLabel.replace('{date}', data.subscription.periodEnd ? new Date(data.subscription.periodEnd).toLocaleString(dateLocale) : '—')}</p>
+                    <p className="mt-2 text-xs text-neutral-gray-medium">{hasWeek ? t.proAllowanceNote : t.proAllowanceNoteNoWeek}</p>
 
                 </section>
             )}
