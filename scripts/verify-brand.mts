@@ -52,6 +52,8 @@ for (const lang of i18n.locales) {
     clean(await loadLegalDoc(kind, lang, 'current'));
     if (!text.doc.shownIn) assert.deepEqual(text, await loadLegalDoc(kind, lang, 'current'), `${lang} ${kind}: the text of the brand folder, unchanged`);
   }
+  assert.equal(cnChanges.labelTermsVersion(), null);
+  assert.deepEqual(cnChanges.labelTermsVersions(), []);
   assert.ok(!cnChanges.cnCurrentVersionLabel(lang) && !cnChanges.cnUpdateNote('terms', lang));
 }
 for (const lang of ['zh', 'en'] as const) assert.ok(!cnChanges.cnCorrections(lang) && !cnChanges.cnFaq(lang) && !cnChanges.aiModels(lang));

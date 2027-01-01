@@ -1537,6 +1537,7 @@
     "rechargeProTipCta": "看看个人 Pro",
     "paymentClosed": "你的账户暂不能在网页上付款。你可以继续使用账户里已有的余额。",
     "dangerFactOneSite": "已购的 Skill、插件与功能无法再取回。",
+    "dangerFactLabelRequest": "如果你申请过不加 AI 可见标识，这些申请和撤回记录会在注销后保留 184 天，之后删除；遇到投诉、监管问询或争议时，会留到处理完。",
     "ledgerRecordedAsDebt": "记为欠款 {amount}"
   },
   "accountRequest": {

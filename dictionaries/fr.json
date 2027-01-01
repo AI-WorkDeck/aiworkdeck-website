@@ -1575,6 +1575,7 @@
     "rechargeProTipCta": "Voir Personal Pro",
     "paymentClosed": "Pour le moment, votre compte ne permet pas de payer sur le site web. Vous pouvez continuer à utiliser votre solde actuel.",
     "dangerFactOneSite": "Les compétences, plugins et fonctionnalités que vous avez achetés ne peuvent pas être récupérés.",
+    "dangerFactLabelRequest": "Si vous avez demandé de ne pas ajouter la mention visible relative à l'IA, les enregistrements de ces demandes et de leur retrait sont conservés 184 jours après la suppression, puis effacés. En cas de réclamation, de demande d'une autorité ou de litige, ils sont conservés jusqu'à la résolution.",
     "ledgerRecordedAsDebt": "Enregistré en solde dû : {amount}"
   },
   "accountRequest": {

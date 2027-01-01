@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
-import importlib.util, json, pathlib, tempfile, unittest, hashlib, tarfile, io, threading, http.server
+import importlib.util, json, pathlib, tempfile, unittest, hashlib, re, tarfile, io, threading, http.server
 
 spec=importlib.util.spec_from_file_location('artifact',pathlib.Path(__file__).with_name('next-ci-artifact.py'))
 artifact=importlib.util.module_from_spec(spec);spec.loader.exec_module(artifact)
@@ -119,7 +119,7 @@ class GuardTests(unittest.TestCase):
     def test_legacy_deploy_hard_block_is_first_before_credentials_or_ssh(self):
         text=pathlib.Path(__file__).parents[1].joinpath('.github/workflows/ci.yml').read_text()
         for job in ['deploy-cn','deploy-intl']:
-            section=text.split('  '+job+':\n',1)[1]
+            section=re.split(r'\n  [a-z-]+:\n',text.split('\n  '+job+':\n',1)[1],maxsplit=1)[0]+'\n'
             steps=section.split('    steps:\n',1)[1]
             first=steps.split('      - ',2)[1]
             self.assertTrue(first.startswith('name: Block unsafe production build path (#1648)\n'))

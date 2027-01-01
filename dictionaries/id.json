@@ -1535,6 +1535,7 @@
     "rechargeProTipCta": "Lihat Personal Pro",
     "paymentClosed": "Untuk saat ini, akun Anda tidak dapat melakukan pembayaran di situs web. Anda tetap dapat menggunakan saldo yang sudah ada.",
     "dangerFactOneSite": "Skill, plugin, dan fitur yang sudah Anda beli tidak dapat dipulihkan.",
+    "dangerFactLabelRequest": "Jika Anda pernah meminta agar label AI yang terlihat tidak ditambahkan, catatan permintaan itu dan penarikannya disimpan selama 184 hari setelah penghapusan, lalu dihapus. Jika ada keluhan, pertanyaan regulator, atau sengketa, catatan disimpan hingga selesai.",
     "ledgerRecordedAsDebt": "Dicatat sebagai utang {amount}"
   },
   "accountRequest": {

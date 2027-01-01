@@ -12,6 +12,7 @@
     "test:embedded-objects-browser": "node tests/embedded-objects-browser.mjs",
     "test:late-fonts-browser": "node tests/late-fonts-browser.mjs",
     "test:short-document-browser": "node tests/short-document-browser.mjs",
+    "test:no-webgl-browser": "node tests/no-webgl-browser.mjs",
     "test:undo-layout-browser": "node tests/undo-layout-browser.mjs",
     "test:width-change-browser": "node tests/width-change-browser.mjs",
     "test:dialog-answer-browser": "node tests/dialog-answer-browser.mjs",

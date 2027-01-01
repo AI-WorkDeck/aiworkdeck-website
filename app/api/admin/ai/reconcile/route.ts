@@ -7,6 +7,7 @@ import { clearExpiredResponses, reclaimStaleInFlight } from '@/lib/gateway/idemp
 import { sweepExpiredAsrObjects } from '@/lib/gateway/asr';
 import { purgeContactLogs } from '@/lib/contact-logs';
 import { purgeOldConsents } from '@/lib/web-ai/consent';
+import { purgeLabelRequests } from '@/lib/label-request';
 import { retryPendingConsumes } from '@/lib/bqt-member';
 
 export const dynamic = 'force-dynamic';
@@ -59,6 +60,10 @@ export async function POST(request: NextRequest) {
     let oldConsents = 0;
     try { oldConsents = purgeOldConsents(); } catch (e) { console.error('[consent] clean-up skipped:', (e as { code?: string })?.code ?? 'error'); }
 
+    // 撤回或注销满 184 天的「不加可见标识」申请记录，同上
+    let oldLabelRequests = 0;
+    try { oldLabelRequests = purgeLabelRequests(); } catch (e) { console.error('[label] clean-up skipped:', (e as { code?: string })?.code ?? 'error'); }
+
     // 返回内容只留到重试所需的时间。平时站点进程每分钟就清完了，这里兜底；清理出错不影响下面的对账
     let clearedResponses = 0;
     try {
@@ -86,6 +91,7 @@ export async function POST(request: NextRequest) {
         },
         contactLogs,
         oldConsents,
+        oldLabelRequests,
         at: new Date().toISOString(),
     });
 }

@@ -1565,6 +1565,7 @@
     "rechargeProTipCta": "Personal Pro ansehen",
     "paymentClosed": "Mit Ihrem Konto sind auf der Website derzeit keine Zahlungen möglich. Ihr vorhandenes Guthaben können Sie weiterhin nutzen.",
     "dangerFactOneSite": "Gekaufte Skills, Plugins und Funktionen können nicht wiederhergestellt werden.",
+    "dangerFactLabelRequest": "Wenn Sie beantragt haben, die sichtbare KI-Kennzeichnung nicht hinzuzufügen, werden die Aufzeichnungen über diese Anträge und deren Widerruf nach der Löschung 184 Tage lang aufbewahrt und dann gelöscht. Bei einer Beschwerde, einer behördlichen Anfrage oder einem Streitfall werden sie bis zur Klärung aufbewahrt.",
     "ledgerRecordedAsDebt": "Als offener Betrag verbucht: {amount}"
   },
   "accountRequest": {

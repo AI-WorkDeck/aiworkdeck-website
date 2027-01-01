@@ -23,13 +23,14 @@
 `npm run seed` 真的生效了）；国际站在服务器上实际 `require("better-sqlite3")` 探一次
 （§9.3 坑 3 的静默 500），并确认 `POST /api/license/verify-key` 是 200 而不是 301。
 
-**前置条件**：仓库 Settings → Secrets and variables → Actions 里要有 `DEPLOY_SSH_KEY`
-（能登两台 ECS 的私钥，即本地 `~/.ssh/id_ed25519`）。没配的话部署两个 job 失败，
-CI 检查照常跑。国内站在 `production-cn` Environment 中使用 `CN_DEPLOY_HOST`（IPv4 地址）
-和 `CN_KNOWN_HOSTS`（对应的 `IP ssh-ed25519 AAAA…` 一行）；CI 与 Web AI 验证沿用产物上线的这两个 secret。
-国际站的主机公钥仍钉在工作流里。公钥须经可信渠道核对，不能在运行时重新扫描并信任。
+**前置条件**：`ci.yml` 不用任何部署凭据，两个部署 job 只剩报错那一步。`DEPLOY_SSH_KEY`
+只给 `promote-next-artifact.yml` 用，放在 `production-cn`、`production-intl` 两个 Environment 里，
+配法见文末「门控 Next 产物上线」的「一次性配置」。国内站另在 `production-cn` 中使用
+`CN_DEPLOY_HOST`（IPv4 地址）和 `CN_KNOWN_HOSTS`（对应的 `IP ssh-ed25519 AAAA…` 一行）；
+国际站的主机公钥钉在工作流里。公钥须经可信渠道核对，不能在运行时重新扫描并信任。
 
-**手动触发**：Actions → 「CI 与手动部署」→ Run workflow，可选只部署 `cn` 或 `intl`。
+**手动触发**：上线走 Actions → 「Promote verified Next artifact (gated)」。「CI 与手动部署」选
+`cn`、`intl` 或 `both` 只会报错，不会部署。
 
 仓库规范地址为 `AI-WorkDeck/aiworkdeck-website`，2026-11-11 起公开（旧私有仓 `aiworkdeck_website` 已归档，历史只在旧仓）；公开桌面端仓库为
 `AI-WorkDeck/aiworkdeck`。仓库转移后核对部署密钥与 `DEPLOY_SSH_KEY` 的关联，并从两台
@@ -1425,6 +1426,12 @@ npx tsx --tsconfig tsconfig.json scripts/clean-closed-accounts.mts --site intl -
 不知道是哪个账户时写一行 `*`，全部先不删。这个文件读不到时也不删，日志里是 `[consent] clean-up skipped`。
 注销后系统里已经没有手机号、邮箱和旧用户名，只能凭对方提供的账户编号来对。
 
+**不加 AI 可见标识的申请（`visible_label_request`，仅国内站）留 184 天。** 每次申请（`off`）、每次撤回（`on`）各一行，只增不改：账户编号、发生时间、收到时间、当时的条款版本，外加一个随机编号用来认出重发。不含用户复制、导出或新建了什么。
+申请有效期间一直留着；从收到撤回、或账户注销那一刻起满 184 天，由站点进程每小时清一次。每台电脑各有自己的申请，一次撤回只结束一条。找不到账户、注销时间看不懂的不删，补清脚本会列出行数。
+有投诉、监管问询或争议的，同样把账户编号写进 `data/consent-hold.txt`，规矩同上；这个文件读不到时日志里是 `[label] clean-up skipped`。
+查一个账户的全部记录：`SELECT answeredAt, answer, termsVersion, receivedAt FROM visible_label_request WHERE userId = '…' ORDER BY rowid;`
+条款生效日填在 `lib/site-config.ts` 的 `CN_LABEL_CHOICE`：填之前先确认带这项功能的桌面端已经发布；生效日就是桌面端记下的条款版本，生效后不能再改。没有生效过的版本时，接口不存记录；以后换新版本，把旧的生效日加进 `CN_LABEL_CHOICE_EARLIER`，旧版本下的申请和撤回才能继续收。
+
 注销依赖 `AWD_KEY_ENCRYPTION_SECRET`：没配时注销会提示稍后再试并记错误日志。换掉这把密钥，已登记的旧用户名就认不出来了。
 
 **回退：** 回到没有这项改动的版本后，注册不再检查已登记的旧用户名，注销账户的旧用户名会重新可以注册。数据库结构不受影响。
@@ -2134,7 +2141,7 @@ better-sqlite3并核ABI；此目标原位检查不能证明CI捆绑native与SG�
    静态 chunk → `.next`、`node_modules` 换入，上一份留在 `.next-old`／`.node_modules-old`
    → `pm2 restart --update-env` → 本机健康检查（`/en/start`；国内 registry 非空；国际
    verify-key 200；better-sqlite3 加载；pm2 解释器版本）。任何一步失败**自动回滚**并失败。
-6. 外部健康检查（与 `ci.yml` 旧 job 同一套，含 `web-healthcheck.sh`）；失败则工作流
+6. 外部健康检查（含 `web-healthcheck.sh`）；失败则工作流
    调 `rollback` 并以失败结束。
 
 `.env*`、`data/`、crontab 都不碰；种子数据只增不改，回滚不撤销。
@@ -2157,8 +2164,11 @@ for env in production-cn production-intl; do
   printf '{"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}' \
     | gh api -X PUT "repos/$R/environments/$env" --input -
   gh api -X POST "repos/$R/environments/$env/deployment-branch-policies" -f name=master -f type=branch
-  gh secret set DEPLOY_SSH_KEY --env "$env" --repo "$R" < ~/.ssh/id_ed25519
 done
+# 每个站一把只给上线用的钥匙，不用任何人日常登录的钥匙，两站也不共用一把。
+# 两个变量填各自私钥文件的路径；值经 stdin 读，不写在命令行上。
+gh secret set DEPLOY_SSH_KEY --env production-cn --repo "$R" < "$CN_DEPLOY_KEY_FILE"
+gh secret set DEPLOY_SSH_KEY --env production-intl --repo "$R" < "$INTL_DEPLOY_KEY_FILE"
 # 国内站目标机（只 production-cn）：值从本机文件经 stdin 读，不写在命令行上
 gh secret set CN_DEPLOY_HOST --env production-cn --repo "$R" < cn-deploy-host.txt
 gh secret set CN_KNOWN_HOSTS --env production-cn --repo "$R" < cn-known-hosts.txt
@@ -2166,7 +2176,10 @@ gh secret set CN_KNOWN_HOSTS --env production-cn --repo "$R" < cn-known-hosts.tx
 
 两个 Environment 都配好后，删除仓库级 `DEPLOY_SSH_KEY`（`gh secret delete DEPLOY_SSH_KEY
 --repo "$R"`）：只要仓库级那份还在，任何分支上改过的 workflow 都能读到它，「仅 master」
-这条规则就只拦住了这一个工作流。旧 `ci.yml` 部署 job 首步即 exit 1，不需要它。
+这条规则就只拦住了这一个工作流。`ci.yml` 不引用它；测试会拦住其他 workflow 再引用它。
+
+服务器上如果另存了一份固定的 `promote-next-artifact.sh` 供上线时核对，改仓库里的这个脚本要先更新
+服务器那份，再上线；两份不一致，上线会被拒绝。
 
 ## 条款同意记录的保留期（国际站）
 
