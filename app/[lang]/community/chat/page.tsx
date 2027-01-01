@@ -7,6 +7,7 @@ import { Locale } from '@/i18n-config';
 import { getSessionUser } from '@/lib/sessions';
 import { NOINDEX, pageAlternates } from '@/lib/page-metadata';
 import { ChatRoom } from './ChatRoom';
+import { routeParams } from '@/lib/route-locale';
 
 /** 聊天室页（dev-board#317）：全站一间房。游客可看，登录可发言。 */
 export const dynamic = 'force-dynamic';
@@ -16,7 +17,7 @@ export async function generateMetadata({
 }: {
     params: Promise<{ lang: Locale }>;
 }): Promise<Metadata> {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const dict = await getDictionary(lang);
     return {
         title: dict.communityPage.chat.title,
@@ -34,7 +35,7 @@ export default async function ChatPage({
 }: {
     params: Promise<{ lang: Locale }>;
 }) {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const dict = await getDictionary(lang);
     const t = dict.communityPage;
     const viewer = await getSessionUser();

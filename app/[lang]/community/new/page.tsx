@@ -7,6 +7,7 @@ import { getSessionUser } from '@/lib/sessions';
 import { NOINDEX, pageAlternates } from '@/lib/page-metadata';
 import { Button } from '@/components/ui/button';
 import { NewPostForm } from './NewPostForm';
+import { routeParams } from '@/lib/route-locale';
 
 /** 发帖页（dev-board#316）：讨论帖/博客长文同一入口，未登录服务端直接给登录引导。 */
 export const dynamic = 'force-dynamic';
@@ -16,7 +17,7 @@ export async function generateMetadata({
 }: {
     params: Promise<{ lang: Locale }>;
 }): Promise<Metadata> {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const dict = await getDictionary(lang);
     return {
         title: dict.communityPage.composer.title,
@@ -31,7 +32,7 @@ export default async function NewPostPage({
 }: {
     params: Promise<{ lang: Locale }>;
 }) {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const dict = await getDictionary(lang);
     const t = dict.communityPage;
     const viewer = await getSessionUser();

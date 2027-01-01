@@ -7,13 +7,14 @@ import { crossBorderNotice } from '@/lib/operator-change.generated';
 import { brandName } from '@/lib/brand';
 import { NOINDEX } from '@/lib/page-metadata';
 import { TERMS_CHANGED } from '@/lib/site-config';
+import { routeParams } from '@/lib/route-locale';
 
 export const metadata: Metadata = { robots: NOINDEX };
 
 /** 国际站的出境告知，从账户页的同意卡片打开。 */
 export default async function CrossBorderPage({ params }: { params: Promise<{ lang: Locale }> }) {
     if (!TERMS_CHANGED) notFound();
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const { title, textLang, blocks } = crossBorderNotice(lang);
     return (
         <div lang={textLang} dir="ltr" className="min-h-screen bg-neutral-gray-pale pb-24">

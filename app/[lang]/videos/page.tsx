@@ -15,9 +15,10 @@ import { VideoPoster } from '@/components/home/VideoPoster';
 import { VideoBrowser } from '@/components/videos/VideoBrowser';
 import { heroImageFor, videoCopyFor } from '@/components/home/IdeHome';
 import { plural } from '@/lib/plural';
+import { routeParams } from '@/lib/route-locale';
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Locale }> }): Promise<Metadata> {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const dict = await getDictionary(lang);
     return {
         title: dict.videosPage.metaTitle,
@@ -28,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: Loc
 
 /** 视频教程：全部操作教程，按系列分组、可搜索；宣传片（按语种配音）放在最后。视频经 /api/video 点播时现签 CDN 链接。 */
 export default async function VideosPage({ params }: { params: Promise<{ lang: Locale }> }) {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const dict = await getDictionary(lang);
     const t = dict.videosPage;
     const videoCopy = videoCopyFor(dict);

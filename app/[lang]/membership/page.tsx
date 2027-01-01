@@ -11,13 +11,14 @@ import { hasLevels, MEMBERSHIP_TIERS } from '@/lib/membership';
 import { getSessionUser } from '@/lib/sessions';
 import { SITE_ID } from '@/lib/site-config';
 import { MembershipYourStatus } from './MembershipYourStatus';
+import { routeParams } from '@/lib/route-locale';
 
 export async function generateMetadata({
     params,
 }: {
     params: Promise<{ lang: Locale }>;
 }): Promise<Metadata> {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const dict = await getDictionary(lang);
     return {
         title: dict.membership.metaTitle,
@@ -48,7 +49,7 @@ export default async function MembershipPage({
 }: {
     params: Promise<{ lang: Locale }>;
 }) {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     // 只给原来就有等级的账户看；访客和新账户去定价页
     const user = await getSessionUser();
     if (!user || !hasLevels(user.createdAt)) redirect(`/${lang}/pricing`);

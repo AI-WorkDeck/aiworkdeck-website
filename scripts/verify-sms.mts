@@ -132,6 +132,21 @@ for (let i = 0; i < MAX_ATTEMPTS; i++) {
 }
 throws(() => verifyCode(SCENE_SIGNIN, PHONE, '333333'), `错 ${MAX_ATTEMPTS} 次后正确码也应失效`);
 
+// 输错一次后再输对，同一枚码仍然有效；错的那一次只把计数加 1，不作废码行
+seedCode('336699');
+throws(() => verifyCode(SCENE_SIGNIN, PHONE, '000000'), '先输错一次');
+{
+  const row = getDb()
+    .prepare('SELECT codeHash, attempts FROM sms_code WHERE scene = ? AND phone = ?')
+    .get(SCENE_SIGNIN, PHONE) as { codeHash: string; attempts: number } | undefined;
+  assert.ok(row, '输错一次后码行应仍在');
+  assert.strictEqual(row!.attempts, 1, '输错一次后计数应恰好为 1');
+  assert.strictEqual(row!.codeHash, crypto.createHash('sha256').update(`${PHONE}:336699`).digest('hex'), '码行应仍是原来那枚码');
+  ok('输错一次：计数恰好加 1，码行未被作废');
+}
+assert.strictEqual(verifyCode(SCENE_SIGNIN, PHONE, '336699'), PHONE, '输错一次后正确码应仍可通过');
+ok('输错一次后再输对，正确码仍然通过');
+
 // 红线：任何对外文案都不许把阿里云原始 Message 带出去
 seedCode('444444');
 try { verifyCode(SCENE_SIGNIN, PHONE, 'bad'); } catch (e) {

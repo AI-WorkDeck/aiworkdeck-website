@@ -9,6 +9,7 @@ import { PageHero } from '@/components/layout/PageHero';
 import { pageAlternates } from '@/lib/page-metadata';
 import { QuizFlow } from './QuizFlow';
 import { WeChatGate } from './WeChatGate';
+import { routeParams } from '@/lib/route-locale';
 
 /**
  * 「法人格」测试（dev-board#329）：徽章/证书海报扫码的裂变承接页。
@@ -25,7 +26,7 @@ export async function generateMetadata({
 }: {
     params: Promise<{ lang: Locale }>;
 }): Promise<Metadata> {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const dict = await getDictionary(lang);
     return {
         title: dict.quizPage.metaTitle,
@@ -41,7 +42,7 @@ export default async function QuizPage({
     params: Promise<{ lang: Locale }>;
     searchParams: Promise<{ from?: string }>;
 }) {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const { from } = await searchParams;
     const dict = await getDictionary(lang);
     const t = dict.quizPage;

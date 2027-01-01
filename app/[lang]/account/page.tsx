@@ -59,6 +59,7 @@ import { MEMBERSHIP_TIERS, SELLS_ITEMS, SELLS_PRO, SELLS_TOP_UP, SELLS_UNLOCKS }
 import { bqtProRightsUntil } from '@/lib/bqt-member';
 import { accountRequestsEnabled } from '@/lib/account-request-policy';
 import { listOwnRequests, openRequestNotice } from '@/lib/account-requests';
+import { routeParams } from '@/lib/route-locale';
 
 export const dynamic = 'force-dynamic';
 
@@ -96,7 +97,7 @@ export default async function AccountPage({
     params: Promise<{ lang: Locale }>;
     searchParams: Promise<{ next?: string; flow?: string; legacyEmail?: string; review?: string; agree?: string; back?: string; recharge?: string; amount?: string }>;
 }) {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const { next, flow, legacyEmail, review, agree, back, recharge, amount = '' } = await searchParams;
     // 从定价页点「充值」来的：登录后回到这里，由 WalletSection 打开充值窗口
     const topUp = recharge === '1' && SELLS_TOP_UP && /^[1-9]\d{0,3}(\.\d{1,2})?$/.test(amount) ? amountMinor(amount) : null;
