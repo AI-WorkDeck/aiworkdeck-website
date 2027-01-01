@@ -221,7 +221,7 @@ export function WalletSection({ lang, dict, prices, paymentClosed }: {
                     <div className="min-w-0 grow basis-44 text-start md:basis-auto md:text-end">
                         <p className="text-xs text-neutral-gray-medium">{t.balanceLabel}</p>
                         <p className="break-words [overflow-wrap:anywhere] text-2xl font-bold text-king-forest">
-                            {data ? formatYuan(data.balanceCents) : '—'}
+                            <bdi dir="ltr">{data ? formatYuan(data.balanceCents) : '—'}</bdi>
                         </p>
                         {/* 新用户先看到送的那笔：送了多少、还剩多少、先用哪笔；用完整块消失 */}
                         {!!data?.breakdown?.freeCents && (
@@ -393,9 +393,9 @@ export function WalletSection({ lang, dict, prices, paymentClosed }: {
                                             {new Date(entry.ts).toLocaleString(dateLocale)}
                                         </td>
                                         <td className="py-2.5 pe-3 text-neutral-gray-dark [overflow-wrap:anywhere] sm:pe-4">
-                                            <span>{entry.note ? t[entry.note] : t.kinds[entry.kind] ?? entry.kind}</span>
+                                            <span className={entry.settling ? 'me-2' : undefined}>{entry.note ? t[entry.note] : t.kinds[entry.kind] ?? entry.kind}</span>
                                             {entry.settling && (
-                                                <span className="ms-2 inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-900">
+                                                <span className="inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-900">
                                                     {t.ledgerSettling}
                                                 </span>
                                             )}
@@ -408,12 +408,12 @@ export function WalletSection({ lang, dict, prices, paymentClosed }: {
                                                 entry.amountCents > 0 ? 'text-king-forest' : 'text-neutral-dark-bg'
                                             }`}
                                         >
-                                            {entry.amountCents > 0 ? '+' : ''}
-                                            {formatYuan(entry.amountCents)}
-                                            <span className="block text-xs text-neutral-gray-medium sm:hidden">{formatYuan(entry.balanceAfterCents)}</span>
+                                            {/* 阿拉伯语页面里正负号也要在金额前面 */}
+                                            <bdi dir="ltr">{entry.amountCents > 0 ? '+' : ''}{formatYuan(entry.amountCents)}</bdi>
+                                            <span className="block text-xs text-neutral-gray-medium sm:hidden"><bdi dir="ltr">{formatYuan(entry.balanceAfterCents)}</bdi></span>
                                         </td>
                                         <td className="hidden py-2.5 text-end font-mono whitespace-nowrap text-neutral-gray-medium sm:table-cell">
-                                            {formatYuan(entry.balanceAfterCents)}
+                                            <bdi dir="ltr">{formatYuan(entry.balanceAfterCents)}</bdi>
                                         </td>
                                     </tr>
                                 ))}
