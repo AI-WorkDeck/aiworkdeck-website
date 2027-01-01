@@ -12,6 +12,10 @@ import { REPO_URL } from '@/lib/structured-data';
 import { CLOUD_BACKUP_NOTE_DATE } from '@/lib/site-config';
 import { pageAlternates } from '@/lib/page-metadata';
 import { routeParams } from '@/lib/route-locale';
+import { cnAnnouncements } from '@/lib/changes-cn.generated';
+
+/** 到发布日和生效日的北京时间 0 点要自己变，不能停在构建那一刻。 */
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({
     params,
@@ -68,8 +72,9 @@ export default async function UpdatesPage({
         ? { ...r, ...t[r.contentKey] }
         : { ...r, headline: pickLocale(r.headline, lang), items: r.items.map(item => pickLocale(item, lang)) });
     const latest = releases[0];
-    const announcement = operatorAnnouncement(lang);
-    const notice = announcement ? null : privacyNotice(lang);
+    const operator = operatorAnnouncement(lang);
+    const announcements = operator ? [operator] : cnAnnouncements(lang);
+    const notice = announcements.length ? null : privacyNotice(lang);
     const featuredReleases = releases.slice(0, 3);
     const archivedReleases = releases.slice(3);
 
@@ -99,6 +104,9 @@ export default async function UpdatesPage({
                         {t.releasesLink} ↗
                     </Link>}
                 </div>
+                <p className="mt-3 text-sm leading-relaxed text-neutral-gray-medium">
+                    {dict.desktopUpdateNote.wait}<br />{dict.desktopUpdateNote.quit}
+                </p>
             </PageHero>
 
             <div className="container mx-auto max-w-4xl px-4 pt-10 md:px-8">
@@ -113,8 +121,8 @@ export default async function UpdatesPage({
                         </CardContent>
                     </Card>
                 )}
-                {announcement && (
-                    <Card variant="outline" className="mb-10 rounded-2xl border-neutral-gray-light bg-white">
+                {announcements.map(announcement => (
+                    <Card key={announcement.title} variant="outline" className="mb-10 rounded-2xl border-neutral-gray-light bg-white">
                         <CardHeader className="pb-3">
                             <CardTitle lang={announcement.textLang} className="text-base font-bold text-neutral-dark-bg">{announcement.title}</CardTitle>
                             <span className="font-mono text-xs tabular-nums text-neutral-gray-medium">{announcement.date}</span>
@@ -123,7 +131,7 @@ export default async function UpdatesPage({
                             {announcement.paragraphs.map((p, i) => <p key={i}><Inline text={p} /></p>)}
                         </CardContent>
                     </Card>
-                )}
+                ))}
                 {notice && (
                     <Card variant="outline" className="mb-10 rounded-2xl border-neutral-gray-light bg-white">
                         <CardHeader className="pb-3">

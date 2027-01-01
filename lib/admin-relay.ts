@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { ADMIN_COOKIE, isAdminRequest } from './admin';
+import { ADMIN_COOKIE, adminRole, readonlyDenied } from './admin';
 import { SITE_ID, siteConfig, siteOrigins } from './site-config';
 
 // Explicit route/method allowlist: neither login nor another relay can be reached.
@@ -42,7 +42,10 @@ function failure(error: string, status: number) {
 }
 
 export async function relayAdmin(request: NextRequest, site: string, parts: string[]) {
-  if (!isAdminRequest(request)) return failure('unauthorized', 401);
+  const role = adminRole(request);
+  if (!role) return failure('unauthorized', 401);
+  // 转接用的是全权限口令，只读会话一律不能走
+  if (role === 'readonly') return readonlyDenied('admin_readonly_other_site');
   if ((site !== 'cn' && site !== 'intl') || site === SITE_ID || !siteConfig.otherSite || !allowedRelayPath(parts, request.method)) {
     return failure('invalid_target', 400);
   }

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Ticket } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { loadFailure } from '../adminApi';
 import { useAdminSite } from '../AdminWorkspace';
 import { LoadState } from '../LoadState';
 import { EmptyState, Field, Notice, Panel, SectionHeader, Skeleton, StatusDot, TableShell, TableSkeleton, Thead, TD, TH, TH_RIGHT, TR, type Tone } from '../ui';
@@ -52,7 +53,7 @@ export function GiftSection() {
         setLoadError('');
         const res = await fetch('/api/admin/gift-codes').catch(() => null);
         if (res?.status === 401) return needLogin();
-        if (!res?.ok) return setLoadError(!res ? copy.networkError : res.status === 503 ? copy.notConnected : copy.unavailable);
+        if (!res?.ok) return setLoadError(res ? await loadFailure(res, copy) : copy.networkError);
         const d: GiftData = await res.json();
         setGift(d);
         setGiftFeature(prev => prev || d.features[0]?.key || '');

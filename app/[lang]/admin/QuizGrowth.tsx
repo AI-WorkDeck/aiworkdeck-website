@@ -190,8 +190,8 @@ export function QuizGrowth() {
                             </tr>
                         </Thead>
                         <tbody>
-                            {sources.map(s => (
-                                <tr key={s.from} className={TR}>
+                            {sources.map((s, i) => (
+                                <tr key={`${s.from}${i}`} className={TR}>
                                     <td className={TD}>{SOURCE_LABELS[s.from] ?? s.from}</td>
                                     <td className={TD_NUM}>{s.count}</td>
                                 </tr>

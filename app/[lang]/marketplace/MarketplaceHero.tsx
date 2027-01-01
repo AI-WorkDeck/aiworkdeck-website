@@ -33,7 +33,7 @@ export function MarketplaceHero({
 
     const tabs = (
         <div className="flex items-start justify-between gap-6">
-        <nav className="flex items-center gap-8 overflow-x-auto">
+        <nav aria-label={t.title} className="flex items-center gap-8 overflow-x-auto">
             {[
                 { key: 'skills', href: `/${lang}/marketplace`, label: t.tabSkills },
                 { key: 'plugins', href: `/${lang}/marketplace/plugins`, label: t.tabPlugins },

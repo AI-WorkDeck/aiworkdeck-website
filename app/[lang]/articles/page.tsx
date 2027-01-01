@@ -41,7 +41,7 @@ export default async function ArticlesPage({
             <div className="container mx-auto px-4 md:px-8 max-w-5xl pt-12">
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
                     {articles.map((article) => (
-                        <ArticleCard key={article.slug} lang={lang} article={article} readLabel={t.readOnWechat} />
+                        <ArticleCard key={article.slug} lang={lang} article={article} readLabel={t.readOnWechat} headingAs="h2" />
                     ))}
                 </div>
 

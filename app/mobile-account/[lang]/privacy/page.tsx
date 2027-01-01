@@ -10,6 +10,9 @@ import { mobilePrivacyLinks } from '@/content/legal/mobile-privacy-links';
 import { crossSiteUrl, siteConfig } from '@/lib/site-config';
 import { mobileRouteParams } from '@/lib/route-locale';
 
+/** 到发布日和生效日的北京时间 0 点要自己变，不能停在构建那一刻。 */
+export const dynamic = 'force-dynamic';
+
 export default async function MobilePrivacyPage({ params, searchParams }: {
     params: Promise<{ lang: Locale }>;
     searchParams: Promise<{ scope?: string }>;

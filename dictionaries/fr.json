@@ -765,6 +765,7 @@
     "priceUnavailable": "Les soumissions payantes ne sont pas encore ouvertes sur ce site. {terms}",
     "termsLink": "Voir les Conditions, section 6.",
     "submitFailed": "Échec de la soumission",
+    "serviceUnavailable": "Le service est en cours de mise à jour, veuillez réessayer dans un instant",
     "okMsg": "{id} v{version} reçu ; il est désormais dans la file de révision.",
     "networkError": "Erreur réseau, veuillez réessayer",
     "uploading": "Téléchargement en cours…",
@@ -823,6 +824,7 @@
     "submitBtn": "Soumettre pour examen",
     "okMsg": "{id} v{version} reçu. Il est désormais dans la file d'examen.",
     "submitFailed": "Échec de la soumission",
+    "serviceUnavailable": "Le service est en cours de mise à jour, veuillez réessayer dans un instant",
     "networkError": "Erreur réseau, veuillez réessayer",
     "reviewNotice": "Chaque pack passe par une revue de sécurité humaine et est signé par la plateforme avant sa mise en ligne, ce qui prend généralement 1 à 3 jours ouvrés. Le résultat apparaît sous « Mes soumissions de pack » plus bas sur cette page, et nous vous envoyons également un e-mail si votre compte dispose d'une adresse enregistrée.",
     "mineTitle": "Mes soumissions de pack",
@@ -921,6 +923,7 @@
       "progressThinking": "Réflexion en cours, aucune sortie pour l'instant — {seconds} s écoulées",
       "progressReasoning": "Réflexion approfondie — {chars} caractères de raisonnement, {seconds} s écoulées",
       "modelLabel": "Modèle",
+      "safetyRetentionNote": "Le fournisseur peut conserver une partie du contenu à des fins de contrôle de sécurité",
       "deepHint": "Les modèles de réflexion approfondie sont plus lents mais plus minutieux — merci de patienter",
       "billingCharged": "Cette exécution a coûté environ {amount}, couverts par votre solde",
       "billingOnHouse": "Cette exécution a coûté {amount} — solde insuffisant, offerte cette fois",
@@ -937,6 +940,7 @@
       "deleteConversation": "Supprimer la conversation",
       "publishedTag": "Publié",
       "modelLabel": "Modèle",
+      "safetyRetentionNote": "Le fournisseur peut conserver une partie du contenu à des fins de contrôle de sécurité",
       "intro": "Décrivez à l'IA le type de compétence que vous souhaitez. Elle pose les questions clés, puis produit un brouillon complet. Les conversations sont enregistrées automatiquement — revenez quand vous voulez.",
       "starters": [
         "Une compétence qui examine les contrats de travail",
@@ -1616,6 +1620,7 @@
     "expiredTitle": "Paiement pas encore confirmé",
     "newCode": "Obtenir un nouveau code",
     "failed": "Le paiement a échoué",
+    "serviceUnavailable": "Le service est en cours de mise à jour, veuillez réessayer dans un instant",
     "retry": "Réessayer",
     "creating": "Création de la commande…",
     "amountLabel": "Montant"
@@ -1658,6 +1663,7 @@
     "retryInput": "Réessayer",
     "timeout": "Le paiement a expiré, veuillez recommencer",
     "createFailed": "Échec de la création de la commande",
+    "serviceUnavailable": "Le service est en cours de mise à jour, veuillez réessayer dans un instant",
     "networkError": "Erreur réseau"
   },
   "featureRequestPage": {
@@ -1827,8 +1833,8 @@
             "workaround": "Les textes de loi peuvent ne pas être signalés comme « non vérifiés » lorsque vous n'êtes pas connecté à votre compte [[brand]] (la base de données juridique n'est alors pas consultée), lorsque votre solde est épuisé, que votre connexion a expiré ou que le réseau est coupé, ou lorsque la recherche ne trouve rien. Vérifiez les textes de loi dans leur version originale avant de vous y fier. La prochaine version ajoutera la plupart des mentions manquantes, mais ne comparera pas encore le contenu avec le texte original."
           },
           {
-            "what": "Si vous commencez à taper juste après avoir ouvert un fichier ou basculé vers un fichier, ou pendant que votre ordinateur est lent à réagir, les premières lettres, voire un mot entier, peuvent ne pas être saisies, ou aller dans un autre fichier ouvert et y être enregistrées automatiquement. Aucun message ne s'affiche.",
-            "workaround": "Après avoir changé de fichier, cliquez d'abord dans le texte et attendez de voir ce que vous tapez avant de continuer. S'il manque quelque chose, vérifiez aussi vos autres fichiers ouverts. La prochaine version améliorera ce point."
+            "what": "Après avoir basculé vers un autre fichier ouvert, cliquez dans le texte avant de taper, puis continuez une fois que votre texte apparaît. Si vous tapez sans cliquer d'abord dans le texte, votre saisie n'est pas prise en compte et aucun message ne s'affiche. Dans de rares cas, elle peut aller dans un autre fichier ouvert. Les premières lettres peuvent aussi être perdues si vous tapez juste après avoir ouvert un fichier ou pendant que votre ordinateur est lent à réagir.",
+            "workaround": "S'il manque quelque chose, vérifiez aussi vos autres fichiers ouverts. La prochaine version améliorera ce point."
           },
           {
             "what": "Si vous passez à une autre conversation pendant que l'IA modifie un document, une partie des modifications faites entre-temps peut ne pas être écrite dans le fichier, et vous ne verrez pas forcément d'avertissement.",
@@ -1856,7 +1862,11 @@
           },
           {
             "what": "Lorsque vous interrogez l'IA sur un fichier Word contenant des modifications suivies, elle peut considérer comme toujours en vigueur des clauses que ces modifications suppriment, si le fichier n'est pas encore enregistré ou si votre message comporte une pièce jointe.",
-            "workaround": "Enregistrez d'abord le fichier, reposez la question sans pièce jointe et vérifiez la réponse par rapport à l'original."
+            "workaround": "Enregistrez d'abord une copie de l'original, puis enregistrez le fichier, reposez la question sans pièce jointe et vérifiez la réponse par rapport à l'original."
+          },
+          {
+            "what": "Si un fichier contient des modifications suivies et que vous l'enregistrez après que l'IA l'a lu, les images flottantes situées à côté d'une suppression peuvent être perdues, et les notes de bas de page, les notes de fin et les lignes entières de tableau supprimées peuvent ne plus apparaître comme supprimées.",
+            "workaround": "Enregistrez d'abord une copie de l'original, puis vérifiez ces endroits après l'enregistrement."
           },
           {
             "what": "Après avoir renommé un dossier, si vous créez un nouveau dossier avec l'ancien nom, ajouter un fichier portant un nom déjà utilisé dans le dossier renommé peut afficher « un fichier portant ce nom existe déjà ».",
@@ -1941,6 +1951,10 @@
           {
             "what": "Si votre volet Word est resté ouvert depuis avant le 30 décembre, fermez-le puis rouvrez-le avant de récupérer un fichier depuis un autre ordinateur.",
             "workaround": "Dans un tel ancien volet, cliquer à nouveau pendant un transfert peut entraîner une seconde facturation du transfert ; celui qui n'a pas été enregistré est remboursé automatiquement au bout de 7 jours."
+          },
+          {
+            "what": "Avec quelques fichiers contenant des modifications suivies, l'éditeur devient de plus en plus lent lorsque vous cliquez dans le texte, tapez ou utilisez l'IA, et peut même ne plus répondre pendant longtemps. Enregistrer puis rouvrir le fichier n'y change rien, et des signets invisibles s'ajoutent au fichier ; votre texte et les modifications suivies ne sont pas touchés.",
+            "workaround": "Après avoir ouvert un tel fichier, regardez d'abord la barre d'outils au-dessus du document. Si une liste déroulante y affiche « Balisage intégré », ouvrez-la et choisissez « Révisions dans des bulles ». Sinon, cliquez sur « Révision » et choisissez « Révisions dans des bulles » sous « Affichage des révisions ». Ne cliquez dans le texte et ne tapez qu'ensuite. Il faut refaire ce choix à chaque ouverture. Avec ce réglage, quelques fichiers peuvent perdre la trace d'une seule modification suivie de mise en forme de paragraphe. Si l'éditeur ne répond déjà plus, attendez d'abord quelques minutes et enregistrez dès qu'il répond à nouveau. S'il ne répond toujours pas au bout de dix minutes, l'application ne peut généralement plus être fermée normalement. Forcez-la à quitter, puis rouvrez-la. Sur Mac, appuyez sur Option+Commande+Esc, sélectionnez [[brand]] et cliquez sur « Forcer à quitter ». Sous Windows, appuyez sur Ctrl+Maj+Échap pour ouvrir le Gestionnaire des tâches, sélectionnez [[brand]] sous « Processus » et cliquez sur « Fin de tâche ». Après avoir rouvert le fichier, choisissez de nouveau « Révisions dans des bulles » avant de cliquer dans le texte. Ce que vous avez tapé après le dernier enregistrement automatique sera perdu, peut-être sans aucun message à la réouverture ; veuillez vérifier le fichier. L'enregistrement d'un tel fichier peut prendre plusieurs minutes ; attendez qu'il soit terminé avant de fermer le fichier."
           }
         ]
       },
@@ -2010,7 +2024,7 @@
         "Langues : sur un Mac réglé en japonais, en coréen, en arabe ou dans l'une des autres des 20 langues prises en charge, l'application s'ouvre désormais dans cette langue et « Suivre le système » fonctionne. Le panneau « Rédaction sourcée » de l'éditeur suit aussi la langue de l'application.",
         "Démarrage et mises à jour : si le service local de l'application démarre lentement, la page de lancement, ainsi que les fichiers récents et la liste des modèles de la page d'accueil, se chargent d'eux-mêmes dès qu'il est prêt. Les mises à jour abandonnent une source de téléchargement lente pour une autre, une vérification en arrière-plan qui échoue n'affiche plus « Mise à jour incomplète », et un programme d'installation resté sur place est nettoyé. Sous Windows, la désinstallation supprime aussi la copie de 600 Mo du programme d'installation que l'application conservait.",
         "Aussi : quand l'espace de sauvegarde cloud de votre forfait est plein, les réglages de sauvegarde l'indiquent et expliquent comment libérer de la place, et l'application cesse d'interroger le cloud chaque minute. Les résultats de la vérification des conflits d'intérêts sont rédigés en termes simples, sans codes de règles internes.",
-        "0.95.1 : sur le site international, l'IA de la plateforme fonctionne désormais avec des modèles à poids ouverts : les modèles DeepSeek V4 par défaut et Kimi K3 pour les tâches plus difficiles. Les requêtes ne sont confiées qu'à des fournisseurs qui ne conservent aucune donnée (zéro conservation des données) et ne passent jamais par des serveurs situés en Chine continentale. Le chat IA fonctionne de nouveau.",
+        "0.95.1 : sur le site international, l'IA de la plateforme fonctionne désormais avec des modèles à poids ouverts : les modèles DeepSeek V4 par défaut et Kimi K3 pour les tâches plus difficiles. À l'époque, les requêtes adressées à ces modèles n'étaient confiées qu'à des fournisseurs qui s'étaient engagés à ne conserver aucune donnée et ne passaient jamais par des serveurs situés en Chine continentale. Le chat IA fonctionne de nouveau.",
         "0.95.2 : sur le site international, les réponses de l'IA n'échouent plus lorsque votre solde ne couvre qu'une réponse plus courte. Lorsqu'une requête ne peut pas être traitée, le message indique désormais si la cause est votre solde ou un problème de notre côté.",
         "Problème connu : les modifications suivies faites dans l'éditeur sont enregistrées avec une heure décalée de votre fuseau horaire (par exemple 8 heures de retard à l'heure de Pékin, vue dans Word) ; le texte modifié et l'auteur sont corrects. Correctif prévu pour une mise à jour ultérieure.",
         "Problème connu : après une suppression en bordure d'un texte commenté, puis une annulation, le commentaire peut ne plus couvrir son texte d'origine. Le commentaire lui-même est conservé. Un correctif arrive avec la prochaine mise à jour du moteur.",
@@ -2206,6 +2220,7 @@
         "missingPlatform": "Cette version ne propose pas de build {platform}.",
         "allReleases": "Retrouver les versions antérieures sur la page des versions",
         "whatsNew": "Nouveautés de cette version",
+        "specDetailsAria": "Détails sur l’open source, l’installation et les langues",
         "openSourceNote": "Ce que vous téléchargez est l'édition communautaire : l'application de bureau est open source sous licence AGPLv3 et le code source est sur {repo}. Le chat AI, la reconnaissance de texte et la transcription se paient à l'usage ; le crédit offert à l'inscription permet de les essayer d'abord. Tarifs : {pricing}.",
         "openSourceRepo": "GitHub",
         "openSourcePricing": "page des tarifs",
@@ -2215,7 +2230,8 @@
         "addinMac": "Programme d'installation macOS (.dmg)",
         "addinWin": "Programme d'installation Windows (.exe)",
         "addinWps": "Installation WPS en un clic",
-        "addinNote": "Le programme d'installation macOS est notarié par Apple ; cliquez sur « Autoriser » si macOS demande l'accès aux données d'autres applications. Sous Windows, choisissez « Exécuter quand même » si SmartScreen apparaît. La page d'installation WPS nécessite WPS Office sur cette machine ; autorisez le navigateur à ouvrir WPS Office si demandé."
+        "addinNote": "Le programme d'installation macOS est notarié par Apple ; cliquez sur « Autoriser » si macOS demande l'accès aux données d'autres applications. Sous Windows, choisissez « Exécuter quand même » si SmartScreen apparaît. La page d'installation WPS nécessite WPS Office sur cette machine ; autorisez le navigateur à ouvrir WPS Office si demandé.",
+        "addinDetailsAria": "Détails d’installation du complément Office / WPS"
       },
       "login": {
         "title": "Ouvrir l'application de bureau et se connecter",
@@ -2548,6 +2564,7 @@
         "expiredTitle": "Paiement pas encore confirmé",
         "newCode": "Obtenir un nouveau code",
         "failed": "Impossible de créer la commande",
+        "serviceUnavailable": "Le service est en cours de mise à jour, veuillez réessayer dans un instant",
         "retry": "Réessayer",
         "close": "Pas maintenant",
         "back": "Retour",
@@ -3321,6 +3338,10 @@
     "dataCreditsTitle": "Crédits des données",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "La détermination du pays pour les modèles d'IA utilise la base de données IP to Country Lite, sous licence CC BY 4.0."
+  },
+  "desktopUpdateNote": {
+    "wait": "Si des fichiers sont en cours de décompression ou d’importation, attendez la fin de l’opération, puis encore une minute avant de mettre à jour.",
+    "quit": "Quittez [[brand]] avant de lancer le programme d’installation."
   },
   "accountReady": {
     "title": "Votre compte est prêt",

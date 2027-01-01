@@ -9,6 +9,9 @@ import { loadLegalDoc } from '@/content/legal';
 import { pageAlternates } from '@/lib/page-metadata';
 import { routeParams } from '@/lib/route-locale';
 
+/** 到发布日和生效日的北京时间 0 点要自己变，不能停在构建那一刻。 */
+export const dynamic = 'force-dynamic';
+
 /**
  * 先按站点、再按语言。两站的缔约主体、适用法与争议解决机构都不同，
  * 不是同一份文本的翻译问题——`generateMetadata` 与页面本体必须走同一个出口。

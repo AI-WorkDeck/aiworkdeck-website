@@ -214,8 +214,8 @@ export function CircleAdmin({ onNeedLogin }: { onNeedLogin: () => void }) {
                             <th className={TH_RIGHT}>DeepSeek 赠送</th><th className={TH}>状态</th><th className={TH_RIGHT}>已绑定</th><th className={TH_RIGHT}>操作</th>
                         </tr></Thead>
                         <tbody>
-                            {firms.map(f => (
-                                <tr key={f.code} className={TR}>
+                            {firms.map((f, i) => (
+                                <tr key={`${f.code}${i}`} className={TR}>
                                     <td className={`${TD} font-mono text-xs`} dir="ltr">{f.code}</td>
                                     <td className={TD}><p>{f.name}</p><p className="text-xs text-neutral-gray-medium">{f.country}</p></td>
                                     <td className={TD}>{f.suffix}</td>

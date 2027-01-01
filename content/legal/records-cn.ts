@@ -3,8 +3,10 @@
 
 import type { Locale } from '@/i18n-config';
 import { addDays, CN_PRIVACY_NEW_DATE, SITE_ID, SITE_PRIVACY_EFFECTIVE_DATE } from '@/lib/site-config';
+import { laterVersionLabel } from './later-updates-cn';
 import { mobileAssistantPrivacy } from './mobile-assistant-privacy';
 import type { LegalBlock, LegalDocument } from './types';
+import type { LegalPage } from './version-links';
 
 /**
  * 国内站隐私政策的新文字，写成对现行版本的补充，不另存整份政策：
@@ -87,9 +89,11 @@ export function hasCnRecords(lang: Locale): boolean {
     return SITE_ID === 'cn' && !!RECORDS[lang];
 }
 
-/** 「此前版本」链接的文字；日期是新文字生效的前一天。 */
-export function cnCurrentVersionLabel(lang: Locale): string | undefined {
-    return SITE_ID === 'cn' ? RECORDS[RECORDS[lang] ? lang : lang === 'zh-hant' ? 'zh' : 'en']?.currentLink.replace('{date}', addDays(CN_PRIVACY_NEW_DATE, -1)) : undefined;
+/** 旧版链接的文字；日期是旧版适用的最后一天。有 12 月之后的更新时按那次算，见 later-updates-cn.ts。 */
+export function cnCurrentVersionLabel(lang: Locale, page?: LegalPage): string | undefined {
+    if (SITE_ID !== 'cn') return undefined;
+    const as = lang === 'zh' || lang === 'zh-hant' ? 'zh' : 'en';
+    return laterVersionLabel(page, as) ?? RECORDS[as]?.currentLink.replace('{date}', addDays(CN_PRIVACY_NEW_DATE, -1));
 }
 
 const insertAfter = (text: string, add: { after: string; text: string }) => text.replace(add.after, () => add.after + add.text);

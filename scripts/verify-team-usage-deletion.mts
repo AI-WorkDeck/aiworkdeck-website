@@ -31,6 +31,9 @@ assert.ok(view.team);
 joinByCode(users[1], view.joinCode);
 joinByCode(users[2], view.joinCode);
 updateTeam('owner', { workloadBoardEnabled: true, shareProjectNames: true });
+const earlierIso = new Date(Date.now() - 5 * 86_400_000).toISOString();
+getDb().prepare('UPDATE team SET workload_board_enabled_at = ? WHERE id = ?').run(earlierIso, view.team.id);
+getDb().prepare('UPDATE team_member SET joinedAt = ? WHERE teamId = ?').run(earlierIso, view.team.id);
 const day = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
 const upload = (id: string, minutes: number, turns: number) => recordUsage(id, {
     date: day, activeMinutes: minutes, appStarts: 1, aiTurns: turns, aiToolCalls: 2, agentEditActions: 3, manualEditActions: 1,
@@ -40,8 +43,12 @@ upload('owner', 60, 5);
 upload('member', 90, 7);
 upload('legacy', 30, 2);
 const rowsOf = (id: string) => ({
-    daily: (getDb().prepare('SELECT COUNT(*) n FROM team_usage_daily WHERE accountId = ?').get(id) as { n: number }).n,
-    projects: (getDb().prepare('SELECT COUNT(*) n FROM team_project_daily WHERE accountId = ?').get(id) as { n: number }).n,
+    daily:
+        (getDb().prepare('SELECT COUNT(*) n FROM team_usage_daily WHERE accountId = ?').get(id) as { n: number }).n +
+        (getDb().prepare('SELECT COUNT(*) n FROM team_usage_daily_device WHERE accountId = ?').get(id) as { n: number }).n,
+    projects:
+        (getDb().prepare('SELECT COUNT(*) n FROM team_project_daily WHERE accountId = ?').get(id) as { n: number }).n +
+        (getDb().prepare('SELECT COUNT(*) n FROM team_project_daily_device WHERE accountId = ?').get(id) as { n: number }).n,
 });
 const before = summarizeTeam('owner', 7);
 assert.equal(before.kpi.activeMinutes, 180);
