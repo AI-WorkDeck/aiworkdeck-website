@@ -1,8 +1,15 @@
 import type { Metadata } from 'next';
 import { Locale } from '@/i18n-config';
+import { privacyNotice, versionLinks } from '@/lib/operator-change.generated';
+import { VersionLinks } from '@/components/legal/VersionLinks';
 import { LegalDoc } from '@/components/legal/LegalDoc';
+import { cnUpdateNote } from '@/lib/changes-cn.generated';
+import { SITE_ID } from '@/lib/site-config';
 import { loadLegalDoc } from '@/content/legal';
 import { pageAlternates } from '@/lib/page-metadata';
+
+/** 到发布日和生效日的北京时间 0 点要自己变，不能停在构建那一刻。 */
+export const dynamic = 'force-dynamic';
 
 /**
  * 先按站点、再按语言。两站的缔约主体、适用法与争议解决机构都不同，
@@ -31,5 +38,8 @@ export default async function TermsPage({
 }) {
     const { lang } = await params;
     const { doc, referenceNotice } = await loadLegalDoc('terms', lang);
-    return <LegalDoc doc={doc} referenceNotice={referenceNotice} />;
+    const links = versionLinks('terms', lang);
+    return <LegalDoc doc={doc} notice={cnUpdateNote('terms', lang) ?? (SITE_ID === 'intl' ? privacyNotice(lang)?.text : undefined)} referenceNotice={referenceNotice} relatedResources={links.length > 0
+        ? <nav className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-king-forest"><VersionLinks links={links} /></nav>
+        : undefined} />;
 }

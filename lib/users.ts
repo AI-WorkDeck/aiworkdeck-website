@@ -1,3 +1,4 @@
+import type Database from 'better-sqlite3';
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
@@ -35,6 +36,9 @@ export interface User {
   bio?: string;
   createdAt: string;
   lastLoginAt?: string;
+  /** 国际站：同意过的条款版本与时点（lib/terms-consent.ts）。没有值就是没有同意过。 */
+  termsVersion?: string;
+  termsAcceptedAt?: string;
   /**
    * 头像上传时点。有值即「这个用户有头像」，文件恒为 `data/avatars/<id>.webp`
    * （见 lib/avatars.ts）。
@@ -130,37 +134,66 @@ const scryptAsync = promisify((...args: Parameters<typeof crypto.scrypt>) => cry
   keylen: number
 ) => Promise<Buffer>;
 
-/** 口令哈希很费时间，而且占用全站共用的线程池：同时只算这么多个，其余排队；队满就请对方稍后再试。 */
+/** 口令哈希很费时间，而且占用全站共用的线程池：同时只算这么多个，其余排队；队满就请对方稍后再试。
+ * 一个账号、一个地址各自最多占几个位置（含正在算的），免得一方把队伍占满。 */
 export const MAX_PASSWORD_CHECKS = 2;
 export const MAX_PASSWORD_QUEUE = 100;
+export const MAX_PLACES_PER_ACCOUNT = 2;
+export const MAX_PLACES_PER_ADDRESS = 10;
+/** 谁在排队。account 是填写的账号；address 用归并后的地址（ipBucket），没有就不限。 */
+export interface PasswordCheckFor { account?: string; address?: string; relayed?: boolean }
 export class PasswordCheckBusy extends Error {}
 // 挂在 globalThis 上：构建后各接口可能各有一份本模块，计数要全进程共用
-const checks = ((globalThis as { __awdPasswordChecks?: { running: number; queue: (() => void)[] } }).__awdPasswordChecks ??= { running: 0, queue: [] });
-async function derive(password: string, salt: string): Promise<Buffer> {
-  if (checks.running < MAX_PASSWORD_CHECKS) checks.running++;
+interface PasswordChecks { running: number; queue: (() => void)[]; places: Map<string, number> }
+const checks: PasswordChecks = ((globalThis as { __awdPasswordChecks?: PasswordChecks }).__awdPasswordChecks ??= { running: 0, queue: [], places: new Map() });
+async function derive(password: string, salt: string, by: PasswordCheckFor = {}): Promise<Buffer> {
+  if (!by.relayed) by = {};
+  const { places } = checks;
+  const mine = ([['account', by.account, MAX_PLACES_PER_ACCOUNT], ['address', by.address, MAX_PLACES_PER_ADDRESS]] as const)
+    .flatMap(([kind, who, max]) => (who ? [{ key: `${kind}:${who}`, max }] : []));
+  if (mine.some(m => (places.get(m.key) ?? 0) >= m.max)) throw new PasswordCheckBusy('Too many password checks for one account or address');
+  const wait = checks.running >= MAX_PASSWORD_CHECKS;
+  if (!wait) checks.running++;
   else if (checks.queue.length >= MAX_PASSWORD_QUEUE) throw new PasswordCheckBusy('Too many password checks at once');
-  else await new Promise<void>(resolve => checks.queue.push(resolve)); // 轮到时直接接手前一个的位置
+  for (const m of mine) places.set(m.key, (places.get(m.key) ?? 0) + 1);
+  if (wait) await new Promise<void>(resolve => checks.queue.push(resolve)); // 轮到时直接接手前一个的位置
   try {
     return await scryptAsync(password, salt, 64);
   } finally {
+    for (const m of mine) {
+      const left = (places.get(m.key) ?? 1) - 1;
+      if (left > 0) places.set(m.key, left); else places.delete(m.key);
+    }
     const next = checks.queue.shift();
     if (next) next();
     else checks.running--;
   }
 }
 
-export async function hashPassword(password: string): Promise<string> {
+export async function hashPassword(password: string, by?: PasswordCheckFor): Promise<string> {
   const salt = crypto.randomBytes(16).toString('hex');
-  const hash = (await derive(password, salt)).toString('hex');
+  const hash = (await derive(password, salt, by)).toString('hex');
   return `${salt}:${hash}`;
 }
 
-export async function verifyPassword(password: string, stored: string): Promise<boolean> {
+export async function verifyPassword(password: string, stored: string, by?: PasswordCheckFor): Promise<boolean> {
   const [salt, hash] = stored.split(':');
   if (!salt || !hash) return false;
-  const candidate = await derive(password, salt);
+  const candidate = await derive(password, salt, by);
   const expected = Buffer.from(hash, 'hex');
   return candidate.length === expected.length && crypto.timingSafeEqual(candidate, expected);
+}
+
+/** 没有这个账号、或账号没设口令时拿来比的哈希，没有口令对得上。 */
+const NO_PASSWORD = `${'0'.repeat(32)}:${'0'.repeat(128)}`;
+/**
+ * 登录时核对口令。账号不存在、没设口令的也照样算一次、占同样的位置，快慢和「太忙」的答复都看不出差别。
+ * 位置按填写的账号算，不按账户编号：否则同一个人的用户名和邮箱会互相影响，看得出是同一个人。
+ */
+export async function verifySignIn(user: User | undefined, password: string, account: string, address: string, relayed = false): Promise<boolean> {
+  if (!relayed) return !!user && verifyPassword(password, user.passwordHash);
+  const right = await verifyPassword(password, user?.passwordHash || NO_PASSWORD, { account: normalizeLoginAccount(account), address, relayed });
+  return right && !!user?.passwordHash;
 }
 
 export const USERNAME_RE = /^[a-z0-9][a-z0-9-]{2,29}$/;
@@ -392,8 +425,8 @@ export function createExternalIdentityUser(displayName: string): User {
  * 新建账号暂时没有口令（`passwordHash` 留空串），首次验证后须完成设密。
  * `created` 让前端引导补昵称。
  */
-export function findOrCreateByEmail(email: string): { user: User; created: boolean } {
-  return withTransaction(() => {
+export function findOrCreateByEmail(email: string, agreement?: TermsAgreement): { user: User; created: boolean } {
+  return withTransaction(db => {
   const users = readUsers();
   const now = new Date().toISOString();
   const existing = users.find(u => u.email === email && !isDeletedUser(u));
@@ -415,6 +448,12 @@ export function findOrCreateByEmail(email: string): { user: User; created: boole
     displayName: maskEmailForName(email),
     createdAt: now,
   };
+  // 先写同意记录：写不进去就抛错，账户也不建；账户和同意状态随后一次写进文件
+  if (agreement) {
+    writeAgreement(db, user.id, agreement, now);
+    user.termsVersion = agreement.version;
+    user.termsAcceptedAt = now;
+  }
   users.push(user);
   writeUsers(users);
   return { user, created: true };
@@ -666,5 +705,40 @@ export function recordUserLogin(userId: string, at: string) {
     if (!user || (user.lastLoginAt && user.lastLoginAt >= at)) return;
     user.lastLoginAt = at;
     writeUsers(users);
+  });
+}
+
+/** 已注销的账户和注销时间。 */
+export function closedAccounts(): { id: string; deletedAt: string }[] {
+  return readUsers().flatMap(u => u.deletedAt ? [{ id: u.id, deletedAt: u.deletedAt }] : []);
+}
+
+/** 一次同意：条款版本、签约公司、在哪里同意、当时看的是哪种语言的文字（桌面版等打开网页看的，不知道就是 null）。 */
+export interface TermsAgreement { version: string; company: string; source: string; textLang: 'zh' | 'en' | null }
+
+function writeAgreement(db: Database.Database, userId: string, a: TermsAgreement, at: string): void {
+  db.prepare('INSERT INTO terms_agreement (userId, termsVersion, textLang, agreedAt, company, source) VALUES (?, ?, ?, ?, ?, ?)')
+    .run(userId, a.version, a.textLang, at, a.company, a.source);
+}
+
+/** 只由 lib/terms-consent.ts 调用；`alsoRecord` 与这次同意一起写成或一起不写。两个字段只说明现在的状态；每次同意另存一行，换版本不覆盖，注销不删。 */
+export function updateTermsAcceptance(userId: string, agreement: TermsAgreement, alsoRecord?: (db: Database.Database, at: string) => void): boolean {
+  return withTransaction(db => {
+    const users = readUsers();
+    const user = users.find(u => u.id === userId && !isDeletedUser(u));
+    if (!user) return false;
+    if (user.termsVersion === agreement.version) {
+      // 状态已是同意、记录却不在（写入中断过）：补上，时间用当时的
+      const kept = db.prepare('SELECT 1 FROM terms_agreement WHERE userId = ? AND termsVersion = ?').get(userId, agreement.version);
+      if (!kept) writeAgreement(db, userId, agreement, user.termsAcceptedAt ?? new Date().toISOString());
+      return true;
+    }
+    const at = new Date().toISOString();
+    writeAgreement(db, userId, agreement, at);
+    alsoRecord?.(db, at);
+    user.termsVersion = agreement.version;
+    user.termsAcceptedAt = at;
+    writeUsers(users);
+    return true;
   });
 }

@@ -36,6 +36,8 @@ fs.writeFileSync(path.join(cwd, 'data', 'users.json'), JSON.stringify(users));
 const [buyer, introUser, earlyBuyer] = users.map((u) => u.id);
 
 const { siteConfig } = await import('@/lib/site-config');
+const { agreed } = await import('./agreed-account.mjs');
+users.forEach((u) => agreed(u.id));
 const pricing = await import('@/lib/saas-pricing');
 const pro = await import('@/lib/pro-products');
 const { getOrder, createOrder } = await import('@/lib/orders');
@@ -384,7 +386,7 @@ try {
     assert.equal(fourth.status, 409);
     const body = await fourth.json();
     assert.equal(body.code, 'intro_quota_exhausted');
-    assert.match(body.error, /\$19\.99\/month/);
+    assert.match(body.error, /\$19\.99 per 30 days/);
     assert.doesNotMatch(body.error, /¥/);
     assert.equal((await create(auth2, { amount: 1999, kind: 'subscription', skuId: 'pro_monthly', idempotencyKey: 'intro-std' })).status, 200);
     ok('3 intro passes at 199 -> 4th 409 quoting $19.99 -> pro_monthly 1999 accepted');

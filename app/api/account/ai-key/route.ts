@@ -1,5 +1,5 @@
 import { platformProvider, bailianConfigured, platformBaseUrl, bailianConfig } from '@/lib/platform-ai/config';
-import { issueRuntimeToken } from '@/lib/platform-ai/auth';
+import { issueRuntimeToken, runtimeTokenFor } from '@/lib/platform-ai/auth';
 import { retireOpenRouter, domesticQuota } from '@/lib/platform-ai/billing';
 import { platformModels, intlDefaultModel, domesticDefaultModel } from '@/lib/platform-ai/catalog';
 import { NextRequest, NextResponse } from 'next/server';
@@ -16,8 +16,10 @@ import { trialBlockReason } from '@/lib/trial';
 import { pickLangText, resolveRequestLocale } from '@/lib/api-locale';
 import { canCircleUserCallOverseasModel, getUserCircleFirm } from '@/lib/circle-firms';
 import { bqtLinkedLawyer } from '@/lib/bqt-member';
-import { aiRegion } from '@/lib/platform-ai/ai-region';
-import { ensureClosedBlock, noteClosedBlockChecked } from '@/lib/platform-ai/closed-block';
+import { modelAllowed } from '@/lib/platform-ai/ai-region';
+import { requestRegion } from '@/lib/platform-ai/person-region';
+import { zeroRetentionFilter } from '@/lib/platform-ai/zero-retention';
+import { ensureClosedBlock, noteClosedBlockChecked, releasedFor, UNCONFIRMED } from '@/lib/platform-ai/closed-block';
 import { accountOfRow, keyAccountFor, twoAccountMode } from '@/lib/openrouter-account-routing';
 import { queueKeyReplacement } from '@/lib/openrouter-keys';
 import { withQuotaLock } from '@/lib/ai-quota';
@@ -25,6 +27,8 @@ import { withTransaction } from '@/lib/db';
 import { refreshBqtSnapshot } from '@/lib/bqt-ai';
 
 export const dynamic = 'force-dynamic';
+
+const runtimeTokenError = (e: unknown) => e instanceof Error && ['account_key_required', 'not_configured'].includes(e.message) ? e.message : 'upstream_failed';
 
 /**
  * 取 provisioned OpenRouter key 明文（契约 §9）。
@@ -56,17 +60,17 @@ export async function POST(request: NextRequest) {
             message: t('国内平台 AI 已迁移至百炼，请更新客户端后使用', 'China platform AI has moved to Bailian. Update your client to continue.') }, { status: 409, headers: responseHeaders });
         if (!bailianConfigured()) return NextResponse.json({ error: 'not_configured' }, { status: 503, headers: responseHeaders });
         try {
-            const apiKey = issueRuntimeToken(user.id, request);
+            runtimeTokenFor(user.id, request);
             await retireOpenRouter(user.id);
             if (bqt) await refreshBqtSnapshot(user.id);
             const quota = domesticQuota(user.id);
             if (quota.creditsCents <= 0) return NextResponse.json({ error: 'no_credits' }, { status: 409, headers: responseHeaders });
             const models = await platformModels();
             const defaultModel = domesticDefaultModel(models, bailianConfig().defaultModel);
-            return NextResponse.json({ provider: 'bailian', apiKey, baseUrl: platformBaseUrl(), defaultModel,
+            return NextResponse.json({ provider: 'bailian', apiKey: issueRuntimeToken(user.id, request), baseUrl: platformBaseUrl(), defaultModel,
                 modelCatalogUrl: `${platformBaseUrl()}/models`, limitUsd: quota.limitUsd }, { headers: responseHeaders });
         } catch (e) {
-            return NextResponse.json({ error: e instanceof Error && e.message === 'account_key_required' ? 'account_key_required' : 'upstream_failed',
+            return NextResponse.json({ error: runtimeTokenError(e),
                 message: t('平台 AI 配置暂时不可用，请稍后重试', 'Platform AI configuration is temporarily unavailable. Try again later.') }, { status: 503, headers: responseHeaders });
         }
     }
@@ -83,27 +87,33 @@ export async function POST(request: NextRequest) {
         const responseHeaders = { 'Cache-Control': 'no-store' };
         if (trialBlockReason(user.id)) return NextResponse.json({ error: trialBlockReason(user.id) }, { status: 409, headers: responseHeaders });
         try {
-            const apiKey = issueRuntimeToken(user.id, request);
+            runtimeTokenFor(user.id, request);
             const quota = domesticQuota(user.id);
             if (quota.creditsCents <= 0) return NextResponse.json({ error: 'no_credits' }, { status: 409, headers: responseHeaders });
-            const models = await platformModels();
-            const defaultModel = intlDefaultModel(models);
+            // The same list as /ai/v1/models: only models this region may use and a zero-retention host serves
+            const region = requestRegion(request), kept = await zeroRetentionFilter();
+            const defaultModel = intlDefaultModel((await platformModels()).filter(m => modelAllowed(m.id, region) && kept(m.id)));
             return NextResponse.json({
                 provider: 'bailian',
-                apiKey,
+                apiKey: issueRuntimeToken(user.id, request),
                 baseUrl: platformBaseUrl(),
                 defaultModel,
                 modelCatalogUrl: `${platformBaseUrl()}/models`,
                 limitUsd: quota.limitUsd,
-                aiRegion: aiRegion(request.headers),
+                aiRegion: region,
             }, { headers: responseHeaders });
         } catch (e) {
             return NextResponse.json({
-                error: e instanceof Error && e.message === 'account_key_required' ? 'account_key_required' : 'upstream_failed',
+                error: runtimeTokenError(e),
                 message: t('平台 AI 配置暂时不可用，请稍后重试', 'Platform AI configuration is temporarily unavailable. Try again later.'),
             }, { status: 503, headers: responseHeaders });
         }
     }
+
+    // 同一个错误码，提示分两种。文案红线见下面 no_credits 处
+    const upstreamFailed = (e: unknown) => NextResponse.json({ error: 'upstream_failed', message: e instanceof Error && e.message === UNCONFIRMED
+        ? t('平台 AI 的安全设置没有确认成功，暂时不能使用。请过几分钟再试。', 'The security settings for platform AI could not be confirmed, so it cannot be used right now. Please try again in a few minutes.')
+        : t('上游暂时不可用，请稍后重试', 'Upstream service is temporarily unavailable. Please try again later.') }, { status: 502 });
 
     // 同步要等上游，期间这台设备可能已被移除或密码已改：交出 key 之前重新认一次人
     const stillSignedIn = async () => (viaKey ? resolveKeyUser(request, { allowBridge: true }) : await getSessionUser())?.id === user.id;
@@ -121,7 +131,7 @@ export async function POST(request: NextRequest) {
 
     // item 302: which OpenRouter account serves this request. A new-account key only for a supported country; a
     // denied/unknown country gets the old (open-weight) account, never a new-account key it may already hold.
-    const region = aiRegion(request.headers);
+    const region = requestRegion(request);
     const keyAccount = keyAccountFor(user.id, region);
     const twoAccounts = twoAccountMode();
     const mintOpts = twoAccounts ? { mintAccount: keyAccount } : {};
@@ -161,14 +171,11 @@ export async function POST(request: NextRequest) {
             if (!(await stillSignedIn())) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
             if (wrongAccount(existing)) throw new Error('key_account_mismatch');
             // item 302: the key's per-family guardrail must match this request's region before it is handed out
-            if (!(await ensureClosedBlock(existing.orKeyHash, region)).ok) throw new Error('closed_block_unconfirmed');
+            if (!(await ensureClosedBlock(existing.orKeyHash, region)).ok) throw new Error(UNCONFIRMED);
             noteClosedBlockChecked(existing.orKeyHash, region);
             return NextResponse.json({ openrouterKey, provider: 'openrouter', baseUrl: 'https://openrouter.ai/api/v1', limitUsd: state.limitUsd, syncedAt, aiRegion: region });
-        } catch {
-            return NextResponse.json(
-                { error: 'upstream_failed', message: t('上游暂时不可用，请稍后重试', 'Upstream service is temporarily unavailable. Please try again later.') },
-                { status: 502 }
-            );
+        } catch (e) {
+            return upstreamFailed(e);
         }
     }
 
@@ -182,7 +189,7 @@ export async function POST(request: NextRequest) {
     }
 
     try {
-        const state = await syncAiQuota(user.id, mintOpts);
+        const state = await syncAiQuota(user.id, { ...mintOpts, region });
         if (!(await stillSignedIn())) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
         const row = getActiveKeyRow(user.id);
         if (!state.hasKey || !row?.encKey || wrongAccount(row)) {
@@ -191,8 +198,9 @@ export async function POST(request: NextRequest) {
                 { status: 409 }
             );
         }
-        // item 302: a new key starts under the workspace default block; opt it out per family where this region allows
-        if (!(await ensureClosedBlock(row.orKeyHash, region)).ok) throw new Error('closed_block_unconfirmed');
+        // item 302: a new key starts under the workspace default block; opt it out per family where this region allows.
+        // With the retention lock on that was done and read back before the key was started
+        if (!releasedFor(row.orKeyHash, region) && !(await ensureClosedBlock(row.orKeyHash, region)).ok) throw new Error(UNCONFIRMED);
         noteClosedBlockChecked(row.orKeyHash, region);
         return NextResponse.json({
             provider: 'openrouter', baseUrl: 'https://openrouter.ai/api/v1',
@@ -201,10 +209,7 @@ export async function POST(request: NextRequest) {
             syncedAt: new Date().toISOString(),
             aiRegion: region,
         });
-    } catch {
-        return NextResponse.json(
-            { error: 'upstream_failed', message: t('上游暂时不可用，请稍后重试', 'Upstream service is temporarily unavailable. Please try again later.') },
-            { status: 502 }
-        );
+    } catch (e) {
+        return upstreamFailed(e);
     }
 }

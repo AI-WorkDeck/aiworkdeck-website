@@ -1,14 +1,16 @@
 import { PRO_INCLUDED_FEATURES } from './subscription';
+import { SELLS_ITEMS } from './features';
 import type Database from 'better-sqlite3';
 import { getDb, withTransaction } from './db';
 import { getSkill } from './skills-store';
 import { localizeSkill } from './skill-en';
 import { getPlugin } from './plugins-store';
-import { getFeatureProduct } from './products';
+import { FEATURE_PRODUCTS, getFeatureProduct, isFreeFeature } from './products';
+import { FREE_CREDIT_RULE_DATE } from './site-config';
 import { findUserById, isDeletedUser } from './users';
 import { AUTHOR_PERCENT, termsOf } from './order-terms';
 // 直接依赖 credits 而不是 wallet：wallet 会 import 本模块的 fulfillPurchase，绕道即成环
-import { grantCredits, spendCredits, getBalance, InsufficientCreditsError } from './credits';
+import { FREE_CREDIT_SOURCE_KIND, grantCredits, spendCredits, getBalance, getBalanceBreakdown, InsufficientCreditsError } from './credits';
 import { createOrder } from './orders';
 import { randomUUID } from 'crypto';
 import type { Order } from './orders';
@@ -75,7 +77,7 @@ export function resolveSku(skuId: string): ResolvedSku | null {
       skuId,
       itemName: skill.name,
       itemNameEn: localizeSkill(skill, 'en').name,
-      priceCents: skill.priceCents ?? 0,
+      priceCents: SELLS_ITEMS ? skill.priceCents ?? 0 : 0,
       creatorUserId: skill.authorId,
     };
   }
@@ -87,7 +89,7 @@ export function resolveSku(skuId: string): ResolvedSku | null {
       skuId,
       itemName: plugin.name,
       itemNameEn: plugin.name,
-      priceCents: plugin.priceCents ?? 0,
+      priceCents: SELLS_ITEMS ? plugin.priceCents ?? 0 : 0,
       creatorUserId: plugin.authorId,
     };
   }
@@ -127,7 +129,7 @@ export function validatePurchaseSku(
 }
 
 /**
- * 分成：创作者按百分比（默认 70%）向下取整（分），余数归平台，两者之和恒等于总价。
+ * 分成：创作者得 pricing.json 的 authorPercent（默认品牌 70%），向下取整（分），余数归平台，两者之和恒等于总价。
  * 全程整数运算，无浮点误差。feature 类无创作者 → 平台 100%。
  */
 export function computeSplit(
@@ -180,6 +182,13 @@ export function listEntitlements(userId: string): EntitlementRow[] {
     else if (existing.expiresAt !== null && (pro.expiresAt === null || pro.expiresAt > existing.expiresAt)) {
       existing.expiresAt = pro.expiresAt;
     }
+  }
+  // 对所有账户免费的功能：不写库，读的时候补上，已发布的桌面端据此解锁
+  for (const { key: feature } of FEATURE_PRODUCTS) {
+    if (!isFreeFeature(feature)) continue;
+    const existing = rows.find(e => e.feature === feature);
+    if (!existing) rows.push({ feature, orderId: 'free', createdAt: `${FREE_CREDIT_RULE_DATE}T00:00:00.000Z`, expiresAt: null });
+    else existing.expiresAt = null;
   }
   return rows;
 }
@@ -451,7 +460,7 @@ export interface CreditsPurchaseResult {
 export function purchaseWithCredits(
   userId: string,
   skuId: unknown
-): CreditsPurchaseResult | { error: CreditsPurchaseError } {
+): CreditsPurchaseResult | { error: CreditsPurchaseError; /** 还有只能用于 AI 的免费额度时：买下这一项还要充值多少 */ topUpCents?: number } {
   const sku = typeof skuId === 'string' ? resolveSku(skuId) : null;
   if (!sku) return { error: 'invalid_sku' };
   if (sku.priceCents <= 0) return { error: 'not_purchasable' };
@@ -481,6 +490,7 @@ export function purchaseWithCredits(
         ledgerKind: 'purchase',
         refOrderId: order.id,
         meta: { skuId, itemName: sku.itemName, paidWith: 'credits' },
+        excludeSourceKinds: [FREE_CREDIT_SOURCE_KIND],
       });
       fulfillPurchase(db, order);
       return {
@@ -492,7 +502,12 @@ export function purchaseWithCredits(
       };
     });
   } catch (e) {
-    if (e instanceof InsufficientCreditsError) return { error: 'insufficient_credits' };
+    if (e instanceof InsufficientCreditsError) {
+      if (!getBalanceBreakdown(userId).freeCents) return { error: 'insufficient_credits' };
+      // 充值先还欠款；充值按整数单位，向上取整
+      const debt = getDb().prepare('SELECT COALESCE(SUM(outstandingCents), 0) AS cents FROM postpaid_debt WHERE userId = ? AND reserved = 0 AND reversed = 0').get(userId) as { cents: number };
+      return { error: 'insufficient_credits', topUpCents: Math.ceil((e.requiredCents - e.availableCents + debt.cents) / 100) * 100 };
+    }
     if (e instanceof AlreadyOwnedError) return { error: 'already_owned' };
     throw e;
   }

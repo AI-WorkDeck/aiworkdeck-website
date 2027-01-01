@@ -96,7 +96,8 @@ await check('qwen4-max is listed with its price and hint, thinking off unless as
   assert.equal(ask(q4).enable_thinking,false);assert.equal(ask(model).enable_thinking,false);assert.equal(ask(q4,{enable_thinking:true}).enable_thinking,true);
 }));
 await check('no mainland default is ever qwen4-max: normal, qwen3.8-max gone, qwen4-max alone',async()=>{
-  const {defaultAiModel}=await import('@/lib/ai-models');
+  const menu=await import('@/lib/ai-models'),{aiRegion}=await import('@/lib/platform-ai/ai-region');
+  const defaultAiModel=()=>menu.defaultAiModel(aiRegion(new Headers()));
   const defaults=async(u=user())=>[(await (await modelsFor(u)).json()).defaultModel,(await (await keyRoute(accountRequest(u))).json()).defaultModel,(await defaultAiModel()).id];
   await withQwen4(['qwen4-max','qwen3.8-max','glm-5.3'],async()=>{
     assert.deepEqual(await defaults(),['qwen3.8-max','qwen3.8-max','qwen3.8-max']);
@@ -229,6 +230,21 @@ await check('paid settlement freezes FX, margin, original subscription period an
   fs.writeFileSync('data/ai-config.json',JSON.stringify({exchangeRateMode:'manual',exchangeRate:10,marginMultiplier:1}));
 });
 const {giveConsent,withdrawConsent,consentState,NOTICE_VERSION}=await import('@/lib/web-ai/consent');
+await check('processing place: only models listed in the server file count as mainland; the web client asks for no consent while its model is listed (dev-board#2650)',async()=>{
+  const {bailianMainlandModels}=await import('@/lib/platform-ai/config');const u=user();
+  const file=(extra:object)=>fs.writeFileSync('available.json',JSON.stringify({workspaceId:'ws-test',models:[model.id],...extra}));
+  fs.writeFileSync('authorized.json',JSON.stringify({workspaceId:'ws-test',models:[model.id]}));
+  const saved=globalThis.fetch;globalThis.fetch=async()=>Response.json({success:true,output:{total:1,models:[rawModel]}});clearCatalogCache();
+  const listed=async()=>(await (await modelsFor(u)).json()).mainlandModels;
+  try{
+    file({});assert.deepEqual(await listed(),[]);assert.equal(consentState(u.id)?.required,true);
+    for(const broken of ['qwen3.8-flash',null,{a:1}]){file({mainlandModels:broken});assert.deepEqual(await listed(),[]);}
+    file({mainlandModels:[model.id,'qwen3.8-flash',7]});assert.deepEqual(await listed(),[model.id,'qwen3.8-flash']);
+    assert.equal(consentState(u.id),null);
+    file({mainlandModels:[model.id]});assert.equal(consentState(u.id)?.required,true,'corrected without a restart');
+    fs.writeFileSync('available.json','{');assert.equal(bailianMainlandModels().size,0);
+  }finally{file({});globalThis.fetch=saved;clearCatalogCache();}
+});
 await check('China web client: nothing is sent, reserved or charged before the separate consent; withdrawing works at once (dev-board#2650)',async()=>{
   const {createSession,SESSION_COOKIE}=await import('@/lib/sessions');const {POST:webChat}=await import('@/app/api/web/chat/route');const {POST:give,DELETE:withdraw}=await import('@/app/api/web/consent/route');const {GET:capabilities}=await import('@/app/api/web/capabilities/route');const {getDb}=await import('@/lib/db');const {responseStream}=await import('@/lib/web-ai/service');const {reserveRequest,getRequest,releaseRequest}=await import('@/lib/web-ai/store');const db=getDb();
   fs.writeFileSync('authorized.json',JSON.stringify({workspaceId:'ws-test',models:[model.id,'qwen3.8-flash']}));fs.writeFileSync('available.json',JSON.stringify({workspaceId:'ws-test',models:[model.id,'qwen3.8-flash']}));
@@ -332,7 +348,7 @@ await check('Q24: turn tag is stored per call and turn-cost sums only the caller
   const cost=async(token:string|null,tag:string)=>turnCostRoute(new Request(`https://www.aiworkdeck.com/api/account/ai/turn-cost?tag=${encodeURIComponent(tag)}`,{headers:token?{Authorization:`Bearer ${token}`}:{}}));
   const b=user(),tok=issueRuntimeToken(b.id,accountRequest(b)),tag='0123456789abcdef0123456789abcdef';
   const ids=[randomUUID(),randomUUID()];
-  for(const id of ids){const r=await chat(tagged(tok,tag,id));assert.equal(r.status,200);assert.equal(requestRow(b.id,id)?.state,'settled');assert.equal(requestRow(b.id,id)?.turnTag,tag);}
+  for(const id of ids){const r=await chat(tagged(tok,tag,id));assert.equal(r.status,200);assert.equal(requestRow(b.id,id)?.state,'settled');assert.equal(requestRow(b.id,id)?.turnTag,tag);assert.equal(requestRow(b.id,id)?.keyId,b.keyId,'the call records which account key it came from');}
   const charged=1;assert.ok(ids.every(id=>Number(requestRow(b.id,id)!.chargeExact)<1),'shown as the smallest amount, never as free');
   const ok=await (await cost(tok,tag)).json();
   assert.deepEqual(ok,{code:0,data:{cents:charged,currency:'CNY',calls:2,pending:0,subscriptionCents:0,walletCents:charged,bqtCents:0}});
@@ -361,4 +377,5 @@ await check('Q24: subscription-funded settle is reported as subscriptionCents',a
   reserve(b.id,id,{x:'q24-sub'},model,100,10,false,tag);submitted(b.id,id);const row=settle(b.id,id,{prompt_tokens:100,completion_tokens:10});
   const t=turnCost(b.id,tag);assert.equal(row.chargedCents,0);assert.equal(t.cents,1);assert.equal(t.subscriptionCents,1);assert.equal(t.walletCents,0);
 });
+await check('the public model list exists on the international site only',async()=>{const {GET}=await import('@/app/api/ai/offered-models/route');assert.equal((await GET(new Request('http://localhost/api/ai/offered-models'))).status,404);});
 globalThis.fetch=originalFetch;closeDb();console.log(`PASS ${counted} platform AI checks; isolated synthetic data only`);

@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { createHmac } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { getDb } from '../db';
 import { SITE_ID, siteConfig } from '../site-config';
 // Explicit product selection; new supplier releases never enter the menu automatically.
 export const BAILIAN_CHAT_MODELS = ['qwen3.8-max', 'qwen4-max', 'deepseek-v4-pro-0813', 'deepseek-v4.1-flash-1017', 'kimi/kimi-k3.1-pro', 'glm-5.3', 'MiniMax/MiniMax-M3.1-Flash'] as const;
@@ -66,7 +68,24 @@ export function bailianConfig() {
   return { apiKey: process.env.DASHSCOPE_API_KEY || '', baseUrl,
     defaultModel: 'qwen3.8-max' };
 }
-export const bailianConfigured = () => { const c = bailianConfig(); return !!(c.apiKey && c.baseUrl && process.env.AWD_KEY_ENCRYPTION_SECRET); };
+/**
+ * Signs runtime tokens (./auth.ts). One secret at a time: once AWD_RUNTIME_TOKEN_SECRET is set, only tokens signed with it
+ * are accepted. A server that does not have the setting yet keeps signing with AWD_KEY_ENCRYPTION_SECRET. A value that is
+ * empty, too short or the same as the encryption secret counts as not configured, never as "use the other one". Spaces
+ * around the value do not count.
+ * A server with a row in runtime_token_signer has moved to a secret of its own, and the row says which one. If the setting is
+ * then missing or another one (an old .env.local put back, for example), that is not configured either.
+ */
+export function runtimeTokenSecret(): string | null {
+  const own = process.env.AWD_RUNTIME_TOKEN_SECRET?.trim(), encryption = process.env.AWD_KEY_ENCRYPTION_SECRET;
+  const secret = own === undefined ? encryption : own.length >= 32 && own !== encryption?.trim() ? own : null;
+  if (!secret) return null;
+  const moved = getDb().prepare('SELECT mark FROM runtime_token_signer').get() as { mark: string } | undefined;
+  return moved && moved.mark !== runtimeTokenMark(secret) ? null : secret;
+}
+/** Tells whether two places hold the same signing secret, without holding the secret. */
+export const runtimeTokenMark = (secret: string) => createHmac('sha256', secret).update(`runtime-token-signer-v1:${SITE_ID}`).digest('hex');
+export const bailianConfigured = () => { const c = bailianConfig(); return !!(c.apiKey && c.baseUrl && runtimeTokenSecret()); };
 export const platformBaseUrl = () => `${siteConfig.origin}/api/account/ai/v1`;
 
 /** Deployment-owned, nonsecret snapshot of the workspace's INFERENCE grants. */
@@ -82,6 +101,19 @@ function readModelSnapshot(variable: string): Set<string> {
       || snapshot.models.some((id: unknown) => typeof id !== 'string' || !/^[A-Za-z0-9._/-]+$/.test(id))) throw new Error();
     return new Set(snapshot.models);
   } catch { throw new Error('catalog_unavailable'); }
+}
+
+/**
+ * Models whose inference the supplier has confirmed to stay in mainland China (dev-board#2650). Kept in the same
+ * deployment file as the availability snapshot (`mainlandModels`), so a change is corrected without a release.
+ * Covers every platform model, also those outside the menu (background, dictation, images). A model that is not
+ * listed, or a file without a readable list, means "may leave mainland China".
+ */
+export function bailianMainlandModels(): Set<string> {
+  try {
+    const list=JSON.parse(readFileSync(process.env.BAILIAN_AVAILABLE_MODELS_FILE || '', 'utf8')).mainlandModels;
+    return new Set(Array.isArray(list)?list.filter((id: unknown): id is string=>typeof id==='string'):[]);
+  } catch { return new Set(); }
 }
 
 /** Only deployment-verified compatibility constraints; never accept caller-supplied overrides. */

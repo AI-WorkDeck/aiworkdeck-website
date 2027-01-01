@@ -25,6 +25,10 @@ import { getDb } from './db';
 import type { Locale } from '@/i18n-config';
 import { siteConfig } from './site-config';
 import { pickLangText } from './api-locale';
+import { SUPPORT_EMAIL } from '@/lib/brand';
+
+import { WINDOW_MS as LOGIN_WINDOW_MS } from './login-throttle';
+import { ipBucket, relayEnabled, relayedSince, relaySendCap, type CodeSource } from './relay-source';
 
 /** 单 IP 在短窗口内最多发几条。正常用户改个号重试也就两三条。 */
 export const MAX_PER_IP_PER_WINDOW = 5;
@@ -57,8 +61,12 @@ const TABLES = {
 
 export type CodeChannel = keyof typeof TABLES;
 
-function countSince(table: string, since: number, ip?: string): number {
+function countSince(table: string, since: number, ip?: string, relayed = false): number {
   const db = getDb();
+  if (ip && relayed) {
+    const rows = db.prepare(`SELECT ip, COUNT(*) AS n FROM ${table} WHERE sentAt > ? GROUP BY ip`).all(since) as { ip: string | null; n: number }[];
+    return rows.reduce((n, row) => n + (row.ip && ipBucket(row.ip) === ipBucket(ip) ? row.n : 0), 0);
+  }
   const row = ip
     ? db.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE ip = ? AND sentAt > ?`).get(ip, since)
     : db.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE sentAt > ?`).get(since);
@@ -66,22 +74,24 @@ function countSince(table: string, since: number, ip?: string): number {
 }
 
 /** 两条通道相加——攻击者不会因为我们分了两张表就只刷一条。 */
-function countAllChannels(since: number, ip?: string): number {
-  return countSince(TABLES.sms.table, since, ip) + countSince(TABLES.mail.table, since, ip);
+function countAllChannels(since: number, ip?: string, relayed = false): number {
+  return countSince(TABLES.sms.table, since, ip, relayed) + countSince(TABLES.mail.table, since, ip, relayed);
 }
 
 /**
  * 发送之前调用。被挡住时抛 {@link CodeSendBlocked}，文案对用户是可行动的、
  * 但**不透露具体阈值**（说了等于告诉脚本作者贴着线跑）。
  *
- * `ip` 为空串时（拿不到来源）**只走全局熔断**，不做 IP 维度判断——
+ * `from` 是来源地址，或 lib/relay-source.ts 核对过的来源；IPv6 按 /64 计。地址为空串时（拿不到来源）**只走全局熔断**，不做 IP 维度判断——
  * 把所有拿不到 IP 的请求算进同一个桶会让它们互相拖累，第一个正常用户就把桶占满了。
  */
 export function assertCodeSendAllowed(
-  ip: string,
+  from: string | CodeSource,
   now: number = Date.now(),
   lang: Locale = siteConfig.defaultLocale
 ): void {
+  const { ip: address, relayed } = typeof from === 'string' ? { ip: from, relayed: false } : from;
+  const ip = address;
   const cap = globalDailyCap();
   if (cap > 0 && countAllChannels(now - DAY_MS) >= cap) {
     console.error(
@@ -91,15 +101,27 @@ export function assertCodeSendAllowed(
     throw new CodeSendBlocked(
       pickLangText(
         lang,
-        '验证码服务繁忙，请稍后再试或邮件联系 hi@aiworkdeck.com',
-        'Verification codes are temporarily unavailable, please try again later or email hi@aiworkdeck.com'
+        `验证码服务繁忙，请稍后再试或邮件联系 ${SUPPORT_EMAIL}`,
+        `Verification codes are temporarily unavailable, please try again later or email ${SUPPORT_EMAIL}`
+      )
+    );
+  }
+
+  // 云端转发的另有合计上限：按用户地址分开计数之后，云端自己出问题时要有个封顶
+  if (relayed && relayedSince(now - IP_WINDOW_MS) >= relaySendCap()) {
+    console.error('[code-send-guard] 云端转发的验证码 10 分钟内已达上限 %d；确认是正常增长的话调大 AWD_RELAY_SEND_CAP。', relaySendCap());
+    throw new CodeSendBlocked(
+      pickLangText(
+        lang,
+        `验证码服务繁忙，请稍后再试或邮件联系 ${SUPPORT_EMAIL}`,
+        `Verification codes are temporarily unavailable, please try again later or email ${SUPPORT_EMAIL}`
       )
     );
   }
 
   if (!ip) return;
 
-  if (countAllChannels(now - IP_WINDOW_MS, ip) >= MAX_PER_IP_PER_WINDOW) {
+  if (countAllChannels(now - IP_WINDOW_MS, ip, relayed) >= MAX_PER_IP_PER_WINDOW) {
     throw new CodeSendBlocked(
       pickLangText(
         lang,
@@ -108,13 +130,30 @@ export function assertCodeSendAllowed(
       )
     );
   }
-  if (countAllChannels(now - DAY_MS, ip) >= MAX_PER_IP_PER_DAY) {
+  if (countAllChannels(now - DAY_MS, ip, relayed) >= MAX_PER_IP_PER_DAY) {
     throw new CodeSendBlocked(
       pickLangText(
         lang,
-        '当前网络今日获取验证码次数已达上限，请明天再试或邮件联系 hi@aiworkdeck.com',
-        'Daily verification code limit reached for this network, please try tomorrow or email hi@aiworkdeck.com'
+        `当前网络今日获取验证码次数已达上限，请明天再试或邮件联系 ${SUPPORT_EMAIL}`,
+        `Daily verification code limit reached for this network, please try tomorrow or email ${SUPPORT_EMAIL}`
       )
     );
   }
+}
+
+/** 图形验证只用来核对一次、算 10 分钟内要了几张，与 lib/captcha-challenge.ts 的 WINDOW 一致。 */
+const CHALLENGE_MS = 10 * 60 * 1000;
+
+/**
+ * 删掉到期的发码记录、登录失败记录、图形验证和用过的签名，里面有网络地址。站点进程每分钟调用（instrumentation.ts）：
+ * 原来只在下一次发码或输错时顺带删，没人触发就一直留着。
+ */
+export function purgeCodeSendRecords(now: number = Date.now()): number {
+  if (!relayEnabled()) return 0;
+  const db = getDb();
+  return db.prepare('DELETE FROM sms_send_log WHERE sentAt <= ?').run(now - DAY_MS).changes
+    + db.prepare('DELETE FROM mail_send_log WHERE sentAt <= ?').run(now - DAY_MS).changes
+    + db.prepare('DELETE FROM login_attempt WHERE failedAt <= ?').run(now - LOGIN_WINDOW_MS).changes
+    + db.prepare('DELETE FROM captcha_challenge WHERE createdAt <= ?').run(now - CHALLENGE_MS).changes
+    + db.prepare('DELETE FROM relay_signature WHERE expiresAt <= ?').run(now).changes;
 }

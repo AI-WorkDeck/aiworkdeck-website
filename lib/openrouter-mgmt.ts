@@ -214,6 +214,15 @@ export async function disableKey(hash: string): Promise<void> {
   await request('PATCH', `/keys/${encodeURIComponent(hash)}`, { disabled: true }, accountOfHash(hash));
 }
 
+/** 停用或启用一把 key，并确认远端已是这个状态；确认不了就抛错。 */
+export async function setKeyDisabled(hash: string, disabled: boolean): Promise<void> {
+  const json = await request('PATCH', `/keys/${encodeURIComponent(hash)}`, { disabled }, accountOfHash(hash));
+  const now = (json?.data ?? json)?.disabled;
+  if ((typeof now === 'boolean' ? now : (await getKey(hash)).disabled) !== disabled) {
+    throw new OpenRouterMgmtError('server_error', 'OpenRouter key 的启停状态没有生效');
+  }
+}
+
 /** 主账户余额（所有 provisioned key 的共享池）。 */
 export async function getCredits(): Promise<Credits> {
   const json = await request('GET', '/credits');
@@ -285,12 +294,14 @@ export async function getModelAvailabilityPolicy(policyId: string, workspaceId: 
  * api_key_hashes + member_ids keeps the stored assignments; the spec does not say what omitting the opt-out lists does,
  * so they are not sent either. `isWorkspaceDefault` must be the stored value (a workspace has only one default policy:
  * writing true on another policy silently replaces it); undefined = field omitted (spec: keeps the stored status).
+ * Returns the policy id in the response: editing a policy OpenRouter migrated from the old guardrails can give it a new one.
  */
 export async function putModelAvailabilityPolicy(
   policyId: string, workspaceId: string, name: string, config: Record<string, unknown>, isWorkspaceDefault?: boolean
-): Promise<void> {
-  await request('PUT', `/guardrails/policies/model-availability/${encodeURIComponent(policyId)}`, {
+): Promise<string | undefined> {
+  const json = await request('PUT', `/guardrails/policies/model-availability/${encodeURIComponent(policyId)}`, {
     name, config, workspace_id: workspaceId,
     ...(typeof isWorkspaceDefault === 'boolean' ? { is_workspace_default: isWorkspaceDefault } : {}),
   });
+  return typeof json?.data?.id === 'string' ? json.data.id : undefined;
 }

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { NextRequest, NextResponse } from 'next/server';
-import { isAdminRequest } from '@/lib/admin';
+import { adminDenied, forAdmin, isAdminRequest } from '@/lib/admin';
 import { adminActor } from '@/lib/bqt-admin';
 import {
   createCircleFirm,
@@ -28,13 +28,13 @@ async function readBody(request: NextRequest): Promise<Record<string, unknown> |
 }
 
 export async function GET(request: NextRequest) {
-  if (!isAdminRequest(request)) return unauthorized();
-  return NextResponse.json({ firms: listCircleFirmsAdmin() });
+  if (!isAdminRequest(request)) return adminDenied(request, unauthorized());
+  return NextResponse.json(forAdmin(request, { firms: listCircleFirmsAdmin() }));
 }
 
 /** 新建律所。code 规范化为大写；name/country/suffix 必填；margin 默认 1.0（不加价）。 */
 export async function POST(request: NextRequest) {
-  if (!isAdminRequest(request)) return unauthorized();
+  if (!isAdminRequest(request)) return adminDenied(request, unauthorized());
   const body = await readBody(request);
   if (!body) return bad('bad_request');
   const code = typeof body.code === 'string' ? normalizeCircleCode(body.code) : '';
@@ -53,7 +53,7 @@ export async function POST(request: NextRequest) {
 
 /** 修改律所：name / country / suffix / marginMultiplier / freeDeepseekCents / enabled / expiresAt（null 清除）。 */
 export async function PATCH(request: NextRequest) {
-  if (!isAdminRequest(request)) return unauthorized();
+  if (!isAdminRequest(request)) return adminDenied(request, unauthorized());
   const body = await readBody(request);
   if (!body) return bad('bad_request');
   const code = typeof body.code === 'string' ? normalizeCircleCode(body.code) : '';

@@ -1,10 +1,12 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import 'server-only';
+import codeContributors from '@/brand-assets/code-contributors.json';
 import { listSkills, type SkillEntry } from './skills-store';
 import { listPlugins, type PluginEntry } from './plugins-store';
 import { isPrivatePlugin } from './private-plugins';
 import { mapPublicUsersByIds, type PublicUser } from './users';
+import { REPO_URL } from '@/lib/brand';
 
 export interface CodeContributor {
   login: string;
@@ -18,14 +20,8 @@ export interface MarketplaceContributor {
   plugins: string[];
 }
 
-const CODE_CONTRIBUTOR_SNAPSHOT: CodeContributor[] = [
-  { login: 'zeweihan', url: 'https://github.com/zeweihan', contributions: 1739 },
-  { login: 'AIWorkDeckAdmin', url: 'https://github.com/AIWorkDeckAdmin', contributions: 643 },
-  { login: 'yuumizz', url: 'https://github.com/yuumizz', contributions: 34 },
-  { login: '1152405245hwc-coder', url: 'https://github.com/1152405245hwc-coder', contributions: 1 },
-  { login: '311miaowa', url: 'https://github.com/311miaowa', contributions: 1 },
-  { login: 'Samix2026', url: 'https://github.com/Samix2026', contributions: 1 },
-];
+/** Known contributors, shown until GitHub has answered: data/code-contributors.json. */
+const CODE_CONTRIBUTOR_SNAPSHOT: CodeContributor[] = codeContributors;
 
 export function normalizeCodeContributors(value: unknown): CodeContributor[] {
   if (!Array.isArray(value)) return [];
@@ -50,8 +46,9 @@ let codeCache = { data: CODE_CONTRIBUTOR_SNAPSHOT, at: 0, ttl: 0 };
 let codeRefresh: Promise<void> | null = null;
 
 async function refreshCodeContributors(): Promise<void> {
+  if (!REPO_URL) return;
   try {
-    const response = await fetch('https://api.github.com/repos/AI-WorkDeck/aiworkdeck/contributors?per_page=100', {
+    const response = await fetch(`${REPO_URL.replace('https://github.com/', 'https://api.github.com/repos/')}/contributors?per_page=100`, {
       headers: { Accept: 'application/vnd.github+json' },
       cache: 'no-store',
       signal: AbortSignal.timeout(5000),

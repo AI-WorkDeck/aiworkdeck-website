@@ -48,7 +48,7 @@ const mockFetch:typeof fetch=async(input,init)=>{
  downloadCalls++;assert.equal(url,'https://dashscope-a717.oss-accelerate.aliyuncs.com/synthetic.png?Expires=1');assert.equal(init?.redirect,'error');assert.equal(new Headers(init?.headers).get('authorization'),null);
  return new Response(new Uint8Array(png),{headers:{'Content-Type':'image/png'}});
 };
-const request=(id:string)=>new Request('https://www.aiworkdeck.com/api/account/ai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','X-Request-Id':id}});
+const request=(id:string)=>new Request('https://www.aiworkdeck.com/api/account/ai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','X-Request-Id':id,Authorization:`Bearer awdai_${Buffer.from(JSON.stringify({v:1,userId:'image-a',keyId:77})).toString('base64url')}.x`}});
 const prices=parseImagePrices(model);assert(Math.abs(toNumber(imageUsageCost(prices,{input_image_count:1,input_image_type:'qima_input_2k',output_image_count:1,output_image_type:'qima_output_2k',output_width:2048,output_height:1152},1))-0.2)<1e-10);
 assert.throws(()=>parseImagePrices({...model,prices:[]}));assert.throws(()=>imageUsageCost(prices,{input_image_count:0,output_image_count:1},0));
 for(const invalid of [{...body(),image_config:{aspect_ratio:'16:9',image_size:'4K'}},body(4),{...body(),tools:[{type:'web_search'}]}])assert.throws(()=>validateImageChat(invalid));
@@ -69,7 +69,7 @@ try {
 } finally {console.warn=warn;}
 await Promise.all(Array.from({length:8},()=>imagePrices(mockFetch)));assert.equal(catalogCalls,1);
 let before=getBalance('image-a');let response=await imageCompletion('image-a',request('image-test-01'),body(),mockFetch);let result=await response.json();
-assert.equal(before-getBalance('image-a'),21);assert.equal(requestRow('image-a','image-test-01')?.state,'settled');
+assert.equal(before-getBalance('image-a'),21);assert.equal(requestRow('image-a','image-test-01')?.state,'settled');assert.equal(requestRow('image-a','image-test-01')?.keyId,77,'an image call records which account key it came from');
 assert.equal(result.choices[0].message.images[0].image_url.url,`data:image/png;base64,${png.toString('base64')}`);
 assert.equal(generationCalls,1);assert.equal(downloadCalls,1);
 fs.writeFileSync('data/available-models.json',JSON.stringify({workspaceId:'ws-test',models:['qwen-plus']}));await assert.rejects(imageCompletion('image-a',request('image-not-available'),body(),mockFetch),/model_unavailable/);assert.equal(generationCalls,1);fs.writeFileSync('data/available-models.json',JSON.stringify({workspaceId:'ws-test',models:['qwen-image-3.0']}));

@@ -46,7 +46,8 @@ function seed(scene = 'signin', value = '123456', identity = account, expiry = D
   db.prepare(`INSERT OR REPLACE INTO ${table}(scene,${field},codeHash,expiresAt,attempts) VALUES(?,?,?,?,0)`).run(scene, identity, crypto.createHash('sha256').update(`${identity}:${value}`).digest('hex'), expiry);
 }
 seed();
-const first = await call(verify, { ...contact, code: '123456', ref: 'u-synthetic-referral' });
+const { TERMS_VERSION } = await import('../lib/terms-consent');
+const first = await call(verify, { ...contact, ...(TERMS_VERSION ? { termsVersion: TERMS_VERSION } : {}), code: '123456', ref: 'u-synthetic-referral' });
 assert.equal(first.response.status, 200); assert.equal(first.data.passwordSetupRequired, true);
 assert.equal(first.data.account, account); assert.equal(first.data.key, undefined); assert.equal(first.data.user, undefined);
 assert.equal(first.response.headers.get('set-cookie'), null);
@@ -86,13 +87,40 @@ seed(); const oldOtp = await call(exchange, { ...contact, code: '123456' });
 assert.equal(oldOtp.response.status, 409); assert.equal(oldOtp.data.error, 'password_login_required'); assert.equal(oldOtp.data.key, undefined);
 ok('password accounts cannot use OTP as a routine login');
 // All network delivery is intercepted in-memory with dummy service configuration.
-Object.assign(process.env, { AWD_SMS_ACCESS_KEY_ID: 'synthetic', AWD_SMS_ACCESS_KEY_SECRET: 'synthetic', AWD_SMS_SIGN_NAME: 'synthetic', AWD_SMS_TEMPLATE_CODE: 'synthetic', AWD_MAIL_RESEND_KEY: 'synthetic', AWD_MAIL_FROM: 'test@example.invalid' });
+Object.assign(process.env, { AWD_SMS_ACCESS_KEY_ID: 'synthetic', AWD_SMS_ACCESS_KEY_SECRET: 'synthetic', AWD_SMS_SIGN_NAME: 'synthetic', AWD_SMS_TEMPLATE_CODE: 'synthetic' });
+const { fakeMail } = await import('./fake-mail.mjs');
 let deliveries = 0;
 globalThis.fetch = (async () => { deliveries++; return new Response(JSON.stringify({ Code: 'OK' }), { status: 200 }); }) as typeof fetch;
-const existingSend = await call(send, contact); assert.equal(existingSend.response.status, 409); assert.equal(deliveries, 0);
-assert.equal((await call(sendReset, contact)).response.status, 200); assert.equal(deliveries, 1);
-assert.equal((await call(sendReset, contact)).response.status, 400); assert.equal(deliveries, 1);
-ok('daily OTP send blocked, reset uses delivery service with cooldown');
+const mailService = await fakeMail();
+const sentCodes = () => deliveries + mailService.mails.length;
+const existingSend = await call(send, contact), unknownSend = await call(send, phone ? { phone: '13800007199' } : { email: 'nobody@example.invalid' });
+assert.deepEqual([existingSend.response.status, existingSend.data], [unknownSend.response.status, unknownSend.data]);
+assert.equal(existingSend.response.status, 200); assert.equal(sentCodes(), 2);
+ok('asking for a code answers the same with and without an account');
+if (!phone) {
+  const zhCooldown = await call(send, { ...contact, lang: 'zh' });
+  const enCooldown = await call(send, { ...contact, lang: 'en' });
+  assert.equal(zhCooldown.response.status, 400); assert.match(zhCooldown.data.message, /请求太频繁/);
+  assert.equal(enCooldown.response.status, 400); assert.match(enCooldown.data.message, /Too many requests/);
+  assert.equal(sentCodes(), 2);
+  ok('reserved mail cooldown preserves the requested Chinese or English language');
+}
+// Only someone who holds the code learns that the account has a password, and nothing about the account changes.
+db.prepare("INSERT OR IGNORE INTO circle_firms(code,country,name,suffix,createdAt,updatedAt) VALUES('TESTFIRM','CN','F','f',?,?)").run('2026-01-01', '2026-01-01');
+const bound = () => (db.prepare('SELECT COUNT(*) AS n FROM user_circle_binding').get() as { n: number }).n;
+for (const handler of [verify, exchange]) {
+  seed();
+  const guess = await call(handler, { ...contact, code: '000000' }), stranger = await call(handler, { ...(phone ? { phone: '13800007198' } : { email: 'nobody2@example.invalid' }), code: '000000' });
+  assert.deepEqual([guess.response.status, guess.data], [stranger.response.status, stranger.data]);
+  const proven = await call(handler, { ...contact, code: '123456', inviteCode: 'TESTFIRM' });
+  assert.equal(proven.response.status, 409); assert.equal(proven.data.error, 'password_login_required'); assert.equal(proven.response.headers.get('set-cookie'), null);
+  assert.equal(bound(), 0);
+}
+ok('the password hint comes only after the code is confirmed');
+assert.equal((await call(sendReset, contact)).response.status, 200); assert.equal(sentCodes(), 3);
+assert.equal((await call(sendReset, contact)).response.status, 400); assert.equal(sentCodes(), 3);
+ok('reset uses delivery service with cooldown');
+
 const session = sessions.createSession(originalId); assert.ok(sessions.getUserByToken(session.token));
 seed('signin', '222222');
 assert.equal((await call(reset, { ...contact, code: '222222', password: 'New synthetic password' })).response.status, 401);
@@ -117,7 +145,7 @@ assert.equal((await call(reset, { ...contact, code: '444444', password: 'Another
 assert.equal(users.findUserByAccount(account)?.id, originalId);
 ok('reset revokes old web sessions/keys, preserves identity, consumes code');
 const other = phone ? '13800007102' : 'other-password@example.invalid';
-seed('signin','555555',other); const second = await call(exchange, { ...(phone ? {phone:other} : {email:other}), code:'555555' });
+seed('signin','555555',other); const second = await call(exchange, { ...(phone ? {phone:other} : {email:other}), code:'555555', deviceName:'Test Mac' });
 function worker() { return new Promise<string>((resolve, reject) => {
   const child = spawn(process.execPath, ['--import', path.join(repo, 'node_modules/tsx/dist/loader.mjs'), fileURLToPath(import.meta.url), 'worker', second.data.setupToken], { cwd: process.cwd(), env: { ...process.env, TSX_TSCONFIG_PATH: path.join(repo, 'tsconfig.json') } });
   let output = ''; child.stdout.on('data', b => output += b); child.stderr.on('data', b => output += b); child.on('error', reject); child.on('exit', c => c ? reject(new Error(output)) : resolve(output.trim()));
@@ -125,7 +153,7 @@ function worker() { return new Promise<string>((resolve, reject) => {
 const race = await Promise.all([worker(), worker()]); assert.deepEqual(race.sort(), ['accepted','rejected']);
 ok('two independent Node processes racing the same setup ticket yield exactly one success');
 const third = phone ? '13800007103' : 'expired-password@example.invalid';
-seed('signin','555555',third); const expired = await call(exchange, { ...(phone ? {phone:third} : {email:third}), code:'555555' });
+seed('signin','555555',third); const expired = await call(exchange, { ...(phone ? {phone:third} : {email:third}), code:'555555', deviceName:'Test Mac' });
 db.prepare('UPDATE password_setup_ticket SET expiresAt = 0').run();
 assert.equal((await call(setup,{setupToken:expired.data.setupToken,password:'Synthetic password'})).response.status,401);
 ok('expired setup ticket cannot change credentials');
@@ -164,9 +192,9 @@ assert.equal((await call(exchange, {...reviewContact,code:'817263'})).response.s
 delete process.env.AUTH_REVIEW_ACCOUNT_IDENTITY; delete process.env.AUTH_REVIEW_ACCOUNT_CODE;
 ok('review exception is fixed-code only, never all OTPs for a configured identity');
 Object.assign(process.env, { NEXT_PUBLIC_AWD_TURNSTILE_SITE_KEY:'synthetic', AWD_TURNSTILE_SECRET:'synthetic', NEXT_PUBLIC_AWD_ALIYUN_CAPTCHA_SCENE_ID:'synthetic', NEXT_PUBLIC_AWD_ALIYUN_CAPTCHA_PREFIX:'synthetic', AWD_ALIYUN_CAPTCHA_ACCESS_KEY_ID:'synthetic', AWD_ALIYUN_CAPTCHA_ACCESS_KEY_SECRET:'synthetic' });
-const deliveryCount = deliveries;
+const deliveryCount=sentCodes();
 assert.equal((await call(sendReset,contact)).response.status,403);
-assert.equal(deliveries,deliveryCount);
+assert.equal(sentCodes(),deliveryCount);
 ok('reset enforces the existing regional captcha before any delivery request');
 const deleted = users.findUserById(legacy.user!.id)!;
 assert.equal(deleted.passwordVersion,undefined); assert.equal(deleted.passwordHash,'');
@@ -195,4 +223,5 @@ if(phone) {
   assert.equal(await users.verifyPassword('Legacy numeric password',users.findUserById(numericLegacy.user!.id)!.passwordHash),true);
 }
 ok('phone identity wins over numeric username; reset keeps its id and legacy owner retains verified-email login');
+mailService.stop();
 console.log(`PASS ${site}: ${count} password-flow contract groups`);

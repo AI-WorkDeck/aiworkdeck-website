@@ -11,6 +11,8 @@
 // 历史版本给 GitHub 发布页链接兜底（境外可达，境内用户按「大版本全量包」的口径
 // 直接装最新版即可，不需要回装旧版）。
 
+import { brandTexts } from '@/lib/brand-text';
+
 export interface LegacyReleaseNote {
     /** 版本号，不带 v 前缀 */
     version: string;
@@ -25,10 +27,12 @@ export interface LegacyReleaseNote {
 export type ReleaseNote = LegacyReleaseNote | {
     version: string;
     date: string;
-    contentKey: 'release0750' | 'release0760' | 'release0770' | 'release0870' | 'release0880' | 'release0890' | 'release0900' | 'release0910' | 'release0920' | 'release0930' | 'release0940' | 'release0950' | 'release0960' | 'release0970';
+    contentKey: 'release0750' | 'release0760' | 'release0770' | 'release0870' | 'release0880' | 'release0890' | 'release0900' | 'release0910' | 'release0920' | 'release0930' | 'release0940' | 'release0950' | 'release0960' | 'release0970' | 'release0980' | 'release0990';
 };
 
-export const RELEASES: ReleaseNote[] = [
+const NOTES: ReleaseNote[] = [
+    { version: '0.99.0', date: '2026-12-30', contentKey: 'release0990' },
+    { version: '0.98.0', date: '2026-12-26', contentKey: 'release0980' },
     { version: '0.97.1', date: '2026-12-22', contentKey: 'release0970' },
     { version: '0.96.0', date: '2026-12-19', contentKey: 'release0960' },
     { version: '0.95.2', date: '2026-12-18', contentKey: 'release0950' },
@@ -778,8 +782,8 @@ export const RELEASES: ReleaseNote[] = [
         },
         items: [
             {
-                zh: '安装新版后，可在 macOS 和 Windows 的“打开方式”中选择 AI WorkDeck 打开 Word、PDF 等受支持文件，也可由你设为默认应用。', 'zh-hant': '安裝新版後，可在 macOS 和 Windows 的“打開方式”中選擇 AI WorkDeck 打開 Word、PDF 等受支援文件，也可由你設為預設應用。',
-                en: 'After installing this version, choose AI WorkDeck from Open With on macOS or Windows for supported files such as Word documents and PDFs. You can also choose it as your default app.',
+                zh: '安装新版后，可在 macOS 和 Windows 的“打开方式”中选择 [[brand]] 打开 Word、PDF 等受支持文件，也可由你设为默认应用。', 'zh-hant': '安裝新版後，可在 macOS 和 Windows 的“打開方式”中選擇 [[brand]] 打開 Word、PDF 等受支援文件，也可由你設為預設應用。',
+                en: 'After installing this version, choose [[brand]] from Open With on macOS or Windows for supported files such as Word documents and PDFs. You can also choose it as your default app.',
             },
             {
                 zh: '单独打开文件即可开始阅读或编辑，无需先建项目，也不会把同一文件夹里的其他材料一起导入；支持编辑的文件保存回原位置。', 'zh-hant': '單獨打開文件即可開始閱讀或編輯，無需先建專案，也不會把同一文件夾裡的其他材料一起導入；支援編輯的文件保存回原位置。',
@@ -1096,8 +1100,8 @@ export const RELEASES: ReleaseNote[] = [
         },
         items: [
             {
-                zh: '国际站（workdeck.ai）桌面端登录：验证码发送卡在「发送中」、收不到邮件的问题已修复；人机验证平时不会跳出验证框，看不到是正常状态。', 'zh-hant': '國際站（workdeck.ai）桌面端登入：驗證碼發送卡在「發送中」、收不到郵件的問題已修復；人機驗證平時不會跳出驗證框，看不到是正常狀態。',
-                en: 'Desktop sign-in on the international site (workdeck.ai): the verification code no longer gets stuck on "sending" or fails to arrive; human verification does not normally pop up, so not seeing a challenge is expected.',
+                zh: '国际站（[[web.intl]]）桌面端登录：验证码发送卡在「发送中」、收不到邮件的问题已修复；人机验证平时不会跳出验证框，看不到是正常状态。', 'zh-hant': '國際站（[[web.intl]]）桌面端登入：驗證碼發送卡在「發送中」、收不到郵件的問題已修復；人機驗證平時不會跳出驗證框，看不到是正常狀態。',
+                en: 'Desktop sign-in on the international site ([[web.intl]]): the verification code no longer gets stuck on "sending" or fails to arrive; human verification does not normally pop up, so not seeing a challenge is expected.',
             },
             {
                 zh: '登录页在「中国大陆」与「国际」之间切换时，整页语言跟随切换（国际站英文、大陆中文），一步到位不再刷新页面；手动选过语言的仍按你的选择显示。', 'zh-hant': '登入頁在「中國大陸」與「國際」之間切換時，整頁語言跟隨切換（國際站英文、大陸中文），一步到位不再刷新頁面；手動選過語言的仍按你的選擇顯示。',
@@ -1312,8 +1316,8 @@ export const RELEASES: ReleaseNote[] = [
         },
         items: [
             {
-                zh: '中文姓名脱敏改为默认自动识别（基于常见姓氏和上下文规则），不用再逐个手动输入姓名。', 'zh-hant': '中文姓名脫敏改為預設自動識別（基於常見姓氏和上下文規則），不用再逐個手動輸入姓名。',
-                en: 'Chinese name redaction now detects names automatically by default, using common surnames and context rules, instead of requiring you to enter each name by hand.',
+                zh: '中文姓名脱敏改为默认自动识别（基于常见姓氏和上下文规则），不用再逐个手动输入姓名。自动识别可能有遗漏，请核对预览。', 'zh-hant': '中文姓名脫敏改為預設自動識別（基於常見姓氏和上下文規則），不用再逐個手動輸入姓名。自動識別可能有遺漏，請核對預覽。',
+                en: 'Chinese name redaction now detects names automatically by default, using common surnames and context rules, instead of requiring you to enter each name by hand. Automatic detection can miss something, so please check the preview.',
             },
             {
                 zh: 'AI 回复分层展示：思考、执行过程和正式回复分开呈现，可以固定查看进度。', 'zh-hant': 'AI 回覆分層展示：思考、執行過程和正式回覆分開呈現，可以固定查看進度。',
@@ -1406,8 +1410,8 @@ export const RELEASES: ReleaseNote[] = [
                 en: 'Added capability-package installation and switching, with proactive update notifications for installed packages.',
             },
             {
-                zh: '团队版新增使用统计入口；生成的文档可以选择关闭 AI WorkDeck 的应用标识。', 'zh-hant': '團隊版新增使用統計入口；生成的文件可以選擇關閉 AI WorkDeck 的應用標識。',
-                en: 'Added a team usage statistics view, and generated documents can now have the AI WorkDeck application marker turned off.',
+                zh: '团队版新增使用统计入口；生成的文档可以选择关闭 [[brand]] 的应用标识。', 'zh-hant': '團隊版新增使用統計入口；生成的文件可以選擇關閉 [[brand]] 的應用標識。',
+                en: 'Added a team usage statistics view, and generated documents can now have the [[brand]] application marker turned off.',
             },
         ],
     },
@@ -1662,8 +1666,8 @@ export const RELEASES: ReleaseNote[] = [
                 en: 'Photos and recordings from your phone can now relay to the desktop, with a shared 3GB quota and a 30-day window — right-click a recording in the file explorer to transcribe it directly.',
             },
             {
-                zh: 'WPS 加载项全面上线：在 WPS 文字、表格、演示里都能直接用 AI WorkDeck。', 'zh-hant': 'WPS 載入項全面上線：在 WPS 文字、表格、演示裡都能直接用 AI WorkDeck。',
-                en: 'The WPS add-in is now fully available — use AI WorkDeck directly inside WPS Writer, Spreadsheets, and Presentation.',
+                zh: 'WPS 加载项全面上线：在 WPS 文字、表格、演示里都能直接用 [[brand]]。', 'zh-hant': 'WPS 載入項全面上線：在 WPS 文字、表格、演示裡都能直接用 [[brand]]。',
+                en: 'The WPS add-in is now fully available — use [[brand]] directly inside WPS Writer, Spreadsheets, and Presentation.',
             },
             {
                 zh: 'AI 对话现在能直接看懂你发的图片，不再只靠文字识别。', 'zh-hant': 'AI 對話現在能直接看懂你發的圖片，不再只靠文字識別。',
@@ -1782,8 +1786,8 @@ export const RELEASES: ReleaseNote[] = [
                 en: 'Fixed several ways edits could quietly disappear: switching projects, returning to the project list, or signing out no longer discards what was just typed, and compressing chat history no longer drops the last paragraph.',
             },
             {
-                zh: '补齐脱敏遗漏：PDF 中被换行拆开的敏感字串、DOCX 的页眉页脚现在也在脱敏扫描范围内；同时修正了把案号、快递单号误判成身份证或银行卡号而错误打码的问题。', 'zh-hant': '補齊脫敏遺漏：PDF 中被換行拆開的敏感字串、DOCX 的頁眉頁腳現在也在脫敏掃描範圍內；同時修正了把案號、快遞單號誤判成身份證或銀行卡號而錯誤打碼的問題。',
-                en: 'Closed redaction gaps: sensitive strings split across a line break in PDFs, and headers and footers in Word documents, are now scanned too; case numbers and tracking numbers are no longer mistaken for ID or bank card numbers and blacked out by mistake.',
+                zh: '减少脱敏遗漏：PDF 中被换行拆开的敏感字串、DOCX 的页眉页脚现在也在脱敏扫描范围内；同时修正了把案号、快递单号误判成身份证或银行卡号而错误打码的问题。', 'zh-hant': '減少脫敏遺漏：PDF 中被換行拆開的敏感字串、DOCX 的頁眉頁腳現在也在脫敏掃描範圍內；同時修正了把案號、快遞單號誤判成身份證或銀行卡號而錯誤打碼的問題。',
+                en: 'Fewer redaction gaps: sensitive strings split across a line break in PDFs, and headers and footers in Word documents, are now scanned too; case numbers and tracking numbers are no longer mistaken for ID or bank card numbers and blacked out by mistake.',
             },
             {
                 zh: '修复设置里选了「仅本地」仍会把内容发去云端模型的问题，本地模式现在名副其实。', 'zh-hant': '修復設定裡選了「僅本地」仍會把內容發去雲端模型的問題，本地模式現在名副其實。',
@@ -1950,8 +1954,8 @@ export const RELEASES: ReleaseNote[] = [
         },
         items: [
             {
-                zh: '隐藏系统默认标题栏，菜单栏按 AI WorkDeck 的实际功能重新组织，不再是 Electron 的默认菜单。', 'zh-hant': '隱藏系統預設標題欄，選單欄按 AI WorkDeck 的實際功能重新組織，不再是 Electron 的預設選單。',
-                en: 'The default system title bar is now hidden, and the menu bar has been rebuilt around real AI WorkDeck commands instead of the default Electron menu.',
+                zh: '隐藏系统默认标题栏，菜单栏按 [[brand]] 的实际功能重新组织，不再是 Electron 的默认菜单。', 'zh-hant': '隱藏系統預設標題欄，選單欄按 [[brand]] 的實際功能重新組織，不再是 Electron 的預設選單。',
+                en: 'The default system title bar is now hidden, and the menu bar has been rebuilt around real [[brand]] commands instead of the default Electron menu.',
             },
             {
                 zh: '修复 Mac 应用坞里应用名显示成「Electron」的问题。', 'zh-hant': '修復 Mac 應用塢裡應用名顯示成「Electron」的問題。',
@@ -2034,5 +2038,7 @@ export const RELEASES: ReleaseNote[] = [
         ],
     },
 ];
+
+export const RELEASES: ReleaseNote[] = brandTexts(NOTES, 'en');
 
 export const LATEST_RELEASE_NOTE = RELEASES[0];

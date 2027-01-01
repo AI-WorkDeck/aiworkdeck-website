@@ -2,11 +2,12 @@ import { isPrivatePlugin } from './private-plugins';
 import { listPlugins, getPluginDisplay, type PluginEntry } from '@/lib/plugins-store';
 import { SITE_ID } from '@/lib/site-config';
 import { toBaseLocale } from '@/i18n-config';
+import { brandName } from '@/lib/brand';
 
-/** Account that publishes AI WorkDeck's own plugins (same id submitPlugin treats as official). */
+/** Account that publishes the brand's own plugins (same id submitPlugin treats as official). */
 export const OFFICIAL_AUTHOR_ID = 'awd-official';
-/** Brand spelling on official cards; older entries carry the author snapshot "AI Workdeck". */
-export const OFFICIAL_AUTHOR_NAME = 'AI WorkDeck';
+/** Brand spelling on official cards; older entries carry another spelling. */
+export const OFFICIAL_AUTHOR_NAME = brandName('en');
 /** Developer samples stay downloadable for plugin authors but are not listed in the store. */
 export const HIDDEN_FROM_STORE: ReadonlySet<string> = new Set(['hello-plugin']);
 /** Below this, an install count reads as "nobody uses it", so the card leaves it out. */

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { isAdminRequest } from '@/lib/admin';
+import { adminDenied, isAdminRequest } from '@/lib/admin';
 import { parsePeriod, renderReportMarkdown } from '@/lib/transparency';
 
 export const dynamic = 'force-dynamic';
@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 /** 导出一期的 GitHub 版 Markdown。半年报要同时出现在官网和仓库里，这是仓库那一份。 */
 export async function GET(request: NextRequest) {
     if (!isAdminRequest(request)) {
-        return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+        return adminDenied(request, NextResponse.json({ error: 'unauthorized' }, { status: 401 }));
     }
     const period = request.nextUrl.searchParams.get('period') ?? '';
     let normalized: string;

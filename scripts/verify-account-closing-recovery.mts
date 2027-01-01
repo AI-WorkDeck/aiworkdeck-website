@@ -10,15 +10,16 @@ import assert from 'node:assert/strict';
 import Database from 'better-sqlite3';
 
 assert.ok(!fs.existsSync('package.json'), 'Run in an isolated directory');
-Object.assign(process.env, { AWD_KEY_ENCRYPTION_SECRET: 'synthetic-test-secret', AWD_ADMIN_TOKEN: 'synthetic-admin-token', OPENROUTER_PROVISIONING_KEY: 'synthetic', AWD_COST_ALERT_EMAIL: 'ops@closing.test.local', AWD_MAIL_RESEND_KEY: 'x', AWD_MAIL_FROM: 'x@closing.test.local' });
-const mails: string[] = [], disabled: string[] = [];
+Object.assign(process.env, { AWD_KEY_ENCRYPTION_SECRET: 'synthetic-test-secret', AWD_ADMIN_TOKEN: 'synthetic-admin-token', OPENROUTER_PROVISIONING_KEY: 'synthetic', AWD_COST_ALERT_EMAIL: 'ops@closing.test.local' });
+const disabled: string[] = [];
 let openrouterUp = true;
-globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
+globalThis.fetch = (async (url: string | URL | Request) => {
     const u = String(url);
-    if (u.includes('resend')) { mails.push(String(init?.body)); return Response.json({ id: '1' }); }
     if (u.includes('/keys/')) { if (!openrouterUp) throw new Error('offline'); disabled.push(u.split('/').pop()!); return Response.json({ data: { hash: 'h', disabled: true, limit: 0, usage: 0 } }); }
     throw new Error('offline');
 }) as typeof fetch;
+const { fakeMail } = await import('./fake-mail.mjs');
+const { mails, leaks } = await fakeMail();
 fs.mkdirSync('data', { recursive: true });
 const writeJson = (f: string, v: unknown) => fs.writeFileSync(`data/${f}`, JSON.stringify(v));
 const readJson = (f: string) => JSON.parse(fs.readFileSync(`data/${f}`, 'utf8'));
@@ -314,10 +315,10 @@ await check('收尾超过 24 小时没做完：发告警邮件，一天一封，
     mails.length = 0;
     const { lines } = await quiet(() => finishClosings());
     assert.ok(lines.some(l => l.includes(id) && l.includes('sessions')), lines.join('/'));
-    assert.equal(mails.filter(m => m.includes('24 小时')).length, 0);
+    assert.equal(mails.filter(m => m.subject.includes('24 小时')).length, 0);
     db.prepare('UPDATE account_closing SET startedAt=?').run(new Date(Date.now() - 25 * 3_600_000).toISOString());
     await quiet(() => finishClosings()); await quiet(() => finishClosings());
-    const sent = mails.filter(m => m.includes('24 小时'));
+    const sent = mails.filter(m => m.subject.includes('24 小时')).map(m => JSON.stringify(m));
     assert.equal(sent.length, 1);
     assert.ok(sent[0].includes('ops@closing.test.local') && sent[0].includes(id));
     for (const l of [...sent, ...lines]) assert.ok(!/stuck@|13900007|"stuck/.test(l));
@@ -330,7 +331,7 @@ await check('注销后的付款：发告警邮件，后台清单可标已处理'
     await quiet(() => settleOrderPaid('PAY1', { transactionId: 'T-PAY1' }));
     mails.length = 0;
     await quiet(() => finishClosings()); await quiet(() => finishClosings());
-    const sent = mails.filter(m => m.includes('PAY1'));
+    const sent = mails.filter(m => m.text.includes('PAY1')).map(m => JSON.stringify(m));
     assert.equal(sent.length, 1);
     assert.ok(!sent[0].includes('payer') && !sent[0].includes('13900007'));
     const { GET, POST } = await import('@/app/api/admin/closed-payments/route'), { NextRequest } = await import('next/server');
@@ -347,5 +348,6 @@ await check('注销后的付款：发告警邮件，后台清单可标已处理'
     assert.equal((await POST(req(admin, { id: 999999 }))).status, 404);
 });
 
+assert.deepEqual(leaks, []);
 console.log(failures.length ? `失败 ${failures.length} 项：\n- ${failures.join('\n- ')}` : `全部通过：${passed} 项`);
 process.exit(failures.length ? 1 : 0);

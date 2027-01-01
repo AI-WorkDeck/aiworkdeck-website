@@ -14,20 +14,44 @@ import type { getDictionary } from '@/get-dictionary';
 import { cn } from '@/lib/utils';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { Menu, X, Heart, CodeXml, ChevronDown, Globe, Check, MessageSquarePlus, Search, Star } from 'lucide-react';
+import { ChevronLeft, Menu, X, Heart, CodeXml, ChevronDown, Globe, Check, MessageSquarePlus, Search, Star } from 'lucide-react';
 import { OPEN_FEATURE_REQUEST_EVENT } from '@/components/FeatureRequestWidget';
 import { SupportDialog } from '@/components/SupportDialog';
 import { GithubStarCount } from '@/components/layout/GithubStarCount';
 import { NavAuth } from '@/components/layout/NavAuth';
 import { REPO_URL } from '@/lib/structured-data';
+import { brand, brandName, logoOf } from '@/lib/brand';
+import { DONATIONS, offeredLinks, OPEN_SOURCE_CARDS } from '@/lib/features';
 
 // Donations use the configured payment channel and do not require an account.
-const showSupport = true;
-const linkStyle = 'inline-flex min-h-11 items-center rounded-md px-2 2xl:px-3 text-sm font-medium text-neutral-gray-dark transition-colors hover:text-king-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest focus-visible:ring-offset-2';
+const showSupport = DONATIONS;
+const linkStyle = 'inline-flex min-h-11 items-center rounded-md px-2 text-sm font-medium text-neutral-gray-dark transition-colors hover:text-king-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest focus-visible:ring-offset-2 aria-[current=page]:font-bold aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8';
+
+/**
+ * 导航在 1024 以上放不放得下，取决于各语种文案长短（dev-board#2842）。按实测宽度分四档，宽度不够时
+ * 依次收起版本标签、Star 数、「支持」的文字；「下载」和「登录」始终在栏内。改导航文案或加语种后跑
+ * scripts/verify-nav-fit.mjs。类名必须写全，Tailwind 才扫得到。
+ */
+const NAV_FIT = {
+    /** 1280 起全部放得下 */
+    short: { version: 'lg:block', menuUntil: 1280, nav: 'xl:flex', actions: 'xl:ms-0 xl:gap-2', donate: 'xl:inline-flex', donateText: '', star: '', menuOnly: 'xl:hidden', menuDonate: 'md:max-xl:inline-flex' },
+    /** 1280 起展开导航，1440 起加 Star 数与「支持」文字（页头最大宽 1320px，1920 不再多放副标） */
+    medium: { version: 'hidden', menuUntil: 1280, nav: 'xl:flex', actions: 'xl:ms-0 xl:gap-2', donate: 'xl:inline-flex', donateText: 'hidden min-[1440px]:inline', star: 'xl:max-[1440px]:hidden', menuOnly: 'xl:hidden', menuDonate: 'md:max-xl:inline-flex' },
+    /** 与 medium 相同，但「支持」始终只留图标，避免 ru/el 在 1440 起超出 1320px 右对齐线 */
+    mediumCompact: { version: 'hidden', menuUntil: 1280, nav: 'xl:flex', actions: 'xl:ms-0 xl:gap-2', donate: 'xl:inline-flex', donateText: 'hidden', star: 'xl:max-[1440px]:hidden', menuOnly: 'xl:hidden', menuDonate: 'md:max-xl:inline-flex' },
+    /** 1440 以下用菜单（768–1439 保留 Star 数，1440 起收起副标、Star 数与「支持」文字并微收导航间距，确保 1320px 对齐） */
+    long: { version: 'hidden', menuUntil: 1440, nav: 'min-[1440px]:flex min-[1440px]:gap-0', actions: 'min-[1440px]:ms-0 min-[1440px]:gap-1', donate: 'min-[1440px]:inline-flex', donateText: 'hidden', star: 'min-[1440px]:hidden', menuOnly: 'min-[1440px]:hidden', menuDonate: 'md:max-[1440px]:inline-flex' },
+};
+const NAV_FIT_BY_LOCALE: Partial<Record<Locale, keyof typeof NAV_FIT>> = {
+    zh: 'short', 'zh-hant': 'short', ko: 'short', ar: 'short',
+    ru: 'mediumCompact', el: 'mediumCompact',
+    es: 'long', nl: 'long', pt: 'long', vi: 'long',
+};
 
 function setLangCookie(value: string) {
     if (typeof document === 'undefined') return;
-    document.cookie = `${LANG_COOKIE}=${encodeURIComponent(value)}; path=/; max-age=31536000; SameSite=Lax`;
+    const secure = typeof window !== 'undefined' && window.location.protocol === 'https:' ? '; Secure' : '';
+    document.cookie = `${LANG_COOKIE}=${encodeURIComponent(value)}; path=/; max-age=31536000; SameSite=Lax${secure}`;
 }
 
 function readLangCookie(): string | null {
@@ -47,9 +71,20 @@ function detectBrowserLocale(): Locale {
     return i18n.defaultLocale;
 }
 
+type FullDict = Awaited<ReturnType<typeof getDictionary>>;
+
+export interface NavbarDict {
+    common: {
+        nav: FullDict['common']['nav'];
+        webWorkbench: { download: string };
+    };
+    featureRequestPage: { floatLabel: string };
+    supportDialog: FullDict['supportDialog'];
+}
+
 interface NavbarProps {
     lang: Locale;
-    dict: Awaited<ReturnType<typeof getDictionary>>;
+    dict: NavbarDict;
     /** 服务端缓存的仓库 Star 数；拿不到时为 null，按钮只显示「GitHub」 */
     githubStars: number | null;
 }
@@ -79,7 +114,8 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
     const nav = dict.common.nav;
     const pickerLabels = LOCALE_PICKER_LABELS[lang];
     const currentMeta = LOCALE_META[lang];
-    const communityLabel = nav.communityEdition;
+    const besideLogo = brand.besideLogo[lang] ?? (brand.isDefault ? nav.communityEdition : null);
+    const fit = NAV_FIT[NAV_FIT_BY_LOCALE[lang] ?? 'medium'];
 
     useEffect(() => {
         setCookieMode(readLangCookie());
@@ -159,7 +195,7 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
         if (!isMobileMenuOpen) return;
         const header = mobileToggle.current?.closest('header');
         const outside = document.querySelectorAll<HTMLElement>('.skip-link, #main-content, .site-footer, [data-feedback-float]');
-        const wide = window.matchMedia('(min-width: 1280px)');
+        const wide = window.matchMedia(`(min-width: ${fit.menuUntil}px)`);
         const close = () => setIsMobileMenuOpen(false);
         const onPointerDown = (event: PointerEvent) => { if (!header?.contains(event.target as Node)) close(); };
         outside.forEach(el => { el.inert = true; });
@@ -170,7 +206,7 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
             wide.removeEventListener('change', close);
             document.removeEventListener('pointerdown', onPointerDown);
         };
-    }, [isMobileMenuOpen]);
+    }, [isMobileMenuOpen, fit.menuUntil]);
 
     // 两个下拉菜单的 onBlur 只在 relatedTarget 存在且落在菜单外时关闭：Safari/WebKit 点击按钮不给焦点，
     // relatedTarget 为 null，若照样关闭，菜单会在 click 之前消失、选项永远点不中（2026-11-06 线上语言切换失灵）。
@@ -190,21 +226,21 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
         }
     };
 
-    const navLinks = [
+    const navLinks = offeredLinks([
         { href: `/${lang}/workspace`, label: nav.product },
         { href: `/${lang}/marketplace`, label: nav.marketplace },
         { href: `/${lang}/pricing`, label: nav.pricing },
         { href: `/${lang}/community`, label: nav.community },
         { href: `/${lang}/faq`, label: nav.faq },
-    ];
-    const exploreLinks = [
+    ]);
+    const exploreLinks: { href: string; label: string; external?: boolean }[] = offeredLinks([
         { href: `/${lang}/deployment`, label: nav.deployment },
         { href: `/${lang}/skills/submit`, label: nav.submit },
         { href: `/${lang}/community/chat`, label: nav.chatroom },
         { href: `/${lang}/articles`, label: nav.articles },
         { href: `/${lang}/videos`, label: nav.videos },
         { href: REPO_URL, label: nav.github, external: true },
-    ];
+    ]);
     const openSupport = () => {
         // 手机菜单里的「支持」随菜单一起消失：先把焦点交回菜单键，弹窗关闭时才有处可还
         if (isMobileMenuOpen) mobileToggle.current?.focus();
@@ -212,18 +248,32 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
         setIsSupportOpen(true);
     };
 
+    // 后台里不放宣传导航，只留标志回官网
+    if (/^\/[^/]+\/admin(\/|$)/.test(pathname)) {
+        return (
+            <header className="fixed inset-x-0 top-0 z-50 border-b border-king-forest/10 bg-white/95 backdrop-blur-xl" data-site-header>
+                <div className="mx-auto flex h-18 max-w-[1160px] items-center px-5 lg:px-10">
+                    <Link href={`/${lang}`} className="flex min-h-11 items-center gap-2 rounded-md text-sm text-neutral-gray-dark hover:text-king-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest">
+                        <ChevronLeft aria-hidden className="h-4 w-4" strokeWidth={1.75} />
+                        <img src="/logo.png" alt={nav.homeAria} className="max-h-7 w-auto" />
+                    </Link>
+                </div>
+            </header>
+        );
+    }
+
     return (
         <header className="fixed inset-x-0 top-0 z-50 border-b border-king-forest/10 bg-white/95 backdrop-blur-xl" data-site-header>
             {/* 窄屏：菜单键必须在屏内（长语种的「下载」更宽）。先缩间距和标志；360px 以下不放下载键，菜单第一项就是它 */}
-            <div className="mx-auto flex h-18 max-w-[1440px] items-center gap-2 px-4 min-[390px]:gap-3 md:px-8">
+            <div className="mx-auto flex h-18 max-w-[1320px] items-center gap-2 px-4 min-[390px]:gap-3 md:px-8">
                 <Link href={`/${lang}`} className="flex min-h-11 min-w-0 items-center md:shrink-0 gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest" aria-label={nav.homeAria}>
-                    <img src="/logo.png" alt="AI WorkDeck" className="max-h-7 w-auto max-w-full" />
+                    <img src={logoOf(lang)} alt={brandName(lang)} className="max-h-7 w-auto max-w-full" />
                 </Link>
-                <span className={cn("max-w-20 shrink-0 border-s border-king-forest/15 ps-3 text-xs font-medium text-king-forest min-[360px]:max-w-none", showSupport && "hidden lg:block")}>
-                    {communityLabel}
-                </span>
+                {besideLogo && <span className={cn("max-w-20 shrink-0 border-s border-king-forest/15 ps-3 text-xs font-medium text-king-forest min-[360px]:max-w-none", showSupport && "hidden", showSupport && fit.version)}>
+                    {besideLogo}
+                </span>}
 
-                <nav aria-label={nav.mainNavAria} className="ms-auto hidden items-center gap-1 xl:flex">
+                <nav aria-label={nav.mainNavAria} className={cn('ms-auto hidden items-center gap-1', fit.nav)}>
                     {navLinks.map(link => (
                         <Link key={link.href} href={link.href} onClick={closeMenus} className={cn(linkStyle, 'whitespace-nowrap')} aria-current={pathname === link.href ? 'page' : undefined}>
                             {link.label}
@@ -232,14 +282,14 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
                     <div ref={exploreContainer} className="relative" onBlur={event => {
                         if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) setIsExploreOpen(false);
                     }}>
-                        <button ref={exploreToggle} type="button" className={cn(linkStyle, 'gap-1')} aria-expanded={isExploreOpen} aria-controls="explore-navigation" onClick={() => setIsExploreOpen(!isExploreOpen)}>
+                        <button ref={exploreToggle} type="button" className={cn(linkStyle, 'gap-1 whitespace-nowrap')} aria-expanded={isExploreOpen} aria-controls="explore-navigation" onClick={() => setIsExploreOpen(!isExploreOpen)}>
                             {nav.explore}
                             <ChevronDown aria-hidden className={cn('h-3.5 w-3.5 transition-transform', isExploreOpen && 'rotate-180')} />
                         </button>
                         {isExploreOpen && (
                             <div id="explore-navigation" className="absolute end-0 top-full mt-2 w-56 rounded-xl border border-king-forest/10 bg-white p-2 shadow-lg shadow-king-forest/5">
                                 {exploreLinks.map(link => (
-                                    <Link key={link.href} href={link.href} target={link.external ? '_blank' : undefined} rel={link.external ? 'noopener noreferrer' : undefined} className={cn(linkStyle, 'w-full gap-2 px-3 hover:bg-neutral-gray-pale')} onClick={closeMenus}>
+                                    <Link key={link.href} href={link.href} data-source={link.external ? '' : undefined} target={link.external ? '_blank' : undefined} rel={link.external ? 'noopener noreferrer' : undefined} className={cn(linkStyle, 'w-full gap-2 px-3 hover:bg-neutral-gray-pale')} onClick={closeMenus}>
                                         {link.external && <CodeXml aria-hidden className="h-4 w-4" />}{link.label}
                                     </Link>
                                 ))}
@@ -248,8 +298,8 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
                     </div>
                 </nav>
 
-                <div className="ms-auto flex shrink-0 items-center gap-1 xl:ms-0 xl:gap-2">
-                    {showSupport && <button type="button" className={cn(linkStyle, 'hidden gap-2 xl:inline-flex')} onClick={openSupport}><Heart aria-hidden className="h-4 w-4" />{nav.donate}</button>}
+                <div className={cn('ms-auto flex shrink-0 items-center gap-1', fit.actions)}>
+                    {showSupport && <button type="button" aria-label={nav.donateAria} title={nav.donateAria} className={cn(linkStyle, 'hidden min-w-11 justify-center gap-2 whitespace-nowrap', fit.donate)} onClick={openSupport}><Heart aria-hidden className="h-4 w-4" /><span className={fit.donateText}>{nav.donate}</span></button>}
                     <div
                         ref={langContainer}
                         className="relative"
@@ -340,39 +390,39 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
                             </div>
                         )}
                     </div>
-                    <div className="hidden xl:block [&_a]:min-h-11 [&_a]:min-w-11 [&_a]:justify-center [&_a]:rounded-md [&_a]:focus-visible:outline-none [&_a]:focus-visible:ring-2 [&_a]:focus-visible:ring-king-forest"><NavAuth lang={lang} onDark={false} signInLabel={nav.signIn} /></div>
+                    <div className="hidden whitespace-nowrap lg:block [&_a]:min-h-11 [&_a]:min-w-11 [&_a]:justify-center [&_a]:rounded-md [&_a]:focus-visible:outline-none [&_a]:focus-visible:ring-2 [&_a]:focus-visible:ring-king-forest"><NavAuth lang={lang} onDark={false} signInLabel={nav.signIn} /></div>
                 </div>
 
                 <div className="hidden shrink-0 items-center gap-2 md:flex">
                     {/* 开源项目的导航右上放 GitHub 与实时 Star 数（所有者 2026-12-11 恢复；拿不到就只显示「GitHub」）。
                         在线试用仍在首页 Hero 与手机菜单里，这里只留一个主行动。 */}
-                    <a href={REPO_URL} target="_blank" rel="noopener noreferrer" aria-label={nav.starAria} className="inline-flex h-11 items-center gap-2 rounded-lg border border-king-forest/15 bg-white px-3 text-[13px] font-medium text-neutral-dark-bg transition-colors hover:border-king-forest/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest focus-visible:ring-offset-2">
+                    {OPEN_SOURCE_CARDS && REPO_URL && <a data-source href={REPO_URL} target="_blank" rel="noopener noreferrer" aria-label={nav.starAria} className="inline-flex h-11 items-center gap-2 rounded-lg border border-king-forest/15 bg-white px-3 text-[13px] font-medium text-neutral-dark-bg transition-colors hover:border-king-forest/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest focus-visible:ring-offset-2">
                         <Star aria-hidden className="h-3.5 w-3.5" />
                         GitHub
-                        <GithubStarCount initial={githubStars} bcp47={currentMeta.bcp47} className="border-s border-king-forest/15 ps-2 font-mono text-[12px] text-king-forest" />
-                    </a>
+                        <GithubStarCount initial={githubStars} bcp47={currentMeta.bcp47} className={cn('border-s border-king-forest/15 ps-2 font-mono text-[12px] text-king-forest', fit.star)} />
+                    </a>}
                     <Button asChild size="sm"><Link href={`/${lang}/start`}>{nav.download}</Link></Button>
                 </div>
 
-                {showSupport && <button type="button" onClick={openSupport} aria-label={nav.donateAria} title={nav.donateAria} className={cn(linkStyle, 'hidden min-w-11 shrink-0 justify-center gap-2 md:max-xl:inline-flex')}><Heart aria-hidden className="h-4 w-4" /><span className="hidden min-[360px]:inline">{nav.donate}</span></button>}
+                {showSupport && <button type="button" onClick={openSupport} aria-label={nav.donateAria} title={nav.donateAria} className={cn(linkStyle, 'hidden min-w-11 shrink-0 justify-center gap-2', fit.menuDonate)}><Heart aria-hidden className="h-4 w-4" /><span className="hidden min-[360px]:inline">{nav.donate}</span></button>}
                 <Button asChild size="sm" className="hidden shrink-0 min-[360px]:inline-flex md:hidden"><Link href={`/${lang}/start`}>{nav.download}</Link></Button>
-                <button ref={mobileToggle} type="button" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-king-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest xl:hidden" aria-label={isMobileMenuOpen ? nav.closeNavAria : nav.openNavAria} aria-expanded={isMobileMenuOpen} aria-controls="mobile-navigation" onClick={() => { setIsMobileMenuOpen(!isMobileMenuOpen); setIsLangOpen(false); }}>
+                <button ref={mobileToggle} type="button" className={cn('inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-king-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest', fit.menuOnly)} aria-label={isMobileMenuOpen ? nav.closeNavAria : nav.openNavAria} aria-expanded={isMobileMenuOpen} aria-controls="mobile-navigation" onClick={() => { setIsMobileMenuOpen(!isMobileMenuOpen); setIsLangOpen(false); }}>
                     {isMobileMenuOpen ? <X aria-hidden /> : <Menu aria-hidden />}
                 </button>
             </div>
 
             {isMobileMenuOpen && (
-                <nav id="mobile-navigation" aria-label={nav.mobileNavAria} className="absolute inset-x-0 top-18 max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-b border-king-forest/10 bg-white px-4 pb-6 pt-2 shadow-lg shadow-king-forest/5 xl:hidden">
+                <nav id="mobile-navigation" aria-label={nav.mobileNavAria} className={cn('absolute inset-x-0 top-18 max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-b border-king-forest/10 bg-white px-4 pb-6 pt-2 shadow-lg shadow-king-forest/5', fit.menuOnly)}>
                     {/* 网页版降为 /start 页的次要选项（首次加载约 100MB、AI 需登录，不适合作为首印象入口） */}
                     <div className="mb-3 border-b border-king-forest/10 pb-4">
                         <Button asChild className="w-full"><Link href={`/${lang}/start`} onClick={closeMenus}>{dict.common.webWorkbench.download}</Link></Button>
                     </div>
-                    {navLinks.map(link => <Link key={link.href} href={link.href} onClick={closeMenus} className={cn(linkStyle, 'flex w-full px-2')}>{link.label}</Link>)}
+                    {navLinks.map(link => <Link key={link.href} href={link.href} aria-current={pathname === link.href ? 'page' : undefined} onClick={closeMenus} className={cn(linkStyle, 'flex w-full px-2')}>{link.label}</Link>)}
                     {showSupport && <button type="button" onClick={openSupport} className={cn(linkStyle, 'flex w-full gap-2 px-2 md:hidden')}><Heart aria-hidden className="h-4 w-4" />{nav.donate}</button>}
                     {/* 先把焦点交回菜单键，弹窗关闭时才有处可还；后台页没有这个弹窗 */}
                     {!pathname?.includes('/admin') && <button type="button" onClick={() => { mobileToggle.current?.focus(); closeMenus(); window.dispatchEvent(new Event(OPEN_FEATURE_REQUEST_EVENT)); }} className={cn(linkStyle, 'flex w-full gap-2 px-2 lg:hidden')}><MessageSquarePlus aria-hidden className="h-4 w-4" />{dict.featureRequestPage.floatLabel}</button>}
                     <div className="my-2 border-t border-king-forest/10 pt-2">
-                        {exploreLinks.map(link => <Link key={link.href} href={link.href} target={link.external ? '_blank' : undefined} rel={link.external ? 'noopener noreferrer' : undefined} onClick={closeMenus} className={cn(linkStyle, 'flex w-full px-2')}>{link.label}</Link>)}
+                        {exploreLinks.map(link => <Link key={link.href} href={link.href} data-source={link.external ? '' : undefined} target={link.external ? '_blank' : undefined} rel={link.external ? 'noopener noreferrer' : undefined} onClick={closeMenus} className={cn(linkStyle, 'flex w-full px-2')}>{link.label}</Link>)}
                     </div>
                     <div className="border-t border-king-forest/10 pt-2">
                         <button

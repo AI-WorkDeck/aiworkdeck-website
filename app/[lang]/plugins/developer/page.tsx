@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: Loc
 export default async function Page({ params }: { params: Promise<{ lang: Locale }> }) {
   const { lang } = await params;
   const dict = await getDictionary(lang);
-  const t = dict.developerPage;
+  const t = { ...dict.developerPage, errors: { ...dict.developerPage.errors, service_unavailable: dict.authPage.errors.service_unavailable } };
   const user = await getSessionUser();
   return <main className="min-h-screen bg-neutral-gray-pale pb-24">
     <PageHero eyebrow={t.eyebrow} title={t.title} subtitle={t.subtitle} size="compact" width="3xl" />

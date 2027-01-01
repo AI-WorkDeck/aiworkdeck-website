@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { withTransaction } from '@/lib/db';
 import { requireDeclaredPermissions } from '@/lib/developers';
 import { developerApiError } from '@/lib/developer-api';
-import { isAdminRequest } from '@/lib/admin';
+import { adminDenied, forAdmin, isAdminRequest } from '@/lib/admin';
+import { SITE_ID } from '@/lib/site-config';
 import { approvePlugin, rejectPlugin, revokePlugin, readPluginFile, getPlugin } from '@/lib/plugins-store';
 import { notifySubmissionReviewed, type ReviewAction } from '@/lib/review-notify';
 
@@ -36,7 +37,11 @@ async function notifyAuthor(id: string, version: string, action: ReviewAction, n
  */
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   if (!isAdminRequest(request)) {
-    return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+    return adminDenied(request, NextResponse.json({ error: 'unauthorized' }, { status: 401 }));
+  }
+  // 国际站的目录每小时被国内站的覆盖，在这里审核会丢，也没有签名密钥
+  if (SITE_ID === 'intl') {
+    return NextResponse.json({ error: 'review_on_cn', message: '国际站的插件由国内站审核后自动同步，请到国内站审核' }, { status: 409 });
   }
   const { id } = await params;
   let body: { version?: string; action?: string; note?: string };
@@ -96,14 +101,14 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 /** 审核时下载包内文件人工核查：?version=1.0.0&path=tool.jar */
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   if (!isAdminRequest(request)) {
-    return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+    return adminDenied(request, NextResponse.json({ error: 'unauthorized' }, { status: 401 }));
   }
   const { id } = await params;
   const version = request.nextUrl.searchParams.get('version') || '';
   const relPath = request.nextUrl.searchParams.get('path') || '';
   if (!version || !relPath) {
     const entry = getPlugin(id);
-    return entry ? NextResponse.json({ plugin: entry }) : NextResponse.json({ error: 'not_found' }, { status: 404 });
+    return entry ? NextResponse.json(forAdmin(request, { plugin: entry })) : NextResponse.json({ error: 'not_found' }, { status: 404 });
   }
   const buf = readPluginFile(id, version, relPath);
   if (!buf) return NextResponse.json({ error: 'not_found' }, { status: 404 });

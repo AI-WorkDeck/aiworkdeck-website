@@ -4,7 +4,9 @@ import { resolveKeyUser } from '@/lib/account-auth';
 import { getSessionUser } from '@/lib/sessions';
 import { purchaseWithCredits, type CreditsPurchaseError } from '@/lib/purchases';
 import { syncAiQuota } from '@/lib/ai-quota';
-import { resolveRequestLocale } from '@/lib/api-locale';
+import { CONSENT_WITHDRAWN, consentWithdrawn } from '@/lib/terms-consent';
+import { pickLangText, resolveRequestLocale } from '@/lib/api-locale';
+import { formatSiteAmount } from '@/lib/site-config';
 
 export const dynamic = 'force-dynamic';
 
@@ -52,11 +54,22 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: 'invalid_sku', message: messages.invalid_sku }, { status: 400 });
     }
 
+    if (consentWithdrawn(user.id)) {
+        return NextResponse.json({ error: CONSENT_WITHDRAWN.code, message: CONSENT_WITHDRAWN[toBaseLocale(lang) === 'en' ? 'en' : 'zh'] }, { status: 409 });
+    }
     const result = purchaseWithCredits(user.id, body?.skuId);
     if ('error' in result) {
         const messages = toBaseLocale(lang) === 'en' ? MESSAGE_EN : MESSAGE;
+        // 免费额度只能用于 AI。error 码不变：已发布的桌面端只认得 insufficient_credits，会据此给出充值按钮
+        const free = result.topUpCents === undefined ? null : {
+            freeCreditForAiOnly: true,
+            topUpCents: result.topUpCents,
+            message: pickLangText(lang,
+                `送你的额度只能试 AI。买这一项，请充值 ${formatSiteAmount(result.topUpCents)}。`,
+                `Your free credit is only for trying the AI. To buy this item, top up ${formatSiteAmount(result.topUpCents)}.`),
+        };
         return NextResponse.json(
-            { error: result.error, message: messages[result.error] },
+            { error: result.error, message: messages[result.error], ...free },
             { status: STATUS[result.error] }
         );
     }

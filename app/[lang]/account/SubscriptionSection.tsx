@@ -1,13 +1,14 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { LOCALE_META, type Locale } from '@/i18n-config';
 import type { EntitlementRow } from '@/lib/purchases';
-import { SITE_SAAS_PRICING, PRO_INTRO_MONTHS } from '@/lib/saas-pricing';
+import { proRenewal, proText, SITE_SAAS_PRICING, PRO_INTRO_MONTHS } from '@/lib/saas-pricing';
 import { ProCheckout, type ProIntroOfferState } from '@/components/pricing/ProCheckout';
 
 /** The desktop subscription link lands here; keep purchase separate from wallet top-ups. */
-export function SubscriptionSection({ lang, dict, entitlement, paymentChannel, purchaseEnabled, bqtMember = false, introOffer }: {
+export function SubscriptionSection({ lang, dict, entitlement, paymentChannel, purchaseEnabled, bqtMember = false, introOffer, paymentClosed }: {
     lang: Locale;
     dict: any;
     entitlement: EntitlementRow | null;
@@ -16,10 +17,12 @@ export function SubscriptionSection({ lang, dict, entitlement, paymentChannel, p
     /** 包晴天律师（积分通道开着）：Pro 随包晴天会员，本站不卖 */
     bqtMember?: boolean;
     introOffer?: ProIntroOfferState;
+    /** 不能在网页上付款的账户：代替价格和购买按钮的一句 */
+    paymentClosed?: ReactNode;
 }) {
     const t = dict.accountPage.subscription;
-    const p = dict.pricingPage.pro;
-    const introEligible = introOffer ? introOffer.eligible : true;
+    const { pro: p, panes } = dict.pricingPage;
+    const introEligible = introOffer ? introOffer.eligible : !!SITE_SAAS_PRICING.proIntroMonthly;
     const remaining = introOffer?.remainingMonths ?? PRO_INTRO_MONTHS;
     const total = introOffer?.totalMonths ?? PRO_INTRO_MONTHS;
     const expiry = entitlement?.expiresAt
@@ -42,20 +45,14 @@ export function SubscriptionSection({ lang, dict, entitlement, paymentChannel, p
                         {entitlement.orderId === 'bqt-member' && <> · {t.bqtSource}</>}
                     </p>}
                     <p className="max-w-2xl text-sm leading-relaxed text-neutral-gray-medium">{t.description}</p>
-                    <p className="text-sm text-neutral-gray-medium">{p.trial}</p>
+                    <p className="text-sm text-neutral-gray-medium">{proRenewal(p)}</p>
                 </div>
                 <div className="w-full shrink-0 space-y-3 md:w-64">
-                    {bqtMember ? <ProCheckout lang={lang} ctaLabel={t.renew} labels={{ ...p.checkout, bqtRenewHint: t.bqtRenewHint }} bqtMember />
-                    : <>
-                        <div className="flex flex-wrap items-baseline gap-2">
-                            <p className="text-xl font-semibold text-neutral-dark-bg">
-                                {p.price.replace('{monthly}', introEligible ? SITE_SAAS_PRICING.proIntroMonthly : SITE_SAAS_PRICING.proMonthly)}
-                            </p>
-                            {introEligible && (
-                                <span className="text-sm text-neutral-gray-medium line-through">
-                                    {p.price.replace('{monthly}', SITE_SAAS_PRICING.proMonthly)}
-                                </span>
-                            )}
+                    {bqtMember ? <ProCheckout lang={lang} ctaLabel={t.renew} pro={{ ...p, checkout: { ...p.checkout, bqtRenewHint: t.bqtRenewHint } }} panes={panes} bqtMember />
+                    : paymentClosed || <>
+                        <div>
+                            <p className="gp-price gp-price-s"><bdi>{introEligible ? SITE_SAAS_PRICING.proIntroMonthly : SITE_SAAS_PRICING.proMonthly}</bdi> <small>{panes.days}</small></p>
+                            {introEligible && <p className="text-sm text-neutral-gray-dark">{proText(panes.after)}</p>}
                         </div>
                         {introEligible && t.introEligible && (
                             <p className="text-xs font-medium text-king-forest">
@@ -65,7 +62,8 @@ export function SubscriptionSection({ lang, dict, entitlement, paymentChannel, p
                         <ProCheckout
                             lang={lang}
                             ctaLabel={entitlement ? t.renew : p.ctaSecondary}
-                            labels={p.checkout}
+                            pro={p}
+                            panes={panes}
                             purchaseEnabled={purchaseEnabled}
                             introOffer={introOffer}
                         />

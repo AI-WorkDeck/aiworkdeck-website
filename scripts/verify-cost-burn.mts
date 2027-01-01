@@ -15,7 +15,7 @@ Object.assign(process.env, {
     NEXT_PUBLIC_AWD_SITE: 'cn',
     GW_BILLING_AK_ID: 'fake-primary', GW_BILLING_AK_SECRET: 'x',
     GW_BILLING_GF_AK_ID: 'fake-gongfu', GW_BILLING_GF_AK_SECRET: 'x',
-    AWD_COST_ALERT_EMAIL: 'ops@test.local', AWD_MAIL_RESEND_KEY: 'synthetic', AWD_MAIL_FROM: 'noreply@test.local',
+    AWD_COST_ALERT_EMAIL: 'ops@test.local',
 });
 fs.mkdirSync('data'); fs.writeFileSync('data/users.json', '[]');
 
@@ -34,12 +34,7 @@ const realBills = () => ({
 const quiet = (): Account => ({ balance: '1,000.00', bills: {}, instances: [] });
 let accounts: Record<string, Account>;
 let billsDown = false;
-const mails: { subject: string; text: string }[] = [];
 globalThis.fetch = (async (url: string | URL, init?: RequestInit) => {
-    if (String(url) === 'https://api.resend.com/emails') {
-        mails.push(JSON.parse(String(init?.body)));
-        return new Response('{}');
-    }
     assert.equal(String(url), 'https://business.aliyuncs.com/', `unexpected request ${url}`);
     const q = new URLSearchParams(String(init?.body));
     const acc = accounts[q.get('AccessKeyId')!];
@@ -60,6 +55,8 @@ globalThis.fetch = (async (url: string | URL, init?: RequestInit) => {
         default: throw new Error(`unexpected action ${q.get('Action')}`);
     }
 }) as typeof fetch;
+const { fakeMail, MAIL_SECRET } = await import('./fake-mail.mjs');
+const { mails, leaks } = await fakeMail();
 
 const { getDb } = await import('@/lib/db');
 const { listCostAccounts, refreshAutoBalances, maybeSendCostAlert, maybeSendExpiryAlert } = await import('@/lib/cost-ledger');
@@ -137,7 +134,7 @@ await check('Gongfu floor: 300.01 no alert, 300.00 alert, unknown balance no ale
     assert.equal(view('aliyun-gongfu').alerting, true);
     assert.equal(view('aliyun').alerting, false, 'no floor on the other account');
     await maybeSendCostAlert(listCostAccounts(NOW), NOW);
-    assert.match(mails[0].text, /公富[^\n]*余额 ¥300\.00，已到底线 ¥300\.00/);
+    assert.match(mails[0].text, /公富[^\n]*余额 ¥300\.00，已到底线 ¥300\.00/); // brand-ok: test of the default brand
 });
 
 await check('throttle: same account stays quiet for 72 h, a newly alerting account gets through', async () => {
@@ -202,10 +199,10 @@ await check('expiry: a failed mail is retried the next day; a renewed server war
     reset(quiet(), gongfu());
     const now = Date.parse('2027-01-07T00:30:00Z');
     await refreshAutoBalances(now);
-    const key = process.env.AWD_MAIL_RESEND_KEY;
-    delete process.env.AWD_MAIL_RESEND_KEY;
+    const key = process.env[MAIL_SECRET];
+    delete process.env[MAIL_SECRET];
     assert.equal((await maybeSendExpiryAlert(now)).reason, 'not_configured');
-    process.env.AWD_MAIL_RESEND_KEY = key;
+    process.env[MAIL_SECRET] = key;
     assert.equal((await maybeSendExpiryAlert(now + 24 * HOUR)).reason, 'sent');
     assert.equal((await maybeSendExpiryAlert(now + 25 * HOUR)).reason, 'no_alerts');
     accounts['fake-gongfu'] = gongfu('2027-02-20T16:00:00Z');
@@ -231,6 +228,198 @@ await check('expiry: first seen 2 days before the end gives one mail, and more t
     const sent = await daily('2026-12-23', '2026-12-27');
     assert.deepEqual(sent.map((m) => m.day), ['2026-12-23']);
     assert.match(sent[0].text, /yundisk cn-beijing d-late/);
+});
+
+await check('pkulaw free balance inquiry (get_points_balance): auto refresh and low-balance alert in points', async () => {
+    const prevFetch = globalThis.fetch;
+    const PKU_TOKEN = 'synthetic-pkulaw-token-never-leak';
+    process.env.GW_PKULAW_TOKEN = PKU_TOKEN;
+    let pkuResponse = () =>
+        new Response(JSON.stringify({ jsonrpc: '2.0', id: '1', result: { structuredContent: { available_points: 8000 } } }), {
+            status: 200,
+            headers: { 'content-type': 'application/json' },
+        });
+    globalThis.fetch = (async (url: string | URL, init?: RequestInit) => {
+        if (String(url) === 'https://apim-gateway.pkulaw.com/pkulaw-account/mcp') {
+            const h = new Headers(init?.headers);
+            assert.equal(h.get('authorization'), `Bearer ${PKU_TOKEN}`);
+            return pkuResponse();
+        }
+        return prevFetch(url, init);
+    }) as typeof fetch;
+
+    try {
+        reset(quiet(), quiet());
+        const r1 = await refreshAutoBalances(NOW);
+        assert.ok(r1.refreshed.some((x) => x.service === 'pkulaw' && x.balanceMinor === 8000));
+        assert.equal(view('pkulaw').alerting, false);
+        assert.equal((await maybeSendCostAlert(listCostAccounts(NOW), NOW)).reason, 'no_alerts');
+
+        // SSE + 低于 5000 点底线 → 触发预警，邮件按「点」展示而不是「¥」
+        pkuResponse = () =>
+            new Response(
+                'event: message\ndata: ' +
+                    JSON.stringify({
+                        jsonrpc: '2.0',
+                        id: '1',
+                        result: { content: [{ type: 'text', text: JSON.stringify({ balance: 4500 }) }] },
+                    }) +
+                    '\n\n',
+                { status: 200, headers: { 'content-type': 'text/event-stream' } }
+            );
+        const r2 = await refreshAutoBalances(NOW + HOUR);
+        assert.ok(r2.refreshed.some((x) => x.service === 'pkulaw' && x.balanceMinor === 4500));
+        assert.equal(view('pkulaw').belowFloor, true);
+        assert.equal(view('pkulaw').alerting, true);
+        const alertRes = await maybeSendCostAlert(listCostAccounts(NOW + HOUR), NOW + HOUR);
+        assert.equal(alertRes.sent, true);
+        assert.match(mails[0].text, /北大法宝[^\n]*余额 4500 点，已到底线 5000 点/);
+        assert.doesNotMatch(mails[0].text, new RegExp(PKU_TOKEN));
+    } finally {
+        delete process.env.GW_PKULAW_TOKEN;
+        globalThis.fetch = prevFetch;
+    }
+});
+
+await check('pkulaw balance edge cases: drop totalPoints fallback, frozen warning, negative=exhausted, refresh failure timestamp, auto-clear red banner', async () => {
+    const prevFetch = globalThis.fetch;
+    const PKU_TOKEN = 'synthetic-pkulaw-token-edge-never-leak';
+    process.env.GW_PKULAW_TOKEN = PKU_TOKEN;
+    const {
+        recordPkulawCreditsExhausted,
+        getPkulawCreditsAlertStatus,
+        waitForPkulawNotifications,
+        resetPkulawAlertStateForTests,
+        AUDIT_EXHAUSTED,
+        AUDIT_RECOVERED,
+    } = await import('@/lib/gateway/pkulaw-credits');
+
+    let pkuResponse = () =>
+        new Response(JSON.stringify({ jsonrpc: '2.0', id: '1', result: { structuredContent: { totalPoints: 9000 } } }), {
+            status: 200,
+            headers: { 'content-type': 'application/json' },
+        });
+    globalThis.fetch = (async (url: string | URL, init?: RequestInit) => {
+        if (String(url) === 'https://apim-gateway.pkulaw.com/pkulaw-account/mcp') {
+            return pkuResponse();
+        }
+        return prevFetch(url, init);
+    }) as typeof fetch;
+
+    try {
+        reset(quiet(), quiet());
+        getDb().prepare('DELETE FROM admin_audit WHERE action IN (?, ?)').run(AUDIT_EXHAUSTED, AUDIT_RECOVERED);
+        resetPkulawAlertStateForTests();
+
+        // 1) 只有 totalPoints / total_points 时不得把总额当余额
+        const rTotal = await refreshAutoBalances(NOW);
+        assert.equal(rTotal.refreshed.some((x) => x.service === 'pkulaw'), false, 'totalPoints 不得当可用余额');
+        assert.ok(rTotal.errors.some((x) => x.service === 'pkulaw'), '缺少可用余额字段时应记入 errors');
+        assert.equal(view('pkulaw').balanceMinor, null);
+
+        // 2) 刷新失败时保留旧余额，同时持久化「刷新失败」时间供后台展示；下次刷新成功后清空
+        pkuResponse = () =>
+            Response.json({ jsonrpc: '2.0', id: '2', result: { structuredContent: { availablePoints: 8000 } } });
+        await refreshAutoBalances(NOW + HOUR);
+        assert.equal(view('pkulaw', NOW + HOUR).balanceMinor, 8000);
+        assert.equal((view('pkulaw', NOW + HOUR) as { lastRefreshError?: unknown }).lastRefreshError ?? null, null);
+
+        pkuResponse = () => new Response('upstream 500', { status: 500 });
+        const rFail = await refreshAutoBalances(NOW + 2 * HOUR);
+        assert.ok(rFail.errors.some((x) => x.service === 'pkulaw'));
+        const afterFail = view('pkulaw', NOW + 2 * HOUR) as {
+            balanceMinor: number | null;
+            balanceAt: string | null;
+            lastRefreshError?: { at: string; message: string } | null;
+        };
+        assert.equal(afterFail.balanceMinor, 8000, '刷新失败应保留旧余额');
+        assert.equal(afterFail.balanceAt, new Date(NOW + HOUR).toISOString(), '刷新失败应保留旧时间');
+        assert.ok(afterFail.lastRefreshError, '刷新失败应持久化 lastRefreshError');
+        assert.equal(afterFail.lastRefreshError!.at, new Date(NOW + 2 * HOUR).toISOString());
+        assert.ok(!afterFail.lastRefreshError!.message.includes(PKU_TOKEN));
+
+        // 3) 账户冻结：即使余额 > 底线也要标 frozen + alerting + 发冻结预警，且不能关闭 900001 红条
+        reset(quiet(), quiet());
+        getDb().prepare('DELETE FROM admin_audit WHERE action IN (?, ?)').run(AUDIT_EXHAUSTED, AUDIT_RECOVERED);
+        resetPkulawAlertStateForTests();
+        recordPkulawCreditsExhausted('search_article', new Date(NOW + 2 * HOUR).toISOString());
+        await waitForPkulawNotifications();
+        mails.length = 0;
+
+        pkuResponse = () =>
+            Response.json({
+                jsonrpc: '2.0',
+                id: '3',
+                result: { structuredContent: { availablePoints: 9000, status: 'FROZEN' } },
+            });
+        await refreshAutoBalances(NOW + 3 * HOUR);
+        await waitForPkulawNotifications();
+        const frozenView = view('pkulaw', NOW + 3 * HOUR) as {
+            balanceMinor: number | null;
+            accountFrozen?: boolean;
+            alerting: boolean;
+            lastRefreshError?: unknown;
+        };
+        assert.equal(frozenView.accountFrozen, true, '冻结账户必须标出 accountFrozen');
+        assert.equal(frozenView.alerting, true, '冻结账户必须触发 alerting');
+        assert.equal(frozenView.lastRefreshError ?? null, null, '成功刷新后应清空旧的刷新失败');
+        assert.equal(getPkulawCreditsAlertStatus().active, true, '账户冻结时不得自动消红条');
+        const frozenAlert = await maybeSendCostAlert(listCostAccounts(NOW + 3 * HOUR), NOW + 3 * HOUR);
+        assert.equal(frozenAlert.sent, true);
+        assert.match(mails[0].text, /冻结/);
+
+        // 4) 余额为负：不报无法解析，按已用尽处理（alerting=true, balanceExhausted=true, daysLeft=0）
+        reset(quiet(), quiet());
+        getDb().prepare('DELETE FROM admin_audit WHERE action IN (?, ?)').run(AUDIT_EXHAUSTED, AUDIT_RECOVERED);
+        resetPkulawAlertStateForTests();
+        pkuResponse = () =>
+            Response.json({
+                jsonrpc: '2.0',
+                id: '4',
+                result: { structuredContent: { availablePoints: -50 } },
+            });
+        const rNeg = await refreshAutoBalances(NOW + 4 * HOUR);
+        assert.equal(rNeg.errors.some((x) => x.service === 'pkulaw'), false, '负余额不得报无法解析');
+        const negView = view('pkulaw', NOW + 4 * HOUR) as {
+            balanceMinor: number | null;
+            balanceExhausted?: boolean;
+            alerting: boolean;
+            daysLeft: number | null;
+        };
+        assert.equal(negView.balanceMinor, -50);
+        assert.equal(negView.balanceExhausted, true, '负余额按已用尽处理');
+        assert.equal(negView.alerting, true);
+        assert.equal(negView.daysLeft, 0);
+        const negAlert = await maybeSendCostAlert(listCostAccounts(NOW + 4 * HOUR), NOW + 4 * HOUR);
+        assert.equal(negAlert.sent, true);
+        assert.match(mails[0].text, /已用尽/);
+
+        // 5) 充值后没人检索，通过余额刷新确认高于底线（8000 > 5000 且未冻结），红条自动消失并发 1 封已恢复
+        reset(quiet(), quiet());
+        getDb().prepare('DELETE FROM admin_audit WHERE action IN (?, ?)').run(AUDIT_EXHAUSTED, AUDIT_RECOVERED);
+        resetPkulawAlertStateForTests();
+        recordPkulawCreditsExhausted('search_article', new Date(NOW + 5 * HOUR).toISOString());
+        await waitForPkulawNotifications();
+        assert.equal(getPkulawCreditsAlertStatus().active, true);
+        mails.length = 0;
+
+        pkuResponse = () =>
+            Response.json({
+                jsonrpc: '2.0',
+                id: '5',
+                result: { structuredContent: { availablePoints: 8000, status: 'NORMAL' } },
+            });
+        await refreshAutoBalances(NOW + 6 * HOUR);
+        await waitForPkulawNotifications();
+        assert.equal(getPkulawCreditsAlertStatus().active, false, '充值后无人检索，余额刷新高于底线应自动消红条');
+        assert.equal(mails.length, 1, '真恢复后发 1 封已恢复邮件');
+        assert.match(mails[0].subject, /已恢复/);
+    } finally {
+        getDb().prepare('DELETE FROM admin_audit WHERE action IN (?, ?)').run(AUDIT_EXHAUSTED, AUDIT_RECOVERED);
+        resetPkulawAlertStateForTests();
+        delete process.env.GW_PKULAW_TOKEN;
+        globalThis.fetch = prevFetch;
+    }
 });
 
 console.log(`PASS ${passed} cost-burn checks; Aliyun and mail are faked`);

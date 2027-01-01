@@ -4,13 +4,16 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Loader2, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { formatPrice } from '@/lib/price';
-import { PRO_INTRO_MONTHS, SITE_PRO_PRICE_MINOR, SITE_SAAS_PRICING, SUBSCRIPTION_LIMITS } from '@/lib/saas-pricing';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { PRO_VALUES, proName, proPerks, proRenewal, proText, sentences, SITE_PRO_PRICE_MINOR, SITE_SAAS_PRICING } from '@/lib/saas-pricing';
+import { PaneText } from '@/components/pricing/PaneText';
 import { proCheckoutMode } from '@/lib/pro-purchase-flag';
+import { goToTermsCard } from '@/lib/terms-required';
+import { SERVICE_UNAVAILABLE } from '@/lib/api-result';
+import { askPayment, latestOnly, watchPayment } from '@/lib/watch-payment';
 
 /**
- * 个人 Pro 一键扫码下单（定价页 ProCard 与账户页 SubscriptionSection 共用）。
+ * 个人 Pro 一键扫码下单（定价页 PricePanes 与账户页 SubscriptionSection 共用）。
  *
  * - 国内站（wxpay + PRO_PURCHASE_ENABLED）：点击后直接建单出微信 Native 二维码（一步直达）。
  * - 国际站（stripe + PRO_PURCHASE_ENABLED）：建单后跳转 Stripe Checkout，付完回到账户页确认（同一次性 30 天，非自动续费）。
@@ -28,29 +31,40 @@ export interface ProIntroOfferState {
     remainingMonths: number;
 }
 
-export interface ProCheckoutLabels {
-    choosePlan: string;
-    monthly: string;
-    perMonth: string;
-    continue: string;
-    creating: string;
-    scan: string;
-    qrHint: string;
-    amountLabel: string;
-    timeout: string;
-    failed: string;
-    retry: string;
-    close: string;
-    back: string;
-    terms: string;
-    comingSoon?: string;
-    introSummary?: string;
-    valueSummary?: string;
-    /** 包晴天律师：Pro 权益随包晴天会员，到包晴天 App 续费 */
-    bqtRenewHint?: string;
+/** dict.pricingPage.pro */
+export interface ProTexts {
+    title: string;
+    perk2: string;
+    trial: string;
+    iphone: string;
+    footnote: string;
+    /** why the full price applies once the introductory months are used */
+    introNote: string;
+    checkout: {
+        pay: string;
+        creating: string;
+        scan: string;
+        qrHint: string;
+        timeout: string;
+        expired: string;
+        expiredTitle: string;
+        newCode: string;
+        failed: string;
+        serviceUnavailable: string;
+        retry: string;
+        close: string;
+        terms: string;
+        comingSoon?: string;
+        /** 包晴天律师：Pro 权益随包晴天会员，到包晴天 App 续费 */
+        bqtRenewHint?: string;
+    };
 }
 
-type Step = 'creating' | 'pending' | 'error';
+/** dict.pricingPage.panes: the same lines as on the pricing page */
+export type ProPaneTexts = Record<'days' | 'after' | 'aiUse' | 'weekly' | 'storage', string>;
+
+/** offer: price and content, no order yet. The order is made by the pay button. */
+type Step = 'offer' | 'creating' | 'pending' | 'error';
 type ProSkuId = 'pro_monthly_intro' | 'pro_monthly';
 
 export const OPEN_PRO_CHECKOUT_EVENT = 'awd:open-pro-checkout';
@@ -58,14 +72,19 @@ export const OPEN_PRO_CHECKOUT_EVENT = 'awd:open-pro-checkout';
 export function ProCheckout({
     lang,
     ctaLabel,
-    labels,
+    pro,
+    panes,
+    buttonClassName,
     purchaseEnabled = false,
     bqtMember = false,
     introOffer,
 }: {
     lang: string;
     ctaLabel: string;
-    labels: ProCheckoutLabels;
+    pro: ProTexts;
+    panes: ProPaneTexts;
+    /** 换掉触发按钮的外观（定价页的玻璃按钮）；不给就是全宽主按钮 */
+    buttonClassName?: string;
     /** 服务端读 PRO_PURCHASE_ENABLED 后传入；缺省 false 以防漏传时误建单 */
     purchaseEnabled?: boolean;
     /** 包晴天律师（积分通道开着）：本站不卖 Pro，改为提示去包晴天 App 续费会员 */
@@ -74,13 +93,16 @@ export function ProCheckout({
     introOffer?: ProIntroOfferState;
 }) {
     const mode = proCheckoutMode(purchaseEnabled);
+    const labels = pro.checkout;
 
     if (bqtMember) {
         return <p className="text-sm leading-relaxed text-neutral-gray-medium" data-pro-purchase="bqt">{labels.bqtRenewHint}</p>;
     }
 
     if (mode === 'coming-soon') {
-        return (
+        return buttonClassName ? (
+            <button type="button" className={buttonClassName} disabled aria-disabled="true" data-pro-purchase="disabled">{labels.comingSoon ?? 'Coming soon'}</button>
+        ) : (
             <Button
                 variant="outline"
                 className="w-full"
@@ -93,67 +115,66 @@ export function ProCheckout({
         );
     }
 
-    return <ProCheckoutModal lang={lang} ctaLabel={ctaLabel} labels={labels} introOffer={introOffer} />;
+    return <ProCheckoutModal lang={lang} ctaLabel={ctaLabel} pro={pro} panes={panes} buttonClassName={buttonClassName} introOffer={introOffer} />;
 }
+
+/** The intro price while the account may still have it and the brand has one. */
+const firstSku = (offer?: ProIntroOfferState): ProSkuId =>
+    (offer ? offer.eligible : SITE_PRO_PRICE_MINOR.proIntroMonthly !== undefined) ? 'pro_monthly_intro' : 'pro_monthly';
 
 function ProCheckoutModal({
     lang,
     ctaLabel,
-    labels,
+    pro,
+    panes,
+    buttonClassName,
     introOffer,
 }: {
     lang: string;
     ctaLabel: string;
-    labels: ProCheckoutLabels;
+    pro: ProTexts;
+    panes: ProPaneTexts;
+    buttonClassName?: string;
     introOffer?: ProIntroOfferState;
 }) {
     const router = useRouter();
+    const labels = pro.checkout;
     const [open, setOpen] = useState(false);
-    const [step, setStep] = useState<Step>('creating');
+    const [step, setStep] = useState<Step>('offer');
     const [activeSku, setActiveSku] = useState<ProSkuId>(
-        introOffer && !introOffer.eligible ? 'pro_monthly' : 'pro_monthly_intro'
+        firstSku(introOffer)
     );
     const [qrCode, setQrCode] = useState('');
     const [errorMsg, setErrorMsg] = useState('');
     const nonce = useRef('');
-    const pollTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+    const [unconfirmed, setUnconfirmed] = useState(false);
+    const [expired, setExpired] = useState(false);
+    const stopWatching = useRef<(() => void) | null>(null);
+    const [orders] = useState(latestOnly);
 
     const stopPolling = () => {
-        if (pollTimer.current) {
-            clearInterval(pollTimer.current);
-            pollTimer.current = null;
-        }
+        stopWatching.current?.();
+        stopWatching.current = null;
     };
-    useEffect(() => stopPolling, []);
+    useEffect(() => {
+        orders.enter();
+        return () => { orders.leave(); stopPolling(); };
+    }, [orders]);
 
     const skuAmount = (sku: ProSkuId) =>
-        sku === 'pro_monthly_intro' ? SITE_PRO_PRICE_MINOR.proIntroMonthly : SITE_PRO_PRICE_MINOR.proMonthly;
+        (sku === 'pro_monthly_intro' ? SITE_PRO_PRICE_MINOR.proIntroMonthly : SITE_PRO_PRICE_MINOR.proMonthly) ?? 0;
 
     const successUrl = (orderNo: string) =>
         `/${lang}/pricing/pro/success?order=${encodeURIComponent(orderNo)}`;
 
-    const poll = (orderNo: string) => {
-        let count = 0;
+    const watch = (orderNo: string) => {
         stopPolling();
-        pollTimer.current = setInterval(async () => {
-            count++;
-            try {
-                const res = await fetch(`/api/payment/query?outTradeNo=${encodeURIComponent(orderNo)}`);
-                const data = await res.json();
-                if (data.order?.status === 'paid') {
-                    stopPolling();
-                    router.push(successUrl(orderNo));
-                    return;
-                }
-            } catch {
-                // 网络抖动继续轮询
-            }
-            if (count >= 90) {
-                stopPolling();
-                setStep('error');
-                setErrorMsg(labels.timeout);
-            }
-        }, 2000);
+        stopWatching.current = watchPayment(async () => (await askPayment(orderNo)).status === 'paid', {
+            quickTries: 90, keepWatching: true,
+            onPaid: () => router.push(successUrl(orderNo)),
+            onUnconfirmed: () => setUnconfirmed(true),
+            onExpired: () => setExpired(true),
+        });
     };
 
     const requestOrder = useCallback(async (skuId: ProSkuId) => {
@@ -174,26 +195,33 @@ function ProCheckoutModal({
             window.location.href = `/${lang}/account?next=${encodeURIComponent(`${currentPath}?checkout=pro`)}`;
             return { redirected: true as const, res, data: null };
         }
-        const data = await res.json();
+        const data = await res.json().catch(() => ({ error: SERVICE_UNAVAILABLE }));
         return { redirected: false as const, res, data };
     }, [lang]);
 
     const createOrder = useCallback(async (initialSku?: ProSkuId) => {
+        const wanted = orders.begin();
         setStep('creating');
         setErrorMsg('');
         setQrCode('');
-        const targetSku: ProSkuId = initialSku ?? (introOffer && !introOffer.eligible ? 'pro_monthly' : 'pro_monthly_intro');
+        setUnconfirmed(false);
+        setExpired(false);
+        const targetSku: ProSkuId = initialSku ?? firstSku(introOffer);
         try {
-            let result = await requestOrder(targetSku);
-            if (result.redirected) return;
+            const result = await requestOrder(targetSku);
+            if (result.redirected || !wanted()) return;
             if (!result.res.ok && targetSku === 'pro_monthly_intro' && result.data?.code === 'intro_quota_exhausted') {
-                result = await requestOrder('pro_monthly');
-                if (result.redirected) return;
+                // Another price than the one on the button: show it and let the person decide again
+                setActiveSku('pro_monthly');
+                setErrorMsg(proText(pro.introNote));
+                setStep('offer');
+                return;
             }
             const data = result.data;
+            if (goToTermsCard(data, `${window.location.pathname}?checkout=pro`)) return;
             if (!data?.success) {
                 setStep('error');
-                setErrorMsg(data?.error || labels.failed);
+                setErrorMsg(data?.error === SERVICE_UNAVAILABLE ? labels.serviceUnavailable : data?.error || labels.failed);
                 return;
             }
             if (data.status === 'paid') {
@@ -212,18 +240,21 @@ function ProCheckoutModal({
             }
             setQrCode(data.qrCode);
             setStep('pending');
-            poll(data.outTradeNo);
+            watch(data.outTradeNo);
         } catch {
+            if (!wanted()) return;
             setStep('error');
             setErrorMsg(labels.failed);
         }
-    }, [introOffer, labels.failed, requestOrder, router]);
+    }, [introOffer, labels.failed, labels.serviceUnavailable, pro.introNote, orders, requestOrder, router]);
 
     const handleOpen = useCallback(() => {
         nonce.current = crypto.randomUUID();
+        setActiveSku(firstSku(introOffer));
+        setErrorMsg('');
+        setStep('offer');
         setOpen(true);
-        void createOrder();
-    }, [createOrder]);
+    }, [introOffer]);
 
     useEffect(() => {
         if (typeof window === 'undefined') return;
@@ -241,38 +272,48 @@ function ProCheckoutModal({
     }, [handleOpen]);
 
     const handleClose = () => {
+        orders.cancel();
         stopPolling();
         setOpen(false);
     };
 
-    const currentAmount = skuAmount(activeSku);
     const isIntroActive = activeSku === 'pro_monthly_intro';
-    const valueLine = labels.valueSummary
-        ?.replace('{monthlyCredits}', String(SUBSCRIPTION_LIMITS.monthlyCents / 100))
-        .replace('{weeklyCredits}', String(SUBSCRIPTION_LIMITS.weeklyCents / 100));
-    const introLine = labels.introSummary
-        ?.replace('{months}', String(introOffer?.totalMonths ?? PRO_INTRO_MONTHS))
-        .replace('{intro}', SITE_SAAS_PRICING.proIntroMonthly)
-        .replace('{standard}', SITE_SAAS_PRICING.proMonthly);
+    const currentPrice = isIntroActive ? SITE_SAAS_PRICING.proIntroMonthly : SITE_SAAS_PRICING.proMonthly;
+
+    const price = (
+        <>
+            <p className="gp-price"><bdi>{currentPrice}</bdi> <small>{panes.days}</small></p>
+            {isIntroActive && <p className="gp-sub">{proText(panes.after)}</p>}
+        </>
+    );
 
     return (
         <>
-            <Button className="w-full bg-king-forest hover:bg-king-forest/90" onClick={handleOpen} data-analytics="pricing_pro_upgrade">
-                {ctaLabel}
-            </Button>
+            {buttonClassName ? (
+                <button type="button" className={buttonClassName} onClick={handleOpen} data-analytics="pricing_pro_upgrade">{ctaLabel}</button>
+            ) : (
+                <Button className="w-full bg-king-forest hover:bg-king-forest/90" onClick={handleOpen} data-analytics="pricing_pro_upgrade">{ctaLabel}</Button>
+            )}
 
             <Dialog open={open} onOpenChange={(v) => (v ? setOpen(true) : handleClose())}>
-                <DialogContent closeLabel={labels.close} className="sm:max-w-md">
-                    <DialogHeader>
-                        <DialogTitle className="font-semibold text-center text-xl">
-                            {step === 'pending' ? labels.scan : labels.choosePlan}
-                        </DialogTitle>
-                    </DialogHeader>
+                <DialogContent closeLabel={labels.close} sheet>
+                    <DialogTitle className="gp-sheet-title">
+                        {step !== 'pending' ? proName(pro) : expired ? labels.expiredTitle : labels.scan}
+                    </DialogTitle>
 
-                    {valueLine && (
-                        <p className="rounded-lg bg-king-mint-lightest/60 px-3 py-2 text-center text-xs leading-relaxed text-king-forest">
-                            {valueLine}
-                        </p>
+                    {step === 'offer' && (
+                        <>
+                            {price}
+                            {errorMsg && <p role="status" className="mt-3 text-sm text-ink">{errorMsg}</p>}
+                            <ul className="gp-lines">
+                                {proPerks(pro, panes).map(text => <li key={text}><PaneText text={text} values={PRO_VALUES} /></li>)}
+                            </ul>
+                            <button type="button" className="gp-btn gp-btn-main" onClick={() => void createOrder(activeSku)}>
+                                {labels.pay} <bdi>{currentPrice}</bdi>
+                            </button>
+                            <p className="gp-note">{proRenewal(pro)}</p>
+                            <p className="gp-small">{sentences(pro.footnote, labels.terms)}</p>
+                        </>
                     )}
 
                     {step === 'creating' && (
@@ -282,35 +323,31 @@ function ProCheckoutModal({
                         </div>
                     )}
 
-                    {step === 'pending' && qrCode && (
-                        <div className="space-y-4 py-2">
-                            <div className="space-y-1 text-center">
-                                <p className="text-sm font-medium text-neutral-dark-bg">
-                                    {labels.monthly} · {labels.amountLabel}{' '}
-                                    <span className="text-lg font-bold text-king-forest">{formatPrice(currentAmount)}</span>
-                                    {isIntroActive && (
-                                        <span className="ms-2 text-xs text-neutral-gray-medium line-through">
-                                            {formatPrice(SITE_PRO_PRICE_MINOR.proMonthly)}
-                                        </span>
-                                    )}
-                                </p>
-                                {isIntroActive && introLine && (
-                                    <p className="text-xs text-king-forest">{introLine}</p>
-                                )}
-                            </div>
+                    {step === 'pending' && expired && (
+                        <div className="space-y-6 py-8 text-center">
+                            <p role="status" className="text-sm text-neutral-gray-medium">{labels.expired}</p>
+                            <Button onClick={() => void createOrder(activeSku)} className="bg-king-forest hover:bg-king-forest/90">{labels.newCode}</Button>
+                        </div>
+                    )}
+
+                    {step === 'pending' && qrCode && !expired && (
+                        <div className="space-y-4">
+                            <div>{price}</div>
                             <div className="flex justify-center">
                                 <div className="rounded-lg border-2 border-king-forest/20 bg-white p-4">
                                     {/* eslint-disable-next-line @next/next/no-img-element */}
                                     <img src={qrCode} alt={labels.scan} className="h-48 w-48" />
                                 </div>
                             </div>
-                            <p className="text-center text-sm text-neutral-gray-medium">{labels.qrHint}</p>
+                            <p role="status" className="text-center text-sm text-neutral-gray-medium">{unconfirmed ? labels.timeout : labels.qrHint}</p>
                             <p className="text-center text-xs text-neutral-gray-medium" data-legal-pending="founder-counsel">
-                                {labels.terms}
+                                {proRenewal(pro)} {labels.terms}
                             </p>
-                            <div className="flex justify-center">
-                                <Loader2 className="h-5 w-5 animate-spin text-king-forest" />
-                            </div>
+                            {!unconfirmed && (
+                                <div className="flex justify-center">
+                                    <Loader2 className="h-5 w-5 animate-spin text-king-forest" />
+                                </div>
+                            )}
                         </div>
                     )}
 

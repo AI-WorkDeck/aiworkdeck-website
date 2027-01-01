@@ -1,5 +1,11 @@
 import crypto from 'crypto';
-import { GatewayError } from '../errors';
+import type { Locale } from '@/i18n-config';
+import { pickLangText } from '@/lib/api-locale';
+import { GatewayError, assertSafeMessage } from '../errors';
+import {
+    isPkulawCreditsExhausted,
+    recordPkulawCreditsExhausted,
+} from '../pkulaw-credits';
 import { isMcpErrorBody, mcpRawResult, objectParam, requireVendorFields, type AdapterResult, type ServiceAdapter } from './types';
 
 /**
@@ -173,13 +179,50 @@ export function clearPkulawToolCache(): void {
     resolvedTools.clear();
 }
 
-async function rpc(
+function pkulawUnavailableMessage(lang: Locale): string {
+    const message = pickLangText(
+        lang,
+        '法规和案例检索暂时不可用，本次未扣费，请稍后重试。',
+        'Statute and case lookup is temporarily unavailable. You were not charged. Please try again later.'
+    );
+    assertSafeMessage(message);
+    return message;
+}
+
+function pkulawUnavailableError(lang: Locale, detail?: Record<string, unknown>): GatewayError {
+    return new GatewayError('upstream_failed', pkulawUnavailableMessage(lang), detail);
+}
+
+/**
+ * 900001（平台积分不足）时返回脱敏后的 MCP 错误包（HTTP 200, units=0, 不扣费）：
+ * - 去掉上游的 900001 /「请前往 mcp.pkulaw.com 充值」等内部/第三方话术，换成给平台用户的白话说明；
+ * - 保持 `result.isError=true`，让桌面端与 Word 插件的 `McpResponseParser` → `LegalTools.vendorUnavailable`
+ *   正常打出 `[pkulaw_unavailable]` 并触发 `LawSourceDownPolicy`（本轮下线其余法宝工具、回答不中断、
+ *   未核对法条强制标「未核实」），同时让依据窗格 `DocInsightService` 记为 `RETRIEVAL_UNAVAILABLE`。
+ */
+function pkulawCreditsExhaustedResult(lang: Locale): AdapterResult {
+    return {
+        units: 0,
+        data: {
+            raw: JSON.stringify({
+                jsonrpc: '2.0',
+                id: crypto.randomUUID(),
+                result: {
+                    isError: true,
+                    content: [{ type: 'text', text: pkulawUnavailableMessage(lang) }],
+                },
+            }),
+        },
+    };
+}
+
+async function rpcRaw(
     url: string,
     token: string,
     method: string,
     params: Record<string, unknown>,
     signal: AbortSignal
-): Promise<string> {
+): Promise<{ ok: boolean; status: number; text: string }> {
     const res = await fetch(url, {
         method: 'POST',
         headers: {
@@ -191,13 +234,31 @@ async function rpc(
         body: JSON.stringify({ jsonrpc: '2.0', method, params, id: crypto.randomUUID() }),
         signal,
     });
-    const text = await res.text();
-    if (!res.ok) {
-        throw new GatewayError('upstream_failed', `法规检索服务返回 ${res.status}`, {
-            upstreamStatus: res.status,
-        });
+    return { ok: res.ok, status: res.status, text: await res.text() };
+}
+
+function safeRecordPkulawCreditsExhausted(op: string): void {
+    try {
+        recordPkulawCreditsExhausted(op);
+    } catch {
+        // 监控写库失败不得影响用户侧脱敏返回与零扣费（避免变成 502）
     }
-    return text;
+}
+
+function finalizePkulawResult(
+    res: { ok: boolean; status: number; text: string },
+    op: string,
+    lang: Locale
+): AdapterResult {
+    if (isPkulawCreditsExhausted(res.text, res.status)) {
+        safeRecordPkulawCreditsExhausted(op);
+        return pkulawCreditsExhaustedResult(lang);
+    }
+    if (!res.ok) {
+        throw pkulawUnavailableError(lang, { upstreamStatus: res.status });
+    }
+    // 恢复必须由免费余额查询确认高于底线（lib/gateway/pkulaw-credits.ts），单次检索成功不算已恢复
+    return mcpRawResult(res.text, lang);
 }
 
 function callOp(op: string): ServiceAdapter['ops'][string] {
@@ -208,16 +269,32 @@ function callOp(op: string): ServiceAdapter['ops'][string] {
         const key = `${target.url}#${tool}`;
         const hit = resolvedTools.get(key);
         const cached = hit && Date.now() - hit.at < RESOLVED_TTL_MS ? hit.name : undefined;
-        const call = (name: string) => rpc(target.url, cfg.pkulawToken, 'tools/call', { name, arguments: args }, ctx.signal);
+        const call = (name: string) =>
+            rpcRaw(target.url, cfg.pkulawToken, 'tools/call', { name, arguments: args }, ctx.signal);
 
-        const text = await call(cached ?? tool);
-        if (!isMcpErrorBody(text) || !/Unknown tool/i.test(errorText(text))) {
-            return mcpRawResult(text);
+        const first = await call(cached ?? tool);
+        if (isPkulawCreditsExhausted(first.text, first.status)) {
+            safeRecordPkulawCreditsExhausted(op);
+            return pkulawCreditsExhaustedResult(ctx.lang);
+        }
+        if (!first.ok) {
+            throw pkulawUnavailableError(ctx.lang, { upstreamStatus: first.status });
+        }
+        if (!isMcpErrorBody(first.text) || !/Unknown tool/i.test(errorText(first.text))) {
+            return finalizePkulawResult(first, op, ctx.lang);
         }
 
         // 法宝各服务的工具名会带前缀/后缀（server.tool 等）。tools/list 不计费，唯一匹配则改名重试一次。
         resolvedTools.delete(key);
-        const listMsg = parseRpc(await rpc(target.url, cfg.pkulawToken, 'tools/list', {}, ctx.signal));
+        const listRes = await rpcRaw(target.url, cfg.pkulawToken, 'tools/list', {}, ctx.signal);
+        if (isPkulawCreditsExhausted(listRes.text, listRes.status)) {
+            safeRecordPkulawCreditsExhausted(op);
+            return pkulawCreditsExhaustedResult(ctx.lang);
+        }
+        if (!listRes.ok) {
+            throw pkulawUnavailableError(ctx.lang, { upstreamStatus: listRes.status });
+        }
+        const listMsg = parseRpc(listRes.text);
         const tools: ListedTool[] = (listMsg?.result?.tools ?? []).filter(
             (t: { name?: unknown }) => typeof t?.name === 'string'
         );
@@ -227,10 +304,11 @@ function callOp(op: string): ServiceAdapter['ops'][string] {
         );
         if (matches.length === 1 && matches[0] !== (cached ?? tool)) {
             const retry = await call(matches[0]);
-            if (!isMcpErrorBody(retry)) resolvedTools.set(key, { name: matches[0], at: Date.now() });
-            return mcpRawResult(retry);
+            const result = finalizePkulawResult(retry, op, ctx.lang);
+            if (result.units > 0) resolvedTools.set(key, { name: matches[0], at: Date.now() });
+            return result;
         }
-        return { units: 0, data: { raw: appendAvailable(text, tools) } };
+        return { units: 0, data: { raw: appendAvailable(first.text, tools) } };
     };
 }
 

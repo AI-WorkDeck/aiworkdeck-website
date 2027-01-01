@@ -6,6 +6,7 @@ import path from 'node:path';
 import Database from 'better-sqlite3';
 import { CLEARED_REQUEST, CLOSED_SENDER, THROTTLE_PREFIX } from './account-request-policy';
 import { withTransaction } from './db';
+import { SITE_ID } from './site-config';
 
 /**
  * 注销时要处理的行和文件。注销（lib/account-deletion.ts）与补清脚本
@@ -16,7 +17,8 @@ import { withTransaction } from './db';
  * - clear：保留的行里不需要留的内容或支付人标识，置空
  *
  * 不在清单里、按规则保留的：web_ai_consent（AI 出境同意的证明，注销满 3 年由 lib/web-ai/consent.ts 删除）；
- * 没办结的 account_request（办结时清）。
+ * 没办结的 account_request（办结时清）；
+ * terms_agreement、cross_border_consent（国际站换约和出境同意的证明，注销满保留期由 lib/terms-consent.ts 删除）。
  * 新增带账户编号的表时在这里加一行；漏了，scripts/verify-account-leftovers.mts 会报出表名。
  */
 export type LeftoverAction = 'delete' | 'unlink' | 'clear';
@@ -48,6 +50,8 @@ const RULES: Rule[] = [
   remove('ai_turn_ledger', 'accountId = @id'),
   // 登录凭据、开发者资料与外部绑定。快照按绑定的外部编号存，要排在绑定行之前；仍被别的账户绑定的不删
   remove('api_keys'),
+  // 签发记录：国际站删除；国内站只去掉账户编号，其余留满 12 个月（lib/platform-ai/auth.ts）。置空而不用占位值，免得和别的记录连起来
+  SITE_ID === 'intl' ? remove('runtime_token_issue') : { table: 'runtime_token_issue', action: 'unlink', where: 'userId = @id', set: "userId = ''" },
   remove('password_credential'),
   remove('password_setup_ticket'),
   remove('developer_profile'),
@@ -75,6 +79,8 @@ const RULES: Rule[] = [
   unlink('team_invite', 'createdBy'),
   unlink('team_usage_daily', 'accountId'),
   unlink('team_project_daily', 'accountId'),
+  unlink('team_usage_daily_device', 'accountId'),
+  unlink('team_project_daily_device', 'accountId'),
   remove('vault_idempotency', 'accountId = @id'),
   unlink('forum_reports', 'reporterUserId'),
   // 付费与计量记录：保留，不再指向本人
@@ -98,10 +104,17 @@ const RULES: Rule[] = [
   unlink('or_generation'),
   unlink('postpaid_shadow_event'),
   unlink('postpaid_shadow_meter'),
+  // 平台 AI 用量是从哪把账户 Key 来的（迁移 87）：留着会把同一个人的调用、和签发记录连起来
+  clear('platform_ai_request', 'keyId = NULL', 'keyId IS NOT NULL'),
   // 留存行里的返回内容，以及订单上的付款人 openid（虚拟支付单另存在 providerRef，未付的单还要凭它查单，不动）
   clear('gateway_request', 'responseJson = NULL', 'responseJson IS NOT NULL'),
   clear('orders', 'payerOpenid = NULL', 'payerOpenid IS NOT NULL'),
   clear('orders', 'providerRef = NULL', "channel = 'wxvp' AND status <> 'pending' AND providerRef IS NOT NULL"),
+  // 「内部 / 测试」标记：只有我们自己的账号留着，跟着换成占位编号，这样它以前的钱不会回到统计里
+  remove('internal_mark', "kind = 'account' AND id = @id AND internal = 0"),
+  { table: 'internal_mark', action: 'unlink', where: "kind = 'account' AND id = @id", set: 'id = @tombstone' },
+  // 后台给账号分的组（迁移 78）
+  remove('account_group'),
   // 用户请求：已办结的只留编号、类型、日期和状态。没办结的留到办结，那时由 lib/account-requests.ts 同样清掉（联系邮箱在注销时由它的 keepReplyAddress 抄进去）；
   // 其中按邮箱提交的先记下账户已注销，因为邮箱以后对不上账户了
   { table: 'account_request', action: 'unlink', where: "status = 'done' AND (userId = @id OR email = @address)", set: CLEARED_REQUEST },

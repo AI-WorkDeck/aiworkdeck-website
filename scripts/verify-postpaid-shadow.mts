@@ -55,6 +55,13 @@ assert.equal(recordShadowStorage('shadow-free',{eventId:'f1',observedAt:at(720),
 assert.equal(recordShadowStorage('shadow-free',{eventId:'f1',observedAt:at(720),storedBytes:fourGiB},at(720)).recorded,false,'idempotent replay');
 assert.throws(()=>recordShadowStorage('shadow-free',{eventId:'f1',observedAt:at(720),storedBytes:'1'},at(720)),/usage_event_conflict/);
 provision('shadow-sub',at(-1),at(800));
+{
+    // The account page shows the cloud card from this number: the last reading, nothing without one or when it is old.
+    const {cloudUsedBytes}=await import('../lib/postpaid');
+    assert.equal(cloudUsedBytes('shadow-free',at(721)),4*1073741824,'last reading');
+    assert.equal(cloudUsedBytes('shadow-free',at(720+7*24)),null,'a reading older than 7 days is not shown');
+    assert.equal(cloudUsedBytes('nobody',at(721)),null);
+}
 recordShadowStorage('shadow-sub',{eventId:'s0',observedAt:now,storedBytes:fourGiB},now);
 assert.equal(recordShadowStorage('shadow-sub',{eventId:'s1',observedAt:at(720),storedBytes:fourGiB},at(720)).wouldChargeCents,sub1,'3 GiB included, 1 GiB billable');
 assert.equal(recordShadowStorage('shadow-free',{eventId:'neg',observedAt:at(721),storedBytes:'-5'},at(721)).anomaly,'negative_reading');

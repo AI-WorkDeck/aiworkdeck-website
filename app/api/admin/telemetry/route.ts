@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { isAdminRequest } from '@/lib/admin';
+import { adminDenied, forAdmin, isAdminRequest } from '@/lib/admin';
 import { isDateStr, summarizeTelemetry, TelemetrySummary } from '@/lib/telemetry-store';
 
 export const dynamic = 'force-dynamic';
@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
  */
 export async function GET(request: NextRequest) {
   if (!isAdminRequest(request)) {
-    return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+    return adminDenied(request, NextResponse.json({ error: 'unauthorized' }, { status: 401 }));
   }
   const params = request.nextUrl.searchParams;
   const today = new Date().toISOString().slice(0, 10);
@@ -21,7 +21,7 @@ export async function GET(request: NextRequest) {
   if (from > to) {
     return NextResponse.json({ error: 'invalid_range' }, { status: 400 });
   }
-  const summary = summarizeTelemetry(from, to);
+  const summary = summarizeTelemetry(from, to, params.get('marked') === '1');
 
   if (params.get('format') === 'csv') {
     const csv = toCsv(summary);
@@ -33,7 +33,7 @@ export async function GET(request: NextRequest) {
       },
     });
   }
-  return NextResponse.json(summary);
+  return NextResponse.json(forAdmin(request, summary));
 }
 
 function csvCell(v: string | number): string {
@@ -48,7 +48,7 @@ function toCsv(s: TelemetrySummary): string {
     lines.push(`daily_active,${csvCell(d.date)},${d.count}`);
   }
   for (const [k, v] of Object.entries(s.totals)) {
-    lines.push(`totals,${csvCell(k)},${v}`);
+    if (v !== null) lines.push(`totals,${csvCell(k)},${v}`);
   }
   for (const m of s.matterDist) {
     lines.push(`matter_dist,${csvCell(m.name)},${m.count}`);

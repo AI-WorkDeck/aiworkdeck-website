@@ -63,7 +63,7 @@
       "paper": "Carta",
       "plum": "Prugna"
     },
-    "eyebrow": "Certificato di creatore AI WorkDeck",
+    "eyebrow": "Certificato di creatore [[brand]]",
     "title": "Certificato di creatore",
     "awardedTo": "Assegnato a {name}",
     "download": "Scarica il certificato",
@@ -71,7 +71,7 @@
     "viewProfile": "Visualizza profilo del creatore"
   },
   "common": {
-    "productName": "AI WorkDeck",
+    "productName": "[[brand]]",
     "productTagline": "L'IDE dell'avvocato: fascicoli, redazione e IA in un'unica finestra.",
     "webWorkbench": {
       "download": "Scarica l'app desktop"
@@ -81,12 +81,12 @@
       "close": "»"
     },
     "seo": {
-      "homeTitle": "AI WorkDeck — Area di lavoro AI legale e IDE per avvocati (Windows / macOS)",
-      "homeDescription": "AI WorkDeck è un'area di lavoro AI legale open-source, local-first, per avvocati e team che lavorano intensamente sui documenti: un editor di livello Office con revisioni tracciate, redazione assistita dall'AI con verifica delle citazioni, add-in per Word/WPS e un marketplace di plugin."
+      "homeTitle": "[[brand]] — Area di lavoro AI legale e IDE per avvocati (Windows / macOS)",
+      "homeDescription": "[[brand]] è un'area di lavoro AI legale open-source, local-first, per avvocati e team che lavorano intensamente sui documenti: un editor di livello Office con revisioni tracciate, redazione assistita dall'AI con verifica delle citazioni, add-in per Word/WPS e un marketplace di plugin."
     },
     "nav": {
       "videos": "Video",
-      "starAria": "Metti una Star ad AI WorkDeck su GitHub",
+      "starAria": "Metti una Star ad [[brand]] su GitHub",
       "product": "Prodotto",
       "articles": "Articoli",
       "pricing": "Prezzi",
@@ -104,7 +104,7 @@
       "communityEdition": "Edizione Community",
       "faq": "Domande frequenti",
       "deployment": "Distribuzione",
-      "homeAria": "Home di AI WorkDeck",
+      "homeAria": "Home di [[brand]]",
       "mainNavAria": "Navigazione principale",
       "explore": "Esplora",
       "closeNavAria": "Chiudi menu di navigazione",
@@ -114,7 +114,7 @@
       "signInAccount": "Accedi al tuo account"
     },
     "hero": {
-      "title": "AI WorkDeck",
+      "title": "[[brand]]",
       "subtitle": "L'area di lavoro AI per avvocati e professionisti dei documenti.",
       "lead": "Scrivere, leggere, fare ricerca, archiviare. Tutto in un'unica postazione.",
       "description": "Modifica dei documenti, redazione assistita dall'AI, verifica delle citazioni e un ecosistema di plugin — riuniti in un'unica scrivania. Local-first: i tuoi file non lasciano mai il computer.",
@@ -197,8 +197,8 @@
       "demoDisclaimer": "Interfaccia illustrativa — nessun dato reale di clienti"
     },
     "grant": {
-      "withDeadline": "Registrati entro {deadline} e ottieni {amount} di crediti di benvenuto",
-      "noDeadline": "Registrati e ottieni {amount} di crediti di benvenuto"
+      "withDeadline": "Registrandoti entro il {deadline}: {amount} gratis per provare l'AI. Poi ricarichi quando serve, senza abbonamento.",
+      "noDeadline": "{amount} gratis per provare l'AI. Poi ricarichi quando serve, senza abbonamento."
     },
     "pricing": {
       "title": "Prezzi semplici e trasparenti",
@@ -210,15 +210,15 @@
         "perk1": "Set completo di funzionalità core con licenza AGPLv3, app desktop gratuita",
         "perk2": "Chat IA, trascrizione vocale e OCR acquisiti centralmente dalla piattaforma, senza account separati presso i fornitori",
         "perk3": "Un 20% fisso compensa in media le commissioni dei canali di pagamento; ricaricare sul nostro sito è la soluzione più economica",
-        "perk4": "Paga a consumo con Crediti, credito di benvenuto incluso",
+        "perk4": "Paga a consumo con Crediti",
         "perk4Grant": "Paga a consumo con Crediti. {grant}",
         "cta": "Inizia gratis"
       },
       "teaser": {
-        "line": "{price}/mese per franchigia AI, appunti, area di staging e 3GB di archiviazione cloud.",
+        "line": "Il software è gratuito. Paghi l'AI che usi.",
         "primary": "Scopri i vantaggi Pro",
         "secondary": "Inizia gratis",
-        "introOffer": "Prezzo lancio: {intro}/mese per i primi {months} mesi (anziché {standard}/mese), senza rinnovo automatico."
+        "introOffer": "Personale Pro · {intro} per 30 giorni (le prime {months} volte), poi {standard} ogni 30 giorni."
       },
       "internal": {
         "badge": "Consigliato",
@@ -235,11 +235,11 @@
       "oem": {
         "title": "Licenza OEM e di ridistribuzione",
         "price": "Da {price} / anno",
-        "desc": "Integra il core di AI WorkDeck nel tuo prodotto e servi i tuoi clienti",
+        "desc": "Integra il core di [[brand]] nel tuo prodotto e servi i tuoi clienti",
         "perk1": "Diritti di ridistribuzione per aziende legal-tech e integratori",
         "perk2": "Quota annuale minima più una percentuale dei ricavi correlati, struttura da concordare caso per caso",
         "perk3": "Nessun obbligo AGPL per i tuoi clienti finali",
-        "perk4": "Programma opzionale di branding e certificazione (\"Powered by AI WorkDeck\")",
+        "perk4": "Programma opzionale di branding e certificazione (\"Powered by [[brand]]\")",
         "cta": "Contatta le vendite",
         "mailSubject": "Richiesta di licenza OEM"
       },
@@ -272,7 +272,7 @@
       },
       "founding": {
         "title": "Programma Clienti Fondatori",
-        "body": "I primi 3 clienti con licenza commerciale ricevono il 50% di sconto sul primo anno più la possibilità di dare priorità di input sulla roadmap del prodotto; in cambio, AI WorkDeck potrà nominare la tua organizzazione e utilizzare il tuo case study sul nostro sito web e nei nostri materiali. I posti rimanenti sono quelli indicati su questa pagina.",
+        "body": "I primi 3 clienti con licenza commerciale ricevono il 50% di sconto sul primo anno più la possibilità di dare priorità di input sulla roadmap del prodotto; in cambio, [[brand]] potrà nominare la tua organizzazione e utilizzare il tuo case study sul nostro sito web e nei nostri materiali. I posti rimanenti sono quelli indicati su questa pagina.",
         "cta": "Diventa un Cliente Fondatore",
         "mailSubject": "Programma Clienti Fondatori"
       },
@@ -303,7 +303,7 @@
       "terms": "Termini di Servizio",
       "privacy": "Informativa sulla privacy",
       "more": "Altro",
-      "copyright": "© {year} AI WorkDeck. Tutti i diritti riservati.",
+      "copyright": "© {year} [[brand]]. Tutti i diritti riservati.",
       "updates": "Novità",
       "featureRequest": "Richiedi una funzionalità",
       "start": "Inizia ora",
@@ -311,7 +311,6 @@
       "ecosystem": "Ecosistema di Competenze",
       "charts": "Classifiche delle Competenze",
       "forum": "Discussioni",
-      "membership": "Abbonamento",
       "submitPlugin": "Invia un Plugin",
       "allArticles": "Tutti gli articoli",
       "quiz": "Test della Persona Giuridica",
@@ -340,7 +339,7 @@
   },
   "articlesPage": {
     "title": "Come lo usiamo nelle pratiche: articoli da WeChat",
-    "metaDescription": "Guide al prodotto e appunti che AI WorkDeck pubblica su WeChat: contenzioso, due diligence e altri flussi di lavoro desktop su casi reali.",
+    "metaDescription": "Guide al prodotto e appunti che [[brand]] pubblica su WeChat: contenzioso, due diligence e altri flussi di lavoro desktop su casi reali.",
     "eyebrow": "ARTICOLI · WECHAT",
     "subtitle": "Guide al prodotto e appunti che pubblichiamo sul nostro Account Ufficiale WeChat.",
     "readOnWechat": "Leggi su WeChat",
@@ -348,9 +347,9 @@
   },
   "skillsPage": {
     "detailMetaTitle": "{name} — Competenza AI legale",
-    "detailMetaSuffix": "Una competenza pronta all'uso per avvocati all'interno di AI WorkDeck, lo spazio di lavoro AI legale open source per Windows e macOS.",
+    "detailMetaSuffix": "Una competenza pronta all'uso per avvocati all'interno di [[brand]], lo spazio di lavoro AI legale open source per Windows e macOS.",
     "profileMetaTitle": "{name} · Contributore",
-    "profileMetaDescription": "Competenze, plugin e post della community pubblicati da {name} su AI WorkDeck — lo spazio di lavoro AI legale open source per avvocati e team che lavorano su molti documenti.",
+    "profileMetaDescription": "Competenze, plugin e post della community pubblicati da {name} su [[brand]] — lo spazio di lavoro AI legale open source per avvocati e team che lavorano su molti documenti.",
     "comments": {
       "title": "Discussione",
       "placeholder": "Sii gentile. Risposte in thread supportate. I commenti mostrano la tua identità pubblica.",
@@ -375,8 +374,8 @@
       }
     },
     "founderChip": "Contributore fondatore n.{n}",
-    "heroCta": "Usa AI WorkDeck con loro",
-    "ctaBannerTitle": "Inizia a usare AI WorkDeck con {name}",
+    "heroCta": "Usa [[brand]] con loro",
+    "ctaBannerTitle": "Inizia a usare [[brand]] con {name}",
     "ctaBannerDesc": "La workdesk AI-native per il lavoro legale e documentale. I documenti non lasciano mai la tua macchina.",
     "resume": {
       "heroEduHint": "Aggiungi l'istruzione in “Modifica profilo” per visualizzare qui scuole e titoli di studio",
@@ -432,7 +431,7 @@
       "contactPublicNote": "I dati di contatto sono mostrati pubblicamente sul tuo profilo, così i visitatori possono contattarti. Lascia vuoto per nasconderli."
     },
     "badgesTitle": "Riconoscimenti",
-    "certBannerTitle": "Questo certificato appartiene a un creatore di Skill AI WorkDeck.",
+    "certBannerTitle": "Questo certificato appartiene a un creatore di Skill [[brand]].",
     "certBannerDesc": "Sfoglia le loro opere: anche tu puoi trasformare le tue competenze in uno Skill.",
     "certBannerCta": "Pubblica il mio Skill",
     "certBannerQuiz": "Oppure scopri quale mente giuridica sei",
@@ -461,7 +460,7 @@
     "copied": "Copiato",
     "installTitle": "Installa sul desktop",
     "installSteps": [
-      "Apri AI WorkDeck desktop e vai al Plugin Marketplace",
+      "Apri [[brand]] desktop e vai al Plugin Marketplace",
       "Cerca questa skill per nome",
       "Clicca su Installa, poi digita una parola chiave trigger in chat per attivarlo"
     ],
@@ -518,12 +517,12 @@
   },
   "pluginsPage": {
     "title": "Plugin",
-    "metaDescription": "Plugin firmati per AI WorkDeck: componenti aggiuntivi per Word e WPS, strumenti di OCR, trascrizione e due diligence, ogni versione revisionata e firmata prima che gli avvocati la installino.",
-    "intro": "I plugin portano nuovi strumenti e interfacce in AI WorkDeck. A differenza delle competenze, i plugin contengono codice eseguibile, quindi ogni versione è revisionata manualmente e firmata dalla piattaforma, e il client verifica la firma all'installazione.",
+    "metaDescription": "Plugin firmati per [[brand]]: componenti aggiuntivi per Word e WPS, strumenti di OCR, trascrizione e due diligence, ogni versione revisionata e firmata prima che gli avvocati la installino.",
+    "intro": "I plugin portano nuovi strumenti e interfacce in [[brand]]. A differenza delle competenze, i plugin contengono codice eseguibile, quindi ogni versione è revisionata manualmente e firmata dalla piattaforma, e il client verifica la firma all'installazione.",
     "develop": "Sviluppa un plugin",
     "submit": "Invia un plugin",
     "officialTitle": "Plugin ufficiali",
-    "officialTag": "Sviluppati e firmati da AI WorkDeck",
+    "officialTag": "Sviluppati e firmati da [[brand]]",
     "officialIntro": "Plugin che sviluppiamo e manteniamo noi. La maggior parte è inclusa nell'app desktop, nella barra laterale sinistra; tutti si aggiornano automaticamente dal Marketplace. I plugin di terze parti possono raggiungere lo stesso livello di profondità.",
     "featureTitle": "Sblocco funzionalità",
     "featureTag": "Acquisto una volta, valido per sempre sul tuo account",
@@ -548,7 +547,7 @@
     "footNote": "I plugin vengono eseguiti nello stesso processo dell'app host, con le stesse autorizzazioni. Assicurati di fidarti della fonte prima di installare: i tag di autorizzazione sopra sono una dichiarazione dell'autore stesso; la revisione li verifica, ma non costituiscono una restrizione a runtime.",
     "detail": {
       "installTitle": "Come installarlo",
-      "installBody": "Nell’app desktop di AI WorkDeck apra il Marketplace e cerchi «{name}».",
+      "installBody": "Nell’app desktop di [[brand]] apra il Marketplace e cerchi «{name}».",
       "permissionsTitle": "Autorizzazioni",
       "chinaOnly": "Solo account della Cina continentale",
       "chineseOnly": "Solo in cinese"
@@ -565,15 +564,16 @@
       "speech": "Voce e registrazione",
       "tasks": "Calendario e attività",
       "clipboard": "Appunti",
-      "worklog_read": "Riepilogo dei tuoi registri di lavoro"
+      "worklog_read": "Riepilogo dei tuoi registri di lavoro",
+      "project_create": "Crea progetti (richiede il tuo clic)"
     }
   },
   "developPage": {
     "metaTitle": "Guida allo sviluppo di plugin",
-    "metaDescription": "Come creare un plugin per AI WorkDeck: da un esempio minimo funzionante alla pubblicazione.",
+    "metaDescription": "Come creare un plugin per [[brand]]: da un esempio minimo funzionante alla pubblicazione.",
     "eyebrow": "Plugin Development",
     "title": "Scrivere un plugin",
-    "intro": "I plugin aggiungono nuovi strumenti ad AI WorkDeck affinché l'IA possa chiamare il tuo codice da una conversazione. Questa guida inizia con un esempio minimo funzionante e termina con l'invio per la revisione.",
+    "intro": "I plugin aggiungono nuovi strumenti ad [[brand]] affinché l'IA possa chiamare il tuo codice da una conversazione. Questa guida inizia con un esempio minimo funzionante e termina con l'invio per la revisione.",
     "downloadTemplate": "Scarica il progetto modello",
     "goSubmit": "Invia un plugin",
     "copy": "Copia",
@@ -620,7 +620,7 @@
     "s2P7": "Tieni presente che lo zip contiene i file stessi — non annidare una directory aggiuntiva. Decomprimendo dovrebbe apparire direttamente manifest.json, non una cartella.",
     "s3Title": "Provalo sulla tua macchina prima di inviarlo",
     "s3P1a": "Non serve attendere la revisione. Copia l'intera cartella ",
-    "s3P1b": " nella cartella locale dei plugin e riavvia AI WorkDeck:",
+    "s3P1b": " nella cartella locale dei plugin e riavvia [[brand]]:",
     "s3P2": "Il tuo plugin dovrebbe apparire in Marketplace dei plugin → Installati. Abilitalo, poi fai una domanda in una conversazione che dovrebbe usare il tuo strumento e verifica se l'IA lo richiama. In caso contrario, è probabile che la descrizione di @Tool non spieghi quando usarlo.",
     "s4Title": "Significato di ogni campo del manifest.json",
     "s4ThField": "Campo",
@@ -709,7 +709,7 @@
     "s8P3": "Gli errori arrivano come promesse rifiutate con err.code: permission_denied quando il manifest non dichiara ciò che la chiamata richiede, unknown_method quando l'host non lo riconosce. files.read limita il testo a 5 MB (truncated diventa true), e storage limita ogni plugin a 64 KB totali.",
     "s8ThemeTitle": "Canale del tema (v2.6)",
     "s8ThemeLead": "Il contesto dell'handshake ora trasporta theme ('light'|'dark') e themeTokens (una tabella delle variabili CSS --awd-*); l'host invia inoltre { type: 'theme', theme, tokens } a ogni successivo cambio. L'SDK lo applica automaticamente — impostando data-theme, attivando/disattivando la classe awd-theme-light/awd-theme-dark e scrivendo ogni token come proprietà personalizzata CSS — così il CSS del plugin può semplicemente usare var(--awd-surface) senza alcun JS. Per un comportamento guidato da script, usa awd.theme.get() per leggere il valore corrente e awd.theme.onChange(cb) per iscriverti. Il simulatore host ha un pulsante chiaro/scuro nella sua intestazione, quindi puoi testare entrambi i temi senza installare l'app desktop.",
-    "s8SimLead": "Il template include anche un simulatore host, dev/host-simulator.html: impersona l'host desktop, esegue l'handshake, risponde a ogni metodo con dati fittizi e registra ogni messaggio del bridge. Avvia un server statico locale e potrai sviluppare nel browser senza installare AI WorkDeck.",
+    "s8SimLead": "Il template include anche un simulatore host, dev/host-simulator.html: impersona l'host desktop, esegue l'handshake, risponde a ogni metodo con dati fittizi e registra ogni messaggio del bridge. Avvia un server statico locale e potrai sviluppare nel browser senza installare [[brand]].",
     "s8SimNote": "Aprirlo direttamente tramite file:// di solito mostra un frame vuoto — i browser si rifiutano di caricare documenti figli sandbox da file://. Il server inoltre non deve riscrivere gli URL: npx serve abilita gli URL puliti per impostazione predefinita, reindirizzando /web/index.html a /web, così il riferimento relativo all'SDK restituisce 404.",
     "s8Download": "Scarica il template per plugin Web",
     "ctaTitle": "Pronto per l'invio",
@@ -724,7 +724,7 @@
     "loginRequired": "Accedi per inviare un plugin",
     "goLogin": "Accedi",
     "title": "Invia un plugin",
-    "intro": "I plugin aggiungono strumenti e pannelli autonomi ad AI WorkDeck. Ogni versione viene sottoposta a revisione umana e a una scansione statica; i pacchetti approvati sono firmati dalla piattaforma e verificati dall'app desktop durante l'installazione.",
+    "intro": "I plugin aggiungono strumenti e pannelli autonomi ad [[brand]]. Ogni versione viene sottoposta a revisione umana e a una scansione statica; i pacchetti approvati sono firmati dalla piattaforma e verificati dall'app desktop durante l'installazione.",
     "warnTitle": "I plugin sono codice eseguibile — la revisione è molto più rigorosa rispetto alle Skill.",
     "warnBodyA": "Un plugin viene eseguito nello stesso processo dell'host desktop con privilegi equivalenti, quindi ogni versione viene esaminata a mano. Assicurati che il ",
     "warnBodyB": " del manifesto rifletta onestamente ciò che il codice fa realmente — eseguiamo una scansione statica e la confrontiamo con la dichiarazione; le discrepanze vengono respinte outright.",
@@ -751,12 +751,13 @@
     "webTemplateBtn": "Scarica il template per plugin Web",
     "webDocLink": "Guida rapida all'SDK",
     "filePick": "Fai clic per scegliere il pacchetto del plugin (.zip)",
-    "priceLabel": "Prezzo (CNY)",
-    "priceHint": "0 = gratuito; lascia vuoto per mantenere il prezzo della versione precedente. Fino a CNY 1999. Voci a pagamento: ricevi il 70% dell’importo della vendita in Credits (non prelevabili). {terms}",
-    "priceInvalid": "Il prezzo deve essere 0 (gratuito) o compreso tra 0,01 e 1999 CNY",
+    "priceLabel": "Prezzo ([[price.currency]])",
+    "priceHint": "0 = gratuito; lascia vuoto per mantenere il prezzo della versione precedente. Fino a [[price.currency]] 1999. Voci a pagamento: ricevi il [[share.author]]% dell’importo della vendita in Credits (non prelevabili). {terms}",
+    "priceInvalid": "Il prezzo deve essere 0 (gratuito) o compreso tra 0,01 e 1999 [[price.currency]]",
     "priceUnavailable": "Gli invii a pagamento non sono ancora aperti su questo sito. {terms}",
     "termsLink": "Vedi i Termini, sezione 6.",
     "submitFailed": "Invio non riuscito",
+    "serviceUnavailable": "Il servizio è in aggiornamento, riprova tra un momento",
     "okMsg": "Ricevuto {id} v{version}; ora è in coda di revisione.",
     "networkError": "Errore di rete, riprova",
     "uploading": "Caricamento…",
@@ -783,6 +784,7 @@
     "developerNoticeLink": "Centro sviluppatori",
     "attributionNotice": "Quando il tuo plugin viene approvato, il tuo nome pubblico e il tuo profilo autore appaiono sulla pagina del marketplace e nell’elenco dei collaboratori.",
     "submissionRegionNotice": "Il sito internazionale rispecchia solo i plugin revisionati e non accetta invii locali. Invia dal sito cinese; gli account sono separati, accedi quando richiesto.",
+    "submissionNotOffered": "Questo sito mostra plugin verificati e non accetta invii.",
     "submissionRegionLink": "Invia sul sito cinese"
   },
   "packSubmitPage": {
@@ -814,6 +816,7 @@
     "submitBtn": "Invia per la revisione",
     "okMsg": "Ricevuto {id} v{version}. Ora è nella coda di revisione.",
     "submitFailed": "Invio non riuscito",
+    "serviceUnavailable": "Il servizio è in aggiornamento, riprova tra un momento",
     "networkError": "Errore di rete, riprova",
     "reviewNotice": "Ogni pack viene sottoposto a una revisione di sicurezza umana e firmato dalla piattaforma prima di andare online; in genere occorrono 1-3 giorni lavorativi. L'esito appare in \"I miei invii di pack\" più in basso in questa pagina, e ti inviamo anche un'email se il tuo account ha un indirizzo registrato.",
     "mineTitle": "I miei invii di pack",
@@ -857,9 +860,9 @@
       "promptPlaceholder": "# Revisione del contratto di lavoro\n\nSei un avvocato della RPC specializzato in diritto del lavoro.\n\n## Flusso di lavoro\n1. Leggi il documento per intero;\n2. Verifica clausola per clausola: periodo di prova, patto di non concorrenza, penali, orario di lavoro, recesso;\n3. Per ogni problema: cita il testo, spiega il rischio, fornisci una formulazione pronta da incollare;\n4. Redigi una nota di revisione in Word.\n\n## Requisiti\n- Classifica i rischi in alto / medio / basso;\n- Verifica ogni norma prima di citarla;\n- Dichiara quando non sei sicuro; non inventare mai leggi o riferimenti giurisprudenziali.",
       "output": "Com'è fatto il deliverable (facoltativo)",
       "outputPlaceholder": "ad es. Un memo di revisione con una valutazione complessiva, un elenco dei rischi (citazione / rischio / formulazione suggerita) e ulteriori raccomandazioni.",
-      "price": "Prezzo (CNY)",
+      "price": "Prezzo ([[price.currency]])",
       "pricePlaceholder": "0",
-      "priceHint": "0 = gratuito. Fino a CNY 1999. Voci a pagamento: ricevi il 70% dell’importo della vendita in Credits (non prelevabili). {terms}",
+      "priceHint": "0 = gratuito. Fino a [[price.currency]] 1999. Voci a pagamento: ricevi il [[share.author]]% dell’importo della vendita in Credits (non prelevabili). {terms}",
       "priceUnavailable": "Gli invii a pagamento non sono ancora aperti su questo sito. {terms}",
       "termsLink": "Vedi i Termini, sezione 6."
     },
@@ -881,7 +884,7 @@
       "unauthorized": "Accedi prima di continuare",
       "generic": "Si è verificato un errore, riprova",
       "invalid_category": "Categoria non valida",
-      "invalid_price": "Il prezzo deve essere 0 (gratuito) o tra 0,01 e 1999 CNY"
+      "invalid_price": "Il prezzo deve essere 0 (gratuito) o tra 0,01 e 1999 [[price.currency]]"
     },
     "aiAssist": {
       "title": "Lascia che l'IA rediga la tua skill",
@@ -903,13 +906,16 @@
         "ai_cancelled": "Generazione annullata."
       },
       "consent": "Comprendo che questo brief sarà inviato a OpenRouter, Inc. (Stati Uniti) per generare la bozza, e acconsento a tale trasferimento.",
-      "consentMainland": "Comprendo che questo brief sarà inviato, tramite il server cinese di AI WorkDeck, al punto di accesso di Pechino di Alibaba Cloud Model Studio e trattato dal fornitore del modello scelto per generare la bozza. Vale il luogo di distribuzione del modello scelto; alcuni modelli possono trattare dati fuori dalla Cina continentale. Acconsento a tale trasferimento.",
+      "consentMainland": "Questo brief sarà inviato tramite il server cinese di [[brand]] ad Alibaba Cloud Model Studio, dove il modello scelto scrive la bozza. Può essere trattato fuori dalla Cina continentale (vedi l’elenco dei modelli e dei destinatari). Acconsento a questo trasferimento.",
+      "consentMainlandLink": "Elenco dei modelli e dei destinatari",
+      "consentMainlandGeneral": "Comprendo che questo brief sarà inviato, tramite il server cinese di [[brand]], al punto di accesso di Pechino di Alibaba Cloud Model Studio e trattato dal fornitore del modello scelto per generare la bozza. Vale il luogo di distribuzione del modello scelto; alcuni modelli possono trattare dati fuori dalla Cina continentale. Acconsento a tale trasferimento.",
       "consentLink": "Informativa sulla privacy · trasferimenti transfrontalieri",
       "progress": "Generazione — {chars} caratteri finora, {seconds} s trascorsi",
       "cancel": "Annulla",
       "progressThinking": "Sta ragionando, nessun output per ora — {seconds} s trascorsi",
       "progressReasoning": "Ragionamento approfondito — {chars} caratteri di ragionamento, {seconds} s trascorsi",
       "modelLabel": "Modello",
+      "safetyRetentionNote": "Il fornitore può conservare parte dei contenuti per verifiche di sicurezza",
       "deepHint": "I modelli con ragionamento approfondito sono più lenti ma più accurati — attendere con pazienza",
       "billingCharged": "Questa esecuzione è costata circa {amount}, a carico del tuo saldo",
       "billingOnHouse": "Questa esecuzione è costata {amount} — saldo insufficiente, per conto nostro questa volta",
@@ -926,6 +932,7 @@
       "deleteConversation": "Elimina conversazione",
       "publishedTag": "Pubblicato",
       "modelLabel": "Modello",
+      "safetyRetentionNote": "Il fornitore può conservare parte dei contenuti per verifiche di sicurezza",
       "intro": "Descrivi all'IA il tipo di skill che desideri. Fa le domande chiave e poi produce una bozza completa. Le conversazioni vengono salvate automaticamente — torna quando vuoi.",
       "starters": [
         "Una skill che esamina i contratti di lavoro",
@@ -1005,7 +1012,7 @@
   },
   "authPage": {
     "loginTitle": "Accedi",
-    "registerTitle": "Registrati",
+    "registerTitle": "Crea un account",
     "loginTab": "Accedi",
     "registerTab": "Registrazione",
     "account": "Nome utente o e-mail",
@@ -1023,6 +1030,7 @@
     "submitNew": "Invia nuova competenza",
     "viewPublic": "Vedi profilo pubblico",
     "errors": {
+      "terms_required": "Le condizioni sono state aggiornate. Ricarica la pagina e riprova.",
       "invalid_credentials": "Nome utente o password non corretti",
       "invalid_username": "Formato del nome utente non valido",
       "invalid_email": "Inserisci un indirizzo e-mail valido",
@@ -1036,7 +1044,7 @@
       "invalid_code": "Codice errato o scaduto",
       "sms_not_configured": "Gli SMS non sono disponibili su questo sito in questo momento, riprova a breve",
       "sms_not_supported_on_site": "Questo sito non supporta i numeri di cellulare, utilizza l'email",
-      "phone_binding_required": "Questo account non ha un numero di cellulare collegato e il termine è scaduto. Invia un'email a hi@aiworkdeck.com",
+      "phone_binding_required": "Questo account non ha un numero di cellulare collegato e il termine è scaduto. Invia un'email a [[support.main]]",
       "register_use_phone": "Crea un account con un numero di cellulare e un codice SMS",
       "mail_send_failed": "Invio dell'email non riuscito. Riprova a breve.",
       "mail_not_configured": "I codici via email non sono disponibili su questo sito in questo momento, accedi con la tua password",
@@ -1071,6 +1079,9 @@
     "agreeMid": " e ",
     "privacyLink": "Informativa sulla privacy",
     "agreeSuffix": ", che includono un tetto di responsabilità e una clausola di arbitrato.",
+    "agreeBoxPrefix": "Ho letto e accetto i ",
+    "agreeBoxSuffix": ", che includono un tetto di responsabilità e una clausola di arbitrato.",
+    "agreeBoxNeeded": "Selezioni questa casella per continuare.",
     "siteNoticeBody": "Questo è il tuo account {site}. {other} utilizza un sistema di account separato: account, saldo dei Crediti, acquisti e chiavi account non sono condivisi e dovresti registrarti lì separatamente.",
     "siteNoticeLink": "Vai a {other}",
     "phoneTab": "Telefono",
@@ -1143,7 +1154,8 @@
     "bqtScanHint": "Solo per avvocati Baoqingtian verificati. I Qingtian Coins mensili vengono assegnati automaticamente all’accesso.",
     "bqtScanExpired": "Codice QR scaduto",
     "bqtScanRefresh": "Aggiorna codice QR",
-    "bqtScanBackPassword": "Torna all’accesso con password / codice"
+    "bqtScanBackPassword": "Torna all’accesso con password / codice",
+    "topUpNext": "Accedi per continuare la ricarica di {amount}"
   },
   "accountPage": {
     "postpaid": {
@@ -1164,7 +1176,10 @@
       "error": "Salvataggio non riuscito. Riprova.",
       "terms": "Si usano prima gli omaggi idonei, poi il saldo e infine credito pari agli omaggi del periodo. Restano i benefici, inclusi 3 GiB Pro. Caricamenti gratuiti; archiviazione su 30 giorni, download e tentativi in base ai byte inviati. Oltre il limite cessano nuove operazioni a pagamento. Promemoria dopo 72 ore; senza saldo completo dopo 120 ore i dati cloud personali, anche senza copie locali, vengono eliminati definitivamente. I file locali restano intatti. I pagamenti parziali non riavviano il termine; le ricariche saldano prima i debiti. Ogni caso consente un export gratuito riuscito per oggetto; i tentativi falliti sono limitati a tre volte la dimensione. Il pagamento non ripristina dati eliminati; il backup va riattivato esplicitamente.",
       "storageRate": "{amount} / GiB / 30 d",
-      "egressRate": "{amount} / GiB"
+      "egressRate": "{amount} / GiB",
+      "used": "Spazio usato",
+      "price": "Prezzo",
+      "rules": "Regole"
     },
     "devicesTitle": "Dispositivi collegati",
     "devicesGuide": "I dispositivi compaiono qui dopo aver effettuato l'accesso dall'app desktop o dal componente aggiuntivo di Office. La revoca disconnette quel dispositivo; dovrà accedere di nuovo. Anche gli accessi dall'app mobile compaiono come componente aggiuntivo di Office.",
@@ -1173,8 +1188,10 @@
     "recharge": "Ricarica",
     "ledgerTitle": "Transazioni",
     "ledgerEmpty": "Nessuna transazione per il momento",
+    "ledgerSettling": "In liquidazione (eventuali eccedenze saranno rimborsate)",
     "aiCarryLine": "I piccoli addebiti vengono sommati e detratti dal tuo saldo a scatti di {unit}. Non ancora detratto: {amount}.",
     "searchPriceCorrection": "Correzione del prezzo della ricerca web",
+    "backgroundModelRefund": "L'elaborazione in background ha usato un modello più costoso; la differenza è stata restituita",
     "colTime": "Ora",
     "colKind": "Tipo",
     "colAmount": "Importo",
@@ -1193,9 +1210,9 @@
     "nextPage": "Successivo",
     "rechargeTitle": "Ricarica il portafoglio",
     "paymentResultTitle": "Risultato del pagamento",
-    "rechargeHint": "Scegli un importo e paga tramite il codice QR di WeChat; il tuo saldo verrà aggiornato una volta confermato il pagamento",
-    "rechargeHintRedirect": "Scegli un importo e paga nella pagina di checkout di Stripe; il tuo saldo verrà aggiornato non appena tornerai",
-    "customAmount": "Importo personalizzato ({currency})",
+    "rechargeHint": "Scegli un importo e paga tramite il codice QR di WeChat; il tuo saldo verrà aggiornato una volta confermato il pagamento.",
+    "rechargeHintRedirect": "Scegli un importo e paga nella pagina di checkout di Stripe; il tuo saldo verrà aggiornato non appena tornerai.",
+    "customAmount": "Altro importo",
     "customPlaceholder": "1 - {max}",
     "rechargeCreate": "Genera codice QR di pagamento",
     "rechargeCreateRedirect": "Procedi al pagamento",
@@ -1207,7 +1224,9 @@
     "qrHint": "Il pagamento viene confermato automaticamente dopo il pagamento",
     "rechargeSuccess": "Ricarica riuscita, saldo aggiornato",
     "payConfirmed": "Pagamento confermato, il tuo ordine è completato",
-    "rechargeTimeout": "Tempo di pagamento scaduto, ricomincia",
+    "rechargeTimeout": "Pagamento non ancora confermato. Se hai già pagato, non pagare di nuovo: l'importo viene accreditato automaticamente dopo la conferma. Altrimenti puoi ancora scansionare il codice qui sopra.",
+    "codeExpired": "Questo codice è scaduto. Se hai già pagato, non pagare di nuovo: il pagamento viene registrato automaticamente dopo la conferma. Altrimenti richiedi un nuovo codice.",
+    "newCode": "Ottieni un nuovo codice",
     "rechargeFailed": "Pagamento non riuscito",
     "rechargePendingTitle": "Pagamento non ancora confermato",
     "rechargePendingHint": "Se hai già pagato, aggiorna questa pagina tra un momento per vedere il risultato. Se non arriva ancora, contattaci con il tuo numero d'ordine.",
@@ -1228,7 +1247,6 @@
     "aiKeyLabel": "Chiave fornita",
     "aiKeyDesktopHint": "L'app desktop recupera automaticamente questa chiave una volta connessa; puoi anche copiarla per la configurazione manuale.",
     "purchasesTitle": "I miei acquisti",
-    "purchasesEmpty": "Nessun acquisto al momento",
     "colItem": "Articolo",
     "colPrice": "Prezzo",
     "colPurchasedAt": "Acquistato il",
@@ -1238,12 +1256,13 @@
       "feature": "Sblocco funzionalità"
     },
     "earningsTitle": "Guadagni dei creator",
-    "earningsHint": "Voci a pagamento: ricevi il 70% dell’importo della vendita in Credits (non prelevabili). {terms}",
+    "earningsHint": "Voci a pagamento: ricevi il [[share.author]]% dell’importo della vendita in Credits (non prelevabili). {terms}",
     "earningsHintIntl": "Gli invii a pagamento non sono ancora aperti su questo sito. {terms}",
     "termsLink": "Vedi i Termini, sezione 6.",
     "earningsTotal": "Totale",
     "earningsPending": "In attesa",
     "earningsSettled": "Saldato",
+    "redeemAsk": "Ha un codice regalo?",
     "redeemTitle": "Codice regalo",
     "redeemPlaceholder": "AWDG-XXXX-XXXX-XXXX",
     "redeem": "Riscatta",
@@ -1263,6 +1282,9 @@
       "bqt_recharge_via_bqt": "Gli account Baoqingtian pagano con punti Baoqingtian, quindi i codici regalo di credito non si applicano. Il codice non è stato usato.",
       "bqt_member": "Gli account Baoqingtian sono fatturati tramite Baoqingtian e non possono collegare un codice studio Circle."
     },
+    "creditExpiry": "Date di scadenza",
+    "freeLeft": "{total} per provare l'AI, restano {left}",
+    "freeFirst": "L'AI usa prima il credito gratis, poi il denaro che ricarica.",
     "rewardPortion": "{amount} da guadagni o regali",
     "nextExpiry": "{amount} scade il {date}",
     "membershipTitle": "Livello di membership",
@@ -1315,7 +1337,7 @@
     "editProfile": "Modifica profilo",
     "nameDefaultBanner": "Aggiungi il tuo nome. È ciò che i colleghi vedono nei casi condivisi",
     "nameDefaultBannerCta": "Aggiungi nome",
-    "statBalance": "Saldo dei crediti",
+    "statBalance": "Saldo attuale",
     "statSkills": "Competenze pubblicate",
     "statDownloads": "Installazioni totali",
     "groupStart": "Inizia",
@@ -1346,7 +1368,7 @@
     },
     "groupTeam": "Team",
     "teamTitle": "Il mio team",
-    "teamNoTeamDesc": "Crea qui un team per lavorare insieme ai colleghi e vedere come il team utilizza AI WorkDeck. I team possono anche unirsi a uno studio, dove il team principale visualizza i dati dell'intero studio.",
+    "teamNoTeamDesc": "Crea qui un team per lavorare insieme ai colleghi e vedere come il team utilizza [[brand]]. I team possono anche unirsi a uno studio, dove il team principale visualizza i dati dell'intero studio.",
     "teamPhoneRequiredHint": "Associa un numero di telefono prima di poter creare o entrare in un team",
     "teamEmailRequiredHint": "Aggiungi un indirizzo email prima di poter creare o entrare in un team",
     "teamCreateTitle": "Crea un team",
@@ -1487,7 +1509,7 @@
       "details": "Vedi piano e vantaggi",
       "bqtSource": "incluso nel tuo abbonamento Baoqingtian",
       "bqtRenewHint": "I vantaggi Pro sono inclusi nell’abbonamento Baoqingtian. Rinnovalo nell’app Baoqingtian.",
-      "introEligible": "Offerta lancio disponibile ({remaining} su {total} mesi rimanenti)"
+      "introEligible": "Prezzo delle prime {total} volte: ne restano {remaining}."
     },
     "rechargeOrderDesc": "Ricarica del portafoglio",
     "quotaSyncFailed": "Sincronizzazione della quota incompleta. Aggiorna a breve.",
@@ -1504,11 +1526,11 @@
     "developerCenterDesc": "Il lavoro open source gratuito non richiede verifica. Candidati come sviluppatore verificato per prezzare plugin o pacchetti e vedere i tuoi guadagni in Credits.",
     "developerCenterCta": "Apri il centro sviluppatori",
     "siteNotice": {
-      "summaryCn": "Sei sul sito per la Cina continentale (aiworkdeck.com). Account e saldi qui sono separati dal sito internazionale (workdeck.ai).",
-      "summaryIntl": "Sei sul sito internazionale. Account e saldi qui sono separati dal sito per la Cina continentale (aiworkdeck.com).",
+      "summaryCn": "Sei sul sito per la Cina continentale ([[web.cn]]). Account e saldi qui sono separati dal sito internazionale ([[web.intl]]).",
+      "summaryIntl": "Sei sul sito internazionale. Account e saldi qui sono separati dal sito per la Cina continentale ([[web.cn]]).",
       "ariaLabel": "Avviso del sito",
       "detailsToggle": "Dettagli",
-      "detail1": "Il sito internazionale (workdeck.ai) e il sito statunitense (aiworkdeck.us) condividono un unico sistema di account e saldi all'estero. Il sito della Cina continentale (aiworkdeck.com) utilizza un sistema di account e un database separati.",
+      "detail1": "Il sito internazionale ([[web.intl]]) e il sito statunitense ([[web.us]]) condividono un unico sistema di account e saldi all'estero. Il sito della Cina continentale ([[web.cn]]) utilizza un sistema di account e un database separati.",
       "detail2": "Collega l'app desktop al sito dove ti sei registrato e hai ricaricato. La modifica della lingua del sito non sposta account, saldo o progetti locali."
     },
     "circleFirmBadge": "Studio legale Circle Alliance",
@@ -1542,8 +1564,10 @@
       "priorityHint": "L'uso di DeepSeek viene pagato prima con i tuoi punti Baoqingtian; quando finiscono si usa automaticamente il saldo del conto. Gli altri modelli e servizi usano il saldo del conto.",
       "fetchedAt": "Aggiornato {time}"
     },
-    "rechargeProTip": "Consiglio: Personal Pro ora costa {intro}/mese (anziché {monthly}/mese) e include {monthlyCredits} Credits ogni 30 giorni e 3 GB cloud.",
-    "rechargeProTipCta": "Attiva Personal Pro a ¥9.9 ->"
+    "rechargeProTipCta": "Vedi Personal Pro",
+    "paymentClosed": "Per il momento il tuo account non può effettuare pagamenti sul sito web. Puoi continuare a usare il saldo esistente.",
+    "dangerFactOneSite": "Le competenze, i plugin e le funzionalità acquistati non possono essere recuperati.",
+    "ledgerRecordedAsDebt": "Registrato come debito: {amount}"
   },
   "accountRequest": {
     "title": "Invia una richiesta",
@@ -1583,8 +1607,12 @@
     "success": "Acquisto completato",
     "successHint": "Il diritto è sul tuo account; collega l'app desktop per utilizzarlo.",
     "close": "Chiudi",
-    "timeout": "Il pagamento è scaduto, ricomincia da capo",
+    "timeout": "Pagamento non ancora confermato. Se hai già pagato, non pagare di nuovo: l'importo viene accreditato automaticamente dopo la conferma. Altrimenti puoi ancora scansionare il codice qui sopra.",
+    "expired": "Questo codice è scaduto. Se hai già pagato, non pagare di nuovo: il pagamento viene registrato automaticamente dopo la conferma. Altrimenti richiedi un nuovo codice.",
+    "expiredTitle": "Pagamento non ancora confermato",
+    "newCode": "Ottieni un nuovo codice",
     "failed": "Pagamento non riuscito",
+    "serviceUnavailable": "Il servizio è in aggiornamento, riprova tra un momento",
     "retry": "Riprova",
     "creating": "Creazione dell'ordine…",
     "amountLabel": "Importo"
@@ -1602,7 +1630,7 @@
     "confirmationPending": "Il pagamento non è ancora stato confermato. Se hai già pagato, verifica di nuovo; per favore non pagare due volte.",
     "canceled": "Il checkout è stato annullato. Nessuna donazione è stata confermata.",
     "recheck": "Verifica di nuovo il pagamento",
-    "title": "Sostieni AI WorkDeck",
+    "title": "Sostieni [[brand]]",
     "titleSuccess": "Grazie per il tuo supporto!",
     "motto": "Il tuo supporto ci spinge a migliorare",
     "amountLabel": "Importo",
@@ -1612,7 +1640,7 @@
       "USD": "USD"
     },
     "invalidAmount": "Inserisci almeno {min}, con un massimo di due cifre decimali",
-    "orderDescription": "Sostieni AI WorkDeck",
+    "orderDescription": "Sostieni [[brand]]",
     "creating": "Creazione dell'ordine…",
     "submit": "Sostieni ora",
     "scanTitle": "Scansiona con WeChat per pagare",
@@ -1627,12 +1655,13 @@
     "retryInput": "Riprova",
     "timeout": "Il pagamento è scaduto, ricomincia da capo",
     "createFailed": "Impossibile creare l'ordine",
+    "serviceUnavailable": "Il servizio è in aggiornamento, riprova tra un momento",
     "networkError": "Errore di rete"
   },
   "featureRequestPage": {
     "floatLabel": "Richiedi una funzionalità",
     "title": "Richiedi una funzionalità",
-    "subtitle": "Dicci cosa vuoi che AI WorkDeck faccia per te",
+    "subtitle": "Dicci cosa vuoi che [[brand]] faccia per te",
     "intro": "Descrivi un problema che vuoi che il prodotto risolva o una funzionalità che vorresti esistesse. Ogni invio entra direttamente nella nostra coda di triage e viene letto dai manutentori; se lasci i tuoi contatti, ti contatteremo quando verrà adottata o avrà bisogno di chiarimenti.",
     "fields": {
       "text": "Di cosa hai bisogno? (obbligatorio)",
@@ -1644,7 +1673,7 @@
     "submit": "Invia",
     "submitting": "Invio in corso…",
     "successTitle": "Richiesta ricevuta",
-    "successBody": "Ora è nella nostra coda di triage e verrà letta dai manutentori. Grazie per aiutarci a migliorare AI WorkDeck.",
+    "successBody": "Ora è nella nostra coda di triage e verrà letta dai manutentori. Grazie per aiutarci a migliorare [[brand]].",
     "submitAnother": "Invia un altro",
     "privacyNote": "Scopri come vengono gestite le invii nella nostra",
     "privacyLink": "informativa sulla privacy",
@@ -1658,13 +1687,13 @@
   },
   "updatesPage": {
     "title": "Versioni e aggiornamenti",
-    "metaDescription": "Note di rilascio dell'app desktop AI WorkDeck: cosa cambia in ogni versione per la redazione legale, i plugin e gli add-in, e come gli aggiornamenti minori e maggiori raggiungono gli avvocati.",
+    "metaDescription": "Note di rilascio dell'app desktop [[brand]]: cosa cambia in ogni versione per la redazione legale, i plugin e gli add-in, e come gli aggiornamenti minori e maggiori raggiungono gli avvocati.",
     "eyebrow": "Rilasci",
     "heroLatest": "Ultima versione: v{version} · rilasciata il {date}",
     "subtitle": "Le versioni minori si aggiornano dall'app; le versioni maggiori arrivano come installer completi",
     "scheme": {
       "title": "Numerazione delle versioni",
-      "body": "Le versioni di AI WorkDeck si leggono 0.X.Y: la seconda cifra X è la versione maggiore, la terza cifra Y è la versione minore. Le due si aggiornano in modo diverso.",
+      "body": "Le versioni di [[brand]] si leggono 0.X.Y: la seconda cifra X è la versione maggiore, la terza cifra Y è la versione minore. Le due si aggiornano in modo diverso.",
       "majorHint": "Cambia X = rilascio maggiore (es. da 0.11 a 0.12): scarica l'installer completo da questo sito e installalo sopra la vecchia versione.",
       "minorHint": "Cambia Y = rilascio minore (es. da 0.11.1 a 0.11.2): applicato automaticamente dentro l'app - non serve scaricare alcun installer."
     },
@@ -1690,11 +1719,15 @@
       "eyebrow": "Cronologia dei rilasci",
       "title": "Cosa è cambiato in ogni versione"
     },
+    "cloudBackupNote": {
+      "title": "I backup cloud eliminati per errore possono essere recuperati",
+      "body": "Dopo che il computer ha sincronizzato con il cloud l’eliminazione di un singolo file, il suo backup cloud viene ora conservato fino a 30 giorni in più, nel caso debba essere recuperato. Durante questo periodo non compare sul telefono e non rientra nello spazio cloud che hai utilizzato; poi inizia la rimozione, che viene ritentata se non riesce. Se disattivi il backup cloud dei file, elimini l’intero progetto o elimini il tuo account, questo periodo non si applica e la pulizia inizia subito."
+    },
     "mechanicsTitle": "Come funzionano gli aggiornamenti",
     "release0870": {
       "headline": "Unificazione del gestore e delle informazioni legali",
       "items": [
-        "Il gestore e titolare del copyright di AI WorkDeck è BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED.",
+        "Il gestore e titolare del copyright di [[brand]] è [[company]].",
         "Le informazioni su società, copyright e aspetti legali nell’app desktop, nel sito e nei componenti aggiuntivi Office/WPS indicano ora la stessa società.",
         "Questo aggiornamento viene distribuito con un nuovo programma di installazione completo. Dopo l’installazione, la pagina Informazioni mostra i dati aggiornati della società."
       ]
@@ -1743,6 +1776,221 @@
         "0.97.1: le estensioni passeranno a una nuova firma di sicurezza. Quelle già installate continuano a funzionare. Per installare estensioni pubblicate con la nuova firma, aggiorni prima a questa versione."
       ]
     },
+    "release0980": {
+      "headline": "Nuova area «Assistenti»; anche su Windows si passa da «Conversazione» a «Banco di lavoro»",
+      "knownIssues": {
+        "title": "Problemi noti: in questi casi si possono perdere contenuti",
+        "items": [
+          {
+            "what": "Il testo appena modificato in una casella di testo di PowerPoint o in una cella di Excel potrebbe non essere scritto nel file al salvataggio, anche se compare «Salvato». Succede più spesso su Windows.",
+            "workaround": "Per ora: dopo aver salvato, chiuda il file e lo riapra per controllare. Per presentazioni e fogli di calcolo importanti, faccia le modifiche in PowerPoint, Excel o WPS. Le versioni precedenti hanno lo stesso problema. Per PowerPoint la correzione è prevista per la 0.98.1; il contenuto delle celle di Excel non ancora confermato con Invio sarà corretto in una versione successiva."
+          },
+          {
+            "what": "Su Mac e Windows, cambiare solo maiuscole e minuscole nel nome di un file, oppure importare, caricare, copiare, spostare o decomprimere un file il cui nome differisce solo in questo da uno esistente, fa perdere il file originale.",
+            "workaround": "Per ora: per cambiare maiuscole e minuscole, dia prima al file un altro nome e poi quello desiderato. Prima di aggiungere file, verifichi che non ce ne sia uno il cui nome differisce solo in questo. Le versioni precedenti hanno lo stesso problema. La correzione è prevista per la 0.98.1."
+          },
+          {
+            "what": "Nei progetti i cui file sono conservati nell’app, se rinomina una cartella e poi riutilizza il vecchio nome, i file con lo stesso nome nelle due cartelle possono sovrascriversi a vicenda. I progetti aperti da una cartella del Suo computer non sono interessati.",
+            "workaround": "Per ora: dopo aver rinominato una cartella, non crei, importi o rinomini un’altra cartella con il vecchio nome. Le versioni precedenti hanno lo stesso problema. La correzione è prevista per la 0.98.1."
+          },
+          {
+            "what": "Quando l’IA crea una presentazione con lo stesso nome di un file già presente nel progetto, il file esistente viene sovrascritto.",
+            "workaround": "Per ora: scelga un altro nome prima di generarla. Se un file è già stato sovrascritto, torni in «Versioni» a prima della generazione; torna indietro l’intero progetto. La correzione è prevista per la 0.99.0."
+          },
+          {
+            "what": "Quando copia, sposta, rinomina o decomprime un file in una posizione dove prima si trovava un file con lo stesso nome, ora nel cestino, il contenuto di quel vecchio file viene sovrascritto e ripristinarlo non permette di recuperarlo. Lo stesso accade a un file con quel nome che si trova nella cartella del Suo computer ma non compare ancora nel progetto.",
+            "workaround": "Per ora: controlli prima il cestino. Se contiene un file con lo stesso nome, lo ripristini oppure dia un altro nome al nuovo file. Dopo aver aggiunto un file alla cartella del Suo computer, attenda che compaia nel progetto. Le versioni precedenti hanno lo stesso problema. La correzione è prevista al più tardi per la 0.99.0."
+          }
+        ]
+      },
+      "items": [
+        "Nuova area «Assistenti»: dalla barra a sinistra può conversare con un assistente, affidargli attività continuative in «Istruzioni permanenti», vedere che cosa La attende in «Da decidere» e gestire la sua memoria e il suo profilo.",
+        "Anche su Windows ora si passa da «Conversazione» a «Banco di lavoro»: nella prima parla con l’IA e redige testi, nel secondo apre le pratiche, l’albero dei file e l’editor.",
+        "L’IA conosce le Sue scelte: nella risposta successiva sa quali delle sue modifiche ha accettato, rifiutato, annullato o cambiato, anche dopo un riavvio.",
+        "Word ed Excel più precisi: nelle copie pulite di Word le colonne di tabella eliminate vengono tolte correttamente e i segni di paragrafo eliminati vengono uniti correttamente. Una formula Excel senza risultato salvato è considerata sconosciuta, non più 0.",
+        "Sicurezza: controlli di accesso più severi per progetti e file. Se gestisce un proprio server con più utenti, lo aggiorni al più presto."
+      ]
+    },
+    "release0990": {
+      "headline": "Una nuova panoramica del progetto, e l'IA chiede prima di modificare direttamente un file Word quando una modifica non può essere tracciata",
+      "knownIssues": {
+        "title": "Problemi noti",
+        "items": [
+          {
+            "what": "Se il backup su cloud è attivo e apre [[brand]] prima che tutti i file siano stati copiati quando cambia computer o sposta la cartella di un progetto, oppure senza aver prima collegato l'unità esterna su cui si trova un progetto, viene eliminato anche il backup su cloud di ogni file mancante e non è possibile recuperarlo.",
+            "workaround": "Attenda che tutti i file siano stati copiati prima di aprire [[brand]]. Se un progetto si trova su un'unità esterna, colleghi prima l'unità."
+          },
+          {
+            "what": "Quando una risposta dell'IA indica le norme come «verificate», ciò non significa che tutte siano state trovate, né che quanto dice la risposta corrisponda al testo originale.",
+            "workaround": "Le norme potrebbero non essere contrassegnate come «non verificate» quando non ha effettuato l'accesso al suo account [[brand]] (in tal caso la banca dati giuridica non viene consultata), quando il saldo è esaurito, l'accesso è scaduto o la rete non funziona, oppure quando la ricerca non trova nulla. Controlli le norme sul testo originale prima di farvi affidamento. La prossima versione aggiungerà la maggior parte dei contrassegni mancanti, ma non confronterà ancora il contenuto con il testo originale."
+          },
+          {
+            "what": "Dopo essere passato a un altro file aperto, faccia clic nel testo prima di digitare e continui quando vede comparire ciò che digita. Se digita senza aver prima fatto clic nel testo, ciò che digita non viene inserito e non compare alcun messaggio. In rari casi può finire in un altro file aperto. Anche se digita subito dopo aver aperto un file o mentre il computer è lento a rispondere, le prime lettere possono andare perse.",
+            "workaround": "Se manca qualcosa, controlli anche gli altri file aperti. La prossima versione migliorerà questo aspetto."
+          },
+          {
+            "what": "Se passa a un'altra conversazione mentre l'IA sta modificando un documento, alcune delle modifiche fatte nel frattempo potrebbero non essere scritte nel file, e potrebbe non comparire alcun avviso.",
+            "workaround": "Attenda che abbia finito prima di passare a un'altra conversazione. Per annullare le modifiche dell'IA, faccia clic su «Annulla questa esecuzione dell’IA» prima di cambiare conversazione; altrimenti l'annullamento potrebbe non funzionare. Se ha già cambiato conversazione, controlli nel file le modifiche che l'IA dice di aver fatto."
+          },
+          {
+            "what": "Dopo aver modificato e salvato un file Word in [[brand]], alcuni contenuti che non ha modificato potrebbero scomparire o avere un aspetto diverso, e potrebbe non comparire alcun avviso. Casi noti: riferimenti incrociati; collegamenti ipertestuali che iniziano con un numero di pagina, una data o un numero di riferimento; numeri di pagina automatici all'interno dei commenti; formule nelle tabelle; alcuni sommari; contenuti compilati dalle proprietà del documento, come il titolo del frontespizio; scelte degli elenchi a discesa e testo compilato automaticamente nei modelli di contratto; tabelle nelle intestazioni; titoli di sezione automatici nelle intestazioni e nei piè di pagina; intestazioni o piè di pagina diversi da una sezione all'altra; e revisioni e commenti già presenti nel file (il testo inserito potrebbe diventare testo normale, il testo eliminato potrebbe ricomparire come testo normale e le registrazioni delle modifiche di formattazione e alcuni commenti potrebbero andare persi). Aprire un file per leggerlo non modifica il file, ma alcune revisioni potrebbero già apparire come testo normale una volta aperto il file: faccia quindi riferimento a ciò che mostra Word o WPS.",
+            "workaround": "Prima di modificare un file Word importante, salvi una copia dell'originale. Dopo il salvataggio, confronti questi punti con l'originale e ripristini ciò che è sbagliato."
+          },
+          {
+            "what": "Se modifica un file con il componente aggiuntivo [[brand]] in Word, Excel o PowerPoint mentre lo stesso file è aperto nell'app desktop, il salvataggio automatico dell'app desktop potrebbe sovrascrivere ciò che ha scritto il componente aggiuntivo. Potrebbe non comparire alcun avviso e potrebbe non essere possibile recuperare quelle modifiche.",
+            "workaround": "Prima di modificare un file con il componente aggiuntivo, chiuda lo stesso file nell'app desktop. Se ha già lavorato in questo modo, controlli nel file le modifiche fatte dal componente aggiuntivo."
+          },
+          {
+            "what": "Se esporta di nuovo l'indice dei documenti di lavoro della due diligence, il piano di verifica o l'elenco delle lacune, il file con lo stesso nome nella cartella «_交付件» viene sovrascritto, comprese le modifiche fatte a mano. Non comparirà alcun avviso.",
+            "workaround": "Se ne ha modificato uno, lo rinomini prima di esportare di nuovo."
+          },
+          {
+            "what": "Su Windows, dopo l'eliminazione di un progetto, la sua cronologia delle versioni resta sul computer e potrebbe non comparire alcun avviso.",
+            "workaround": "Una versione successiva risolverà il problema e rimuoverà ciò che è rimasto. Fino ad allora, ne tenga conto prima di cedere il computer o di smaltirlo."
+          },
+          {
+            "what": "Su Windows, esca da [[brand]] prima di spegnere o riavviare il computer o di installare una nuova versione.",
+            "workaround": "Se lo fa mentre l'app è aperta, in rari casi le registrazioni dei progetti che l'app conserva su questo computer potrebbero danneggiarsi, e l'app potrebbe non aprirsi o non mostrare l'elenco dei file. I file già salvati nelle cartelle di progetto scelte da Lei non sono interessati. Anche i file di un «Progetto temporaneo» restano su questo computer, ma l'app potrebbe non mostrarli. In tal caso, non elimini i dati dell'app e ci contatti prima."
+          },
+          {
+            "what": "Quando chiede all'IA informazioni su un file Word con revisioni, l'IA potrebbe considerare ancora valide le clausole eliminate da tali revisioni se il file non è ancora stato salvato o se il messaggio contiene un allegato.",
+            "workaround": "Salvi prima una copia dell'originale, poi salvi il file, ripeta la domanda senza allegati e confronti la risposta con l'originale."
+          },
+          {
+            "what": "Se un file contiene revisioni e lo salva dopo che l'IA lo ha letto, le immagini mobili accanto a un'eliminazione potrebbero andare perse e le note a piè di pagina, le note di chiusura e le intere righe di tabella eliminate potrebbero non risultare più come eliminate.",
+            "workaround": "Salvi prima una copia dell'originale e controlli questi punti dopo il salvataggio."
+          },
+          {
+            "what": "Dopo aver rinominato una cartella, se crea una nuova cartella con il vecchio nome, l'aggiunta di un file con un nome già usato nella cartella rinominata può mostrare «esiste già un file con questo nome».",
+            "workaround": "Dia al file un altro nome e verrà aggiunto. (Solo per i progetti i cui file sono conservati nell'app.)"
+          },
+          {
+            "what": "Se modifica alcune lettere all'interno di un collegamento ipertestuale con le revisioni attive, il resto del collegamento potrebbe non essere più cliccabile dopo il salvataggio del documento Word.",
+            "workaround": "Il testo in sé viene mantenuto; aggiunga di nuovo il collegamento."
+          },
+          {
+            "what": "In un documento Word con revisioni, eliminare un numero di pagina o un altro campo automatico subito accanto a un collegamento ipertestuale e poi salvare può, in rari casi, produrre un file che non si apre.",
+            "workaround": "Sarà corretto in una versione successiva."
+          },
+          {
+            "what": "Quando un documento è impostato per consentire solo i commenti, le modifiche dell'IA non riescono e il riquadro mostra soltanto un messaggio di errore in inglese.",
+            "workaround": "Il testo non viene modificato."
+          },
+          {
+            "what": "Fare di nuovo clic su «Recupera file» per lo stesso file nel cloud salva un'altra copia e addebita di nuovo il trasferimento.",
+            "workaround": "La prima copia resta invariata."
+          },
+          {
+            "what": "Se compare la richiesta di consenso al trattamento transfrontaliero e invece di acconsentire avvia una nuova conversazione, il testo che aveva scritto resta nella casella di immissione della nuova conversazione.",
+            "workaround": "Non è stato inviato né addebitato; lo elimini se non Le serve."
+          },
+          {
+            "what": "Finché la panoramica del progetto mostra «Non salvato», ciò che ha appena digitato esiste solo nella finestra corrente. Se l'app viene chiusa forzatamente, il computer si blocca o manca la corrente, va perso.",
+            "workaround": "Faccia prima clic su «Salva di nuovo», oppure copi il testo altrove."
+          },
+          {
+            "what": "Se segna come completato il vecchio prossimo passo mentre quello nuovo non è ancora salvato, la panoramica del progetto mostra per errore «Non salvato: modificato altrove».",
+            "workaround": "Il nuovo testo è ancora lì; faccia clic su «Salva di nuovo» per salvarlo."
+          },
+          {
+            "what": "Dopo che un documento modificato in Word viene rimandato al Suo computer, il progetto lo mostra come un file modificato rispetto all'ultima versione.",
+            "workaround": "Il contenuto non ne risente."
+          },
+          {
+            "what": "Se al salvataggio compare ancora «Una cella è ancora in modifica. Premi Invio, poi salva di nuovo»",
+            "workaround": "Finisca di digitare, prema Invio, poi salvi e chiuda il file."
+          },
+          {
+            "what": "Nelle risposte dell'IA, il giorno della settimana scritto accanto a una data è talvolta errato.",
+            "workaround": "Si basi sulla data e verifichi le scadenze importanti su un calendario o sul documento originale."
+          },
+          {
+            "what": "Gli importi che l'IA calcola da sé, come penali o interessi, possono essere errati e a volte compaiono in una bozza senza essere stati richiesti.",
+            "workaround": "Controlli il calcolo prima di usarli."
+          },
+          {
+            "what": "Il risultato di un'attività pianificata può descrivere come inviata una lettera solo redatta, o far decorrere un termine da essa.",
+            "workaround": "Verifichi prima la ricevuta o l'originale."
+          },
+          {
+            "what": "Un'attività pianificata è impostata solo dopo che compare la sua scheda e Lei la conferma.",
+            "workaround": "Se non compare nessuna scheda, non è stato pianificato nulla; lo chieda di nuovo con altre parole."
+          },
+          {
+            "what": "Per ora le attività pianificate non leggono la memoria del progetto né la base di conoscenza del team.",
+            "workaround": "Per indicare a un'attività quale parte rappresenta, lo scriva nel «Profilo» dell'assistente o nel testo dell'attività, nella pagina dell'attività."
+          },
+          {
+            "what": "L'assistente a volte dice di aver memorizzato qualcosa che non è stato salvato.",
+            "workaround": "Per fargli memorizzare qualcosa, scriva «Ricorda: …»; ciò che è stato salvato è mostrato nella pagina Memoria."
+          },
+          {
+            "what": "Le cose da fare create in un progetto temporaneo non compaiono ancora in Le mie attività né nel calendario e non inviano promemoria.",
+            "workaround": "Funzionano normalmente una volta che il progetto temporaneo è trasformato in un progetto normale."
+          },
+          {
+            "what": "Dopo che l'IA ha terminato una presentazione, la chat e l'elenco dei file potrebbero non aggiornarsi da soli, e può sembrare che stia ancora lavorando.",
+            "workaround": "Riapra la conversazione dalla Cronologia delle conversazioni, poi faccia clic su Panoramica e torni a File per vedere il risultato."
+          },
+          {
+            "what": "Sul sito internazionale per ora non è possibile creare presentazioni con immagini: scegliendo «Immagine HD (consigliato)» o «Modificabile (Beta)» nella scheda di conferma l'operazione resta in corso.",
+            "workaround": "Per ottenere una presentazione, dica all'IA: «Crea una presentazione senza immagini, una diapositiva alla volta, con l'editor delle diapositive.»"
+          },
+          {
+            "what": "Sul sito cinese, se il Suo account non ha spazio cloud, nel riquadro di Word viene rifiutato il prelievo di un file da un altro computer o l'invio a un altro computer.",
+            "workaround": ""
+          },
+          {
+            "what": "Se il riquadro di Word è aperto da prima del 30 dicembre, lo chiuda e lo riapra prima di prelevare un file da un altro computer.",
+            "workaround": "In un riquadro vecchio di questo tipo, fare di nuovo clic durante un trasferimento può comportare un secondo addebito del trasferimento; quello non salvato viene rimborsato automaticamente dopo 7 giorni."
+          },
+          {
+            "what": "Con alcuni singoli file che contengono revisioni, l'editor diventa sempre più lento quando si fa clic nel testo, si digita o si usa l'IA, e può persino non rispondere per molto tempo. Salvare e riaprire il file non risolve il problema e nel file si aggiungono segnalibri invisibili; il testo e le revisioni non ne risentono.",
+            "workaround": "Dopo aver aperto un file di questo tipo, guardi prima la barra degli strumenti sopra il documento. Se c'è un elenco a discesa che mostra «Markup incorporato», lo apra e scelga «Revisioni nei fumetti». Se non c'è, faccia clic su «Revisione» e scelga «Revisioni nei fumetti» in «Vista revisioni». Solo dopo faccia clic nel testo o digiti. La scelta va ripetuta a ogni apertura. Con questa impostazione, in alcuni singoli file può andare persa la traccia di una sola revisione relativa alla formattazione di un paragrafo. Se l'editor non risponde già più, attenda prima qualche minuto e salvi appena riprende a rispondere. Se dopo dieci minuti non si è ancora ripreso, di solito non è più possibile chiudere l'app nel modo normale. Forzi l'uscita dall'app e la riapra. Su Mac, prema Opzione+Comando+Esc, selezioni [[brand]] e faccia clic su «Uscita forzata». Su Windows, prema Ctrl+Maiusc+Esc per aprire Gestione attività, selezioni [[brand]] in «Processi» e faccia clic su «Termina attività». Dopo aver riaperto il file, scelga di nuovo «Revisioni nei fumetti» prima di fare clic nel testo. Ciò che ha digitato dopo l'ultimo salvataggio automatico andrà perso, forse senza alcun avviso alla riapertura: controlli il file. Il salvataggio di un file di questo tipo può richiedere alcuni minuti: attenda che sia terminato prima di chiuderlo."
+          }
+        ]
+      },
+      "items": [
+        "Una nuova panoramica del progetto: in alto c'è l'unica cosa da fare adesso (una delle Sue attività aperte, il Suo «Prossimo passo» o il file più recente). Sotto, «Altre attività», «File recenti» e «Conversazioni recenti» compaiono in base a ciò che il progetto contiene, e ogni elenco mostra inizialmente fino a 5 voci. La colonna di sinistra conserva solo i dati della pratica e l'attività. Un progetto ancora vuoto mostra solo un'area in cui rilasciare i file.",
+        "Quando un progetto contiene già dei file, può trascinare file o cartelle sulla panoramica del progetto per importarli nel progetto corrente. Vengono copiati; gli originali restano dove sono. Se nel progetto c'è già un file con lo stesso nome, viene avvisato e nulla viene sovrascritto.",
+        "Se i dati della pratica non sono salvati, Le viene chiesto prima di lasciare la pagina o uscire: «Resta qui» o «Non salvare, esci».",
+        "Impostazioni › Account ha un nuovo elenco «Utilizzo recente». Gli importi che provengono dagli addebiti effettivi del sito web sono mostrati come addebitati; gli altri sono indicati come stime. Un utilizzo appena concluso e ancora senza importo mostra «Liquidazione in sospeso»; se più tardi l'importo manca ancora, mostra «Importo non disponibile».",
+        "Quando l'IA modifica un file Word e una modifica non può conservare il segno di revisione, chiede se modificare direttamente invece di cambiare il testo senza avvisare. Funziona allo stesso modo nel riquadro di Word e nell'editor dell'app. Quando si eliminano righe o colonne di una tabella nell'editor dell'app, la scheda di conferma indica che questo passaggio non è tracciato e può essere annullato prima di chiudere il file.",
+        "Se un importo di penale o di interessi scritto dall'IA non si trova né nei file che ha potuto leggere né nelle Sue parole, una nota indica che potrebbe essere stato calcolato dall'IA e va verificato prima dell'uso. Nelle attività pianificate e nelle proposte di modifica, la nota va in cima al rapporto, non nella bozza.",
+        "(Solo sito cinese) Quando il sito web fornisce l'elenco dei luoghi di trattamento, i modelli sono raggruppati in «I contenuti restano nella Cina continentale» e «I contenuti possono lasciare la Cina continentale». Il consenso viene chiesto solo quando sceglie un modello i cui contenuti possono lasciare la Cina continentale e non ha ancora acconsentito, e non più all'accesso. Il componente aggiuntivo per Office funziona allo stesso modo.",
+        "(Solo sito cinese) Da questa versione, il Suo consenso o la sua revoca riguardo a «I contenuti dell'IA possono essere trattati al di fuori della Cina continentale» vengono registrati anche sul sito web come prova. Se ha già acconsentito su questo computer, ciò viene registrato una volta.",
+        "(Solo sito internazionale) Di norma non Le viene addebitato più del prezzo indicato nell'elenco dei modelli. I modelli contrassegnati «Prezzo indicativo» possono costare di più.",
+        "Le tabelle Excel e i file Word incorporati in un file Word non vanno più persi quando salva. I pochi casi in cui non possono ancora essere conservati, così come i file con macro e i modelli di documento, si aprono in sola lettura con l'indicazione del motivo.",
+        "PowerPoint ed Excel mostrano «Salvato» solo dopo che il contenuto è stato effettivamente scritto nel file. Se al salvataggio non è possibile confermare quanto si sta digitando in una cella di Excel, compare «Una cella è ancora in modifica. Premi Invio, poi salva di nuovo». Fare clic su un segnaposto vuoto in una diapositiva non conta più come modifica.",
+        "Una revisione di contratto che chiede solo di segnalare i problemi non modifica più il testo.",
+        "L'oscuramento scambia meno spesso le normali formulazioni contrattuali, riconosce più denominazioni delle parti e legge con maggiore precisione annunci e PDF. Gli elementi incerti sono elencati a parte nell'anteprima perché Lei li verifichi.",
+        "I pulsanti di suggerimento sotto una risposta vengono controllati rispetto alla conversazione e al materiale corrente per nomi e cifre specifici, e i suggerimenti senza riscontro vengono scartati. Quando annulla una modifica dell'IA, i vecchi suggerimenti vengono eliminati.",
+        "Le date scritte con l'orario sono ora riconosciute nei file, e l'app ne calcola il giorno della settimana perché l'IA lo usi. «La settimana a venire» indica i sette giorni a partire da oggi; «la settimana prossima» indica ancora da lunedì a domenica.",
+        "Le attività pianificate vengono eseguite con il modello scelto nella scheda dell'attività e non cambiano più modello senza avvisare. Se quel modello non è più offerto sul Suo sito, l'attività si mette in pausa e ne spiega il motivo. Eccezione: quando aggiorna a questa versione, le attività precedenti impostate su un modello che il Suo sito non offre più passano al modello predefinito invece di mettersi in pausa.",
+        "Nella chat dell'assistente, quando gli chiede esplicitamente di memorizzare qualcosa e questo non viene salvato nella memoria, l'avviso «non salvato» compare in cima alla risposta quando possibile. Ciò che si apprende in una pratica resta in quella pratica, e i ricordi eliminati non vengono più usati. I nomi brevi di pratiche e parti vengono riconosciuti; in loro assenza, si mantiene il nome completo.",
+        "I calcoli nelle risposte dell'IA vengono ricontrollati: se un calcolo leggibile per intero è sbagliato di un fattore dieci, all'IA viene chiesto di correggerlo; se è ancora errato, la fine della risposta Le chiede di verificarlo.",
+        "Le stime dei costi usano il modello a cui la richiesta viene effettivamente inviata. Se il modello è sconosciuto, Le viene detto che non è possibile fare una stima.",
+        "Nessuna chiamata aggiuntiva al modello, e nessun costo aggiuntivo, solo per indovinare il tipo di pratica.",
+        "Senza LibreOffice, la conversione di un singolo file Word, Excel o PowerPoint in PDF usa il motore integrato nell'app.",
+        "Se usa la trascrizione della piattaforma e non ha ancora confermato l'avviso sulla trascrizione, «Genera sottotitoli» lo mostra subito.",
+        "Il completamento automatico durante la scrittura scarta meno suggerimenti corretti in cinese. (Solo sito internazionale) Il completamento automatico sul canale della piattaforma funziona di nuovo.",
+        "Nei progetti sul cloud ufficiale, prima che l'IA crei un file viene controllato il Suo spazio cloud; se la creazione non riesce, non resta alcun file a metà, e se non ha spazio cloud viene avvisato.",
+        "La chiusura del Suo account o l'eliminazione di un progetto rimuove anche i collegamenti ai repository GitHub o Gitee e i token memorizzati dai plugin.",
+        "Quando un documento rimandato dal riquadro di Word sostituisce la copia del progetto, c'è una nuova protezione che conserva il vecchio contenuto. Viene conservata una sola copia per file, e quando i documenti vengono rimandati in rapida successione la copia appena sostituita potrebbe non essere conservata. Non si tratta di una cronologia completa delle versioni.",
+        "(Solo sito cinese) L'ordinamento delle foto dal telefono e il controllo automatico della scrittura funzionano di nuovo.",
+        "(Solo sito internazionale) Le impostazioni sulla privacy ora riguardano anche la preselezione degli strumenti, lo smistamento dei feedback e le immagini di riferimento per la due diligence. Le immagini di riferimento per la due diligence non sono ancora offerte sul canale della piattaforma internazionale.",
+        "Versioni web e per server del team: i preferiti e le registrazioni del lavoro seguono le autorizzazioni del progetto, e gli amministratori gestiscono statistiche e impostazioni. I membri clienti vedono solo titoli, stato e date delle attività. La pagina indica che le registrazioni del lavoro sono conservate sul server per 180 giorni. Un server senza un modello configurato lo segnala.",
+        "L'informativa sulla privacy spiega che cosa memorizza l'IA.",
+        "I file ricevuti dal telefono o da un altro dispositivo non sovrascrivono più un file con lo stesso nome nel progetto, e neanche «Recupera file» sovrascrive più. Se lo stesso trasferimento arriva due volte, viene salvato una sola volta.",
+        "Dopo «Recupera file» nel progetto corrente, l'elenco dei file si aggiorna immediatamente.",
+        "La lettura della trascrizione di una riunione tramite un plugin per riunioni non si interrompe più a metà.",
+        "Su Windows, il menu dei file ora riporta «Mostra in Esplora risorse» per aprire la cartella che contiene il file, invece della dicitura del Mac. Se l'apertura della cartella non riesce, anche il messaggio usa il nome corretto per il Suo sistema.",
+        "La modifica di un file Excel mentre è in caricamento ora mostra il vero stato di salvataggio.",
+        "L'app può chiudersi anche quando il suo servizio locale si è arrestato.",
+        "Sui dati aggiornati dalla versione 0.96.0, l'estrazione con molte colonne non riusciva per un errore del server. Corretto.",
+        "Una domanda trattenuta dalla richiesta di consenso al trattamento transfrontaliero non risulta più come invio non riuscito."
+      ]
+    },
     "release0960": {
       "headline": "Motore documenti aggiornato con ombreggiatura commenti, fallback degli aggiornamenti dalla Cina continentale e area IA più ordinata",
       "items": [
@@ -1759,7 +2007,7 @@
     "release0950": {
       "headline": "File Word che restano uguali in Word, un nuovo aspetto verde e risposte dell'IA più chiare",
       "items": [
-        "I file Word mantengono il loro aspetto: un file Word salvato in AI WorkDeck ha lo stesso aspetto quando lo riaprite in Word. Dimensione del testo, spaziatura e caratteri non cambiano più al primo salvataggio, e le restrizioni di modifica e la password del file restano esattamente come erano. I file Word cinesi che non impostano caratteri propri vengono mostrati come li mostra Word su Windows in cinese. Sui computer senza SimSun, i documenti cinesi in SimSun, SimHei o Microsoft YaHei non occupano più molte pagine in più rispetto a Word.",
+        "I file Word mantengono il loro aspetto: un file Word salvato in [[brand]] ha lo stesso aspetto quando lo riaprite in Word. Dimensione del testo, spaziatura e caratteri non cambiano più al primo salvataggio, e le restrizioni di modifica e la password del file restano esattamente come erano. I file Word cinesi che non impostano caratteri propri vengono mostrati come li mostra Word su Windows in cinese. Sui computer senza SimSun, i documenti cinesi in SimSun, SimHei o Microsoft YaHei non occupano più molte pagine in più rispetto a Word.",
         "Modifica in Word: nella vista «Versione finale», annullare un'eliminazione o un incolla su più paragrafi non danneggia più il documento e non blocca più l'editor. Se digitate, incollate o eliminate su più celle di tabella selezionate, vengono svuotate tutte e il nuovo testo va nella prima cella, come in Word. Quando una modifica non può essere applicata, sia vostra sia dell'IA, un messaggio chiaro lo dice. I documenti Word non si aprono più per un istante in una cornice grigia.",
         "PowerPoint: dopo aver aggiunto una diapositiva, «Sposta su» e «Sposta alla fine» funzionano al primo clic. Una nuova diapositiva riceve un layout «Titolo e contenuto» corretto, con il titolo sopra il testo nelle dimensioni del modello, e i nomi dei layout compaiono nella vostra lingua.",
         "IA: le risposte parlano del risultato, non dei passaggi interni dell'IA, e la nota finale è scritta nella lingua della vostra richiesta. L'IA dice che un documento è stato salvato solo dopo che il salvataggio è davvero terminato. Se il servizio di IA si interrompe prima di rispondere, il motivo resta nella chat anche dopo il riavvio dell'app. Con la vostra chiave OpenRouter, una sola connessione interrotta non lascia più a metà l'analisi dei documenti, i tag o i titoli.",
@@ -1768,16 +2016,16 @@
         "Lingue: su un Mac impostato su giapponese, coreano, arabo o su un'altra delle 20 lingue supportate, l'app ora si apre in quella lingua e «Segui il sistema» funziona. Anche il pannello «Stesura basata sulle fonti» dell'editor segue la lingua dell'app.",
         "Avvio e aggiornamenti: se il servizio locale dell'app è lento ad avviarsi, la pagina di avvio, i file recenti e l'elenco dei modelli della pagina di benvenuto si caricano da soli appena è pronto. Gli aggiornamenti abbandonano una fonte di download lenta e passano a un'altra, un controllo in background non riuscito non mostra più «Aggiornamento non completato», e un programma di installazione rimasto viene eliminato. Su Windows, la disinstallazione rimuove anche la copia da 600 MB del programma di installazione che l'app conservava.",
         "Inoltre: quando lo spazio di backup cloud del vostro piano è pieno, le impostazioni di backup lo dicono e spiegano come liberare spazio, e l'app smette di interrogare il cloud ogni minuto. I risultati del controllo dei conflitti sono scritti con parole semplici, senza codici interni delle regole.",
-        "0.95.1: sul sito internazionale, l'IA della piattaforma ora funziona con modelli a pesi aperti: i modelli DeepSeek V4 come predefiniti e Kimi K3 per i compiti più difficili. Le richieste vanno solo a fornitori che non conservano dati (zero data retention) e non passano mai da server nella Cina continentale. La chat con l'IA funziona di nuovo.",
+        "0.95.1: sul sito internazionale, l'IA della piattaforma ora funziona con modelli a pesi aperti: i modelli DeepSeek V4 come predefiniti e Kimi K3 per i compiti più difficili. All'epoca le richieste a questi modelli andavano solo a fornitori che si erano impegnati a non conservare dati (zero data retention) e non passavano mai da server nella Cina continentale. La chat con l'IA funziona di nuovo.",
         "0.95.2: sul sito internazionale, le risposte dell'IA non falliscono più quando il vostro saldo copre solo una risposta più breve. Quando una richiesta non può essere eseguita, il messaggio ora indica se il motivo è il vostro saldo o un problema da parte nostra.",
         "Problema noto: le revisioni fatte nell'editor vengono salvate con un orario spostato del vostro fuso orario (ad esempio 8 ore in ritardo all'ora di Pechino, visto in Word); il testo modificato e l'autore sono corretti. Correzione prevista in un aggiornamento successivo.",
         "Problema noto: dopo aver eliminato qualcosa al bordo di un testo commentato e aver annullato, il commento può non coprire più il testo originale. Il commento in sé viene conservato. Una correzione arriva con il prossimo aggiornamento del motore.",
         "Problema noto: il testo commentato non è ancora evidenziato nel documento; le schede dei commenti compaiono come di consueto. L'evidenziazione arriva con il prossimo aggiornamento del motore.",
         "Problema noto: in modalità scura, il righello di Word, le intestazioni di riga e colonna di Excel e le barre di scorrimento usano ancora il vecchio marrone caldo. Passeranno ai nuovi colori con il prossimo aggiornamento del motore.",
-        "Problema noto: i documenti Word con restrizioni di modifica (sola lettura, solo commenti, solo revisioni, compilazione di moduli) si aprono in AI WorkDeck come completamente modificabili, senza alcun avviso. La restrizione in sé viene conservata al salvataggio. Per questi file, salvate prima una copia o fate le modifiche in Word. Correzione prevista in un aggiornamento successivo.",
+        "Problema noto: i documenti Word con restrizioni di modifica (sola lettura, solo commenti, solo revisioni, compilazione di moduli) si aprono in [[brand]] come completamente modificabili, senza alcun avviso. La restrizione in sé viene conservata al salvataggio. Per questi file, salvate prima una copia o fate le modifiche in Word. Correzione prevista in un aggiornamento successivo.",
         "Problema noto: quando la lingua dell'app è l'inglese, la nota finale che l'IA scrive nella chat può talvolta arrivare in cinese (soprattutto quando redige un documento cinese). Il documento in sé non è interessato. Correzione prevista per la 0.96.0.",
         "Problema noto: sui PC Windows con SimSun, alcuni file Word senza stili propri possono mostrare più pagine che in Word. Testo e formattazione non cambiano. Lo verificheremo e lo correggeremo in un aggiornamento successivo.",
-        "Problema noto: per proteggere i vostri dati locali, il servizio locale dell'app ora accetta richieste solo da AI WorkDeck stesso, da componenti aggiuntivi Office/WPS autorizzati e da connessioni MCP. Gli altri strumenti locali (ad esempio un git clone verso l'indirizzo locale) vengono rifiutati. Le indicazioni e un modo per autorizzarli arriveranno con un aggiornamento successivo.",
+        "Problema noto: per proteggere i vostri dati locali, il servizio locale dell'app ora accetta richieste solo da [[brand]] stesso, da componenti aggiuntivi Office/WPS autorizzati e da connessioni MCP. Gli altri strumenti locali (ad esempio un git clone verso l'indirizzo locale) vengono rifiutati. Le indicazioni e un modo per autorizzarli arriveranno con un aggiornamento successivo.",
         "Problema noto: nella vista «Revisioni nei fumetti», annullare l'eliminazione di una selezione che attraversa più paragrafi e contiene revisioni di un altro revisore può danneggiare il documento; fate queste modifiche in «Markup incorporato».",
         "0.95.0 su Windows: abbiamo provato a mano l'app installata su un PC Windows 11: aggiornamento dalla 0.94.4, modifica di file Word, Excel, PowerPoint e PDF e visualizzazione del testo cinese. I controlli automatici di build e aggiornamento sono stati superati. I pannelli dei componenti aggiuntivi per Word e WPS non sono stati provati dentro Word o WPS."
       ]
@@ -1827,7 +2075,7 @@
         "Pagine di firma in serie: chiedete all'IA di compilare un unico modello per ogni firmatario e ogni documento. 10 soci × 10 documenti danno 100 pagine di firma in una volta, ciascuna con il blocco firma corretto per persona fisica, società di capitali o società di persone. Ottenete un unico file con ogni pagina su un nuovo foglio, oppure un file per pagina; se manca un dato o un nome file non è valido, non viene generato nulla e ogni problema viene elencato.",
         "Registrazioni e riunioni: attivate \"Trascrivi automaticamente le registrazioni in verbali di audizione\" nel pannello di registrazione riunioni di un progetto, e le nuove registrazioni (audio inviato dal telefono e registrazioni concluse sul computer) vengono trascritte e redatte come \"Verbale di audizione-titolo.docx\" nella cartella delle registrazioni. I costi vengono indicati prima dell'attivazione (la trascrizione della piattaforma scala Credits in base alla durata; la redazione del verbale consuma credito IA) e ciò che non va a buon fine viene segnalato nel centro messaggi. Con la sincronizzazione automatica attiva, i verbali di Tencent Meeting vengono archiviati in background anche a pannello chiuso e le azioni dei verbali intelligenti diventano attività del progetto. Richiede il plugin Voce 1.0.10 e il plugin Tencent Meeting 1.1.5.",
         "Registro attività attivo per impostazione predefinita: il tempo trascorso su file e pagine web viene registrato per progetto, pronto da importare come ore a fine mese, e il registro resta su questo computer. La prima volta che aprite un progetto vi viene spiegato una sola volta come disattivarlo: fate clic su Registro attività nella barra in alto (nel menu ⋯ con finestre strette). Se lo avevate disattivato, resta disattivato dopo l'aggiornamento.",
-        "Inoltre: una consegna fatta offline risulta in attesa in tutta la pagina della pratica e parte da sola quando tornate online; una libreria delle pratiche gestita dal vostro studio accetta file grandi e registrazioni senza chiedere il backup cloud di AI WorkDeck; l'assistente del gruppo di progetto può leggere i file della pratica che ogni membro del gruppo può leggere e indica alla fine della risposta quali ha letto (dopo l'aggiornamento dei nostri server); da connessi, il menu dei modelli non chiede più di accedere e offre Riprova se il caricamento non riesce; un controllo degli aggiornamenti fallito per problemi di rete viene ripetuto entro pochi minuti; nelle interfacce non in cinese il Marketplace mostra i nomi inglesi di skill e plugin, e una versione di plugin troppo recente per questa app invita ad aggiornare prima l'app; e il servizio locale si avvia più rapidamente su Windows e Mac."
+        "Inoltre: una consegna fatta offline risulta in attesa in tutta la pagina della pratica e parte da sola quando tornate online; una libreria delle pratiche gestita dal vostro studio accetta file grandi e registrazioni senza chiedere il backup cloud di [[brand]]; l'assistente del gruppo di progetto può leggere i file della pratica che ogni membro del gruppo può leggere e indica alla fine della risposta quali ha letto (dopo l'aggiornamento dei nostri server); da connessi, il menu dei modelli non chiede più di accedere e offre Riprova se il caricamento non riesce; un controllo degli aggiornamenti fallito per problemi di rete viene ripetuto entro pochi minuti; nelle interfacce non in cinese il Marketplace mostra i nomi inglesi di skill e plugin, e una versione di plugin troppo recente per questa app invita ad aggiornare prima l'app; e il servizio locale si avvia più rapidamente su Windows e Mac."
       ]
     },
     "release0910": {
@@ -1849,7 +2097,7 @@
         "Circa mezzo secondo dopo l’apertura dell’app compare una schermata di avvio con una barra di avanzamento. L’avanzamento è stimato in base al tempo impiegato da questo computer nell’ultimo avvio, quindi non si attende più davanti a una schermata vuota l’avvio dei servizi locali.",
         "Il confronto tra versioni di un contratto lungo con ampi passaggi riscritti è circa 10 volte più veloce: un documento di 4.000 paragrafi con metà riscritta ora richiede circa 1,3 secondi invece di circa 15, con esattamente lo stesso risultato.",
         "L’interfaccia in cinese tradizionale ora usa la terminologia di Taiwan, compresi i plugin ufficiali.",
-        "Sul sito internazionale (workdeck.ai), l’accesso e le Impostazioni non mostrano più il consenso separato della Cina continentale per il trasferimento transfrontaliero di dati personali, e il sito solo e-mail non richiede più un numero di telefono. Il sito della Cina continentale resta invariato."
+        "Sul sito internazionale ([[web.intl]]), l’accesso e le Impostazioni non mostrano più il consenso separato della Cina continentale per il trasferimento transfrontaliero di dati personali, e il sito solo e-mail non richiede più un numero di telefono. Il sito della Cina continentale resta invariato."
       ]
     },
     "release0890": {
@@ -1866,7 +2114,7 @@
         "Le Impostazioni ora includono un collegamento a un elenco pubblico che riconosce i collaboratori di app, Skill e plugin.",
         "Le connessioni di rete dei plugin e le risposte alle azioni rapide sono più affidabili.",
         "L'apertura di cartelle annidate con file non ancora scaricati da iCloud non si blocca più durante l'inizializzazione della versione; la versione iniziale viene creata quando i file sono disponibili localmente.",
-        "I plugin che funzionano su più progetti ora possono aprire e modificare i file Word nel progetto attualmente aperto, utilizzando l'editor integrato di AI WorkDeck.",
+        "I plugin che funzionano su più progetti ora possono aprire e modificare i file Word nel progetto attualmente aperto, utilizzando l'editor integrato di [[brand]].",
         "I prezzi di listino di GLM-5.2 e Kimi K3.1 Pro sono stati aggiornati per corrispondere alle tariffe attuali del fornitore."
       ]
     }
@@ -1890,14 +2138,14 @@
     },
     "mobile": {
       "loggedOutHint": "Verifica il numero di telefono o l’e-mail e crea una password, poi accedi all’app desktop o mobile con un account della stessa regione.",
-      "wxTitle": "Apri il mini program di AI WorkDeck",
+      "wxTitle": "Apri il mini program di [[brand]]",
       "wxDesc": "Apri la registrazione dal mini program, verifica il tuo numero di telefono e crea una password. Poi accedi con telefono e password e invia foto o note vocali ai tuoi progetti desktop.",
       "wxButton": "Apri il mini program",
       "wxOpening": "Apertura del mini program",
       "wxFailed": "Impossibile aprire il mini program. Verifica il tuo contatto e crea una password qui sotto.",
       "wxOr": "Oppure verifica il tuo contatto e crea una password qui sotto",
       "readyTitle": "Account pronto",
-      "readyDesc": "AI WorkDeck si installa sul tuo computer. Apri l'indirizzo qui sotto nel browser del desktop e accedi per scaricarlo.",
+      "readyDesc": "[[brand]] funziona sul tuo computer. Apri l'indirizzo qui sotto sul computer per scaricarlo, poi accedi con questo account.",
       "desktopStep": "Apri nel browser del desktop",
       "copyLink": "Copia il link di download",
       "copied": "Copiato",
@@ -1909,12 +2157,12 @@
       "browseCta": "Galleria delle competenze"
     },
     "eyebrow": "Inizia",
-    "title": "Due passaggi per iniziare con AI WorkDeck",
-    "lead": "AI WorkDeck viene eseguito sul tuo computer e i tuoi documenti restano lì, a meno che tu non chieda all'AI di lavorarci. Dopo l'installazione, accedi direttamente dall'app. Sei nuovo? Puoi creare il tuo account nella stessa finestra.",
-    "mobileSubtitle": "Crea qui il tuo account, poi installa AI WorkDeck sul tuo computer per iniziare.",
+    "title": "Due passaggi per iniziare con [[brand]]",
+    "lead": "[[brand]] viene eseguito sul tuo computer e i tuoi documenti restano lì, a meno che tu non chieda all'AI di lavorarci. Dopo l'installazione, accedi direttamente dall'app. Sei nuovo? Puoi creare il tuo account nella stessa finestra.",
+    "mobileSubtitle": "Crea qui il tuo account, poi installa [[brand]] sul tuo computer per iniziare.",
     "siteChoice": {
       "title": "Prima, scegli il sito giusto",
-      "desc": "AI WorkDeck gestisce due siti. Il software è identico; i sistemi di account no. Registrazione, saldo Crediti e acquisti non vengono mai condivisi. Il sito su cui accedi è dove risiede il tuo account, e non potrà essere spostato in seguito.",
+      "desc": "[[brand]] gestisce due siti. Il software è identico; i sistemi di account no. Registrazione, saldo Crediti e acquisti non vengono mai condivisi. Il sito su cui accedi è dove risiede il tuo account, e non potrà essere spostato in seguito.",
       "ariaLabel": "Regione e account",
       "editionPrefix": "Edizione Community",
       "regionIntl": "Internazionale",
@@ -1923,7 +2171,7 @@
       "whichSiteQuestion": "Quale dei tre siti dovrei usare?",
       "cnSiteDesc": "Cina continentale; CNY e WeChat Pay.",
       "intlSiteDesc": "Utenti internazionali fuori dagli USA; USD e pagamenti con carta.",
-      "usSiteDesc": "Utenti USA; condivide account internazionali, saldi e acquisti con workdeck.ai.",
+      "usSiteDesc": "Utenti USA; condivide account internazionali, saldi e acquisti con [[web.intl]].",
       "domainLoginNote": "L'accesso dal browser è memorizzato separatamente su ogni dominio internazionale. Il passaggio a un altro dominio potrebbe richiedere un nuovo accesso.",
       "continueSetupMainland": "Continua la configurazione sul sito della Cina continentale",
       "continueSetupIntl": "Continua la configurazione sul sito internazionale",
@@ -1964,21 +2212,24 @@
         "missingPlatform": "Questa release non include una build per {platform}.",
         "allReleases": "Trova le versioni precedenti nella pagina delle release",
         "whatsNew": "Novità di questa versione",
-        "openSourceNote": "Quello che scarichi è la Community Edition: l'app desktop è open source sotto licenza AGPLv3 e il codice sorgente è disponibile su {repo}. Le funzionalità premium come la chat AI, l'OCR e la trascrizione utilizzano servizi di terze parti a pagamento, quindi richiedono prima dei Crediti — la {pricing} spiega come funziona la fatturazione.",
+        "specDetailsAria": "Dettagli su open source, installazione e lingue",
+        "openSourceNote": "Quello che scarichi è la Community Edition: l'app desktop è open source con licenza AGPLv3 e il codice è su {repo}. Chat AI, riconoscimento del testo e trascrizione si pagano a consumo; con il credito gratuito della registrazione puoi provarli prima. Prezzi: {pricing}.",
         "openSourceRepo": "GitHub",
         "openSourcePricing": "pagina dei prezzi",
         "bilingualNote": "Un unico programma di installazione include tutte le lingue dell'interfaccia. Dopo l'installazione, cambia lingua in Impostazioni › Lingua; l'interfaccia, l'editor dei documenti e le risposte dell'AI seguiranno la scelta. Non esiste un download separato in inglese.",
         "addinTitle": "Componente aggiuntivo per Office / WPS (facoltativo)",
-        "addinDesc": "Per usare AI WorkDeck all'interno di Word, Excel o PowerPoint, installa il componente aggiuntivo del riquadro attività: scarica il programma di installazione, eseguilo e riavvia Office — apparirà un pulsante \"Apri AI WorkDeck\" nella scheda Home. Per WPS Office non c'è nulla da scaricare: apri la pagina di installazione con un clic, fai clic su Installa e riavvia WPS (Writer, Fogli di calcolo e Presentazione su Windows e Linux). Per impostazione predefinita si connette al cloud ufficiale (accedi con il numero di telefono o l'email), oppure puoi puntarlo all'app desktop locale o a un server dello studio nelle impostazioni del componente aggiuntivo.",
+        "addinDesc": "Per usare [[brand]] all'interno di Word, Excel o PowerPoint, installa il componente aggiuntivo del riquadro attività: scarica il programma di installazione, eseguilo e riavvia Office — apparirà un pulsante \"Apri [[brand]]\" nella scheda Home. Per WPS Office non c'è nulla da scaricare: apri la pagina di installazione con un clic, fai clic su Installa e riavvia WPS (Writer, Fogli di calcolo e Presentazione su Windows e Linux). Per impostazione predefinita si connette al cloud ufficiale (accedi con il numero di telefono o l'email), oppure puoi puntarlo all'app desktop locale o a un server dello studio nelle impostazioni del componente aggiuntivo.",
         "addinMac": "Programma di installazione macOS (.dmg)",
         "addinWin": "Programma di installazione Windows (.exe)",
         "addinWps": "Installazione con un clic per WPS",
-        "addinNote": "Il programma di installazione per macOS è notarizzato da Apple; fai clic su \"Consenti\" se macOS chiede di accedere ai dati di altre app. Su Windows scegli \"Esegui comunque\" se compare SmartScreen. La pagina di installazione per WPS richiede WPS Office su questo computer; consenti al browser di aprire WPS Office se richiesto."
+        "addinNote": "Il programma di installazione per macOS è notarizzato da Apple; fai clic su \"Consenti\" se macOS chiede di accedere ai dati di altre app. Su Windows scegli \"Esegui comunque\" se compare SmartScreen. La pagina di installazione per WPS richiede WPS Office su questo computer; consenti al browser di aprire WPS Office se richiesto.",
+        "addinDetailsAria": "Dettagli di installazione del componente aggiuntivo Office / WPS"
       },
       "login": {
         "title": "Apri l'app desktop e accedi",
-        "descPhone": "Apri AI WorkDeck: la prima cosa che vedrai è la schermata di accesso. Accedi con il tuo numero di telefono e la password. Sei nuovo? Scegli «Non hai ancora una password? Impostala», verifica il numero e imposta una password.",
-        "descEmail": "Apri AI WorkDeck: la prima cosa che vedrai è la schermata di accesso. Accedi con la tua email e la password. Sei nuovo? Scegli «Non hai ancora una password? Impostala», verifica l'email e imposta una password.",
+        "descPhone": "Apri [[brand]]. Ti chiederà di accedere quando usi l'IA per la prima volta. Accedi con il tuo numero di telefono e la password. Sei nuovo? Scegli «Prima volta / Crea password», verifica il numero e imposta una password.",
+        "descEmail": "Apri [[brand]]. Ti chiederà di accedere quando usi l'IA per la prima volta. Accedi con la tua email e la password. Sei nuovo? Scegli «Prima volta / Crea password», verifica l'email e imposta una password.",
+        "firstTime": "Prima volta / Crea password",
         "mockSubtitle": "Il banco di lavoro AI per i professionisti legali",
         "phonePlaceholder": "Numero di telefono",
         "emailPlaceholder": "Indirizzo email",
@@ -2005,7 +2256,7 @@
   },
   "membership": {
     "metaTitle": "Livelli di membership",
-    "metaDescription": "I livelli di membership di AI WorkDeck seguono la carriera legale: le ricariche e l'utilizzo fanno guadagnare punti crescita che sbloccano bonus di credito più grandi e vantaggi per gli avvocati.",
+    "metaDescription": "I livelli di membership di [[brand]] seguono la carriera legale: le ricariche e l'utilizzo fanno guadagnare punti crescita che sbloccano bonus di credito più grandi e vantaggi per gli avvocati.",
     "eyebrow": "Abbonamento",
     "title": "Ricarica e usa di più: più alto è il livello, più grande è il bonus.",
     "subtitle": "Ricarica di 1 {unit} = 10 punti crescita; spesa di 1 {unit} = 5 punti crescita. Sette livelli, ciascuno con il suo badge, e il bonus di ricarica cresce con il livello.",
@@ -2021,7 +2272,7 @@
     "colBonus": "Bonus di ricarica",
     "colBenefits": "Vantaggi",
     "benefitBadge": "Distintivo del livello sul tuo profilo",
-    "benefitBonus": "{bonus}‰ di bonus extra sulle ricariche",
+    "benefitBonus": "{bonus}% di bonus extra sulle ricariche",
     "benefitEarlyAccess": "Accesso anticipato alle nuove funzionalità",
     "benefitSupportChannel": "Canale di supporto dedicato",
     "benefitNoneYet": "—",
@@ -2032,13 +2283,12 @@
     "yourStatusNext": "{points} punti crescita ancora per raggiungere {name}",
     "yourStatusMax": "Hai raggiunto il livello più alto",
     "footerNote": "I bonus di ricarica vengono accreditati come Crediti regalo, validi per 24 mesi dalla data di accredito, e non sono convertibili in contanti né rimborsabili.",
-    "ctaTopup": "Ricarica ora",
-    "yourStatusLoginHint": "Accedi per vedere il tuo livello e i tuoi progressi di crescita"
+    "ctaTopup": "Ricarica ora"
   },
   "communityPage": {
     "eyebrow": "Community",
     "title": "Community",
-    "metaDescription": "Community di AI WorkDeck per professionisti legali: blog, discussioni e una chat.",
+    "metaDescription": "Community di [[brand]] per professionisti legali: blog, discussioni e una chat.",
     "heroTitle": "Parla con altri avvocati di come usare l'IA nelle pratiche.",
     "heroSubtitle": "Articoli lunghi, discussioni e chat room, tutti avviati da professionisti.",
     "githubCta": "GitHub Discussions ↗",
@@ -2103,7 +2353,7 @@
     },
     "chat": {
       "title": "Chat",
-      "metaDescription": "La chatroom di AI WorkDeck: una stanza live dove avvocati e sviluppatori di legal-tech parlano di redazione documentale, plugin e Skills. Accedi per unirti alla conversazione.",
+      "metaDescription": "La chatroom di [[brand]]: una stanza live dove avvocati e sviluppatori di legal-tech parlano di redazione documentale, plugin e Skills. Accedi per unirti alla conversazione.",
       "subtitle": "Una sola stanza per tutto il sito. Vengono conservati solo gli ultimi 500 messaggi: le parole svaniscono.",
       "placeholder": "Di' qualcosa…",
       "send": "Invia",
@@ -2150,7 +2400,7 @@
     "retake": "Riprova",
     "savedToProfile": "Salvato nel tuo profilo",
     "viewProfile": "Visualizza il tuo profilo",
-    "saveCta": "Crea un account AI WorkDeck per conservarlo nel tuo profilo",
+    "saveCta": "Crea un account [[brand]] per conservarlo nel tuo profilo",
     "saveCtaBtn": "Iscriviti e salva",
     "disclaimer": "Solo per divertimento — non è una valutazione psicologica. Le risposte vengono elaborate nel browser e mai caricate.",
     "wechatGate": {
@@ -2168,7 +2418,7 @@
     "unlockLine": "Sei la persona n. {n} a livello nazionale a sbloccare questo profilo",
     "hotLine": "Il più sbloccato finora: ",
     "bridge": {
-      "eyebrow": "AI WorkDeck · Il banco di lavoro IA per le menti legali",
+      "eyebrow": "[[brand]] · Il banco di lavoro IA per le menti legali",
       "start": "Inizia",
       "articles": "Leggi gli articoli",
       "marketplace": "Marketplace delle competenze"
@@ -2180,9 +2430,7 @@
   "pricingPage": {
     "eyebrow": "Pricing",
     "title": "Prezzi",
-    "metaDescription": "Pagamento a consumo, Personal Pro a 149 CNY al mese oppure una distribuzione dedicata. Pro include Crediti periodici, appunti e area di staging illimitati e 3 GB di archiviazione cloud persistente.",
-    "heroTitle": "L'edizione Community è gratuita. Pro personale costa {price} al mese.",
-    "heroSubtitle": "L'app desktop è open source e gratuita, e i tuoi file restano sul tuo computer. Pro aggiunge Credits periodici, 3 GB di cloud e appunti illimitati. Un unico acquisto copre 30 giorni, senza rinnovo automatico.",
+    "heroTitle": "Il software è gratuito. Paghi l'AI che usi.",
     "why": {
       "title": "Se il progetto è open source, perché ha un costo?",
       "steps": [
@@ -2250,8 +2498,8 @@
       },
       "topup": {
         "q": "Cosa succede quando il credito di registrazione si esaurisce?",
-        "aWxpay": "Ricarica qualsiasi importo dalla pagina del tuo account tramite WeChat Pay. Non c'è un minimo e nulla si rinnova automaticamente. I crediti vengono poi scalati chiamata per chiamata al costo del fornitore × 1,2 — paghi solo ciò che usi, e il resto rimane intatto. La ricarica sul nostro sito comporta il costo di canale più basso, ed è il metodo che consigliamo.",
-        "aStripe": "Ricarica qualsiasi importo dalla pagina del tuo account tramite Stripe. Non c'è un minimo e nulla si rinnova automaticamente. I crediti vengono poi scalati chiamata per chiamata al costo del fornitore × 1,2 — paghi solo ciò che usi, e il resto rimane intatto. La ricarica sul nostro sito comporta il costo di canale più basso, ed è il metodo che consigliamo."
+        "aWxpay": "Il credito gratuito serve a provare l'AI, non ad acquistare plugin. Ricarica qualsiasi importo dalla pagina del tuo account tramite WeChat Pay. Non c'è un minimo e nulla si rinnova automaticamente. I crediti vengono poi scalati chiamata per chiamata al costo del fornitore × 1,2 — paghi solo ciò che usi, e il resto rimane intatto. La ricarica sul nostro sito comporta il costo di canale più basso, ed è il metodo che consigliamo.",
+        "aStripe": "Il credito gratuito serve a provare l'AI, non ad acquistare plugin. Ricarica qualsiasi importo dalla pagina del tuo account tramite Stripe. Non c'è un minimo e nulla si rinnova automaticamente. I crediti vengono poi scalati chiamata per chiamata al costo del fornitore × 1,2 — paghi solo ciò che usi, e il resto rimane intatto. La ricarica sul nostro sito comporta il costo di canale più basso, ed è il metodo che consigliamo."
       },
       "negotiate": {
         "q": "I prezzi sono negoziabili?",
@@ -2268,7 +2516,7 @@
       },
       "vendors": {
         "q": "Quanto costano i servizi a monte?",
-        "a": "I prezzi unitari sono quelli che ciascun fornitore attualmente indica sulla propria pagina dei prezzi ufficiali; non pubblichiamo un listino nostro, e i tuoi crediti vengono scalati al costo del fornitore × 1,2. Questi sono i servizi esterni richiamati dall'app, con le relative pagine dei prezzi ufficiali."
+        "a": "Addebitiamo il prezzo del fornitore moltiplicato per 1,2. Prezzi attuali:"
       }
     },
     "heroAside": "Il saldo ricaricato viene conservato. L'indennità dell'abbonamento si azzera a ogni periodo. Entrambi sono monitorati separatamente.",
@@ -2278,69 +2526,53 @@
     "faqPricesBriefBody": "Se hai bisogno di distribuzione a codice chiuso, plugin proprietari, funzionamento SaaS o marchi di certificazione ufficiali, contattaci per le licenze commerciali e i programmi Certified. Le tabelle per numero di dipendenti e i dettagli OEM passano alle richieste via email e non dominano più questa pagina.",
     "faqPricesBriefCta": "Scrivi per una licenza commerciale",
     "creditsCrossLink": {
-      "before": "Per sapere come vengono scalati i crediti e quanto costa ogni servizio di IA, vedi",
+      "before": "Come si calcolano i prezzi:",
       "label": "FAQ · Come applichiamo i prezzi"
     },
     "openSource": {
-      "title": "Pagamento a consumo",
-      "price": "Inizia gratis",
-      "desc": "Ricarica quando serve e sblocca le funzioni singolarmente.",
-      "perk1": "Progetti locali, modifica documenti e organizzazione file",
-      "perk2": "{topup} di ricarica = 100 Crediti, addebitati in base all'utilizzo del servizio",
-      "perk3": "Sblocca separatamente gli appunti e l'area di staging",
-      "perk4": "200MB di archiviazione temporanea di transito, liberata dopo la ricezione",
-      "agplTitle": "Confine AGPL (non esaustivo)",
-      "agplCanLabel": "Puoi: ",
-      "agplCan": "ricerca, uso personale e autopubblicazione/redistribuzione secondo gli obblighi AGPL-3.0 (inclusa la relativa divulgazione del codice sorgente).",
-      "agplNeedLabel": "Casi tipici che richiedono una licenza commerciale: ",
-      "agplNeed": "offrire WorkDeck o prodotti derivati come prodotto/SaaS closed-source; fornire servizi di rete senza rispettare la divulgazione AGPL per l'interazione di rete; distribuire plug-in proprietari nello stesso processo o personalizzazioni per consegne commerciali chiuse; necessità di marchi, marchi di certificazione o endorsement ufficiale Certified.",
-      "agplFootnote": "Elenco non esaustivo; dettagli in repo legal/ (incluso COMMERCIAL-LICENSE). Domande: hi@aiworkdeck.com.",
-      "agplLegalLink": "Visualizza COMMERCIAL-LICENSE",
-      "ctaSecondary": "Ricarica e sblocca"
+      "title": "Ricarica",
+      "desc": "Non scade. Paghi ciò che usi.",
+      "perk1": {
+        "one": "{amount} bastano per rivedere circa {count} contratto di 10 pagine.",
+        "other": "{amount} bastano per rivedere circa {count} contratti di 10 pagine."
+      }
     },
     "pro": {
-      "badge": "Consigliato",
       "title": "Personale Pro",
-      "price": "{monthly} / mese",
-      "trial": "Un unico acquisto copre 30 giorni. Nessun rinnovo automatico.",
-      "perk1": "{monthlyCredits} Crediti ogni 30 giorni, fino a {weeklyCredits} ogni 7 giorni",
+      "price": "{monthly} / 30 giorni",
+      "trial": "Nessun rinnovo automatico.",
+      "perk1": "{monthly} di utilizzo dell'AI, al massimo {weekly} a settimana",
       "perk2": "Cronologia degli appunti e area file temporanea illimitate",
-      "perk3": "3GB di archiviazione cloud persistente con catalogo progetti condiviso",
-      "perk4": "Vedi utilizzo, quota residua e tempi di azzeramento",
       "excludes": "Non inclusi: piani multi-utente per studi, installazione on-premise, licenze commerciali closed-source, distribuzioni Certified; Skill del marketplace a pagamento fatturate singolarmente.",
-      "ctaPrimary": "Prova prima di abbonarti",
-      "ctaSecondary": "Ottieni Personal Pro",
-      "footnote": "La quota scade a ogni periodo e non è denaro. L'uso extra si interrompe a meno che tu non attivi la spesa dal portafoglio. Le funzionalità locali illimitate non eliminano i limiti di archiviazione cloud.",
+      "ctaSecondary": "Attiva Pro",
+      "footnote": "L'AI non usata non si accumula. Quando finisce, l'AI si ferma, a meno che tu scelga di usare il saldo.",
       "checkout": {
-        "choosePlan": "Scegli un piano Pro",
-        "monthly": "Mensile",
-        "perMonth": "/ mese",
-        "continue": "Paga con WeChat",
+        "pay": "Paga",
         "creating": "Creazione dell'ordine…",
         "scan": "WeChat Pay · Personale Pro",
-        "qrHint": "L'accesso inizia subito dopo il pagamento. Acquisto una tantum — nessun rinnovo automatico.",
-        "amountLabel": "Importo",
-        "timeout": "Timeout della conferma di pagamento. Se sei stato addebitato, controlla presto la pagina del tuo account.",
+        "qrHint": "L'accesso inizia subito dopo il pagamento.",
+        "timeout": "Pagamento non ancora confermato. Se hai già pagato, non pagare di nuovo: l'importo viene accreditato automaticamente dopo la conferma. Altrimenti puoi ancora scansionare il codice qui sopra.",
+        "expired": "Questo codice è scaduto. Se hai già pagato, non pagare di nuovo: il pagamento viene registrato automaticamente dopo la conferma. Altrimenti richiedi un nuovo codice.",
+        "expiredTitle": "Pagamento non ancora confermato",
+        "newCode": "Ottieni un nuovo codice",
         "failed": "Impossibile creare l'ordine",
+        "serviceUnavailable": "Il servizio è in aggiornamento, riprova tra un momento",
         "retry": "Riprova",
         "close": "Non ora",
         "back": "Indietro",
-        "terms": "Acquisto una tantum, nessun rinnovo automatico. Rimborsi e fatture secondo l'accordo.",
+        "terms": "Rimborsi e fatture secondo l'accordo.",
         "comingSoon": "L'acquisto Pro non è disponibile al momento",
         "successTitle": "Benvenuto in Personal Pro",
-        "successBody": "Pagamento riuscito. Personal Pro è attivo fino al {date}. L'AI cloud resta disponibile. Acquisto una tantum — nessun rinnovo automatico.",
-        "successBodyPending": "Pagamento riuscito. Personal Pro è attivo; consulta il tuo account per la data di scadenza. L'AI cloud resta disponibile. Acquisto una tantum — nessun rinnovo automatico.",
+        "successBody": "Pagamento riuscito. Personal Pro è attivo fino al {date}. L'AI cloud resta disponibile. Nessun rinnovo automatico.",
+        "successBodyPending": "Pagamento riuscito. Personal Pro è attivo; consulta il tuo account per la data di scadenza. L'AI cloud resta disponibile. Nessun rinnovo automatico.",
         "successAccount": "Visualizza piano Pro",
         "successDownload": "Torna ai progetti / Scarica",
         "successPending": "Verifica del pagamento…",
         "successUnknown": "Ancora nessun esito del pagamento. Se sei stato addebitato, controlla presto la pagina del tuo account.",
-        "bqtRenewHint": "I vantaggi Pro sono inclusi nell’abbonamento Baoqingtian. Rinnovalo nell’app Baoqingtian.",
-        "introSummary": "Tariffa lancio: {intro}/mese per {months} mesi (anziché {standard}/mese), senza rinnovo automatico.",
-        "valueSummary": "Include {monthlyCredits} Credits / 30 giorni (fino a {weeklyCredits} / 7 giorni) + 3 GB cloud + appunti illimitati"
+        "bqtRenewHint": "I vantaggi Pro sono inclusi nell’abbonamento Baoqingtian. Rinnovalo nell’app Baoqingtian."
       },
-      "introBadge": "Offerta 3 mesi",
-      "introNote": "{intro}/mese per i primi {months} mesi, poi {standard}/mese (nessun rinnovo automatico)",
-      "ctaIntro": "Attiva Pro a {price}"
+      "introNote": "{intro} per 30 giorni (le prime {months} volte), poi {standard} ogni 30 giorni.",
+      "iphone": "Acquistato su iPhone, si rinnova automaticamente."
     },
     "team": {
       "title": "Distribuzione dedicata",
@@ -2353,8 +2585,8 @@
       "perk4": "Concorda separatamente licenze commerciali e personalizzazioni",
       "ctaPrimary": "Prenota una demo",
       "ctaSecondary": "Scrivici un'email",
-      "demoSubject": "Prenota una demo AI WorkDeck per studi/aziende",
-      "consultSubject": "Richiedi informazioni su AI WorkDeck Team / enterprise",
+      "demoSubject": "Prenota una demo [[brand]] per studi/aziende",
+      "consultSubject": "Richiedi informazioni su [[brand]] Team / enterprise",
       "leadNote": "Scrivici un'email per definire il tuo deployment e ricevere un preventivo."
     },
     "commercialBrief": {
@@ -2362,12 +2594,12 @@
       "body": "Oltre ad AGPL, se necessiti di distribuzione closed-source, plugin proprietari, funzionamento SaaS o marchi di certificazione ufficiali, contattaci per le licenze commerciali e i programmi Certified (percorsi deployment, plugin e partner).",
       "disclaimer": "Questa pagina non concede marchi né certificazioni; l'uso di Certified / marchi richiede un accordo scritto.",
       "cta": "Scrivi a {email}",
-      "mailSubject": "Richiedi informazioni su licenze commerciali AI WorkDeck / Certified"
+      "mailSubject": "Richiedi informazioni su licenze commerciali [[brand]] / Certified"
     },
     "marketplaceAuthor": {
       "titleIntl": "Pubblica skill e plugin nel Marketplace",
       "title": "Vendi Skill / plugin sul marketplace",
-      "body": "Vendi flussi di lavoro a pagamento per il lavoro legale e documentale. Voci a pagamento: ricevi il 70% dell’importo della vendita in Credits (non prelevabili). {terms}",
+      "body": "Vendi flussi di lavoro a pagamento per il lavoro legale e documentale. Voci a pagamento: ricevi il [[share.author]]% dell’importo della vendita in Credits (non prelevabili). {terms}",
       "bodyIntl": "Gli invii a pagamento non sono ancora aperti su questo sito. {terms}",
       "termsLink": "Vedi i Termini, sezione 6.",
       "ctaTerms": "Termini del marketplace",
@@ -2375,17 +2607,13 @@
     },
     "saasFaq": {
       "title": "Domande frequenti",
-      "trial": {
-        "q": "Quali sono le regole della prova?",
-        "a": "La prova per i nuovi utenti dura 14 giorni o 80 turni AI, al raggiungimento del primo dei due. L'avanzamento è visibile nell'app; dopo la prova puoi passare a Personal Pro o continuare a usare le funzioni locali che non richiedono AI cloud (secondo il prodotto). Una \"chiamata\" = un turno AI avviato dall'utente che restituisce un risultato visualizzabile dell'assistente (un intero stream conta come 1); gli errori senza risultato e le azioni puramente locali non contano. I dettagli seguono l'accordo di acquisto/prova e gli avvisi nell'app."
-      },
       "seats": {
         "q": "Come vengono contati i posti?",
         "a": "Personal Pro è un account a pagamento. I piani per studi e aziende contano i posti a pagamento attivati: 5 posti significano che 5 persone possono accedere."
       },
       "agpl": {
         "q": "In cosa differisce AGPL da una licenza commerciale?",
-        "a": "AGPL-3.0 consente ricerca, uso personale e self-host/ridistribuzione secondo gli obblighi open-source. I casi sopra indicati e sulle schede non sono esaustivi; la necessità di una licenza commerciale dipende dal tuo deployment e dalla tua distribuzione, secondo il repo legal/ (incluso COMMERCIAL-LICENSE). Domande: hi@aiworkdeck.com."
+        "a": "AGPL-3.0 consente ricerca, uso personale e self-host/ridistribuzione secondo gli obblighi open-source. I casi sopra indicati e sulle schede non sono esaustivi; la necessità di una licenza commerciale dipende dal tuo deployment e dalla tua distribuzione, secondo il repo legal/ (incluso COMMERCIAL-LICENSE). Domande: [[support.main]]."
       },
       "refund": {
         "q": "Qual è la politica di rimborso?",
@@ -2393,19 +2621,18 @@
       },
       "regions": {
         "q": "Sito mainland o internazionale?",
-        "a": "Gli utenti nella Cina continentale dovrebbero usare aiworkdeck.com, che gestisce pagamenti e fatture. Tutti gli altri possono usare workdeck.ai. Il prodotto è lo stesso su entrambi i siti."
+        "a": "Gli utenti nella Cina continentale dovrebbero usare [[web.cn]], che gestisce pagamenti e fatture. Tutti gli altri possono usare [[web.intl]]. Il prodotto è lo stesso su entrambi i siti."
       },
       "allowance": {
         "q": "Qual è la differenza tra indennità e saldo del portafoglio?",
-        "a": "1 CNY acquista 1 Credit ai prezzi di servizio attuali. Pro include {monthlyCredits} Credit ogni 30 giorni, con un limite di {weeklyCredits} ogni 7 giorni dall'inizio del periodo; l'ultima settimana termina con il periodo. L'indennità non si accumula e non può acquistare sblocchi permanenti né essere prelevata. La spesa dal portafoglio oltre l'indennità richiede il consenso esplicito."
+        "a": "Il credito ricaricato non scade e paghi ciò che usi. Pro include {monthly} di utilizzo dell'AI ogni 30 giorni, al massimo {weekly} a settimana; ciò che non usi non si accumula."
       },
       "storage": {
         "q": "Qual è la differenza tra storage di inoltro e storage cloud?",
         "a": "200MB sono un'occupazione temporanea, non traffico mensile. Vengono liberati dopo la ricezione; gli elementi non ritirati scadono dopo 30 giorni. Pro include separatamente 3GB di storage persistente. I file sul tuo desktop richiedono che quel desktop sia online. Dopo la scadenza, i file cloud esistenti restano scaricabili o eliminabili, ma i nuovi caricamenti sono bloccati."
       },
       "intro": {
-        "q": "Come funziona l’offerta {intro}/mese per {months} mesi? Si rinnova automaticamente?",
-        "a": "I primi {months} acquisti mensili (da 30 giorni) costano {intro}/mese; dal 4° mese si applica {standard}/mese. Ogni acquisto è una tantum senza rinnovo automatico."
+        "q": "Quanto costa Pro? Si rinnova automaticamente?"
       }
     },
     "deploymentBanner": {
@@ -2414,8 +2641,40 @@
       "body": "Stima server, personale e budget del primo anno in base alla dimensione del team, alla modalità modello e ai servizi opzionali.",
       "cta": "Apri il pianificatore di deployment"
     },
-    "heroSubtitleIntro": "Desktop open source gratuito. Personal Pro a {intro}/mese per i primi {months} mesi (poi {standard}/mese) con Credits, 3 GB cloud e appunti illimitati. Pass singolo di 30 giorni senza rinnovo automatico.",
-    "metaDescriptionIntl": "AI WorkDeck è gratuito e open source. Paga l'IA a consumo da un portafoglio in USD, oppure installalo sui tuoi server e usa i tuoi modelli. Le installazioni dedicate per studi legali sono quotate a parte."
+    "use": {
+      "title": "Quanto costa ogni servizio",
+      "law": "Ricerca di leggi o casi",
+      "ocr": "Pagina scansionata",
+      "asr": "Voce in testo",
+      "company": "Dati aziendali",
+      "perCall": "{price} a ricerca",
+      "perPage": "{price} a pagina",
+      "perHour": "{price} all'ora",
+      "fromPrice": "da {price}",
+      "ai": "La chat AI si paga in base all'uso effettivo e l'app mostra il costo dopo ogni risposta.",
+      "rounded": "Importi arrotondati al centesimo."
+    },
+    "panes": {
+      "orMore": "o più",
+      "never": "Non scade.",
+      "questions": {
+        "one": "Circa {count} domanda",
+        "other": "Circa {count} domande"
+      },
+      "law": {
+        "one": "*o* {count} ricerca di leggi",
+        "other": "*o* {count} ricerche di leggi"
+      },
+      "contracts": {
+        "one": "*o* {count} contratto di 10 pagine rivisto",
+        "other": "*o* {count} contratti di 10 pagine rivisti"
+      },
+      "days": "30 giorni",
+      "after": "Le prime {months} volte, poi {standard} ogni 30 giorni.",
+      "aiUse": "{monthly} di utilizzo dell'AI",
+      "weekly": "al massimo {weekly} di utilizzo a settimana",
+      "storage": "{size} di spazio cloud"
+    }
   },
   "notFoundPage": {
     "code": "404",
@@ -2427,7 +2686,7 @@
   "transparencyPage": {
     "eyebrow": "Transparency",
     "title": "Conti aperti",
-    "metaDescription": "AI WorkDeck pubblica i propri conti e l'utilizzo ogni sei mesi: ricavi, commissioni dei canali di pagamento, costi dei servizi di terze parti, l'anticipo del fondatore e a dove va il surplus in donazioni, con ricevute, sul sito web e su GitHub.",
+    "metaDescription": "[[brand]] pubblica i propri conti e l'utilizzo ogni sei mesi: ricavi, commissioni dei canali di pagamento, costi dei servizi di terze parti, l'anticipo del fondatore e a dove va il surplus in donazioni, con ricevute, sul sito web e su GitHub.",
     "heroTitle": "Entrate, costi e donazioni, pubblicati ogni sei mesi.",
     "heroSubtitle": "Dopo aver sottratto le commissioni di canale e i costi di terzi, il resto ammortizza per prima cosa i server e i domini anticipati dal fondatore; quanto avanza va a un ente di beneficenza nazionale. I giustificativi originali sono pubblicati sul sito e su GitHub.",
     "githubCta": "Vedi i giustificativi su GitHub",
@@ -2447,7 +2706,7 @@
       "users": "Utenti registrati",
       "usersNote": "Account combinati dei siti cinese e internazionale.",
       "installs": "Installazioni fino a oggi",
-      "installsNote": "Telemetria anonima. Può essere disattivata e viene conservata per 24 mesi, quindi questo è un limite inferiore.",
+      "installsNote": "Telemetria desktop. Può essere disattivata e viene conservata per 24 mesi, quindi questo è un limite inferiore.",
       "active": "Installazioni attive (30 giorni)",
       "activeNote": "Installazioni che hanno riportato telemetria negli ultimi 30 giorni.",
       "downloads": "Download del programma di installazione",
@@ -2539,7 +2798,7 @@
         "openSource": "Open source · AGPLv3",
         "title": "L'IDE per gli avvocati.",
         "tagline": "Meno dispersione. Più diritto.",
-        "lead": "I programmatori hanno da tempo il loro IDE: file, modifica, ricerca, versioni e AI in un'unica finestra. AI WorkDeck porta questa infrastruttura agli avvocati: organizzata per pratica, ogni risposta con la sua fonte, ogni modifica tracciata.",
+        "lead": "I programmatori hanno da tempo il loro IDE: file, modifica, ricerca, versioni e AI in un'unica finestra. [[brand]] porta questa infrastruttura agli avvocati: organizzata per pratica, ogni risposta con la sua fonte, ogni modifica tracciata.",
         "star": "Metti una Star su GitHub",
         "meta": "Edizione community gratuita · Windows / macOS · {count} lingue dell'interfaccia",
         "watch": "Guarda il video",
@@ -2547,12 +2806,12 @@
         "zoneCase": "Fascicolo",
         "zoneDoc": "Atti",
         "zoneAi": "AI",
-        "imageAlt": "L'interfaccia reale di AI WorkDeck: il fascicolo a sinistra, una bozza di atto di citazione al centro, l'assistente AI a destra (pratica dimostrativa fittizia)",
-        "videoAria": "Video di AI WorkDeck",
+        "imageAlt": "L'interfaccia reale di [[brand]]: il fascicolo a sinistra, una bozza di atto di citazione al centro, l'assistente AI a destra (pratica dimostrativa fittizia)",
+        "videoAria": "Video di [[brand]]",
         "videoLoading": "Caricamento del video…",
         "videoError": "Al momento il video non può essere riprodotto: la connessione potrebbe essere lenta o il link scaduto.",
         "videoRetry": "Riprova",
-        "introOffer": "Offerta lancio: Personal Pro a {intro}/mese per i primi {months} mesi (poi {standard}/mese, nessun rinnovo automatico) ->"
+        "introOffer": "Personale Pro · {intro} per 30 giorni (le prime {months} volte), poi {standard} ogni 30 giorni. →"
       },
       "facts": {
         "license": "licenza open source",
@@ -2584,7 +2843,7 @@
           "Incollare i materiali uno per uno",
           "Ricopiare le risposte pezzo per pezzo"
         ],
-        "ideTitle": "AI WorkDeck",
+        "ideTitle": "[[brand]]",
         "idePoints": [
           "Il contesto vive nella pratica",
           "L'AI legge il fascicolo e modifica gli atti",
@@ -2599,7 +2858,7 @@
           {
             "title": "L'AI modifica direttamente il documento",
             "body": "Basta copia e incolla: l'AI legge il fascicolo e scrive direttamente nel vero documento Word. Ogni modifica è una revisione tracciata che puoi accettare o rifiutare, e ogni conclusione rimanda alla sua fonte.",
-            "alt": "AI WorkDeck: le verifiche dell'AI sul fascicolo accanto all'atto in revisione"
+            "alt": "[[brand]]: le verifiche dell'AI sul fascicolo accanto all'atto in revisione"
           },
           {
             "title": "Sopralluogo e studio, collegati",
@@ -2721,17 +2980,17 @@
   },
   "workspacePage": {
     "metaTitle": "Area di lavoro del progetto e strumenti laterali",
-    "metaDescription": "Esplora file di progetto, ricerca, oscuramento, plugin, Skills, appunti e preferiti di AI WorkDeck attraverso catture reali del desktop.",
+    "metaDescription": "Esplora file di progetto, ricerca, oscuramento, plugin, Skills, appunti e preferiti di [[brand]] attraverso catture reali del desktop.",
     "backToHome": "Torna alla home",
-    "eyebrow": "AI WORKDECK / IL LATO SINISTRO",
+    "eyebrow": "[[brand.upper]] / IL LATO SINISTRO",
     "title": "Il tuo progetto, a portata di mano.",
     "subtitle": "Esplora risorse, panoramica del progetto, ricerca file, oscuramento dei dati, plugin e Skill. Ogni immagine è una vera schermata del client; la pratica è fittizia.",
     "closeLead": "Fonti, editor e IA insieme.",
-    "closeCta": "Inizia con AI WorkDeck",
+    "closeCta": "Inizia con [[brand]]",
     "navAria": "Strumenti laterali",
     "navNote": "Ogni immagine è catturata dall'app reale.",
     "viewCaptureAria": "Visualizza la cattura di {label}",
-    "captureAlt": "Pannello sinistro reale di AI WorkDeck: {label}",
+    "captureAlt": "Pannello sinistro reale di [[brand]]: {label}",
     "captionDefault": "Cattura del desktop · Clicca per ingrandire",
     "captionOverview": "Dettaglio del desktop · Clicca per ingrandire",
     "visitMarketplace": "Visita il Marketplace",
@@ -2772,7 +3031,7 @@
       "redaction": {
         "label": "Oscuramento",
         "title": "Esamina i dettagli sensibili prima di condividerli.",
-        "body": "L'oscuramento si apre nel pannello sinistro. Scegli un file, esamina l'anteprima e genera una copia. Aggiungi termini sensibili e scegli sostituzioni numerate o mascheramento con asterischi.",
+        "body": "L'oscuramento si apre nel pannello sinistro. Scegli un file, leggi tutta l'anteprima e genera una copia. Il rilevamento automatico può tralasciare qualcosa; aggiungi ciò che manca come termini sensibili. Scegli sostituzioni numerate o mascheramento con asterischi.",
         "points": [
           "Regole locali, senza chiamata a un LLM",
           "DOCX, PDF basati su testo e testo UTF-8",
@@ -2837,6 +3096,7 @@
     "networkError": "Impossibile connettersi. Controlla la rete e riprova.",
     "retry": "Riprova connessione",
     "loginHint": "Inserisci la password amministratore di questa pagina di accesso. Dopo potrai passare dal sito Cina al sito internazionale.",
+    "loginHintOneSite": "Inserisci la password amministratore.",
     "priceRange": "Il prezzo deve essere compreso tra 0.01 e 1999 {unit}.",
     "giftRange": "Il valore deve essere compreso tra 0.01 e 10000 {unit}.",
     "conversion": "Conversione crediti IA: credito USD = importo in {currency} / tasso di cambio / moltiplicatore del margine, arrotondato per difetto a 2 decimali.",
@@ -2881,8 +3141,8 @@
   },
   "mobileAssistantPrivacy": {
     "security": "Il traffico usa HTTPS e l’accesso alla produzione è limitato al personale necessario. Nessun sistema è completamente sicuro; gestiamo e notifichiamo gli incidenti sui dati personali secondo la legge applicabile.",
-    "mobileTitle": "Informativa privacy mobile di AI WorkDeck",
-    "mobileIntro": "Questa informativa spiega come {operator} tratta i dati personali in AI WorkDeck per iOS, Android, HarmonyOS e nel mini programma WeChat: account, acquisizioni, file di progetto, trasferimenti cloud e IA facoltativa. I file vengono trasferiti al progetto scelto; la conservazione locale sul desktop non significa che i file mobili non vengano mai caricati.",
+    "mobileTitle": "Informativa privacy mobile di [[brand]]",
+    "mobileIntro": "Questa informativa spiega come {operator} tratta i dati personali in [[brand]] per iOS, Android, HarmonyOS e nel mini programma WeChat: account, acquisizioni, file di progetto, trasferimenti cloud e IA facoltativa. I file vengono trasferiti al progetto scelto; la conservazione locale sul desktop non significa che i file mobili non vengano mai caricati.",
     "platformDifferences": "I dettagli seguenti su autorizzazioni e registri locali riguardano Android. Anche iOS e HarmonyOS possono conservare localmente le coordinate autorizzate; i moduli di caricamento non inviano separatamente coordinate o manifesti, ma i media originali possono mantenere metadati di posizione. Il mini programma WeChat non richiama API di localizzazione. La copia nell’album di sistema è attiva per impostazione predefinita su iOS e disattiva su HarmonyOS e WeChat, secondo le impostazioni dell’app. La registrazione in background iOS usa audio di sistema e attività in tempo reale, non notifiche persistenti Android. Calendari personali e promemoria di questi client non leggono né modificano il calendario di sistema.",
     "androidPermissionsTitle": "3. Autorizzazioni Android e attività in background",
     "androidRecordsLabel": "Registri locali Android",
@@ -2895,9 +3155,10 @@
     "processing": "L’assistente richiede un abbonamento attivo, l’autorizzazione al backup cloud e un consenso separato. Domande, cronologia necessaria, riepiloghi dei progetti autorizzati e testi originali necessari passano dal nostro cloud a {provider} e al fornitore di inferenza. Le ricerche necessarie possono essere inviate a Qichacha o PKULaw.",
     "retention": "Riepiloghi, domande, risposte e riferimenti sono conservati nel tuo account cloud. Disattivare l’assistente elimina i suoi riepiloghi e le conversazioni, non i file originali. Una nuova conversazione non cancella quelle precedenti. Puoi richiedere la cancellazione tramite il canale per account e dati indicato in questa pagina.",
     "report": "Le segnalazioni includono il testo inviato volontariamente e i dati necessari su account, piattaforma, conversazione e gestione. Servono all’assistenza e, se la classificazione automatica è attiva, possono essere elaborate dai servizi IA configurati. Non vengono allegati automaticamente chat complete, file di progetto o registri di esecuzione.",
-    "relayInbox": "**Posta in arrivo mobile delle istruzioni permanenti (inoltro in tempo reale solo in memoria, nessun archivio nel cloud).** Quando visualizzi o gestisci dal telefono le voci delle istruzioni permanenti, le richieste passano in memoria attraverso il nostro backend cloud del componente aggiuntivo già esistente (addin.aiworkdeck.com / addin.workdeck.ai) fino al tuo desktop online, che restituisce il riepilogo del rapporto e applica la tua decisione in locale; nulla viene conservato nel database cloud, su disco o nei log.",
+    "relayInbox": "**Posta in arrivo mobile delle istruzioni permanenti (inoltro in tempo reale solo in memoria, nessun archivio nel cloud).** Quando visualizzi o gestisci dal telefono le voci delle istruzioni permanenti, le richieste passano in memoria attraverso il nostro backend cloud del componente aggiuntivo già esistente ([[web.backends]]) fino al tuo desktop online, che restituisce il riepilogo del rapporto e applica la tua decisione in locale; nulla viene conservato nel database cloud, su disco o nei log.",
     "relayAssistants": "**Parlare con gli assistenti e visualizzare le istruzioni permanenti dal telefono (inoltro in tempo reale, nessun archivio nel cloud).** Quando visualizzi i tuoi assistenti e lo stato delle istruzioni permanenti sul telefono, oppure conversi con un assistente, ciò che dici, le risposte dell’assistente, nonché i nomi, i contenuti, i nomi delle pratiche, l’avanzamento e le spese degli assistenti e delle istruzioni permanenti, oltre al nome del file in lavorazione, vengono inoltrati in tempo reale tramite il nostro cloud tra il tuo telefono e il tuo computer attualmente online. La conversazione viene elaborata dal tuo computer e salvata su di esso; il cloud la inoltra solo in memoria e non la scrive in un database, non la archivia su disco e non ne registra il contenuto. Quando il tuo computer è offline, il telefono mostra soltanto che è offline.",
-    "assistantContext": "Il profilo e i ricordi di un assistente vengono salvati solo sul tuo computer. Quando conversi con quell’assistente, o quando esegue un’istruzione permanente, vengono inviati come contesto al modello AI da te scelto."
+    "assistantContext": "Il profilo e i ricordi di un assistente vengono salvati solo sul tuo computer. Quando conversi con quell’assistente, o quando esegue un’istruzione permanente, vengono inviati come contesto al modello AI da te scelto.",
+    "matterMemory": "Le abitudini e i dettagli che l’AI ricorda in una pratica sono salvati sul tuo computer; per i progetti su un server del team, su quel server. Quando conversi, vengono inviati al modello AI da te scelto. Se un’abitudine personale che chiedi all’AI di ricordare riporta il nome o i numeri della pratica, viene salvata nella memoria di quella pratica e non nella tua memoria personale, e gli altri membri del progetto, esclusi i clienti, possono vederla. La maggior parte si può vedere, modificare ed eliminare nella pagina della memoria della pratica. Pochi elementi non hanno una pagina: le parti, le date e le norme citate che le versioni precedenti hanno raccolto da sé dalle conversazioni, e il nome del progetto, il tipo, le società collegate, la struttura dell’operazione e l’importo che l’AI compila direttamente."
   },
   "communityFaq": {
     "scope": "Queste risposte riguardano l’app desktop, l’app mobile, il componente aggiuntivo di Office e il sito della community dell’edizione Community.",
@@ -2913,6 +3174,7 @@
       "ep-start-01": "installare autorizzazioni accesso account microfono",
       "ep-start-03": "layout impostazioni pannelli",
       "ep-start-04": "feedback errore assistenza contatto",
+      "ep-start-05": "assistente all'ora stabilita attività fisse istruzioni permanenti ricorrenti scadenze udienza promemoria bozza",
       "ep-lit-01": "telefono cellulare sincronizzare foto caricare",
       "ep-lit-02": "OCR riconoscimento testo immagine",
       "ep-lit-03": "registrare audio trascrivere trascrizione riunione",
@@ -2937,13 +3199,13 @@
     "next": "Successivo",
     "moreInSeries": "Altro da {series}",
     "metaTitle": "Video tutorial",
-    "metaDescription": "Video tutorial di due minuti su AI WorkDeck con l'interfaccia reale e casi fittizi: primi passi, contenzioso, lavoro in team ed estensioni.",
+    "metaDescription": "Video tutorial di due minuti su [[brand]] con l'interfaccia reale e casi fittizi: primi passi, contenzioso, lavoro in team ed estensioni.",
     "eyebrow": "Video tutorial",
     "title": "Due minuti, un'attività.",
     "lead": "Ogni episodio risponde a una domanda concreta. Le immagini provengono dall'app realmente installata; tutte le pratiche, persone e società sono fittizie.",
     "langNote": "Per ora i tutorial sono narrati e sottotitolati in cinese.",
     "promoTitle": "Il video",
-    "promoBody": "Che cos'è AI WorkDeck, in due minuti.",
+    "promoBody": "Che cos'è [[brand]], in due minuti.",
     "play": "Riproduci",
     "episodeCount": {
       "one": "{count} episodio",
@@ -2956,6 +3218,9 @@
       "lit": "Contenzioso in pratica",
       "team": "Lavoro in team",
       "ext": "Estensioni"
+    },
+    "episodeNotes": {
+      "ep-lit-09": "Il rilevamento automatico può tralasciare qualcosa. Leggi tutta la copia prima di darla all'AI."
     },
     "episodes": {
       "ep-nonlit-01": "Due diligence: confrontare la lista con gli allegati originali",
@@ -2974,6 +3239,7 @@
       "ep-start-02": "Con tante chat AI, perché uno spazio di lavoro?",
       "ep-start-03": "Posso organizzare l'interfaccia a modo mio?",
       "ep-start-04": "Trovato un problema? Come segnalarlo agli sviluppatori",
+      "ep-start-05": "Tanti casi, date da non dimenticare: qualcuno può tenerle d'occhio per te?",
       "ep-lit-01": "Come le foto del sopralluogo arrivano nel fascicolo",
       "ep-lit-02": "Ricopi ancora a mano il testo di foto e scansioni?",
       "ep-lit-03": "Trascrivere in fretta le registrazioni dei colloqui",
@@ -2995,8 +3261,8 @@
   "companyEntity": {
     "about": {
       "eyebrow": "Informazioni",
-      "title": "La società che gestisce AI WorkDeck",
-      "intro": "AI WorkDeck è uno spazio di lavoro IA open source gestito da {company}.",
+      "title": "La società che gestisce [[brand]]",
+      "intro": "[[brand]] è uno spazio di lavoro IA open source gestito da {company}.",
       "companyTitle": "Dati societari",
       "labels": {
         "nameEn": "Nome in inglese",
@@ -3009,25 +3275,31 @@
       "registryLinkLabel": "Sistema nazionale di pubblicità delle informazioni sul credito delle imprese",
       "registrationAuthority": "Autorità di registrazione",
       "legalRepresentative": "Rappresentante legale",
-      "registryText": "Cerca la denominazione cinese o il codice unificato di credito sociale per verificare la registrazione della società."
+      "registryText": "Cerca la denominazione cinese o il codice unificato di credito sociale per verificare la registrazione della società.",
+      "intl": {
+        "intro": "[[brand]] è uno spazio di lavoro IA open source. Il sito internazionale è gestito da {company}.",
+        "companyName": "Denominazione sociale",
+        "registeredOffice": "Sede registrata",
+        "registryLinkLabel": "Ricerca delle entità del Delaware",
+        "registryText": "Cerca per denominazione sociale o numero di registrazione per verificare l’iscrizione della società."
+      }
     },
     "operator": "Gestore del servizio",
     "controller": "Titolare del trattamento",
     "identity": "{role}: {company}, costituita a Pechino, Cina. Codice unificato di credito sociale: {number}. Sede registrata: {address}. Contatto: {email}.",
-    "separateServices": "{site} e {otherSite} sono gestiti dalla stessa società. Infrastrutture, banche dati, account, password, saldi, diritti acquistati e chiavi degli account restano separati e non sono trasferibili. Per utilizzare l’altro sito, registrati separatamente e consulta le sue condizioni e la sua informativa sulla privacy.",
-    "crossBorder": "Il gestore e titolare del trattamento si trova nella Cina continentale; il servizio internazionale è ospitato a Singapore e utilizza fornitori in altri paesi. Se risiedi nel SEE, nel Regno Unito o in un altro paese con norme sui trasferimenti, i tuoi dati vengono trasferiti fuori da quel paese nei seguenti casi:",
+    "identityIntl": "{role}: {company}, società di capitali (corporation) costituita in Delaware, Stati Uniti. Numero di registrazione (File Number) del Delaware: {number}. Sede registrata: {address}. Contatto: {email}.",
+    "separateServices": "{site} è gestito da {mainlandCompany}. {otherSite} è il sito internazionale, gestito da {intlCompany} secondo i propri termini. I database, gli account, le password, i saldi, i diritti acquistati e le chiavi dell’account dei due servizi sono separati e non sono trasferibili. Per usare l’altro sito, registrati lì e consulta i suoi termini e la sua informativa sulla privacy.",
     "controllerHosting": "Cina continentale (titolare); Singapore (hosting)",
     "revision": "Dati societari aggiornati il {date}",
     "financialRetention": "Almeno 7 anni dalla fine dell’esercizio pertinente, o più a lungo se richiesto dalla legge applicabile. La chiusura dell’account non riduce questo periodo; i documenti sono conservati con accesso limitato solo per finalità contabili.",
-    "mobileHostingCn": "I server e lo storage a oggetti del servizio Cina si trovano nella Cina continentale.",
-    "mobileHostingIntl": "I server e lo storage a oggetti del servizio internazionale si trovano a Singapore."
+    "mobileHostingCn": "I server e lo storage a oggetti del servizio Cina si trovano nella Cina continentale."
   },
   "contributorsPage": {
-    "metaTitle": "Collaboratori | AI WorkDeck",
-    "metaDescription": "Riconosciamo chi sviluppa AI WorkDeck con codice, Skill e plugin.",
+    "metaTitle": "Collaboratori | [[brand]]",
+    "metaDescription": "Riconosciamo chi sviluppa [[brand]] con codice, Skill e plugin.",
     "eyebrow": "Comunità · Collaboratori",
     "title": "Ogni contributo merita un nome",
-    "intro": "AI WorkDeck è sviluppato dai maintainer e dalla comunità. Scopri chi ha contribuito al codice e gli autori che hanno pubblicato Skill o plugin su questo sito.",
+    "intro": "[[brand]] è sviluppato dai maintainer e dalla comunità. Scopri chi ha contribuito al codice e gli autori che hanno pubblicato Skill o plugin su questo sito.",
     "codeTitle": "Collaboratori al codice",
     "codeIntro": "Quando la tua pull request viene integrata nel repository principale, il tuo nome utente GitHub appare qui. L’elenco si aggiorna regolarmente dalla cronologia pubblica.",
     "mergedContributions": "{count} commit",
@@ -3046,5 +3318,131 @@
     "dataCreditsTitle": "Crediti dei dati",
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "La determinazione del paese per i modelli di IA usa il database IP to Country Lite, con licenza CC BY 4.0."
+  },
+  "desktopUpdateNote": {
+    "wait": "Se è in corso l’estrazione o l’importazione di file, attenda che finisca e aspetti ancora un minuto prima di aggiornare.",
+    "quit": "Esca da [[brand]] prima di avviare il programma di installazione."
+  },
+  "accountReady": {
+    "title": "Il tuo account è pronto",
+    "signedInAs": "Account: {account}",
+    "downloadMac": "Scarica per Mac",
+    "downloadWin": "Scarica per Windows",
+    "downloadOther": "Scarica l’app desktop",
+    "downloading": "Download in corso",
+    "downloadingNext": "Dopo l’installazione, apri l’app e accedi con questo account.",
+    "web": "Inizia ora nel browser",
+    "webNote": "Niente da installare. Il primo avvio scarica circa 100 MB.",
+    "account": "Vai al mio account"
+  },
+  "tushareProRequired": "I dati di base Tushare sono inclusi in Pro, senza costi per chiamata.",
+  "guidesPage": {
+    "common": {
+      "eyebrow": "Guida",
+      "inApp": "Come si fa in [[brand]]",
+      "limits": "Da sapere prima",
+      "tryWeb": "Prova nel browser",
+      "pricing": "Vedi i prezzi",
+      "next": "Continua a leggere",
+      "endTitle": "Prova con un tuo contratto"
+    },
+    "hideNames": {
+      "metaTitle": "Nascondere i nomi prima dell’IA",
+      "metaDescription": "Come sostituire nomi, numeri e indirizzi con codici prima di dare un contratto all’IA, e poi ripristinarli. Quattro passaggi e una schermata reale con un contratto inventato.",
+      "title": "Nascondi i nomi dei clienti prima dell’IA",
+      "subtitle": "Sostituisci nomi, numeri e indirizzi con codici. L’IA capisce comunque il contratto e alla fine rimetti i nomi veri.",
+      "stepsTitle": "Quattro passaggi con qualsiasi programma",
+      "steps": [
+        {
+          "title": "Fai una copia e modifica solo quella",
+          "body": "Non toccare l’originale. Anche il nome del file copiato non deve citare il cliente."
+        },
+        {
+          "title": "Un solo codice per ogni persona",
+          "body": "Scrivi sempre “Società B” e “Persona B”, così l’IA sa chi è chi. Conserva a parte l’elenco dei codici e dei nomi veri."
+        },
+        {
+          "title": "Sostituisci anche numeri e indirizzi",
+          "body": "Sostituisci telefoni, e-mail, documenti, conti e indirizzi completi. I nomi possono trovarsi anche in intestazioni, commenti, immagini e proprietà del file."
+        },
+        {
+          "title": "Rileggi tutto prima di inviare",
+          "body": "La sostituzione automatica salta abbreviazioni ed errori di battitura. Anche un dettaglio insolito può rivelare il cliente. In quel caso togli tutto il passaggio."
+        }
+      ],
+      "exampleTitle": "Ecco il risultato",
+      "example": [
+        {
+          "label": "Prima",
+          "text": "Farhill Sample Design Ltd. affida il lavoro a Daniel Whitmore. Il pagamento va sul conto 6222020200001234567."
+        },
+        {
+          "label": "Dopo",
+          "text": "La Società B affida il lavoro alla Persona B. Il pagamento va sul [Conto 1]."
+        }
+      ],
+      "appSteps": [
+        "Nello strumento di oscuramento scegli il file con “Sfoglia”. Non aprire prima l’originale. Se hai effettuato l’accesso, la revisione IA invia da sola all’IA il testo del file aperto. È attiva all’inizio e si può disattivare.",
+        "Scrivi i nomi di persona e le abbreviazioni in “Termini sensibili aggiuntivi (facoltativo)”, poi scegli “Anteprima oscuramento”. Nomi, numeri e indirizzi trovati diventano codici, sempre lo stesso per la stessa persona.",
+        "Rileggi l’anteprima, imposta una password e crea la copia. L’originale resta com’è.",
+        "Crea un nuovo progetto con questa sola copia e dalla all’IA. Poi rimetti il file nel primo progetto e inserisci la password per ripristinare i nomi veri. Non citare il cliente nemmeno nel nome del progetto."
+      ],
+      "imageAlt": "Anteprima di un contratto inventato: due nomi di persona sono stati scritti a mano, società, persone ed e-mail sono diventati codici",
+      "caption": "Schermata reale (in inglese) con un contratto inventato. I due nomi di persona sono stati scritti a mano. Le etichette nei codici sono in cinese in tutte le lingue.",
+      "limits": [
+        "Il riconoscimento automatico salta qualcosa e a volte sbaglia. Rileggi sempre l’anteprima prima di creare la copia.",
+        "Non riconosce da solo i nomi inglesi. Scrivi tutti i nomi che non sono cinesi.",
+        "Non tratta immagini, file incorporati, autori delle revisioni e proprietà del file. Scansioni e vecchi file DOC non sono supportati.",
+        "Anche i nomi riconosciuti nel nome del file diventano codici, ma quelli sfuggiti restano. Controlla il nome del file prima di inviare la copia. Se un codice viene modificato, il nome vero potrebbe non tornare."
+      ],
+      "webNote": "La versione browser non può ancora nascondere i nomi. Per farlo scarica l’app desktop. Nel browser puoi provare le revisioni."
+    },
+    "trackedChanges": {
+      "metaTitle": "Modifiche dell’IA come revisioni",
+      "metaDescription": "Come far modificare un contratto all’IA lasciando ogni modifica tra le revisioni di Word, da accettare o rifiutare. Quattro passaggi, una richiesta da copiare e una schermata reale.",
+      "title": "L’IA modifica, le revisioni restano visibili",
+      "subtitle": "Vedi ogni modifica e decidi se accettarla o rifiutarla.",
+      "stepsTitle": "Quattro passaggi con qualsiasi programma",
+      "steps": [
+        {
+          "title": "Attiva le revisioni prima dell’IA",
+          "body": "In Word si trovano nella scheda Revisione. Se la tua IA restituisce solo un testo finito, usa “Confronta” in Word per vedere cosa è cambiato."
+        },
+        {
+          "title": "Di’ chi rappresenti e che cosa non va toccato",
+          "body": "Per importi, termini e foro competente chiedi solo suggerimenti."
+        },
+        {
+          "title": "Controlla le modifiche una per una",
+          "body": "Rifiuta ciò che non condividi. Non fidarti del riassunto dell’IA, può mancare qualcosa."
+        },
+        {
+          "title": "Verifica tu i numeri",
+          "body": "Importi, date e termini possono essere sbagliati e sembrare giusti. Confrontali con l’originale."
+        }
+      ],
+      "exampleTitle": "Una richiesta da copiare",
+      "example": [
+        {
+          "label": "Da inviare all’IA",
+          "text": "Rappresento la Parte B. Modifica questo contratto con le revisioni attive. Cambia solo le parole necessarie e spiega ogni modifica in un commento. Per importi, termini e foro competente suggerisci senza modificare. Se una modifica non può restare tra le revisioni, chiedimelo prima."
+        }
+      ],
+      "appSteps": [
+        "Nel pannello IA scegli “Rivedere un contratto con revisioni” e poi un contratto.",
+        "Scegli quale parte rappresenti. Per importi, termini e foro competente puoi scegliere “Solo suggerimenti, decido io”.",
+        "Le modifiche vanno in un nuovo file come revisioni, con i motivi nei commenti. La bozza della controparte non cambia.",
+        "Accetta o rifiuta ogni modifica, poi invia il file Word. Anche la controparte vede le revisioni in Word."
+      ],
+      "imageAlt": "Contratto inventato nell’editor con tre revisioni su termine di pagamento, termine per le osservazioni e responsabilità: il testo tolto è barrato, quello nuovo sottolineato",
+      "caption": "Schermata reale (in inglese) con un contratto inventato. Le tre modifiche sono state preparate per questa immagine. Non sono il risultato di una revisione dell’IA.",
+      "limits": [
+        "Alcune modifiche non possono restare tra le revisioni, come eliminare la riga di una tabella. In quel caso ti chiede se modificare direttamente.",
+        "Sono segnate solo le parole cambiate, non tutto il paragrafo. A volte una parola viene segnata a pezzi.",
+        "L’IA sbaglia. Controlla tu importi, date e giorni della settimana.",
+        "L’IA legge il testo del contratto. Se è riservato, nascondi prima il nome del cliente."
+      ],
+      "webNote": "La versione browser non richiede installazione e conserva anche le revisioni. La prima apertura scarica circa 100 MB e per l’IA serve l’accesso. Funziona meglio al computer che sul telefono."
+    }
   }
 }

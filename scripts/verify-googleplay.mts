@@ -194,12 +194,14 @@ function rtdnReq(notification: Record<string, unknown> | null, token: string | n
 }
 
 let seq = 0;
+const { agreedAccount } = await import('./agreed-account.mjs');
 async function newAccount(): Promise<string> {
   seq += 1;
   const identifier =
     siteConfig.id === 'intl'
       ? { email: `gp-${seq}@test.local` }
       : { phone: `1390015${String(8000 + seq).padStart(4, '0')}` };
+  agreedAccount(identifier);
   const res = await POST(req({ action: 'resolve', ...identifier, create: true }));
   assert.strictEqual(res.status, 200);
   return ((await res.json()) as { accountId: string }).accountId;
@@ -565,6 +567,8 @@ console.log('\n[5] 可退现排除 + 零会员赠送（vs 对照组） + 省缺 
     channel: siteConfig.paymentChannel,
     currency: siteConfig.currency,
   });
+  // Only accounts from before FREE_CREDIT_RULE_DATE have levels and the bonus
+  fs.writeFileSync('data/users.json', JSON.stringify(JSON.parse(fs.readFileSync('data/users.json', 'utf8')).map((u: { id: string }) => u.id === accountB ? { ...u, createdAt: '2026-12-01T00:00:00.000Z' } : u)));
   settleOrderPaid(ctrlNo, { transactionId: 'ctrl-gp-1' });
   const ctrlGift = getDb()
     .prepare("SELECT originalCents FROM credit_lots WHERE userId = ? AND sourceKind = 'membership_bonus'")
@@ -743,14 +747,18 @@ console.log('\n[7] 付款前改价：订单保持建单时的金额');
   } finally {
     table[SKU_SMALL] = AMT_SMALL;
   }
-  // 建单时合法的商品号，后来哪怕规则收紧、档位下架，付了款也要能入账
+  // 建单时合法的商品号，后来规则收紧、档位下架，付了款也要能入账：订单是规则收紧之前建的
   const longId = 'credits.' + 'x'.repeat(80);
+  const long = { outTradeNo: 'GP-LONG-ID', appAccountToken: crypto.randomUUID() };
+  createOrder({ id: long.outTradeNo, outTradeNo: long.outTradeNo, description: 'long', amount: 700, status: 'pending', userId: accountB, kind: 'recharge', skuId: longId,
+    shopProductId: longId, channel: 'googleplay', currency: siteConfig.currency, providerRef: long.appAccountToken });
   table[longId] = 700;
-  const long = await (await POST(req({ action: 'create-recharge', accountId: accountB, channel: 'googleplay', productId: longId, amountCents: 700, idempotencyKey: 'k-gp-long' }))).json();
+  const tooLong = await POST(req({ action: 'create-recharge', accountId: accountB, channel: 'googleplay', productId: longId, amountCents: 700, idempotencyKey: 'k-gp-long' }));
+  assert.strictEqual(tooLong.status, 400, '新单不收过长的商品号');
   delete table[longId];
   mockPurchases.set('tok-long', { orderId: 'GPA.8888-0000-0000-00001', purchaseState: 0, consumptionState: 0, acknowledgementState: 0, obfuscatedExternalAccountId: long.appAccountToken, regionCode: 'JP', purchaseTimeMillis: String(Date.now()), consumedCount: 0 });
   const longPaid = await POST(req({ action: 'confirm-googleplay', accountId: accountB, outTradeNo: long.outTradeNo, productId: longId, purchaseToken: 'tok-long' }));
-  assert.strictEqual(longPaid.status, 200, '能建单的商品号一定能确认');
+  assert.strictEqual(longPaid.status, 200, '已有的单一定能确认');
   assert.strictEqual(getBalance(accountB), before + AMT_SMALL + 700);
   ok('改价前的单照原金额入账一次；改价后按旧价建单被拒');
 }
