@@ -6,7 +6,7 @@ import { loadLegalDoc } from '@/content/legal';
 import { legalShownNote } from '@/content/legal/shown-language';
 import { cnCurrentVersionLabel } from '@/lib/changes-cn.generated';
 import { NOINDEX } from '@/lib/page-metadata';
-import { mobileRouteParams } from '@/lib/route-locale';
+import { routeParams } from '@/lib/route-locale';
 
 /** 到发布日和生效日的北京时间 0 点要自己变，不能停在构建那一刻。 */
 export const dynamic = 'force-dynamic';
@@ -18,7 +18,7 @@ export default async function CurrentInAppPrivacyPage({ params, searchParams }: 
     params: Promise<{ lang: Locale }>;
     searchParams: Promise<{ scope?: string }>;
 }) {
-    const { lang } = await mobileRouteParams(params);
+    const { lang } = await routeParams(params);
     const general = (await searchParams).scope === 'general';
     const label = cnCurrentVersionLabel(lang, general ? 'privacy' : 'mobile-privacy');
     if (!label) notFound();

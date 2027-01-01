@@ -19,8 +19,9 @@ export async function routeParams<P extends { lang: string }>(params: Promise<P>
 }
 
 /**
- * The same check for a page under `app/mobile-account/[lang]`. That tree is written in English and Simplified Chinese
- * only, and the middleware skips it, so every other first segment reaches it as `lang`.
+ * The stricter check for the layout of `app/mobile-account/[lang]`. That tree is written in English and Simplified
+ * Chinese only, and the middleware skips it, so every other first segment reaches it as `lang`. Its pages read params
+ * through routeParams(), which is enough to keep them from throwing beside the layout's 404.
  */
 export async function mobileRouteParams<P extends { lang: string }>(params: Promise<P>): Promise<P & { lang: 'en' | 'zh' }> {
     const resolved = await params;
