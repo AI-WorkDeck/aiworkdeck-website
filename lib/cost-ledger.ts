@@ -97,7 +97,7 @@ export const COST_CATALOG: CostCatalogEntry[] = [
         autoSource: 'aliyun_bss_gongfu',
         gatewayServices: ['asr', 'ocr'],
         // 新服务器按流量计费，账户一欠费就断网
-        balanceFloorMinor: 30_000,
+        balanceFloorMinor: 50_000,
         checkHint: `账户 1325564230108790（北京${brand.company.shortName?.zh}）：百炼、听悟、OCR、验证码与中转/备份 OSS 从此余额扣。充值：usercenter2.aliyun.com`,
     },
     {

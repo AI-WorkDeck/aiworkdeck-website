@@ -10,17 +10,18 @@ import { getDeveloper } from '@/lib/developers';
 import { SubmitTabs } from './SubmitTabs';
 import { AttributionNotice } from '@/components/contributors/AttributionNotice';
 import { NOINDEX } from '@/lib/page-metadata';
+import { routeParams } from '@/lib/route-locale';
 
 export const dynamic = 'force-dynamic';
 
 /** 投稿页：未登录访客（含爬虫）看到的永远是登录墙，不进索引。 */
 export async function generateMetadata({ params }: { params: Promise<{ lang: Locale }> }): Promise<Metadata> {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     return { title: (await getDictionary(lang)).pluginSubmitPage.title, robots: NOINDEX };
 }
 
 export default async function SubmitPluginPage({ params }: { params: Promise<{ lang: Locale }> }) {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const dict = await getDictionary(lang);
     const t = dict.pluginSubmitPage;
     const packT = dict.packSubmitPage;

@@ -13,11 +13,12 @@ import { SELLS_ITEMS } from '@/lib/features';
 import { pageAlternates } from '@/lib/page-metadata';
 import { PluginMarketTags } from '@/components/plugins/PluginMarketTags';
 import { plural } from '@/lib/plural';
+import { routeParams } from '@/lib/route-locale';
 
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Locale; id: string }> }): Promise<Metadata> {
-    const { lang, id } = await params;
+    const { lang, id } = await routeParams(params);
     const dict = await getDictionary(lang);
     const alternates = pageAlternates(lang, `/plugins/${id}`);
     const p = getStorePlugin(id, lang);
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: Loc
 
 /** Plugin page (W24): the full description, permissions and how to install. Also the registry `homepage`. */
 export default async function PluginDetailPage({ params }: { params: Promise<{ lang: Locale; id: string }> }) {
-    const { lang, id } = await params;
+    const { lang, id } = await routeParams(params);
     const dict = await getDictionary(lang);
     const t = dict.pluginsPage;
     const p = getStorePlugin(id, lang);

@@ -10,13 +10,14 @@ import { getSessionUser } from '@/lib/sessions';
 import { maskPhoneForName } from '@/lib/users';
 import { NOINDEX } from '@/lib/page-metadata';
 import { ReadyStep } from './ReadyStep';
+import { routeParams } from '@/lib/route-locale';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { robots: NOINDEX };
 
 /** Where a new account lands: one next step. Everything else stays on the account page. */
 export default async function AccountReadyPage({ params }: { params: Promise<{ lang: Locale }> }) {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const user = await getSessionUser();
     // Someone who already uses an app does not need the download
     if (!user || hasEverSignedInToApp(user.id)) redirect(`/${lang}/account`);
