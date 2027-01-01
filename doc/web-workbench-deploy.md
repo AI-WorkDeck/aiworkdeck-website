@@ -3,7 +3,7 @@
 
 # Web 工作台构建与发布
 
-此流程发布同域 `/web/` IDE、LOWA 和 `/api/web/*`，复用现有官网 Next/PM2 与 Actions `DEPLOY_SSH_KEY`，无需新 DNS、本机 SSH、Java、Maven、Electron 或完整 H5 构建。合并不等于部署。当前实现准备好后，仍须总调度完成 G3/G4 验收再手动发布；本文和 CI 不触发真实 AI 调用。
+此流程发布同域 `/web/` IDE、LOWA 和 `/api/web/*`，复用现有官网 Next/PM2，无需新 DNS、本机 SSH、Java、Maven、Electron 或完整 H5 构建。合并不等于部署。当前实现准备好后，仍须总调度完成 G3/G4 验收再手动发布；本文和 CI 不触发真实 AI 调用。
 
 ## 构建输入与产物
 
@@ -37,6 +37,8 @@ CI 用 `release-manifest.json` 记录提交、Node 版本、引擎版本及每�
 
 ## 发布顺序
 
+> 以下是旧 `ci.yml` 部署 job 的做法，已停用（#1648），那些步骤也已从 workflow 中删掉。现在上线走 `promote-next-artifact.yml`，步骤见 `DEPLOY.md`「门控 Next 产物上线」。本节留作安装顺序和约束的说明。
+
 1. 审阅 PR、所有相关 CI、真实浏览器编辑/导出/刷新、AI 请求及账目证据。合并后只从 `master` 手动执行现有「CI 与手动部署」workflow，目标默认 `both`。PR/push 仅检查并上传产物，不部署。
 2. 本次 run 构建一次 Web 产物；部署 job 下载、验证整体摘要，通过已固定主机公钥的现有 SSH key 上传。没有新增凭据或发布服务。
 3. 在任何新 Next 构建和重启之前，先以 `git pull --ff-only` 准备 checkout 并断言 HEAD 等于本次 commit；安装器校验每个文件和固定资产，再保留上一版 `assets/`、`editor/assets/` 的哈希文件，将完整目录移入 `.web-releases/`，通过 rename 原子切换 `public/web` 链接并记录 `.web-previous`。重试同一已安装产物不会覆盖回滚指针。安装失败不会进入新官网构建/重启，因此不会先公开新 CTA 再补编辑器。
@@ -62,22 +64,14 @@ node scripts/web-rollback-artifact.mjs .web-previous
 
 当前固定路径编辑器依赖要求新旧 `asset-manifest.json` 完全一致；引擎/字体变化会拒绝安装，需另行改为版本化 editor URL 并重新验证，防止旧会话混用不兼容引擎。应用代码哈希资源逐版保留，不自动清理。后续容量维护应保留当前、上一版和仍可能被打开页面引用的资源；删除历史目录必须另行审查，不在本 MVP 发布脚本中隐式执行。
 
-## 独立的真实 AI 验证（当前未执行，预留人民币 2 元）
+## 独立的真实 AI 验证
 
-`.github/workflows/web-ai-validation.yml` 与发布 workflow 独立，只能由主调度在预算分配和源代码审阅完成后，从 `master` 人工 `workflow_dispatch`。填写 `reviewed_sha` 为待验证 PR 的完整 40 位提交 SHA，`budget_confirmation` 为 `APPROVE_MAX_0.12_USD`，以及不含敏感信息的 `budget_reference`。没有 push、PR、定时或上游工作流触发器；同一 run 的重跑被拒绝，失败后不得未经对账重新发起付费调用。主调度已预留人民币 2 元用于该验证；预留不等于执行授权。提交此 workflow 不代表批准执行，仍须主调度明确人工触发。
-
-固定在北京服务器新建 `/tmp/awd-web-ai-<run id>/`，上传该 SHA 的 `git archive` 并核对摘要，在临时 source 下安装锁定依赖。服务器 Node 必须为已部署的 22.23.2。安装过程不继承生产应用环境；只在临时进程中，将固定 `AWD_SMOKE_CONFIG_FILE` 路径交给已审阅的 smoke 脚本，只读现有 `data/ai-config.json` 的 API key 字段。密钥不经 runner、不作为参数/产物下载、不打印。若配置只存在于 PM2 环境且 JSON 文件没有 key，则明确失败，不读取 PM2 环境来绕过。
-
-先执行 `scripts/web-ai-live-smoke.mts --dry-run` 并断言计划，再允许脚本在隔离 temp cwd 中创建合成用户、session、钱包及 SQLite 数据库，运行 `chat` 和 `rewrite` 各一次。固定模型 `qwen/qwen3-235b-a22b-2507`，每次 provider 上限 $0.056192，两次总上限 $0.112384；人工预算授权向上取整为 $0.12。无论退出码是否为零，只输出白名单 receipt：审核 SHA、模型、`callCount`、逐次安全 `requestId`/`generationId`、状态、已知费用及合成账本计费结果。失败也保留已知调用记录；缺失值为 null，不能报假零。安装/执行原始日志均不上传、不在失败时 dump；未知结果标为 `failed_or_unconfirmed`，总费用未知，应先保留人民币 2 元预算直到供应商账目确认。
-
-安全回执通过 `AWD_SMOKE_RECEIPT_FILE` 直接写到独立的 `/tmp/awd-web-ai-receipts/<run id>.json`，目录权限 0700、文件权限 0600；每次调用前后及信号收尾都写入脚本白名单，不依赖 SSH 成功返回后才复制。工作流结束时再按白名单校验并保存标准回执；读取失败才从临时 stdout 尝试解析受支持 receipt，绝不 raw dump。SSH 意外断线或中止时，独立回执不随临时执行目录清除，可能只含最近确认的状态，仍应按未知费用对账。主调度完成供应商费用核对和记账后，通过受审 Actions 维护操作读取白名单/清理该确切回执；不得直接输出整个文件或原始日志。
-
-脚本自身清理合成数据；远端 shell trap 和 Actions `always()` 只清理执行临时树，不删除独立安全回执，`TMPDIR` 也限定在执行树内。断网/服务器异常导致清理无法完成时，清理 step 应失败，主调度通过既有受审 Actions 维护通道补清该确切路径；不要把未验证清理标成成功。整个流程不修改生产 checkout、用户、账本或配置，不重启 PM2、不启用公开 Web AI，也不创建外部登录或鉴权旁路。真实验证必须审阅所选 SHA 的 smoke 脚本及调用链，不能把任意未审源码交给持有服务器权限的运行环境。
+原来的 `.github/workflows/web-ai-validation.yml` 已删除：它用官网上线的登录钥匙在生产服务器上跑一次付费验证，而那把钥匙只该用来上线。脚本 `scripts/web-ai-live-smoke.mts` 仍在，`--dry-run` 只列计划、不调用供应商。以后要重新做成 workflow，须另配一把只做这件事的钥匙，不能再用 `DEPLOY_SSH_KEY`。
 
 
-## 手动部署的 Web AI 开关
+## Web AI 开关
 
-部署 workflow 的 `web_ai` 输入可选 `preserve`（默认）、`enable`、`disable`，对选中的每台服务器分别生效。服务器核对 checkout SHA 后、构建和重启前运行 `node scripts/web-ai-flag.mjs ACTION RUN_ID`。只有 `.env.local` 的 `WEB_AI_ENABLED` 被改为 `1` 或 `0`；其他配置字节、文件权限和所有者保留，原子替换。`preserve` 不读取或写入配置。
+部署 workflow 的 `web_ai` 输入已随旧部署步骤删除，现在没有 workflow 会改这个开关。脚本仍在：在站点 checkout 中、重启前运行 `node scripts/web-ai-flag.mjs ACTION RUN_ID`，ACTION 可选 `preserve`、`enable`、`disable`。只有 `.env.local` 的 `WEB_AI_ENABLED` 被改为 `1` 或 `0`；其他配置字节、文件权限和所有者保留，原子替换。`preserve` 不读取或写入配置。
 
 `enable` 在服务器进程内只读检查已有 OpenRouter key（生产 dotenv 优先级、进程环境或 `data/ai-config.json`），缺少或未解析的引用即硬失败；不生成、复制、输出或导出密钥，也不打印整份环境。更高优先级的进程或 `.env.production.local` 开关与目标冲突时拒绝修改。已有 PM2 进程的独立环境覆盖仍需部署操作者核对；本脚本不读写 PM2 环境。部署后必须以已登录专用账号的 capabilities 验证实际启用状态。
 

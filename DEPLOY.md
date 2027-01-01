@@ -23,13 +23,14 @@
 `npm run seed` 真的生效了）；国际站在服务器上实际 `require("better-sqlite3")` 探一次
 （§9.3 坑 3 的静默 500），并确认 `POST /api/license/verify-key` 是 200 而不是 301。
 
-**前置条件**：仓库 Settings → Secrets and variables → Actions 里要有 `DEPLOY_SSH_KEY`
-（能登两台 ECS 的私钥，即本地 `~/.ssh/id_ed25519`）。没配的话部署两个 job 失败，
-CI 检查照常跑。国内站在 `production-cn` Environment 中使用 `CN_DEPLOY_HOST`（IPv4 地址）
-和 `CN_KNOWN_HOSTS`（对应的 `IP ssh-ed25519 AAAA…` 一行）；CI 与 Web AI 验证沿用产物上线的这两个 secret。
-国际站的主机公钥仍钉在工作流里。公钥须经可信渠道核对，不能在运行时重新扫描并信任。
+**前置条件**：`ci.yml` 不用任何部署凭据，两个部署 job 只剩报错那一步。`DEPLOY_SSH_KEY`
+只给 `promote-next-artifact.yml` 用，放在 `production-cn`、`production-intl` 两个 Environment 里，
+配法见文末「门控 Next 产物上线」的「一次性配置」。国内站另在 `production-cn` 中使用
+`CN_DEPLOY_HOST`（IPv4 地址）和 `CN_KNOWN_HOSTS`（对应的 `IP ssh-ed25519 AAAA…` 一行）；
+国际站的主机公钥钉在工作流里。公钥须经可信渠道核对，不能在运行时重新扫描并信任。
 
-**手动触发**：Actions → 「CI 与手动部署」→ Run workflow，可选只部署 `cn` 或 `intl`。
+**手动触发**：上线走 Actions → 「Promote verified Next artifact (gated)」。「CI 与手动部署」选
+`cn`、`intl` 或 `both` 只会报错，不会部署。
 
 仓库规范地址为 `AI-WorkDeck/aiworkdeck-website`，2026-11-11 起公开（旧私有仓 `aiworkdeck_website` 已归档，历史只在旧仓）；公开桌面端仓库为
 `AI-WorkDeck/aiworkdeck`。仓库转移后核对部署密钥与 `DEPLOY_SSH_KEY` 的关联，并从两台
@@ -2127,7 +2128,7 @@ better-sqlite3并核ABI；此目标原位检查不能证明CI捆绑native与SG�
    静态 chunk → `.next`、`node_modules` 换入，上一份留在 `.next-old`／`.node_modules-old`
    → `pm2 restart --update-env` → 本机健康检查（`/en/start`；国内 registry 非空；国际
    verify-key 200；better-sqlite3 加载；pm2 解释器版本）。任何一步失败**自动回滚**并失败。
-6. 外部健康检查（与 `ci.yml` 旧 job 同一套，含 `web-healthcheck.sh`）；失败则工作流
+6. 外部健康检查（含 `web-healthcheck.sh`）；失败则工作流
    调 `rollback` 并以失败结束。
 
 `.env*`、`data/`、crontab 都不碰；种子数据只增不改，回滚不撤销。
@@ -2150,8 +2151,11 @@ for env in production-cn production-intl; do
   printf '{"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}' \
     | gh api -X PUT "repos/$R/environments/$env" --input -
   gh api -X POST "repos/$R/environments/$env/deployment-branch-policies" -f name=master -f type=branch
-  gh secret set DEPLOY_SSH_KEY --env "$env" --repo "$R" < ~/.ssh/id_ed25519
 done
+# 每个站一把只给上线用的钥匙，不用任何人日常登录的钥匙，两站也不共用一把。
+# 两个变量填各自私钥文件的路径；值经 stdin 读，不写在命令行上。
+gh secret set DEPLOY_SSH_KEY --env production-cn --repo "$R" < "$CN_DEPLOY_KEY_FILE"
+gh secret set DEPLOY_SSH_KEY --env production-intl --repo "$R" < "$INTL_DEPLOY_KEY_FILE"
 # 国内站目标机（只 production-cn）：值从本机文件经 stdin 读，不写在命令行上
 gh secret set CN_DEPLOY_HOST --env production-cn --repo "$R" < cn-deploy-host.txt
 gh secret set CN_KNOWN_HOSTS --env production-cn --repo "$R" < cn-known-hosts.txt
@@ -2159,7 +2163,10 @@ gh secret set CN_KNOWN_HOSTS --env production-cn --repo "$R" < cn-known-hosts.tx
 
 两个 Environment 都配好后，删除仓库级 `DEPLOY_SSH_KEY`（`gh secret delete DEPLOY_SSH_KEY
 --repo "$R"`）：只要仓库级那份还在，任何分支上改过的 workflow 都能读到它，「仅 master」
-这条规则就只拦住了这一个工作流。旧 `ci.yml` 部署 job 首步即 exit 1，不需要它。
+这条规则就只拦住了这一个工作流。`ci.yml` 不引用它；测试会拦住其他 workflow 再引用它。
+
+服务器上如果另存了一份固定的 `promote-next-artifact.sh` 供上线时核对，改仓库里的这个脚本要先更新
+服务器那份，再上线；两份不一致，上线会被拒绝。
 
 ## 条款同意记录的保留期（国际站）
 
