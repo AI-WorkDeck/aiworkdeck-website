@@ -12,11 +12,12 @@ import { pageAlternates } from '@/lib/page-metadata';
 import { REPO_URL } from '@/lib/structured-data';
 import { plural } from '@/lib/plural';
 import { siteConfig } from '@/lib/site-config';
+import { routeParams } from '@/lib/route-locale';
 
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Locale }> }): Promise<Metadata> {
-  const { lang } = await params;
+  const { lang } = await routeParams(params);
   const t = (await getDictionary(lang)).contributorsPage;
   return {
     title: t.metaTitle,
@@ -26,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: Loc
 }
 
 export default async function ContributorsPage({ params }: { params: Promise<{ lang: Locale }> }) {
-  const { lang } = await params;
+  const { lang } = await routeParams(params);
   const t = (await getDictionary(lang)).contributorsPage;
   const codeContributors = getCodeContributors();
   const marketplaceContributors = listMarketplaceContributors();

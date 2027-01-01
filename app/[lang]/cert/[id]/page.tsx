@@ -6,6 +6,7 @@ import { getAward, BADGE_DEFS } from '@/lib/badges';
 import { findUserById } from '@/lib/users';
 import { CertStylePicker } from './CertStylePicker';
 import { NOINDEX } from '@/lib/page-metadata';
+import { routeParams } from '@/lib/route-locale';
 
 /**
  * 徽章证书页（dev-board#300）：证书预览 + 下载。公开页——证书本身就是拿去分享的，
@@ -18,7 +19,7 @@ export async function generateMetadata({
 }: {
     params: Promise<{ lang: Locale; id: string }>;
 }): Promise<Metadata> {
-    const { lang, id } = await params;
+    const { lang, id } = await routeParams(params);
     const dict = await getDictionary(lang);
     const award = getAward(id);
     const def = award ? BADGE_DEFS[award.badgeId] : undefined;
@@ -34,7 +35,7 @@ export default async function CertPage({
 }: {
     params: Promise<{ lang: Locale; id: string }>;
 }) {
-    const { lang, id } = await params;
+    const { lang, id } = await routeParams(params);
     const dict = await getDictionary(lang);
     const t = dict.certPage;
 

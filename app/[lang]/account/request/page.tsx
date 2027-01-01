@@ -13,16 +13,17 @@ import { NOINDEX } from '@/lib/page-metadata';
 import { getSessionUser } from '@/lib/sessions';
 import { RequestForm } from '../RequestForm';
 import { SiteNotice } from '../SiteNotice';
+import { routeParams } from '@/lib/route-locale';
 
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Locale }> }): Promise<Metadata> {
-    return { title: (await getDictionary((await params).lang)).accountRequest.title, robots: NOINDEX };
+    return { title: (await getDictionary((await routeParams(params)).lang)).accountRequest.title, robots: NOINDEX };
 }
 
 /** For people who cannot sign in: the address is confirmed by a code. Below /account so that every visitor of this site can reach it. */
 export default async function RequestPage({ params }: { params: Promise<{ lang: Locale }> }) {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     if (!accountRequestsEnabled() || !emailIsAccount()) notFound();
     if (await getSessionUser()) redirect(`/${lang}/account#request`);
     const dict = await getDictionary(lang);

@@ -12,6 +12,7 @@ import { SITE_ID, siteConfig, US_SITE_ORIGIN } from '@/lib/site-config';
 import { brand } from '@/lib/brand';
 import { MARKETING } from '@/lib/features';
 import { offerHero } from '@/components/pricing/offer';
+import { routeParams } from '@/lib/route-locale';
 
 /** 注册赠额取自服务器上的设置；构建时预渲染会写成缺省金额（国内站曾显示 ¥19.90，实际送 ¥20）。 */
 export const dynamic = 'force-dynamic';
@@ -25,7 +26,7 @@ export async function generateMetadata({
 }: {
     params: Promise<{ lang: Locale }>;
 }): Promise<Metadata> {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const dict = await getDictionary(lang);
     const t = dict.pricingPage;
     if (!brand.isDefault) {
@@ -44,7 +45,7 @@ export default async function PricingPage({
 }: {
     params: Promise<{ lang: Locale }>;
 }) {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const dict = await getDictionary(lang);
     const t = dict.pricingPage;
 

@@ -13,6 +13,7 @@ import { Reveal } from '@/components/motion/Reveal';
 import { Button } from '@/components/ui/button';
 import { MarketplaceHero } from './MarketplaceHero';
 import { pageAlternates } from '@/lib/page-metadata';
+import { routeParams } from '@/lib/route-locale';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,7 +22,7 @@ export async function generateMetadata({
 }: {
     params: Promise<{ lang: Locale }>;
 }): Promise<Metadata> {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const dict = await getDictionary(lang);
     return {
         title: dict.marketplacePage.title,
@@ -38,7 +39,7 @@ export default async function MarketplaceSkillsPage({
     params: Promise<{ lang: Locale }>;
     searchParams: Promise<{ q?: string; sort?: string; cat?: string }>;
 }) {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const { q, sort, cat } = await searchParams;
     const dict = await getDictionary(lang);
     const t = dict.skillsPage;
