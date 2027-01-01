@@ -14,7 +14,7 @@ export const dynamic = 'force-dynamic';
  * 鉴权沿用 credits/expire 的既有口径：cron 在请求头 X-Awd-Admin-Token 里带口令。
  *
  * crontab（每天早上 8 点半，北京时间上班前把隔夜消耗算进去）：
- *   30 8 * * * curl -fsS -X POST -H "X-Awd-Admin-Token: $AWD_ADMIN_TOKEN" \
+ *   30 8 * * * printf 'X-Awd-Admin-Token: \%s\n' "$AWD_ADMIN_TOKEN" | curl -fsS -X POST -H @- \
  *     http://127.0.0.1:3000/api/admin/costs/refresh >> /var/log/awd-cost-refresh.log 2>&1
  */
 export async function POST(request: NextRequest) {

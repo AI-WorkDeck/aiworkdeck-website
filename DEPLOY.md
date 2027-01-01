@@ -1377,15 +1377,18 @@ OPENROUTER_CLOSED_BLOCK_POLICIES={"anthropic":"…","openai":"…","google":"…
 10 3 * * * cd <站点目录> && /usr/bin/node scripts/backup-data.mjs --extra plugin-packs=/www/wwwroot/plugin-packs --extra cloud-data=/opt/aiworkdeck/cloud/data >> /var/log/awd-data-backup.log 2>&1
 
 # 奖励 Credits 到期作废
-0 4 * * * curl -fsS -X POST -H "X-Awd-Admin-Token: $AWD_ADMIN_TOKEN" http://127.0.0.1:3000/api/admin/credits/expire >> /var/log/awd-credits-expire.log 2>&1
+0 4 * * * printf 'X-Awd-Admin-Token: \%s\n' "$AWD_ADMIN_TOKEN" | curl -fsS -X POST -H @- http://127.0.0.1:3000/api/admin/credits/expire >> /var/log/awd-credits-expire.log 2>&1
 
 # 遥测 24 个月过期清理（隐私政策已对外承诺，不挂 = 违诺）
-0 5 * * * curl -fsS -X POST -H "X-Awd-Admin-Token: $AWD_ADMIN_TOKEN" http://127.0.0.1:3000/api/admin/telemetry/purge >> /var/log/awd-telemetry-purge.log 2>&1
+0 5 * * * printf 'X-Awd-Admin-Token: \%s\n' "$AWD_ADMIN_TOKEN" | curl -fsS -X POST -H @- http://127.0.0.1:3000/api/admin/telemetry/purge >> /var/log/awd-telemetry-purge.log 2>&1
 
 # 成本台账：拉外部服务余额落快照 + 跌破阈值发预警邮件（dev-board#219）。
 # 不挂 = 日耗推算没有数据点、余额见底只有开后台才看得见。
-30 8 * * * curl -fsS -X POST -H "X-Awd-Admin-Token: $AWD_ADMIN_TOKEN" http://127.0.0.1:3000/api/admin/costs/refresh >> /var/log/awd-cost-refresh.log 2>&1
+30 8 * * * printf 'X-Awd-Admin-Token: \%s\n' "$AWD_ADMIN_TOKEN" | curl -fsS -X POST -H @- http://127.0.0.1:3000/api/admin/costs/refresh >> /var/log/awd-cost-refresh.log 2>&1
 ```
+
+这几条的口令从管道交给 curl（`-H @-`，要 curl 7.55 以上），不写进 curl 的参数，否则同机的人看进程列表就能看到。
+`\%s` 的反斜杠是 crontab 要的（不加，`%` 会被当成换行）；抄进脚本文件时写 `%s`。
 
 后两条做成 HTTP 端点用 curl 调、而不是新写 `.mjs` 脚本，有两个理由：
 只有一份到期逻辑（脚本里另写一遍 SQL 迟早与 lib 漂移）；
@@ -1883,6 +1886,8 @@ OpenRouter 桌面直连保留既有子key机制：按可用金额设limit，并�
 - **只有国内站有**：代码里按站点关死，国际站设了这个变量也不启用（日志里提示一次），登不进，也不认只读会话。
 - **启用、换掉、停用**：改变量后重启网站。换掉或清空后，之前的只读登录立即失效；原口令的登录不受影响。
 - **有效期**：一次登录 12 小时，两种口令一样。cookie 里是用口令签名的会话，不是口令；换掉 `AWD_ADMIN_TOKEN`，原口令的登录也立即失效。
+- **退出登录**：这一次的会话立即作废，重启后也不再认；别人的登录不受影响。作废的记在 `admin_session_ended`（只有摘要和到期时间），
+  到期后在下一次登录或退出时清掉。数据库读不了时，浏览器里的登录一律不认，定时任务不受影响。
 - **登录记录**：成功的写在 `admin_audit`（`admin_login`，带角色和 IP）；失败的在网站日志里（`[admin] login refused`，带 IP，不记输入的内容）。
 - **定时任务和转接**：在请求头 `X-Awd-Admin-Token` 里带 `AWD_ADMIN_TOKEN`，不用 cookie；只读口令不能这样用。
 - **错误次数**：同一 IP 15 分钟内错 30 次就暂停，与用户登录分开算。登录页、请求头和 cookie 里不对的凭据一起算，

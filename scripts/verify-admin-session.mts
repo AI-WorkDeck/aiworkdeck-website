@@ -2,19 +2,29 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /**
  * 后台会话：登录后发的是会话，不是口令；定时任务和两站转接用请求头；凭据不对的次数在 lib/admin.ts 一处计，
- * 每个认后台身份的接口都算；没带后台凭据的请求不碰数据库。
+ * 每个认后台身份的接口都算；没带后台凭据的请求不碰数据库。退出登录只作废退出的那一次，重启后仍然作废。
  * 全部用编造的数据与口令，不连外部服务。在空目录执行，两站各跑一次（NEXT_PUBLIC_AWD_SITE=cn / intl）：
  *   cd <空目录> && npx tsx --tsconfig <repo>/tsconfig.json <repo>/scripts/verify-admin-session.mts
  */
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import type { NextRequest as Req } from 'next/server';
 
 assert.ok(!fs.existsSync('package.json'), 'Run in an empty temporary directory');
-const ADMIN = 'synthetic-admin-token', HEADER = 'x-awd-admin-token';
+const ADMIN = 'synthetic-admin-token', READER = 'synthetic-reader-token', HEADER = 'x-awd-admin-token';
 process.env.AWD_ADMIN_TOKEN = ADMIN;
+// 重启后再问一次：另起一个进程，用同一个库
+if (process.env.AFTER_RESTART) {
+  const { NextRequest } = await import('next/server');
+  const { GET } = await import('@/app/api/admin/charges/route');
+  const statuses: number[] = [];
+  for (const value of JSON.parse(process.env.AFTER_RESTART) as string[]) statuses.push((await GET(new NextRequest('http://localhost/api/admin/charges', { headers: { cookie: `awd_admin=${value}` } }))).status);
+  console.log(JSON.stringify(statuses));
+  process.exit(0);
+}
 fs.mkdirSync('data', { recursive: true });
 fs.writeFileSync('data/users.json', '[]');
 
@@ -47,6 +57,7 @@ const request = (ip: string, { cookie, header, method = 'GET', more = {} }: Extr
   new NextRequest(`http://localhost/api/${path}`, { method, ...(method === 'GET' ? {} : { body: '{"id":"x"}' }), headers: { 'x-real-ip': ip, ...(cookie === undefined ? {} : { cookie }), ...(header === undefined ? {} : { [HEADER]: header }), ...more } });
 const read = async (ip: string, extra: Extra = {}) => (await charges.GET(request(ip, extra))).status;
 const loginAs = (token: string, ip: string) => loginRoute.POST(new NextRequest('http://localhost/api/admin/login', { method: 'POST', headers: { 'content-type': 'application/json', 'x-real-ip': ip }, body: JSON.stringify({ token }) }));
+const logout = (value?: string) => loginRoute.DELETE(new NextRequest('http://localhost/api/admin/login', { method: 'DELETE', headers: value === undefined ? {} : { cookie: `awd_admin=${value}` } }));
 const as = (value: string) => `awd_admin=${value}`;
 console.warn = () => {};
 
@@ -65,7 +76,7 @@ const HOUR = 3600_000, soon = Date.now() + HOUR;
 assert.equal(await read('192.0.2.1', { cookie: as(sign(ADMIN, soon)) }), 200, 'the test signs as the site does');
 const [, until, mac] = session.split('.');
 for (const [label, value] of Object.entries({
-  'the password itself': ADMIN, 'expired': sign(ADMIN, Date.now() - 1), 'too far away': sign(ADMIN, Date.now() + 13 * HOUR), 'longer life': `ad.${Number(until) + 1}.${mac}`,
+  'the password itself': ADMIN, 'expired': sign(ADMIN, Date.now() - 1), 'too far away': sign(ADMIN, Date.now() + 13 * HOUR), 'longer life': `ad.${String(Number(until.slice(0, 13)) + 1) + until.slice(13)}.${mac}`,
   'no signature': `ad.${until}.`, 'another key': sign('synthetic-other-token', soon), 'an empty key': sign('', soon), 'signed as read-only': sign(ADMIN, soon, 'awd-admin-readonly-v1'),
   'marked read-only': session.replace(/^ad/, 'ro'), 'extra text': `${session}x`,
 })) assert.equal(await read('192.0.2.2', { cookie: as(value) }), 401, label);
@@ -143,7 +154,7 @@ assert.equal(counted('192.0.2.33'), 0);
 assert.equal((await loginAs(ADMIN, '192.0.2.33')).status, 200);
 console.log('ok - an expired session or the cookie from before only asks to sign in again');
 
-// ---------- 4 访客和有效会话不碰数据库；库出错不挡人 ----------
+// ---------- 4 访客不碰数据库；库出错时会话不放行，请求头照常 ----------
 {
   const original = db.prepare, begin = db.transaction, exec = db.exec;
   const touched: string[] = [];
@@ -153,15 +164,58 @@ console.log('ok - an expired session or the cookie from before only asks to sign
   console.error = (...a: unknown[]) => { logged.push(a.join(' ')); };
   try {
     for (const extra of [{}, { cookie: signedIn }, { cookie: 'awd_admin=' }, { header: '' }, { more: { authorization: 'Bearer awdk_synthetic' } }]) assert.equal(admin.adminRole(request('192.0.2.40', extra)), null);
-    assert.equal(admin.adminRole(request('192.0.2.40', { cookie: as(session) })), 'full');
-    assert.deepEqual(touched, [], 'visitors and sessions do not read or write the database');
+    assert.deepEqual(touched, [], 'visitors do not read or write the database');
+    assert.equal(await read('192.0.2.40', { cookie: as(session) }), 401, 'a session is refused when nobody can tell whether it was signed out');
+    assert.equal((await logout(session)).status, 503, 'signing out does not claim to have worked');
     assert.equal(admin.adminRole(request('192.0.2.40', { header: ADMIN })), 'full', 'a count that fails does not stop a timer');
     assert.equal(admin.adminRole(request('192.0.2.40', { header: 'wrong' })), null);
     assert.equal(admin.adminRole(request('192.0.2.40', { cookie: as('wrong') })), null);
-    assert.ok(touched.length > 0 && logged.length > 0 && !logged.some(l => l.includes(ADMIN)), 'the failure is logged without the password');
+    assert.ok(touched.length > 0 && logged.length > 0 && !logged.some(l => l.includes(ADMIN) || l.includes(session)), 'the failure is logged without the password or the session');
   } finally {
     Object.assign(db, { prepare: original, transaction: begin, exec });
     console.error = error;
   }
 }
-console.log('ok - visitors and sessions never touch the database; a database failure stops nobody');
+assert.equal(await read('192.0.2.40', { cookie: as(session) }), 200, 'the session goes on when the database is back');
+console.log('ok - visitors never touch the database; when it fails sessions are refused and timers go on');
+
+// ---------- 5 退出登录 ----------
+if (process.env.NEXT_PUBLIC_AWD_SITE !== 'intl') process.env.AWD_ADMIN_READONLY_TOKEN = READER; // 国际站没有只读登录
+const ended: string[] = [], others: string[] = [];
+const listed = () => db.prepare('SELECT * FROM admin_session_ended ORDER BY expiresAt').all() as { digest: string; expiresAt: number }[];
+for (const token of process.env.AWD_ADMIN_READONLY_TOKEN ? [ADMIN, READER] : [ADMIN]) {
+  // 同一毫秒登录的两个人也是两次会话
+  const now = Date.now, at = now();
+  Date.now = () => at;
+  const [mine, other] = [await loginAs(token, '192.0.2.50'), await loginAs(token, '192.0.2.51')].map(r => r.cookies.get('awd_admin')!.value);
+  Date.now = now;
+  assert.notEqual(mine, other);
+  assert.deepEqual([await read('192.0.2.50', { cookie: as(mine) }), await read('192.0.2.51', { cookie: as(other) })], [200, 200]);
+  const out = await logout(mine);
+  assert.equal(out.status, 200);
+  const cleared = out.cookies.get('awd_admin')!;
+  assert.deepEqual([cleared.value, cleared.maxAge, cleared.path, cleared.httpOnly, cleared.sameSite, cleared.secure], ['', 0, '/', true, 'strict', admin.adminCookieOptions().secure]);
+  for (let i = 0; i < 2; i++) assert.equal(await read('192.0.2.50', { cookie: as(mine) }), 401, 'the session that signed out is over');
+  assert.equal(counted('192.0.2.50'), 0, 'it only has to sign in again');
+  assert.equal(await read('192.0.2.50', { cookie: as(mine), header: ADMIN }), 200, 'the header does not depend on it');
+  assert.equal(await read('192.0.2.51', { cookie: as(other) }), 200, 'somebody else goes on');
+  assert.equal((await logout(mine)).status, 200, 'signing out twice is fine');
+  ended.push(mine); others.push(other);
+}
+const rows = listed();
+assert.deepEqual(rows.map(r => Object.keys(r)), ended.map(() => ['digest', 'expiresAt']));
+assert.ok(!fs.readdirSync('data').some(f => f.startsWith('awd.db') && ended.some(v => fs.readFileSync(`data/${f}`).includes(v))), 'the database does not hold the cookie');
+const again = JSON.parse(execFileSync(process.execPath, [...process.execArgv, process.argv[1]], { env: { ...process.env, AFTER_RESTART: JSON.stringify([...ended, ...others]) }, encoding: 'utf8' }).trim().split('\n').pop()!);
+assert.deepEqual(again, [...ended.map(() => 401), ...others.map(() => 200)], 'the same after a restart');
+
+// 认不出的、已过期的不记；过期的记录在下一次登录或退出时清掉
+for (const value of [undefined, '', 'wrong', ADMIN, sign(ADMIN, Date.now() - 1), sign('synthetic-other-token', soon)]) assert.equal((await logout(value)).status, 200);
+assert.deepEqual(listed(), rows, 'nobody can fill the table');
+const old = () => db.prepare('INSERT INTO admin_session_ended (digest, expiresAt) VALUES (?, ?)').run('synthetic-old', Date.now() - 1);
+old();
+await loginAs(ADMIN, '192.0.2.52');
+assert.deepEqual(listed(), rows, 'signing in clears what has expired');
+old();
+await logout(session);
+assert.deepEqual([listed().length, listed().some(r => r.digest === 'synthetic-old')], [rows.length + 1, false], 'signing out as well');
+console.log(`ok - signing out ends that session only, also after a restart (${ended.length} kinds of login)`);

@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { maskForReadonly, readonlyAllows } from './admin-readonly';
 import { trustedClientIp } from './client-ip';
+import { getDb } from './db';
 import { reserveAttempt } from './login-throttle';
 import { SITE_ID } from './site-config';
 
@@ -11,6 +12,7 @@ import { SITE_ID } from './site-config';
  *
  * - 浏览器：登录后 HttpOnly cookie 里放的是会话，不是口令。会话用登录的那个口令签名、带到期时间：
  *   换掉或清空口令，旧会话随即失效；会话里没有「角色」可改，签名对不上就等于没登录。
+ *   退出登录时把这一次会话记进 admin_session_ended，以后都不认，别人的会话不受影响。
  * - 定时任务和两站之间的转接：每次在请求头 ADMIN_HEADER 里带全权限口令，不用 cookie。
  * - 凭据不对的次数在 adminRole 里计，所有认后台身份的接口都经过它，与登录页是同一个数。
  */
@@ -61,26 +63,53 @@ const SESSIONS = {
 } as const;
 type Role = keyof typeof SESSIONS;
 
-function sign(role: Role, token: string, expires: string): string {
+/** id：到期时间，后面跟一段随机数，同一毫秒登录的两个人也是两次会话。 */
+function sign(role: Role, token: string, id: string): string {
   const { prefix, label } = SESSIONS[role];
-  return `${prefix}.${expires}.${crypto.createHmac('sha256', token).update(`${label}:${expires}`).digest('base64url')}`;
+  return `${prefix}.${id}.${crypto.createHmac('sha256', token).update(`${label}:${id}`).digest('base64url')}`;
 }
 
 /** 登录成功后放进 cookie 的会话；这种登录没有配置口令时没有。 */
 export function newSession(role: Role): string | undefined {
   const token = SESSIONS[role].token();
-  return token && sign(role, token, String(Date.now() + ADMIN_SESSION_SECONDS * 1000));
+  return token && sign(role, token, `${Date.now() + ADMIN_SESSION_SECONDS * 1000}-${crypto.randomBytes(9).toString('base64url')}`);
 }
 
-/** 签名对的会话给出角色，到期后是 expired；签名不对是 null。 */
+/** 签名对的会话给出角色，到期后是 expired；签名不对是 null。加随机数之前发的会话没有那一段，照样认。 */
 function sessionRole(value: string): Role | 'expired' | null {
-  const [, prefix, expires] = value.match(/^(ad|ro)\.(\d{13})\.[\w-]+$/) ?? [];
+  const [, prefix, id, expires] = value.match(/^(ad|ro)\.((\d{13})(?:-[\w-]+)?)\.[\w-]+$/) ?? [];
   if (!expires) return null;
   const role = prefix === 'ad' ? 'full' : 'readonly';
   const token = SESSIONS[role].token();
-  if (!token || !safeEqual(value, sign(role, token, expires))) return null;
+  if (!token || !safeEqual(value, sign(role, token, id))) return null;
   const left = Number(expires) - Date.now();
   return left > 0 && left <= ADMIN_SESSION_SECONDS * 1000 ? role : 'expired';
+}
+
+const digest = (session: string) => crypto.createHash('sha256').update(session).digest('hex');
+
+/** 这次会话退出过没有。查不了就当退出过。 */
+function hasEnded(session: string): boolean {
+  try {
+    return !!getDb().prepare('SELECT 1 FROM admin_session_ended WHERE digest = ?').get(digest(session));
+  } catch (e) {
+    console.error('[admin] could not check whether a session has ended', e);
+    return true;
+  }
+}
+
+/** 到期的会话本来就不认，不用再记着。登录和退出时各清一次。 */
+export function forgetExpiredSessions(): void {
+  getDb().prepare('DELETE FROM admin_session_ended WHERE expiresAt <= ?').run(Date.now());
+}
+
+/** 退出登录：只作废这个请求带着的会话。不是本站签发的、已到期的不记。记不上会抛错。 */
+export function endSession(request: NextRequest): void {
+  const session = request.cookies.get(ADMIN_COOKIE)?.value;
+  const role = session ? sessionRole(session) : null;
+  if (!session || !role || role === 'expired') return;
+  getDb().prepare('INSERT OR IGNORE INTO admin_session_ended (digest, expiresAt) VALUES (?, ?)').run(digest(session), Number(session.slice(3, 16)));
+  forgetExpiredSessions();
 }
 
 /**
@@ -110,7 +139,8 @@ function findRole(request: NextRequest): Role | null {
   const header = request.headers.get(ADMIN_HEADER);
   // 普通访客到此为止，不碰数据库
   if ((!cookie && !header) || !getAdminToken()) return null;
-  const session = cookie ? sessionRole(cookie) : null;
+  let session = cookie ? sessionRole(cookie) : null;
+  if (cookie && session && session !== 'expired' && hasEnded(cookie)) session = 'expired';
   if (session === 'full' || session === 'readonly') return session;
   if (!header && session === 'expired') return null; // 重新登录即可，不算一次失败
   const attempt = reserveAdminAttempt(request);

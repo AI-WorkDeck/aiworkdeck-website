@@ -32,7 +32,7 @@ const MAX_RETENTION_MONTHS = 120;
  *
  * crontab（每天凌晨 5 点，与 backup-db 的 3 点、credits/expire 的 4 点错开；
  * 排在备份之后，让当天的快照里还留着清理前的行，便于事后核对删了什么）：
- *   0 5 * * * curl -fsS -X POST -H "X-Awd-Admin-Token: $AWD_ADMIN_TOKEN" \
+ *   0 5 * * * printf 'X-Awd-Admin-Token: \%s\n' "$AWD_ADMIN_TOKEN" | curl -fsS -X POST -H @- \
  *     http://127.0.0.1:3000/api/admin/telemetry/purge >> /var/log/awd-telemetry-purge.log 2>&1
  */
 export async function POST(request: NextRequest) {

@@ -10,6 +10,7 @@ export const T = {
     title: '后台',
     refresh: '刷新',
     logout: '退出',
+    logoutFailed: '没有退出成功，请再试一次',
     menu: '菜单',
     scopes: { all: '全部', cn: '国内', intl: '国际' },
     sites: { cn: '国内站', intl: '国际站' },

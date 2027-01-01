@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { trustedClientIp } from '@/lib/client-ip';
 import { getDb } from '@/lib/db';
-import { ADMIN_COOKIE, adminCookieOptions, getAdminToken, newSession, releaseAdminAttempt, reserveAdminAttempt, verifyAdminToken, verifyReadonlyToken } from '@/lib/admin';
+import { ADMIN_COOKIE, adminCookieOptions, endSession, forgetExpiredSessions, getAdminToken, newSession, releaseAdminAttempt, reserveAdminAttempt, verifyAdminToken, verifyReadonlyToken } from '@/lib/admin';
 
 export const dynamic = 'force-dynamic';
 
@@ -9,6 +9,7 @@ export const dynamic = 'force-dynamic';
 function recordLogin(role: 'full' | 'readonly', ip: string) {
   try {
     getDb().prepare('INSERT INTO admin_audit (ts, action, detail) VALUES (?, ?, ?)').run(new Date().toISOString(), 'admin_login', JSON.stringify({ role, ip }));
+    forgetExpiredSessions();
   } catch (e) {
     console.error('[admin] could not record a login', role, e);
   }
@@ -45,8 +46,15 @@ export async function POST(request: NextRequest) {
   return res;
 }
 
-export async function DELETE() {
+export async function DELETE(request: NextRequest) {
+  try {
+    endSession(request);
+  } catch (e) {
+    // 没有作废就不说退出了；cookie 留着，好再退一次
+    console.error('[admin] could not end a session', e);
+    return NextResponse.json({ error: 'logout_failed' }, { status: 503 });
+  }
   const res = NextResponse.json({ ok: true });
-  res.cookies.set(ADMIN_COOKIE, '', { path: '/', maxAge: 0 });
+  res.cookies.set(ADMIN_COOKIE, '', { ...adminCookieOptions(), maxAge: 0 });
   return res;
 }

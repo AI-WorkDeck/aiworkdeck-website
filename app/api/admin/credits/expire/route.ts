@@ -18,7 +18,7 @@ export const dynamic = 'force-dynamic';
  * 鉴权沿用后台口令：cron 在请求头 X-Awd-Admin-Token 里带 AWD_ADMIN_TOKEN（见 lib/admin.ts）。
  *
  * crontab（每天凌晨 4 点，与 backup-db 的 3 点错开）：
- *   0 4 * * * curl -fsS -X POST -H "X-Awd-Admin-Token: $AWD_ADMIN_TOKEN" \
+ *   0 4 * * * printf 'X-Awd-Admin-Token: \%s\n' "$AWD_ADMIN_TOKEN" | curl -fsS -X POST -H @- \
  *     http://127.0.0.1:3000/api/admin/credits/expire >> /var/log/awd-credits-expire.log 2>&1
  */
 export async function POST(request: NextRequest) {

@@ -562,7 +562,7 @@ const writeStatus = async (cookie: string | undefined, headers = {}) => (await c
 assert.equal(await readStatus(mac(READER, soon)), 200);
 const [, expires, signature] = session.value.split('.');
 for (const [label, cookie] of Object.entries({
-  'the token itself': READER, 'no signature': `ro.${expires}`, 'empty signature': `ro.${expires}.`, 'longer life': `ro.${Number(expires) + 1}.${signature}`,
+  'the token itself': READER, 'no signature': `ro.${expires}`, 'empty signature': `ro.${expires}.`, 'longer life': `ro.${String(Number(expires.slice(0, 13)) + 1) + expires.slice(13)}.${signature}`,
   'another role name': `admin.${expires}.${signature}`, 'full.': `full.${expires}.${signature}`, 'without the mark': `${expires}.${signature}`, 'only the signature': signature,
   'signed with another key': mac('synthetic-other-token', soon), 'signed with the admin token': mac(ADMIN, soon), 'signed with nothing': mac('', soon),
   'expired': mac(READER, Date.now() - 1), 'too far away': mac(READER, Date.now() + 13 * 3600_000), 'extra text': `${session.value}x`, 'json': '{"role":"full"}',
@@ -611,4 +611,4 @@ assert.equal(await readStatus(next), 401);
 assert.equal((await loginAs('synthetic-reader-token-2')).status, 503);
 console.log('ok - without the admin token there is no admin area at all');
 }
-assert.equal((await loginRoute.DELETE()).cookies.get('awd_admin')?.maxAge, 0);
+assert.equal((await loginRoute.DELETE(new NextRequest('http://localhost/api/admin/login', { method: 'DELETE' }))).cookies.get('awd_admin')?.maxAge, 0);
