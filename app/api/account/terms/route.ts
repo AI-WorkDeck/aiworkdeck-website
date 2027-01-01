@@ -7,7 +7,7 @@ import { acceptTerms, hideTermsCard, TERMS_VERSION, withdrawCrossBorder } from '
 
 /**
  * 国际站老账户的同意卡片。
- * POST { action: 'agree', version, crossBorder } 记录同意的版本与时间；`crossBorder` 是单独勾选的出境告知版本，北京公富的账户没有它就拒绝；
+ * POST { action: 'agree', version, crossBorder } 记录同意的版本与时间；`crossBorder` 是单独勾选的出境告知版本，境内公司的账户没有它就拒绝；
  * POST { action: 'withdraw' } 撤回出境同意；
  * POST { action: 'later' } 只在本次登录内收起卡片，不记录任何同意。
  */

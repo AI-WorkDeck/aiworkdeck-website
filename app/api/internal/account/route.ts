@@ -7,9 +7,14 @@ import { recordShadowStorage, recordShadowEgress, recordShadowUnmapped, type Sha
 import { SandboxSubscriptionRejected, sandboxMappedUserId, sandboxAllowed, prepareSandboxSubscription, applySandboxSubscription } from '@/lib/appstore-sandbox-subscription';
 import { accountSubscriptionView } from '@/lib/account-subscription-view';
 import { verifySubscriptionTransaction, appstoreEnv } from '@/lib/payments/appstore-adapter';
-import { prepareAppstoreSubscription, appstoreAccountToken, applyAppstoreSubscription, appstoreSubscriptionCapability, SubscriptionRejected } from '@/lib/appstore-subscription';
+import { APPSTORE_PRO_MONTHLY, prepareAppstoreSubscription, appstoreAccountToken, applyAppstoreSubscription, appstoreSubscriptionCapability, SubscriptionRejected } from '@/lib/appstore-subscription';
 import { subscriptionSnapshot } from '@/lib/subscription';
+import { brand } from '@/lib/brand';
+import { SELLS_TOP_UP } from '@/lib/features';
 import { mobileProQuote } from '@/lib/mobile-pro';
+import { checkContent, ContentCheckError } from '@/lib/platform-ai/content-check';
+import { waiveTurn } from '@/lib/platform-ai/billing';
+import { platformProvider } from '@/lib/platform-ai/config';
 import { getDb } from '@/lib/db';
 import { getProProduct } from '@/lib/pro-products';
 import { accountBillingFields, refreshBqtSnapshot } from '@/lib/bqt-account';
@@ -54,6 +59,7 @@ import {
   wxvpAdapter,
 } from '@/lib/payments';
 import { deleteAccount } from '@/lib/account-deletion';
+import { payableHere } from '@/lib/order-terms';
 import { siteConfig } from '@/lib/site-config';
 import { phoneIsAccount } from '@/lib/phone-policy';
 import { emailIsAccount } from '@/lib/mail-policy';
@@ -95,6 +101,8 @@ export const dynamic = 'force-dynamic';
  *   `wx-phone` 只把微信换号的 code 换成手机号回给云后端（dev-board#534），
  *   **不建账户、不发赠额、不签任何会话**——它只是借用本站的 AppSecret 做一次
  *   换号，账号与会话仍然由云后端自己按短信登录那套口径去建。
+ *   `content-check`（dev-board#3046，只在国内站）判断一段提问或回答能否继续，费用由平台承担；
+ *   不带 accountId，文字不落库、不进日志。`waive-turn` 把一轮没能完成检查、没给用户看的回答免费。
  *   `delete-account`（dev-board#434）是 `create=true` 的对偶：能在这里建号，
  *   就必须能在这里销号，否则 App 内建出来的账户在 App 内没有任何路径删得掉。
  *
@@ -349,16 +357,13 @@ async function handleWxPhone(body: Record<string, unknown>): Promise<NextRespons
  * 三档价格半年也不动一次，漂了会被 `product_mismatch` 当场抓住。
  * 微信单个道具上限 100 元，所以没有更高的档。
  */
-const WXVP_PRODUCT_PRICES: Readonly<Record<string, number>> = {
-  credits_cny_10: 1000,
-  credits_cny_50: 5000,
-  credits_cny_100: 10000,
-};
+const WXVP_PRODUCT_PRICES: Readonly<Record<string, number>> = brand.pricing.cn?.topUp?.products?.wxvp ?? {};
 
 async function handleCreateRecharge(
   userId: string,
   body: Record<string, unknown>
 ): Promise<NextResponse> {
+  if (!SELLS_TOP_UP) return fail(503, 'channel_unavailable');
   const amountCents = body.amountCents;
   // 金额校验与 `/api/payment/create` 逐条相同：正整数分 + 单笔上限。
   // **不接受档位 id**：档位是客户端概念，服务端只认金额，少一层可被伪造的映射。
@@ -464,10 +469,11 @@ async function handleCreateRecharge(
     // 同一把键换个金额 = 调用方的键复用错了，不能让它复用出一张金额不符的单。
     // 换个通道同理：订单上记的 channel 决定回调/回查走哪条路，中途改它等于
     // 让一张扫码单去认虚拟支付的结算（settleFromChannel 会拦，但那已经太晚）。
+    // 别的品牌、站点或币种的单（整库复制过来的）同样不再提供付款；调用方会让用户重新下单。
     if (
       existing.amount !== amountCents ||
       existing.kind !== 'recharge' ||
-      existing.channel !== adapter.id ||
+      !payableHere(existing, adapter) ||
       // 内购单的档位也钉在幂等键上：同一把键换个 productId，回来确认时
       // `productId == order.skuId` 那条校验必然失败，与其让它在付完钱之后炸，
       // 不如在这里就说清楚是键复用错了。
@@ -626,7 +632,7 @@ async function handleCreatePro(userId: string, body: Record<string, unknown>): P
     if (
       existing.amount !== quote.amountCents ||
       existing.kind !== 'subscription' ||
-      existing.channel !== wxpayAppAdapter.id ||
+      !payableHere(existing, wxpayAppAdapter) ||
       existing.skuId !== quote.skuId
     ) {
       return fail(409, 'idempotency_conflict', { outTradeNo: existing.outTradeNo });
@@ -965,12 +971,13 @@ export async function POST(request: NextRequest) {
     }
     // Shadow report about cloud users that have no account mapping; carries cloud ids only.
     if (action === 'shadow-unmapped') return NextResponse.json(recordShadowUnmapped(body as unknown as {observedAt:string;users:number;bytes:string;sample?:unknown}));
+    if (action === 'content-check') return NextResponse.json({ verdict: await checkContent(body.stage, body.text) });
     // Like the App Store capability, a Pro quote may be read without an account (a new user sees the intro offer).
     if (action === 'pro-quote' && !body.accountId) return handleProQuote(null);
     if (action === 'appstore-subscription-capability') {
       const account = typeof body.accountId === 'string' ? findUserById(body.accountId) : undefined;
       if (account && !isDeletedUser(account) && siteConfig.currency === 'CNY' && sandboxAllowed(account.id) && appstoreAdapter.isConfigured()) {
-        return NextResponse.json({ available: true, productId: 'pro.monthly.cny.149', environment: 'Sandbox' });
+        return NextResponse.json({ available: true, productId: APPSTORE_PRO_MONTHLY, environment: 'Sandbox' });
       }
       return NextResponse.json(appstoreSubscriptionCapability());
     }
@@ -1067,11 +1074,17 @@ export async function POST(request: NextRequest) {
     if (action === 'pro-quote') return handleProQuote(user.id);
     if (action === 'create-pro') return await handleCreatePro(user.id, body);
 
+    if (action === 'waive-turn') {
+      if (platformProvider() !== 'bailian') return fail(503, 'not_available');
+      if (typeof body.turnTag !== 'string' || !/^[0-9a-f]{32}$/.test(body.turnTag)) return fail(400, 'bad_request');
+      return NextResponse.json(waiveTurn(user.id, body.turnTag));
+    }
     if (action === 'delete-account') return await handleDeleteAccount(user.id);
 
     return fail(400, 'unknown_action');
   } catch (error) {
     if (error instanceof SubscriptionRejected || error instanceof SandboxSubscriptionRejected) return fail(409, error.code);
+    if (error instanceof ContentCheckError) return fail(error.code === 'bad_request' ? 400 : 503, error.code);
     if (error instanceof AppstoreVerificationError) return fail(400, 'invalid_transaction');
     if (typeof action === 'string' && ['egress-quote','egress-reserve','egress-settle','cloud-state','postpaid-accept','resume-cloud','storage-baseline','storage-usage','notification-ack','cleanup-claim','cleanup-complete','cleanup-finish','cleanup-reconcile','cleanup-reconciled','shadow-storage','shadow-egress','shadow-unmapped'].includes(action) && error instanceof Error) return fail(409,error.message);
     console.error('[internal account] 处理失败:', error);

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { isAdminRequest } from '@/lib/admin';
+import { adminDenied, isAdminRequest } from '@/lib/admin';
 import {
     RECEIPT_MAX_BYTES,
     RECEIPT_MIME_EXT,
@@ -17,7 +17,7 @@ export const dynamic = 'force-dynamic';
  */
 export async function POST(request: NextRequest) {
     if (!isAdminRequest(request)) {
-        return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+        return adminDenied(request, NextResponse.json({ error: 'unauthorized' }, { status: 401 }));
     }
     let form: FormData;
     try {
@@ -58,7 +58,7 @@ export async function POST(request: NextRequest) {
 
 export async function DELETE(request: NextRequest) {
     if (!isAdminRequest(request)) {
-        return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+        return adminDenied(request, NextResponse.json({ error: 'unauthorized' }, { status: 401 }));
     }
     const id = request.nextUrl.searchParams.get('id') ?? '';
     if (!deleteReceipt(id)) return NextResponse.json({ error: 'not_found' }, { status: 404 });

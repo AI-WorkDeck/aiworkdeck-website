@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { toBaseLocale, type Locale } from '@/i18n-config';
-import { SITE_ID } from '@/lib/site-config';
+import { TERMS_CHANGED } from '@/lib/site-config';
 
 /** 国际站注销确认框的几句：接在原有各条之后；`replaced` 是原有各条里要换的 [原文字, 新文字]；讲交易记录的一条（`record`）整条换成 `financial`。 */
 const FACTS = {
@@ -29,7 +29,7 @@ const FACTS = {
 };
 
 export function closingFacts(facts: string[], lang: Locale): string[] {
-    if (SITE_ID !== 'intl') return facts;
+    if (!TERMS_CHANGED) return facts;
     const { replaced, record, financial, added } = FACTS[toBaseLocale(lang) === 'zh' ? 'zh' : 'en'];
     return [...facts.map(f => record.test(f) ? financial : f.replace(replaced[0], replaced[1])), ...added];
 }

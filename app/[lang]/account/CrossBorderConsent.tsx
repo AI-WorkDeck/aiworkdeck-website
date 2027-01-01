@@ -6,7 +6,7 @@ import type { Locale } from '@/i18n-config';
 import type { Dictionary } from '@/get-dictionary';
 import { Button } from '@/components/ui/button';
 import { FormNotice } from '@/components/ui/notice';
-import { crossBorderPath } from '@/content/legal/cross-border-intl';
+import { crossBorderPath } from '@/content/legal/cross-border-path';
 import { legalShownIn } from '@/content/legal/shown-language';
 
 /** 单独同意过出境的账户：查看告知，撤回同意；撤回后一直显示之后怎么办。 */

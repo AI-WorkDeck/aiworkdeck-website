@@ -2,25 +2,24 @@
  * Verify the operating company of each site: mainland = Beijing Gongfu, international (and aiworkdeck.us) = the US company.
  * Run once with NEXT_PUBLIC_AWD_SITE=cn and once with intl; no database or network IO.
  */
-import zhDictionary from '@/dictionaries/zh.json';
-import enDictionary from '@/dictionaries/en.json';
 import { longDate } from '@/lib/long-date';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
-import { i18n, type Locale } from '@/i18n-config';
-import type { Dictionary } from '@/get-dictionary';
+import { i18n } from '@/i18n-config';
+import { getDictionary } from '@/get-dictionary';
 import type { LegalDocument } from '@/content/legal/types';
 import {
-    SITE_ID, siteConfig, siteConfigOf, isUsHost, publicEntityForHost,
-    INTL_US_LEGAL_ENTITY, INTL_LAUNCH_DATE, US_SITE_ORIGIN, LEGAL_EFFECTIVE_DATE, PRIVACY_EFFECTIVE_DATE,
+    CLIENT_VERSION_FROM, SITE_ID, siteConfig, siteConfigOf, isUsHost, publicEntityForHost,
+    INTL_US_LEGAL_ENTITY, FREE_CREDIT_RULE_DATE, INTL_LAUNCH_DATE, MATTER_MEMORY_DATE, US_SITE_ORIGIN, SITE_LEGAL_EFFECTIVE_DATE, SITE_PRIVACY_EFFECTIVE_DATE,
 } from '@/lib/site-config';
 import { companyAboutCopy, CN_REGISTRY_URL, US_REGISTRY_URL, formatIncorporationDate } from '@/content/about/company';
-import { mobilePrivacy } from '@/content/legal/mobile-privacy';
 import { mobileDeletionCopy } from '@/content/legal/mobile-account-deletion';
 import { mobileAccountCopy } from '@/content/mobile-account';
+import { brandTexts } from '@/lib/brand-text';
 import { loadLegalDoc } from '@/content/legal';
+import legalLanguages from '@/lib/brand-legal.generated.json';
 import { legalShownIn, legalShownNote } from '@/content/legal/shown-language';
 
 const nameZh = '北京公富信息技术有限公司';
@@ -45,7 +44,7 @@ console.log(`Company entity validation: ${SITE_ID}`);
     assert.equal(cn.incorporatedOn, '2015-06-16');
     assert.equal(cn.registeredAddress.zh, '北京市朝阳区东三环中路1号1幢1单元15层1501内15单元');
     assert.equal(cn.legalRepresentative?.zh, '李楠');
-    assert.equal(cn.registrationAuthority.zh, '北京市朝阳区市场监督管理局');
+    assert.equal(cn.registrationAuthority?.zh, '北京市朝阳区市场监督管理局');
 }
 for (const entity of [siteConfigOf('intl').legalEntity, INTL_US_LEGAL_ENTITY]) {
     assert.equal(entity.nameZh, '');
@@ -55,7 +54,7 @@ for (const entity of [siteConfigOf('intl').legalEntity, INTL_US_LEGAL_ENTITY]) {
     assert.equal(entity.incorporatedOn, '2026-08-24');
     assert.equal(entity.registeredAddress.en, '8 The Green, STE A, Dover, DE 19901, USA');
     assert.equal(entity.legalRepresentative, undefined);
-    assert.equal(entity.postalAddress.addressCountry, 'US');
+    assert.equal(entity.postalAddress?.addressCountry, 'US');
 }
 assert.equal(siteConfigOf('cn').legalEntity.contactEmail, 'hi@aiworkdeck.com');
 assert.equal(siteConfigOf('intl').legalEntity.contactEmail, process.env.NEXT_PUBLIC_AWD_INTL_CONTACT_EMAIL ?? 'hi@workdeck.ai');
@@ -74,9 +73,9 @@ for (const host of ['www.workdeck.ai', 'www.aiworkdeck.com', 'evil-aiworkdeck.us
 }
 ok('Host matching preserves domain/contact routing ');
 
-assert.deepEqual(LEGAL_EFFECTIVE_DATE, { cn: '2026-08-08', intl: INTL_LAUNCH_DATE });
-// The privacy policy carries its own date since the 2026-12 content revision (item 361); terms keep the original.
-assert.deepEqual(PRIVACY_EFFECTIVE_DATE, { cn: '2026-12-22', intl: INTL_LAUNCH_DATE });
+assert.equal(SITE_LEGAL_EFFECTIVE_DATE, SITE_ID === 'intl' ? INTL_LAUNCH_DATE : '2026-08-08');
+// The privacy policy carries its own date since the 2026-12 content revision (item 361); the brand's terms keep the original, and the page shows the date of the free-credit rule (dev-board#2796).
+assert.equal(SITE_PRIVACY_EFFECTIVE_DATE, SITE_ID === 'intl' ? INTL_LAUNCH_DATE : '2026-12-22');
 assert.equal(siteConfigOf('cn').icpFiling, '京ICP备15041282号-3');
 assert.equal(siteConfigOf('intl').icpFiling, '');
 assert.equal(siteConfigOf('cn').paymentChannel, 'wxpay');
@@ -97,7 +96,7 @@ process.chdir(fileURLToPath(new URL('..', import.meta.url)));
 const behind: string[] = []; // draft only: translations that do not have every clause and paragraph yet
 let legalCount = 0;
 for (const lang of i18n.locales) {
-    const dictionary = JSON.parse(fs.readFileSync(new URL(`../dictionaries/${lang}.json`, import.meta.url), 'utf8')) as Dictionary;
+    const dictionary = await getDictionary(lang);
     const about = companyAboutCopy(dictionary, lang, siteConfig.legalEntity);
     assert.ok(about.intro.includes(intl ? usName : lang === 'zh' || lang === 'zh-hant' ? nameZh : nameEn));
     assert.ok(!/\{company\}/.test(about.intro));
@@ -115,10 +114,11 @@ for (const lang of i18n.locales) {
             continue;
         }
         const label = `${kind} ${SITE_ID} ${lang}`;
-        const file = await import(new URL(`../content/legal/${kind}${intl ? '-intl' : ''}-${lang}.ts`, import.meta.url).href);
-        const own = Object.values(file).find((v): v is LegalDocument => typeof v === 'object' && v !== null && 'sections' in v);
-        assert.ok(own, `${label}: the file exports a document`);
-        assert.deepEqual(doc, own, `${label}: the page shows this language's own file, not a fallback`);
+        assert.ok(legalLanguages[SITE_ID][kind].includes(lang), `${label}: the page shows this language's own text, not a fallback`);
+        // On the mainland site the page adds the new texts to this file; the version in force until then is the file itself.
+        const own = (await loadLegalDoc(kind, lang, 'current')).doc;
+        const file = JSON.parse(fs.readFileSync(`brand-assets/legal/${SITE_ID}/${kind}.${lang}.json`, 'utf8')) as LegalDocument;
+        assert.deepEqual(own, brandTexts(file, lang), `${label}: the version in force is the brand's own text`);
         const text = JSON.stringify(doc);
         const section = doc.sections.find(s => s.id === (kind === 'terms' ? 'parties' : 'controller'));
         assert.ok(section, label);
@@ -135,12 +135,12 @@ for (const lang of i18n.locales) {
             const base = (await loadLegalDoc(kind, lang.startsWith('zh') ? 'zh' : 'en')).doc;
             if (process.env.NEXT_PUBLIC_AWD_DRAFT === '1' && !isDeepStrictEqual(shape(doc), shape(base))) behind.push(`${kind} ${lang}`);
             else assert.deepEqual(shape(doc), shape(base), `${label}: same structure`);
-            for (const link of [siteConfig.host, siteConfig.otherSite.host, siteConfig.legalEntity.contactEmail, ...(kind === 'terms' ? ['HKIAC'] : ['openrouter.ai/providers', 'openrouter.ai/privacy'])]) {
+            for (const link of [siteConfig.host, siteConfig.otherSite!.host, siteConfig.legalEntity.contactEmail, ...(kind === 'terms' ? ['HKIAC'] : ['openrouter.ai/providers', 'openrouter.ai/privacy'])]) {
                 assert.ok(text.includes(link), `${label}: ${link}`);
             }
             assert.ok(text.includes('Beijing Gongfu') || text.includes('北京公富'), `${label}: defined short name`);
             assert.ok(!text.includes(uscc), `${label}: no Unified Social Credit Code`);
-            assert.ok(doc.effectiveLabel.split(INTL_LAUNCH_DATE).length === 3, `${label}: launch date twice`);
+            assert.ok(doc.effectiveLabel.includes(kind === 'terms' ? FREE_CREDIT_RULE_DATE : MATTER_MEMORY_DATE) && doc.effectiveLabel.includes(INTL_LAUNCH_DATE), `${label}: date of the text and of the company information`);
             // Clause 1 of the privacy policy: earlier accounts change over only when they select the button the card shows.
             if (kind === 'privacy' && !/有效换约|valid change of contract/.test(JSON.stringify(section.blocks))) {
                 assert.ok(process.env.NEXT_PUBLIC_AWD_DRAFT === '1' && lang !== 'zh' && lang !== 'en', `${label}: when earlier accounts change over`);
@@ -150,16 +150,16 @@ for (const lang of i18n.locales) {
             if (lang !== 'zh' && lang !== 'en') assert.ok(referenceNotice, `${label}: reference notice`);
         } else {
             assert.ok(!text.includes(usNumber), `${label}: mainland text does not carry the US file number`);
-            assert.ok(doc.effectiveLabel.includes(kind === 'privacy' ? '2026-12-22' : '2026-08-08') && doc.effectiveLabel.includes('2026-11-16'));
+            assert.ok(own.effectiveLabel.includes(kind === 'privacy' ? '2026-12-22' : '2026-08-08') && doc.effectiveLabel.includes(kind === 'privacy' ? CLIENT_VERSION_FROM : FREE_CREDIT_RULE_DATE) && doc.effectiveLabel.includes('2026-11-16'));
         }
         legalCount++;
     }
-    const mobile = JSON.stringify([mobilePrivacy(lang as Locale, dictionary), mobileDeletionCopy(lang), mobileAccountCopy(lang)]);
+    const mobile = JSON.stringify([(await loadLegalDoc('mobile-privacy', lang)).doc, mobileDeletionCopy(lang), mobileAccountCopy(lang)]);
     assert.ok(mobile.includes(operator) && mobile.includes(number), `mobile ${lang}: operator`);
     assert.ok(!sameCompany.test(mobile) && !wrongNumber.test(mobile), `mobile ${lang}`);
     if (intl) assert.ok(!mobile.includes(uscc) && mobile.includes(INTL_LAUNCH_DATE), `mobile ${lang}: launch date`);
     // The mobile policy describes the same records as clause 8 of the privacy policy.
-    if (intl && !JSON.stringify(mobilePrivacy(lang as Locale, dictionary).sections.at(-1)).includes('180')) {
+    if (intl && !JSON.stringify((await loadLegalDoc('mobile-privacy', lang)).doc.sections.at(-1)).includes('180')) {
         assert.ok(process.env.NEXT_PUBLIC_AWD_DRAFT === '1' && lang !== 'zh' && lang !== 'en', `mobile ${lang}: safety-check records`);
         behind.push(`mobile ${lang}`);
     }
@@ -167,14 +167,14 @@ for (const lang of i18n.locales) {
 assert.equal(CN_REGISTRY_URL, 'https://www.gsxt.gov.cn/');
 assert.ok(US_REGISTRY_URL.startsWith('https://icis.corp.delaware.gov/'));
 // The dictionaries write the launch date out; it has to move with INTL_LAUNCH_DATE.
-for (const [lang, d] of [['zh', zhDictionary], ['en', enDictionary]] as const) assert.ok(d.companyEntity.separateServicesIntl.includes(longDate(INTL_LAUNCH_DATE, lang)), `${lang}: launch date in companyEntity.separateServicesIntl`);
+for (const lang of ['zh', 'en'] as const) assert.ok((await getDictionary(lang)).companyEntity.separateServicesIntl.includes(longDate(INTL_LAUNCH_DATE, lang)), `${lang}: launch date in companyEntity.separateServicesIntl`);
 ok(`All ${i18n.locales.length} company/mobile locales and ${legalCount} rendered legal documents name the right operator`);
 
 if (behind.length) console.log(`  NOT READY, translation is behind zh/en (allowed in a draft only): ${behind.join(', ')}`);
 
 const page = fs.readFileSync(new URL('../app/[lang]/about/page.tsx', import.meta.url), 'utf8');
 assert.ok(!/Hong Kong|Founder and Director|Founder and Incorporator|founder:|employee:/.test(page));
-assert.ok(page.includes('...entity.postalAddress'));
+assert.ok(page.includes('...(entity.postalAddress ??'));
 assert.ok(page.includes('name: entity.registrationLabel.en'));
 ok('Company structured data uses the same registration record and no personnel roles');
 console.log(`Passed: ${passed} groups`);

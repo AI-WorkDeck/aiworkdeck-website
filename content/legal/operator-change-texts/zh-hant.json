@@ -1,0 +1,60 @@
+{
+  "accountPage": {
+    "termsConsent": {
+      "title": "Moving to the US company is your choice",
+      "operator": "New services on the international site are provided by {company}, a US company ({address}; {email}).",
+      "agreeLead": "If you select \"Agree to move\",",
+      "agreeBody": "you accept the new {terms} and confirm that you have read the new {privacy} and {mobilePrivacy}. Your service relationship with your original contracting party, {original}, then ends, and the US company becomes responsible for your account, balance, purchased entitlements and the data needed to continue the service. Beijing Gongfu holds the server accounts. Staff of the US company and of Beijing Gongfu access the data from mainland China, and may also access it from the United States. Your original contracting party's earlier liabilities and your existing rights are not affected.",
+      "declineLead": "If you do not,",
+      "declineBody": "everything stays the same and your original contracting party remains responsible under the {previousTexts}. You need to agree first only to make a new payment on the website. Buying with your existing balance continues as before. Refunds, data export and account closure are not affected.",
+      "crossBorder": "Beijing Gongfu will provide this data to the US company; see the {transferNotice}.",
+      "termsLink": "Terms of Service",
+      "privacyLink": "Privacy Policy",
+      "mobilePrivacyLink": "Mobile Privacy Policy",
+      "previousLink": "previously applicable texts",
+      "transferNoticeLink": "cross-border transfer notice",
+      "agree": "Agree to move",
+      "later": "Not now, keep using",
+      "error": "That was not saved. Please try again.",
+      "ownTerms": "Terms you signed up under",
+      "required": "Select \"Agree to move\" before you pay on the website. Everything else keeps working.",
+      "staysPut": "Your account is served by BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED and works as before. New payments on the website are not available for now. You can keep using your existing balance.",
+      "crossBorderBox": "I agree that BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED may provide the personal information listed in the cross-border notice, including any sensitive personal information in it, to Zhen Shan Mei Grace Legacy US Limited outside mainland China.",
+      "crossBorderSee": "See the {transferNotice}.",
+      "crossBorderNeeded": "If you do not tick the box, you cannot move; your existing account and service continue unchanged.",
+      "withdraw": "Withdraw consent",
+      "keep": "Cancel",
+      "afterWithdrawal": "**After withdrawal:** the service cannot be provided without processing this information, so after withdrawal the US company can no longer serve your account, and your previous service relationship is not restored automatically. You can export your data first; any refundable balance is refunded before the account is closed.",
+      "withdrawnOn": "Consent withdrawn on {date}."
+    },
+    "termsUpdate": {
+      "title": "服務條款和隱私權政策有更新",
+      "change": "這次的變化：隱私權政策寫明了 AI 在案件裡記住的內容存在哪裡，以及寫有案件名稱或編號的個人習慣會存進該案件的記憶，專案裡除客戶外的其他成員都能看到。另外寫明了伺服器怎樣根據請求的位址查出你所在的國家或地區，來決定可以提供哪些 AI 模型：只在記憶體中保留國家代碼，連同你的帳戶編號和時間，最多 6 小時。服務條款也有變化：新用戶註冊時贈送的 Credits 只能用來試 AI 和其他按用量計費的服務，不能買功能、外掛或 Skill；此前已經送出的不受影響。",
+      "agreeBody": "點「同意」，即表示你接受現行的{terms}，並已閱讀新的{privacy}。",
+      "declineBody": "也可以以後再決定：只有在網頁上新付款時，才需要先同意。其他功能不受影響。",
+      "required": "在網頁上付款前，請先點「同意」。其他功能不受影響。",
+      "termsLink": "服務條款",
+      "privacyLink": "隱私權政策",
+      "agree": "同意",
+      "later": "以後再說",
+      "error": "沒有儲存成功，請重試。"
+    }
+  },
+  "companyEntity": {
+    "separateServicesIntl": "{site} 是國際站，由我們營運。{otherSite} 是面向中國大陸的另一項服務，由{mainlandCompany}（下稱「北京公富」）依其自己的條款營運。兩項服務的資料庫、帳戶、密碼、餘額、已購權益和帳戶 Key 各自獨立，不能相互移轉。使用另一站點須另行註冊，並查閱該站點的條款和隱私權政策。",
+    "crossBorder": "我們是美國公司。國際站的主要服務和資料庫託管在新加坡。北京公富位於中國大陸，持有伺服器和備份儲存帳號，能夠從中國大陸存取其中的資料。我們還使用第六條所列的其他國家和地區的服務供應商。無法連上 GitHub 時，桌面端從位於北京的伺服器 www.aiworkdeck.com 下載更新檔案，該伺服器會收到你的 IP 位址、請求時間和請求網址。",
+    "mobileHostingIntl": "國際區伺服器和物件儲存位於新加坡；伺服器和備份儲存帳號由北京公富持有，手機上傳儲存帳號由 Zhen Shan Mei Grace Legacy Limited（香港公司）持有，見網站隱私權政策第六條。"
+  },
+  "mobileAssistantPrivacy": {
+    "relayInboxIntl": "**手機查看與處理交辦回報（即時轉發，不落庫）。** 你在手機端查看待處理交辦或點擊接受、忽略時，請求經既有的外掛雲後端（addin.aiworkdeck.com / addin.workdeck.ai）向你當前在線的桌面端即時轉發；桌面端返回回報摘要（標題、做了什麼、需要你決定什麼、助理說明、草稿檔名、費用與時間）並本地執行你的決定，雲端僅在記憶體中中轉，不寫入資料庫、不存磁碟、不記正文日誌；桌面端離線時僅提示未在線。"
+  },
+  "updatesPage": {
+    "release0870": {
+      "items": [
+        "AI WorkDeck 的營運與著作權主體統一為北京公富資訊技術有限公司。",
+        "桌面版、官網及 Office/WPS 外掛中的關於、著作權和法律資訊統一採用同一主體。",
+        "本次透過新版完整安裝套件更新，安裝後可在關於頁面查看更新後的主體資訊。"
+      ]
+    }
+  }
+}

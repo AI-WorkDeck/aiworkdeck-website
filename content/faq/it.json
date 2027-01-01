@@ -52,7 +52,7 @@
         {
           "id": "training",
           "q": "Il materiale delle mie pratiche verrà utilizzato per addestrare un modello?",
-          "a": "No. AI WorkDeck utilizza modelli di AI esistenti e non addestriamo mai modelli sul Suo materiale. La «memoria» è semplicemente una nota leggibile e modificabile sulle Sue preferenze, sui fatti delle pratiche e sull’esperienza di lavoro, che viene fornita al modello come riferimento la volta successiva. Il modello in sé non cambia.\n\nSul sito per la Cina continentale, le richieste AI della piattaforma transitano attraverso i server di AI WorkDeck verso Alibaba Cloud Model Studio (Bailian); sui siti internazionali, l’AI della piattaforma utilizza OpenRouter. Ciascun servizio tratta le richieste secondo la propria informativa sulla privacy e le condizioni sulla regione di elaborazione specifiche di ogni modello. Per materiale altamente sensibile, può passare a un modello locale o valutare il self-hosting.",
+          "a": "No. [[brand]] utilizza modelli di AI esistenti e non addestriamo mai modelli sul Suo materiale. La «memoria» è semplicemente una nota leggibile e modificabile sulle Sue preferenze, sui fatti delle pratiche e sull’esperienza di lavoro, che viene fornita al modello come riferimento la volta successiva. Il modello in sé non cambia.\n\nSul sito per la Cina continentale, le richieste AI della piattaforma transitano attraverso i server di [[brand]] verso Alibaba Cloud Model Studio (Bailian); sui siti internazionali, l’AI della piattaforma utilizza OpenRouter. Ciascun servizio tratta le richieste secondo la propria informativa sulla privacy e le condizioni sulla regione di elaborazione specifiche di ogni modello. Per materiale altamente sensibile, può passare a un modello locale o valutare il self-hosting.",
           "href": "/en/legal/privacy",
           "linkLabel": "Informazioni su privacy e servizi dei modelli"
         },
@@ -123,7 +123,7 @@
         {
           "id": "regions",
           "q": "Il sito per la Cina continentale, quello internazionale e quello statunitense condividono account e dati?",
-          "a": "Il sito per la Cina continentale, aiworkdeck.com, funziona separatamente dai siti internazionali; account e dati online non sono condivisi. workdeck.ai e aiworkdeck.us costituiscono lo stesso sistema internazionale e condividono i dati degli utenti.\n\nColleghi l’app desktop al sito su cui si è registrato e ha effettuato la ricarica. La modifica della lingua del sito web non trasferisce l’account, il saldo né i progetti locali.",
+          "a": "Il sito per la Cina continentale, [[web.cn]], funziona separatamente dai siti internazionali; account e dati online non sono condivisi. [[web.intl]] e [[web.us]] costituiscono lo stesso sistema internazionale e condividono i dati degli utenti.\n\nColleghi l’app desktop al sito su cui si è registrato e ha effettuato la ricarica. La modifica della lingua del sito web non trasferisce l’account, il saldo né i progetti locali.",
           "href": "/en/start",
           "linkLabel": "Installazione e scelta della regione"
         }

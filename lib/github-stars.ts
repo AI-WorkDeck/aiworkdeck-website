@@ -1,5 +1,5 @@
 import 'server-only';
-import { REPO_URL } from '@/lib/structured-data';
+import { REPO_URL } from '@/lib/brand';
 
 /**
  * 仓库 Star 数，供导航与首页开源区显示。
@@ -16,6 +16,7 @@ let cached: { stars: number | null; at: number; ttl: number } | null = null;
 let inflight: Promise<void> | null = null;
 
 async function refresh(): Promise<void> {
+    if (!REPO_URL) return;
     const repo = REPO_URL.replace('https://github.com/', '');
     try {
         const res = await fetch(`https://api.github.com/repos/${repo}`, {

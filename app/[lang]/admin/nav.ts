@@ -1,3 +1,5 @@
+import { brand } from '@/lib/brand';
+
 /** 后台的菜单结构。每个 tab 都有自己的网址（?tab=），旧链接里的名字保持不变。 */
 export type Tab =
     | 'overview' | 'users' | 'requests' | 'telemetry' | 'installs' | 'growth'
@@ -52,7 +54,8 @@ export const MENU: { label: string; tabs: { key: Tab; label: string }[] }[] = [
             { key: 'pricing', label: '服务定价' },
         ],
     },
-    { label: '包晴天', tabs: [{ key: 'bqt', label: '包晴天' }] },
+    // 包晴天是默认品牌自己的产品 brand-ok: only shown for the default brand
+    ...(brand.isDefault ? [{ label: '包晴天', tabs: [{ key: 'bqt' as const, label: '包晴天' }] }] : []),
     { label: 'Circle', tabs: [{ key: 'circle', label: 'Circle' }] },
 ];
 

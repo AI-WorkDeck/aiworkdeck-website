@@ -12,7 +12,7 @@ const AND_WX = AND + ' MicroMessenger/8.0.47';
 const IOS_WX = IOS + ' MicroMessenger/8.0.47';
 const DESKTOP = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/17.0 Safari/605.1.15';
 
-const redirect = (url: string) => ({ kind: 'redirect', url });
+const redirect = (url?: string) => ({ kind: 'redirect', url });
 assert.deepStrictEqual(resolveAppLink(IOS, 'cn'), redirect(MOBILE_STORES.appStoreCn));
 assert.deepStrictEqual(resolveAppLink(IPAD, 'cn'), redirect(MOBILE_STORES.appStoreCn));
 assert.deepStrictEqual(resolveAppLink(IOS, 'intl'), redirect(MOBILE_STORES.appStore));

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { isAdminRequest } from '@/lib/admin';
+import { adminDenied, isAdminRequest } from '@/lib/admin';
 import { withTransaction } from '@/lib/db';
 import { purgeExpiredTelemetry } from '@/lib/telemetry-store';
 
@@ -39,7 +39,7 @@ const MAX_RETENTION_MONTHS = 120;
  */
 export async function POST(request: NextRequest) {
     if (!isAdminRequest(request)) {
-        return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+        return adminDenied(request, NextResponse.json({ error: 'unauthorized' }, { status: 401 }));
     }
 
     // cron 的 curl 不带 body，解析失败按默认保留期走

@@ -10,13 +10,15 @@ interface ArticleCardProps {
     readLabel: string;
     /** compact = 首页预览区用的小卡；default = /articles 列表页 */
     size?: 'default' | 'compact';
+    headingAs?: 'h2' | 'h3';
 }
 
 /**
  * 公众号文章卡：整卡可点，新标签页跳到微信公众号原文。
  * 模板与 SkillCard 同款（DESIGN.md §五）。
  */
-export function ArticleCard({ lang, article, readLabel, size = 'default' }: ArticleCardProps) {
+export function ArticleCard({ lang, article, readLabel, size = 'default', headingAs = 'h3' }: ArticleCardProps) {
+    const Heading = headingAs;
     const title = pickTitle(article, lang);
     const summary = pickSummary(article, lang);
     const titleId = `article-${article.slug}`;
@@ -41,9 +43,9 @@ export function ArticleCard({ lang, article, readLabel, size = 'default' }: Arti
                     <p className="mb-3 font-mono text-[12px] tabular-nums text-neutral-gray-medium">
                         {article.publishedAt}
                     </p>
-                    <h3 id={titleId} className="text-lg font-semibold leading-snug text-neutral-dark-bg transition-colors group-hover:text-king-forest">
+                    <Heading id={titleId} className="text-lg font-semibold leading-snug text-neutral-dark-bg transition-colors group-hover:text-king-forest">
                         {title}
-                    </h3>
+                    </Heading>
                     <p className="mb-6 mt-4 flex-1 text-sm leading-7 text-neutral-gray-medium line-clamp-3">
                         {summary}
                     </p>

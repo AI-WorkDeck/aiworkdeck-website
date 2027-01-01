@@ -9,7 +9,7 @@ import { fillOpen, requireFilled, WAITING_INTL } from './open-values';
 import type { LegalBlock, LegalDocument } from './types';
 
 /**
- * 国际站换运营公司之前的两版原文本，供没有点「同意换约」的老账户查阅：`hk` 是香港公司版，`gongfu` 是其后的北京公富版。
+ * 国际站换运营公司之前的两版原文本，供没有点「同意换约」的老账户查阅：`hk` 是香港公司版，`gongfu` 是其后的境内公司版。
  * `previous-intl/<版本>/<语言>.json` 是各版三份文本的固定副本，不再修改，也不随公司资料、日期或译文变化。
  */
 export const PREVIOUS_VERSIONS = ['hk', 'gongfu'] as const;
@@ -23,7 +23,7 @@ export function previousVersionOf(createdAt: string): PreviousVersion {
 
 /** 各版的签约方名称。 */
 export const PREVIOUS_COMPANY: Record<PreviousVersion, { zh: string; en: string }> = {
-    hk: { zh: '真善美承澤有限公司', en: 'Zhen Shan Mei Grace Legacy Limited' },
+    hk: { zh: '真善美承澤有限公司', en: 'Zhen Shan Mei Grace Legacy Limited' }, // brand-ok: only the default brand has operator-change.ts
     gongfu: { zh: siteConfigOf('cn').legalEntity.nameZh, en: siteConfigOf('cn').legalEntity.nameEn },
 };
 
@@ -43,8 +43,8 @@ const CORRECTIONS_TITLE: Copy<string> = { zh: '更正说明', en: 'Corrections' 
 
 /** 入口页和各版每页顶部的说明。 */
 const PREVIOUS_NOTE: Copy<string> = {
-    zh: '{launch} 21:00（北京时间）以前注册、没有点「同意换约」的账户，仍适用下列原文本及其更正：2026 年 11 月 17 日以前注册的，看香港公司版本；该日起注册的，看北京公富版本。',
-    en: 'Accounts registered before 21:00 on {launch} (Beijing time) that have not selected "Agree to move" remain under the original texts below and their corrections. If you registered before 17 November 2026, see the Hong Kong company version; if you registered on or after that date, see the Beijing Gongfu version.',
+    zh: '{launch} 21:00（北京时间）以前注册、没有点「同意换约」的账户，仍适用下列原文本及其更正：2026 年 11 月 17 日以前注册的，看香港公司版本；该日起注册的，看北京公富版本。', // brand-ok: only the default brand has operator-change.ts
+    en: 'Accounts registered before 21:00 on {launch} (Beijing time) that have not selected "Agree to move" remain under the original texts below and their corrections. If you registered before 17 November 2026, see the Hong Kong company version; if you registered on or after that date, see the Beijing Gongfu version.', // brand-ok: only the default brand has operator-change.ts
 };
 
 /** 香港公司版各页另加的一句。 */
@@ -53,7 +53,7 @@ const HK_HISTORY: Copy<string> = {
     en: 'The wording of this page changed between 8 August and 13 November 2026. To obtain the version that applied when you registered, use "Submit a request" on your account page.',
 };
 
-/** 原隐私政策的更正说明，全文在 corrections-intl.json。北京公富的老账户暂不能换约时，它那一版有两处另写。 */
+/** 原隐私政策的更正说明，全文在 corrections-intl.json。境内公司的老账户暂不能换约时，它那一版有两处另写。 */
 const CORRECTIONS = fillOpen(corrections) as Record<'both' | 'gongfuStay', Copy<LegalBlock[]>>;
 
 if (SITE_ID === 'intl' && process.env.NODE_ENV === 'production' && process.env.NEXT_PUBLIC_AWD_DRAFT !== '1') {

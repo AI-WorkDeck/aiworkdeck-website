@@ -46,7 +46,7 @@ const DialogTrigger = ({ children, asChild }: { children: React.ReactNode, asChi
     return <button onClick={() => setOpen(true)}>{children}</button>
 }
 
-const DialogContent = ({ children, className, closeLabel }: { children: React.ReactNode, className?: string, /** Name of the corner close button, in the page language */ closeLabel: string }) => {
+const DialogContent = ({ children, className, closeLabel, sheet = false }: { children: React.ReactNode, className?: string, /** The glass look of the two purchase windows; at the bottom edge on a phone */ sheet?: boolean, /** Name of the corner close button, in the page language */ closeLabel: string }) => {
     const { open, setOpen } = React.useContext(DialogContext)
     const [mounted, setMounted] = React.useState(false)
     const contentRef = React.useRef<HTMLDivElement>(null)
@@ -111,15 +111,15 @@ const DialogContent = ({ children, className, closeLabel }: { children: React.Re
     // A portal keeps fixed positioning relative to the viewport, including when
     // the trigger lives inside a header with backdrop-filter or transform.
     return createPortal(
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+        <div className={cn("fixed inset-0 z-[100] flex items-center justify-center p-4", sheet && "gp-sheet-stage")}>
             {/* Backdrop */}
             <div
-                className="fixed inset-0 bg-black/50 backdrop-blur-sm transition-opacity animate-in fade-in-0"
+                className={sheet ? "gp-sheet-back" : "fixed inset-0 bg-black/50 backdrop-blur-sm transition-opacity animate-in fade-in-0"}
                 onClick={() => setOpen(false)}
             />
             {/* Content */}
             <div ref={contentRef} role="dialog" aria-modal="true" tabIndex={-1} className={cn(
-                "relative z-50 min-w-0 w-full max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain bg-white p-6 shadow-lg rounded-xl outline-none duration-200 animate-in fade-in-0 zoom-in-95",
+                sheet ? "gp-sheet" : "relative z-50 min-w-0 w-full max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain bg-white p-6 shadow-lg rounded-xl outline-none duration-200 animate-in fade-in-0 zoom-in-95",
                 className
             )}>
                 {children}
