@@ -217,11 +217,11 @@ export function WalletSection({ lang, dict, prices, paymentClosed }: {
                     <Wallet className="w-5 h-5 text-king-forest" strokeWidth={1.75} />
                     <h2 className="text-xl font-semibold text-neutral-dark-bg">{t.walletTitle}</h2>
                 </div>
-                <div className="flex min-w-0 flex-wrap items-center gap-4">
-                    <div className="min-w-0 grow basis-44 text-left md:text-right">
+                <div className="flex min-w-0 flex-wrap items-center gap-4 md:flex-col md:flex-nowrap md:items-end md:gap-3">
+                    <div className="min-w-0 grow basis-44 text-start md:basis-auto md:text-end">
                         <p className="text-xs text-neutral-gray-medium">{t.balanceLabel}</p>
                         <p className="break-words [overflow-wrap:anywhere] text-2xl font-bold text-king-forest">
-                            {data ? formatYuan(data.balanceCents) : '—'}
+                            <bdi dir="ltr">{data ? formatYuan(data.balanceCents) : '—'}</bdi>
                         </p>
                         {/* 新用户先看到送的那笔：送了多少、还剩多少、先用哪笔；用完整块消失 */}
                         {!!data?.breakdown?.freeCents && (
@@ -241,7 +241,7 @@ export function WalletSection({ lang, dict, prices, paymentClosed }: {
                             </details>
                         )}
                     </div>
-                    {paymentClosed ? <div className="max-w-xs md:ml-auto md:text-right">{paymentClosed}</div> : SELLS_TOP_UP && <Button
+                    {paymentClosed ? <div className="max-w-xs md:text-end">{paymentClosed}</div> : SELLS_TOP_UP && <Button
                         onClick={() => setRechargeOpen(true)}
                         className="bg-king-forest hover:bg-king-forest/90 font-bold"
                     >
@@ -376,41 +376,44 @@ export function WalletSection({ lang, dict, prices, paymentClosed }: {
             ) : (
                 <>
                     <div className="overflow-x-auto">
-                        <table className="w-full min-w-[36rem] text-sm">
+                        <table className="w-full text-sm">
                             <thead>
-                                <tr className="border-b-2 border-neutral-gray-light text-left text-neutral-gray-medium">
-                                    <th className="py-2 pr-4 font-medium">{t.colTime}</th>
-                                    <th className="py-2 pr-4 font-medium">{t.colKind}</th>
-                                    <th className="py-2 pr-4 font-medium text-right">{t.colAmount}</th>
-                                    <th className="py-2 font-medium text-right">{t.colBalance}</th>
+                                <tr className="border-b-2 border-neutral-gray-light text-neutral-gray-medium">
+                                    {/* 手机上只有两列：时间放在类型下面，余额放在金额下面 */}
+                                    <th className="hidden py-2 pe-4 text-start font-medium sm:table-cell">{t.colTime}</th>
+                                    <th className="py-2 pe-3 text-start font-medium sm:pe-4">{t.colKind}</th>
+                                    <th className="py-2 text-end font-medium sm:pe-4">{t.colAmount}<span className="block text-xs font-normal sm:hidden">{t.colBalance}</span></th>
+                                    <th className="hidden py-2 text-end font-medium sm:table-cell">{t.colBalance}</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {data.entries.map(entry => (
                                     <tr key={entry.id} className="border-b border-neutral-gray-light/60">
-                                        <td className="py-2.5 pr-4 text-neutral-gray-dark whitespace-nowrap">
+                                        <td className="hidden py-2.5 pe-4 text-neutral-gray-dark whitespace-nowrap sm:table-cell">
                                             {new Date(entry.ts).toLocaleString(dateLocale)}
                                         </td>
-                                        <td className="py-2.5 pr-4 text-neutral-gray-dark">
-                                            <span>{entry.note ? t[entry.note] : t.kinds[entry.kind] ?? entry.kind}</span>
+                                        <td className="py-2.5 pe-3 text-neutral-gray-dark [overflow-wrap:anywhere] sm:pe-4">
+                                            <span className={entry.settling ? 'me-2' : undefined}>{entry.note ? t[entry.note] : t.kinds[entry.kind] ?? entry.kind}</span>
                                             {entry.settling && (
-                                                <span className="ms-2 inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-900">
+                                                <span className="inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-900">
                                                     {t.ledgerSettling}
                                                 </span>
                                             )}
                                             {!!entry.subscriptionCents && <span className="block text-xs text-neutral-gray-medium">{t.subscriptionAllowanceEntryLabel}: {formatYuan(entry.subscriptionCents)}</span>}
                                             {!!entry.debtCents && <span className="block text-xs text-neutral-gray-medium">{t.ledgerRecordedAsDebt.replace('{amount}', formatYuan(entry.debtCents))}</span>}
+                                            <span className="block text-xs text-neutral-gray-medium sm:hidden">{new Date(entry.ts).toLocaleString(dateLocale)}</span>
                                         </td>
                                         <td
-                                            className={`py-2.5 pr-4 text-right font-mono ${
+                                            className={`py-2.5 text-end font-mono whitespace-nowrap sm:pe-4 ${
                                                 entry.amountCents > 0 ? 'text-king-forest' : 'text-neutral-dark-bg'
                                             }`}
                                         >
-                                            {entry.amountCents > 0 ? '+' : ''}
-                                            {formatYuan(entry.amountCents)}
+                                            {/* 阿拉伯语页面里正负号也要在金额前面 */}
+                                            <bdi dir="ltr">{entry.amountCents > 0 ? '+' : ''}{formatYuan(entry.amountCents)}</bdi>
+                                            <span className="block text-xs text-neutral-gray-medium sm:hidden"><bdi dir="ltr">{formatYuan(entry.balanceAfterCents)}</bdi></span>
                                         </td>
-                                        <td className="py-2.5 text-right font-mono text-neutral-gray-medium">
-                                            {formatYuan(entry.balanceAfterCents)}
+                                        <td className="hidden py-2.5 text-end font-mono whitespace-nowrap text-neutral-gray-medium sm:table-cell">
+                                            <bdi dir="ltr">{formatYuan(entry.balanceAfterCents)}</bdi>
                                         </td>
                                     </tr>
                                 ))}
