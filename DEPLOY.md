@@ -1418,6 +1418,12 @@ npx tsx --tsconfig tsconfig.json scripts/clean-closed-accounts.mts --site intl -
 不知道是哪个账户时写一行 `*`，全部先不删。这个文件读不到时也不删，日志里是 `[consent] clean-up skipped`。
 注销后系统里已经没有手机号、邮箱和旧用户名，只能凭对方提供的账户编号来对。
 
+**不加 AI 可见标识的申请（`visible_label_request`，仅国内站）留 184 天。** 每次申请（`off`）、每次撤回（`on`）各一行，只增不改：账户编号、发生时间、收到时间、当时的条款版本，外加一个随机编号用来认出重发。不含用户复制、导出或新建了什么。
+申请有效期间一直留着；从收到撤回、或账户注销那一刻起满 184 天，由站点进程每小时清一次。每台电脑各有自己的申请，一次撤回只结束一条。找不到账户、注销时间看不懂的不删，补清脚本会列出行数。
+有投诉、监管问询或争议的，同样把账户编号写进 `data/consent-hold.txt`，规矩同上；这个文件读不到时日志里是 `[label] clean-up skipped`。
+查一个账户的全部记录：`SELECT answeredAt, answer, termsVersion, receivedAt FROM visible_label_request WHERE userId = '…' ORDER BY rowid;`
+条款生效日填在 `lib/site-config.ts` 的 `CN_LABEL_CHOICE`：填之前先确认带这项功能的桌面端已经发布；生效日就是桌面端记下的条款版本，生效后不能再改。没有生效过的版本时，接口不存记录；以后换新版本，把旧的生效日加进 `CN_LABEL_CHOICE_EARLIER`，旧版本下的申请和撤回才能继续收。
+
 注销依赖 `AWD_KEY_ENCRYPTION_SECRET`：没配时注销会提示稍后再试并记错误日志。换掉这把密钥，已登记的旧用户名就认不出来了。
 
 **回退：** 回到没有这项改动的版本后，注册不再检查已登记的旧用户名，注销账户的旧用户名会重新可以注册。数据库结构不受影响。

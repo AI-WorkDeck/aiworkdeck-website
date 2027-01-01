@@ -1565,6 +1565,7 @@
     "rechargeProTipCta": "See Personal Pro",
     "paymentClosed": "Your account cannot make payments on the website for now. You can keep using your existing balance.",
     "dangerFactOneSite": "Skills, plugins and features you have bought cannot be recovered.",
+    "dangerFactLabelRequest": "If you have asked us not to add the visible AI label, the records of those requests and of their withdrawal are kept for 184 days after deletion, then deleted. If there is a complaint, a regulator's inquiry or a dispute, they are kept until that is resolved.",
     "ledgerRecordedAsDebt": "Recorded as debt {amount}"
   },
   "accountRequest": {

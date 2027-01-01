@@ -5,6 +5,7 @@ import type { Locale } from '@/i18n-config';
 import { longDate } from '@/lib/long-date';
 import { addDays, CLIENT_VERSION_FROM, FREE_CREDIT_RULE_DATE, WECHAT_PAY_DATE } from '@/lib/site-config';
 import { aiLabelUpdate } from './ai-label-cn';
+import { labelChoiceUpdate } from './label-choice-cn';
 import { modelCheckUpdate } from './model-check-cn';
 import { legalShownIn } from './shown-language';
 import type { LegalDocument } from './types';
@@ -15,7 +16,7 @@ import type { LegalPage } from './version-links';
  * 2026 年 12 月之后的各次更新合在一起显示。各次日期互不相干，公告期可以重叠：
  * 新版 = 已发布的全部更新；旧版在公告期内是此刻适用的文本，都生效后是最后一次生效之前的文本。
  */
-const UPDATES: LaterUpdate[] = [aiLabelUpdate, modelCheckUpdate];
+const UPDATES: LaterUpdate[] = [aiLabelUpdate, modelCheckUpdate, labelChoiceUpdate];
 
 const TEXT = {
     zh: {

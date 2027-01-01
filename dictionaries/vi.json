@@ -1535,6 +1535,7 @@
     "rechargeProTipCta": "Xem Personal Pro",
     "paymentClosed": "Hiện tại, tài khoản của bạn chưa thể thanh toán trên trang web. Bạn vẫn có thể tiếp tục sử dụng số dư hiện có.",
     "dangerFactOneSite": "Kỹ năng, plugin và tính năng bạn đã mua không thể khôi phục.",
+    "dangerFactLabelRequest": "Nếu bạn từng yêu cầu không thêm nhãn AI hiển thị, các bản ghi về những yêu cầu đó và việc rút lại chúng được giữ trong 184 ngày sau khi xóa, rồi bị xóa. Nếu có khiếu nại, yêu cầu của cơ quan quản lý hoặc tranh chấp, các bản ghi được giữ cho đến khi giải quyết xong.",
     "ledgerRecordedAsDebt": "Ghi nhận công nợ {amount}"
   },
   "accountRequest": {

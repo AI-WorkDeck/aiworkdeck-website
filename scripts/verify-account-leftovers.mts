@@ -180,7 +180,9 @@ const stillLinked = (id: string) => tables.flatMap(t => accountColumns(t).filter
 const KEPT = ['account_request.userId', 'chat_messages.userId', 'forum_comments.authorUserId', 'forum_posts.authorUserId', 'shared_memory_document.updatedBy',
     'sign_in_change.userId', 'vault_lock.lockedBy', 'vault_revision.authorId', 'web_ai_consent.userId',
     // Proof of the change of contract and of the consent to the transfer; removed by lib/terms-consent.ts years after closing
-    'terms_agreement.userId', 'cross_border_consent.userId'].sort();
+    'terms_agreement.userId', 'cross_border_consent.userId',
+    // Requests not to add the visible AI label; removed by lib/label-request.ts 184 days after closing
+    'visible_label_request.userId'].sort();
 const dump = (t: string, where: string, id: string) => db.prepare(`SELECT * FROM ${t} WHERE ${where}=? ORDER BY rowid`).all(id) as Record<string, unknown>[];
 const wholeState = (id: string) => JSON.stringify(tables.flatMap(t => accountColumns(t).map(c => [t, c, dump(t, `"${c}"`, id)])));
 /** 库和 data/ 下全部文件里还有没有这些字（备份目录除外）。 */
@@ -228,6 +230,7 @@ assert.equal(soldTerms(active).authorId, active.id);
 ok('别人订单的条款里，作者编号换成占位编号，其余不变');
 assert.deepEqual(dump('web_ai_consent', 'userId', author.id), consentBefore);
 assert.deepEqual(columns('web_ai_consent').map(c => c.name).sort(), ['answer', 'answeredAt', 'id', 'kind', 'noticeVersion', 'receivedAt', 'source', 'userId'], '只留编号、每次回答与时间、告知版本、来源');
+assert.deepEqual(columns('visible_label_request').map(c => c.name).sort(), ['answer', 'answeredAt', 'id', 'receivedAt', 'termsVersion', 'userId'], '不加可见标识的申请只留这几项');
 const keptRow = (readJson('users.json') as Record<string, unknown>[]).find(u => u.id === author.id)!;
 assert.deepEqual(Object.entries(keptRow).filter(([, v]) => v !== '').map(([k]) => k).sort(), ['createdAt', 'deletedAt', 'displayName', 'id', 'username']);
 assert.match(String(keptRow.username), /^deleted-/);

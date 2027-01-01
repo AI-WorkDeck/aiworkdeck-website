@@ -59,6 +59,7 @@ import { MEMBERSHIP_TIERS, SELLS_ITEMS, SELLS_PRO, SELLS_TOP_UP, SELLS_UNLOCKS }
 import { bqtProRightsUntil } from '@/lib/bqt-member';
 import { accountRequestsEnabled } from '@/lib/account-request-policy';
 import { listOwnRequests, openRequestNotice } from '@/lib/account-requests';
+import { labelRequestNotice } from '@/lib/label-request';
 import { routeParams } from '@/lib/route-locale';
 
 export const dynamic = 'force-dynamic';
@@ -315,7 +316,7 @@ export default async function AccountPage({
                 <GroupHeading>{ta.groupSecurity}</GroupHeading>
                 {accountRequestsEnabled() && <RequestSection lang={lang} dict={dict} requests={listOwnRequests(user)} />}
                 <div id="delete-account" className="scroll-mt-28">
-                    <DangerZoneSection lang={lang} dict={dict} openRequest={openRequestNotice(user, ta)} />
+                    <DangerZoneSection lang={lang} dict={dict} openRequest={openRequestNotice(user, ta)} labelRequest={labelRequestNotice(ta)} />
                 </div>
             </div>
         </div>

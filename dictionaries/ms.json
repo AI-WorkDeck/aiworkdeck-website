@@ -1535,6 +1535,7 @@
     "rechargeProTipCta": "Lihat Personal Pro",
     "paymentClosed": "Buat masa ini, akaun anda tidak boleh membuat pembayaran di laman web. Anda boleh terus menggunakan baki sedia ada.",
     "dangerFactOneSite": "Kemahiran, pemalam dan ciri yang anda beli tidak boleh dipulihkan.",
+    "dangerFactLabelRequest": "Jika anda pernah meminta supaya label AI yang boleh dilihat tidak ditambahkan, rekod permintaan itu dan penarikan baliknya disimpan selama 184 hari selepas pemadaman, kemudian dipadamkan. Jika ada aduan, pertanyaan pengawal selia atau pertikaian, rekod disimpan sehingga selesai.",
     "ledgerRecordedAsDebt": "Direkodkan sebagai hutang {amount}"
   },
   "accountRequest": {
