@@ -163,7 +163,7 @@ export function HBarChart({
         const yMid = i * rowH + rowH / 2;
         const w = Math.max((it.count / max) * barMax, 2);
         return (
-          <g key={it.name}>
+          <g key={`${it.name}${i}`}>
             <title>{`${it.name}: ${it.count.toLocaleString('zh-CN')}`}</title>
             <text
               x={nameW}

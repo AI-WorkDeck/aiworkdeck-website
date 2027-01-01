@@ -7,14 +7,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import puppeteer from 'puppeteer-core';
+import {launchBrowser} from './launch-browser.mjs';
 import {createPreviewServer} from '../scripts/preview.mjs';
 import {createDocument} from '../src/docx.js';
 
 const server=createPreviewServer({testSupport:true});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const base=`http://127.0.0.1:${server.address().port}`,dir=await fs.mkdtemp(path.join(os.tmpdir(),'awd-short-'));
-const browser=await puppeteer.launch({executablePath:process.env.PUPPETEER_EXECUTABLE_PATH,headless:process.env.PUPPETEER_HEADLESS==='shell'?'shell':true,args:['--use-mock-keychain','--password-store=basic']});
+const browser=await launchBrowser({executablePath:process.env.PUPPETEER_EXECUTABLE_PATH,headless:process.env.PUPPETEER_HEADLESS==='shell'?'shell':true,args:['--use-mock-keychain','--password-store=basic']});
 const saved=page=>page.waitForFunction(()=>document.querySelector('#doc-preview').hidden&&!document.querySelector('.document-toolbar').classList.contains('asleep')&&document.querySelector('#save-button').dataset.status==='saved',{timeout:60000});
 try{for(const width of [1440,390])for(const [name,lines] of [['blank',['']],['one line',['One line.']]]){
  const context=await browser.createBrowserContext(),page=await context.newPage();await page.setViewport({width,height:844});

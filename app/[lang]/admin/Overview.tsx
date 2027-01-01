@@ -40,7 +40,7 @@ export function Overview({ scope, clients, open }: { scope: Scope; clients: Site
         setBusy(true);
         const next: Loaded = {};
         const down: SiteId[] = [];
-        await Promise.all(SITE_IDS.map(async site => {
+        await Promise.all(SITE_IDS.filter(site => clients[site]).map(async site => {
             const client = clients[site]!;
             try {
                 const res = await client.fetch(`/api/admin/summary${includeMarked ? '?marked=1' : ''}`);

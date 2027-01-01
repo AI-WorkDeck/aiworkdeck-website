@@ -4,11 +4,10 @@
  */
 
 /**
- * 定价页 7 个 data-analytics 点击位（components/pricing/*）。改名必须两边同步，
+ * 定价页 6 个 data-analytics 点击位（components/pricing/*）。改名必须两边同步，
  * scripts/verify-pricing-click-tracking.mts 会逐个比对组件里的属性。
  */
 export const PRICING_CLICK_EVENTS = [
-  'pricing_pro_trial',
   'pricing_pro_upgrade',
   'pricing_team_demo',
   'pricing_team_mail',

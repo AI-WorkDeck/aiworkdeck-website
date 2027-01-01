@@ -51,29 +51,34 @@ function unpriceSubmissions(name: string, userId: string): { total: number; unpr
 }
 
 /**
- * 停掉还挂在原账户上的 AI Key：注销前后才签发的（之后才签发的，由 openrouter-keys.ts 的 holdForClosedAccount 重新登记收尾）。
+ * 停掉还挂在原账户上的 AI Key：注销前后才签发或才启用的（之后才签发的，由 openrouter-keys.ts 的 holdForClosedAccount 重新登记收尾）。
  * 远端确认停用后，才改挂占位编号、抹掉密文、结掉更换队列里的那一行。
  */
 async function disableLateKeys(userId: string, tombstone: string): Promise<void> {
   const keys = getDb().prepare('SELECT id, orKeyHash FROM openrouter_keys WHERE userId = ?').all(userId) as { id: number; orKeyHash: string }[];
   for (const key of keys) {
-    await disableRemoteKey(key.orKeyHash);
+    await disableRemoteKey(key.orKeyHash, true);
     retireStoppedKey(getDb(), key.id, tombstone, new Date().toISOString());
   }
 }
 
-/** 只用于远端已确认停用的 Key。本地的 disabledAt 不算数：那只表示不再发给客户端。 */
+/**
+ * 只用于远端已确认停用的 Key。本地的 disabledAt 不算数：那只表示不再发给客户端。
+ * 还在更换队列里的，可能有一个启用请求正在路上（lib/platform-ai/closed-block.ts 的 releaseNewKey），晚到会把它重新启用：放进回读清单，由定时任务再核对。
+ */
 export function retireStoppedKey(db: Database.Database, keyId: number, tombstone: string, at: string): void {
   db.transaction(() => {
     db.prepare('UPDATE openrouter_keys SET userId = ?, encKey = NULL, disabledAt = COALESCE(disabledAt, ?) WHERE id = ?').run(tombstone, at, keyId);
+    db.prepare('INSERT OR IGNORE INTO openrouter_rotated_key (keyId, retiredAt, lastCheckedAt, lastChangedAt) SELECT keyId, ?, ?, ? FROM openrouter_key_replacement WHERE keyId = ? AND doneAt IS NULL').run(at, at, at, keyId);
     db.prepare('UPDATE openrouter_key_replacement SET doneAt = COALESCE(doneAt, ?) WHERE keyId = ?').run(at, keyId);
   })();
 }
 
-/** 远端停用一把 Key。404 = 远端已经没有，等同于已停用。 */
-export async function disableRemoteKey(hash: string): Promise<void> {
+/** 远端停用一把 Key。404 = 远端已经没有，等同于已停用。`readBack`：再读一次，确认真的停了，没停就抛错。 */
+export async function disableRemoteKey(hash: string, readBack = false): Promise<void> {
   try {
     await mgmt.disableKey(hash);
+    if (readBack && !(await mgmt.getKey(hash)).disabled) throw Object.assign(new Error('disable_unconfirmed'), { code: 'NOT_DISABLED' });
   } catch (e) {
     if (!(e instanceof mgmt.OpenRouterMgmtError && e.kind === 'client_error' && e.status === 404)) throw e;
   }

@@ -1,4 +1,7 @@
 import type Database from 'better-sqlite3';
+import { brand } from './brand';
+import { FREE_CREDIT_RULE_DATE } from './site-config';
+import { findUserById } from './users';
 
 /**
  * 会员体系：成长值与等级（计费内核，2026-08-27 设计定稿）。
@@ -38,6 +41,10 @@ export const MEMBERSHIP_TIERS: readonly MembershipTier[] = [
     { key: 'equity-partner', level: 6, nameZh: '权益合伙人', nameEn: 'Equity Partner', threshold: 50000, bonusPermille: 80 },
     { key: 'managing-partner', level: 7, nameZh: '管理委员会合伙人', nameEn: 'Managing Partner', threshold: 150000, bonusPermille: 100 },
 ];
+
+/** 等级只留给这一天之前注册的账户，赠送比例照旧；新账户没有等级，也看不到（业主 2026-12-26，item 722）。其他品牌的等级不受这一天影响。 */
+export const hasLevels = (createdAt: string): boolean => !brand.isDefault || Date.parse(createdAt) < Date.parse(`${FREE_CREDIT_RULE_DATE}T00:00:00+08:00`);
+export const accountHasLevels = (userId: string): boolean => { const user = findUserById(userId); return !!user && hasLevels(user.createdAt); };
 
 export interface GrowthBreakdown {
     growthPoints: number;

@@ -10,6 +10,8 @@ import {openWorkspace,TEMPORARY_PROJECT_ID,GUEST_SCOPE,adoptLegacyDatabase,listS
 import {resolveScope,exportScopeZip,countScopeFiles,mayLeaveScope,countGuestDocuments,guestNoticeDue} from './account-scope.js';
 import {projectLocales,initialLocale} from './project-locales.js';
 import {consentLocales} from './consent-locales.js';
+import {deletedLocales} from './deleted-locales.js';
+import {storageLow} from './storage-space.js';
 import {EditorSession,fitZoom} from './editor.js';
 import {isFirefox} from './firefox.js';
 import {fontCategoriesForFile,ALL_FONT_CATEGORIES} from './font-needs.js';
@@ -22,7 +24,7 @@ import {runDocumentAgent} from './agent-runner.js';
 import {countLiteralMatches,validateProposal} from './proposal.js';
 
 const requestedLocale=initialLocale({query:new URLSearchParams(location.search).get('lang'),cookie:document.cookie,languages:navigator.languages,offered:brand.locales});
-const projectText=projectLocales[requestedLocale],consentText=Object.fromEntries(Object.entries(consentLocales[requestedLocale]).map(([key,text])=>[key,text.replaceAll('[[brand]]',brand.names[requestedLocale]??brand.name)]));
+const projectText=projectLocales[requestedLocale],deletedText=deletedLocales[requestedLocale],consentText=Object.fromEntries(Object.entries(consentLocales[requestedLocale]).map(([key,text])=>[key,text.replaceAll('[[brand]]',brand.names[requestedLocale]??brand.name)]));
 const language=requestedLocale==='zh'||requestedLocale==='zh-hant'?'zh':'en';
 const en=language==='en';
 const t=(zh,english)=>en?english:zh;
@@ -37,7 +39,7 @@ const product=brand.names[requestedLocale]??brand.name;
 document.querySelector('#app').innerHTML=`
  <header class="topbar"><a class="brand" href="/${language}" aria-label="${esc(product)}">${brandMark(brand)}<strong>${esc(product)}</strong><span class="web-badge">WEB</span></a><div class="top-divider"></div><span class="workspace-name">${t('工作台','Workspace')}</span><div class="top-spacer"></div><span class="local-label"><i></i>${t('本浏览器保存','Saved in this browser')}</span><a class="language-link" href="?lang=${en?'zh':'en'}">${en?'中文':'EN'}</a><a class="desktop-link" href="/${language}/start" target="_blank" rel="noopener noreferrer" aria-label="${t('下载桌面端（在新标签页打开）','Download desktop (opens in a new tab)')}">${icon('download')}${t('下载桌面端','Download desktop')}</a><a class="account-link" id="account-link" href="/${language}/account?next=${encodeURIComponent('/web/?lang='+language)}" target="_blank" rel="noopener noreferrer">${t('账户与额度','Account & credits')}</a></header>
  <div class="layout"><nav class="activity-bar" aria-label="${t('面板','Panels')}">${button('toggle-files','folder',t('项目文件','Project files'),'activity-button active')}${button('toggle-ai','spark',t('AI 助手','AI assistant'),'activity-button')}<div class="activity-spacer"></div><a class="activity-button" href="/web/UPSTREAM.md" target="_blank" title="${t('开源与许可','Source & licenses')}" aria-label="${t('开源与许可','Source & licenses')}">ⓘ</a></nav>
- <aside class="files-panel"><div class="panel-heading"><span>${t('项目文件','EXPLORER')}</span>${button('new-project','plus',t('新建项目','New project'))}</div><div class="project-picker"><label class="sr-only" for="project-select">${t('当前项目','Current project')}</label><select id="project-select"></select>${button('project-menu','more',t('项目操作','Project actions'))}</div><button class="subtle-button copy-project" data-action="copy-project">${esc(projectText.copy)}</button><div id="guest-notice" class="guest-notice" role="status" hidden></div><div class="file-actions">${button('new-file','plus',t('新建文档','New document'),'subtle-button')}${button('import','upload',t('导入','Import'),'subtle-button')}</div><div id="file-tree" class="file-tree" role="tree" aria-label="${t('文件','Files')}"></div><div class="storage-note"><span class="storage-symbol">${icon('save')}</span><strong>${t('你的浏览器，你的工作区','Your browser. Your workspace.')}</strong><p>${t('文档保存在此浏览器，不会自动同步到其他设备。重要文件请下载备份。','Documents stay in this browser and do not sync across devices. Download important files as a backup.')}</p><button class="text-button" data-action="persist">${t('保护本地存储','Protect local storage')}</button><span id="persist-status"></span><button class="text-button" data-action="clear-local">${t('清除本浏览器中我的本地数据','Clear my local data in this browser')}</button></div></aside>
+ <aside class="files-panel"><div class="panel-heading"><span>${t('项目文件','EXPLORER')}</span>${button('new-project','plus',t('新建项目','New project'))}</div><div class="project-picker"><label class="sr-only" for="project-select">${t('当前项目','Current project')}</label><select id="project-select"></select>${button('project-menu','more',t('项目操作','Project actions'))}</div><button class="subtle-button copy-project" data-action="copy-project">${esc(projectText.copy)}</button><div id="guest-notice" class="guest-notice" role="status" hidden></div><div class="file-actions">${button('new-file','plus',t('新建文档','New document'),'subtle-button')}${button('import','upload',t('导入','Import'),'subtle-button')}</div><div id="file-tree" class="file-tree" role="tree" aria-label="${t('文件','Files')}"></div><button class="subtle-button recently-deleted" data-action="recently-deleted">${esc(deletedText.title)}</button><div id="storage-notice" class="guest-notice" role="status" hidden><p>${esc(deletedText.storageLow)}</p><div><button type="button" class="text-button" data-action="recently-deleted">${esc(deletedText.title)}</button><button type="button" class="text-button" data-action="dismiss-storage-notice">${esc(deletedText.dismiss)}</button></div></div><div class="storage-note"><span class="storage-symbol">${icon('save')}</span><strong>${t('你的浏览器，你的工作区','Your browser. Your workspace.')}</strong><p>${t('文档保存在此浏览器，不会自动同步到其他设备。重要文件请下载备份。','Documents stay in this browser and do not sync across devices. Download important files as a backup.')}</p><button class="text-button" data-action="persist">${t('保护本地存储','Protect local storage')}</button><span id="persist-status"></span><button class="text-button" data-action="clear-local">${t('清除本浏览器中我的本地数据','Clear my local data in this browser')}</button></div></aside>
  <div class="resize-handle left-resize" role="separator" aria-label="${t('调整文件面板宽度','Resize file panel')}" aria-orientation="vertical" tabindex="0"></div>
  <main class="document-pane"><div class="tabs" id="tabs" role="tablist" aria-label="${t('打开的文档','Open documents')}"></div><div class="document-toolbar"><div class="toolbar-group">${button('undo','undo',t('撤销','Undo'))}${button('redo','redo',t('重做','Redo'))}</div><div class="toolbar-group format-group"><button class="format-button" data-action="bold" title="${t('加粗','Bold')}" aria-label="${t('加粗','Bold')}"><b>B</b></button><button class="format-button" data-action="italic" title="${t('斜体','Italic')}" aria-label="${t('斜体','Italic')}"><i>I</i></button><button class="format-button" data-action="underline" title="${t('下划线','Underline')}" aria-label="${t('下划线','Underline')}"><u>U</u></button><label class="sr-only" for="font-size">${t('字号','Font size')}</label><select id="font-size" title="${t('字号','Font size')}"><option value="">${t('字号','Size')}</option><option>10</option><option>12</option><option>14</option><option>16</option><option>20</option><option>24</option></select></div><div class="toolbar-group review-group"><label class="sr-only" for="review-mode">${t('修订显示','Revision display')}</label><select id="review-mode"><option value="all">${t('显示修订','Show changes')}</option><option value="final">${t('最终正文','Final text')}</option></select></div><div class="toolbar-spacer"></div><div id="prep-bar" class="prep-bar" hidden><span id="prep-text" class="prep-text" title="${t('首次打开需要下载编辑组件，之后会快很多。现在可以先阅读文档。','First open downloads the editor; later opens are much faster. You can read the document now.')}"></span><span class="prep-line"><i id="prep-fill"></i></span></div><button id="save-button" class="save-button" data-action="save">${icon('check')}<span>${t('正在准备','Preparing')}</span></button>${button('download','download',t('下载 DOCX','Download DOCX'),'download-button')}</div>
  <div class="document-breadcrumb"><span id="breadcrumb">${t('工作区','Workspace')}</span><span id="preview-badge" class="preview-badge" hidden>${t('只读预览','Read-only preview')}</span><span id="doc-kind">DOCX</span></div><p id="format-note" class="format-note" role="status" hidden>${esc(projectText.embeddedReadOnly)}</p><div class="editor-stage"><div id="editor-container"></div><div id="doc-preview" class="doc-preview" hidden></div><div id="prep-error" class="prep-error" role="alert" hidden><span id="prep-error-text"></span><button data-action="reload">${t('重试','Retry')}</button><button data-action="preview-download">${t('下载 DOCX','Download DOCX')}</button><a id="prep-desktop" href="/${requestedLocale}/get-app" hidden>${t('下载桌面版','Get the desktop app')}</a></div><div id="empty-editor" class="empty-editor" hidden><div class="empty-icon">${icon('file')}</div><h1>${t('让工作从这里开始','Make room for your work')}</h1><p>${t('新建文档，或导入一份 DOCX。你可以直接编辑，也可以邀请 AI 一起审阅。','Create a document or import a DOCX. Edit it directly, then invite AI to help you review.')}</p><div>${button('new-file','plus',t('新建文档','New document'),'primary-button')}${button('import','upload',t('导入 DOCX','Import DOCX'),'secondary-button')}</div></div><div id="editor-cover" class="editor-cover"><span class="spinner"></span><strong id="cover-title">${t('正在准备文档编辑器','Preparing your document editor')}</strong><p id="cover-detail">${t('首次加载需要一点时间。文档在此浏览器中编辑。','The first load may take a moment. Your document is edited in this browser.')}</p><div id="boot-progress" class="boot-progress" role="progressbar" aria-labelledby="boot-progress-label" aria-valuemin="0" aria-valuemax="100"><span></span></div><span id="boot-progress-label" class="boot-progress-label"></span><span id="boot-progress-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></span><button id="cover-retry" class="secondary-button" data-action="reload" hidden>${t('重试','Retry')}</button></div></div><section id="import-status" class="import-status" hidden aria-labelledby="import-title"><strong id="import-title" role="status" aria-live="polite"></strong><p id="import-detail"></p><progress id="import-progress" max="100" aria-labelledby="import-title"></progress><p id="import-safety"></p><div><button class="secondary-button" data-action="cancel-import" hidden>${t('取消读取','Cancel reading')}</button><button class="secondary-button" data-action="retry-import" hidden>${t('重试','Retry')}</button><button class="secondary-button" data-action="dismiss-import" hidden>${t('关闭提示','Dismiss')}</button></div></section><div id="save-error" class="save-error" role="alert" hidden><span></span><button data-action="save">${t('重试保存','Retry save')}</button><button data-action="download">${t('下载当前稿','Download current draft')}</button></div></main>
@@ -50,13 +52,14 @@ const welcomeHTML=$('#chat-messages').innerHTML;
 let mode='agent',toastTimer;
 let activeAgentRun=null,restorableAgentRun=null;
 let importing=null,importRetry=null,historyStore=null,historyBusy=false;
+const siteAway=t('服务正在更新，请稍后重试','The service is updating, please try again in a moment');
 const errorText=e=>{
  const code=e?.name==='QuotaExceededError'?e.name:e?.code||e?.message||'';
- const map={FORMAT_READ_ONLY:projectText.embeddedReadOnly,SESSION_UNVERIFIED:t('无法确认登录状态，为保护本机文档暂不打开工作区。请检查网络后重试。','Could not verify who is signed in, so the workspace stays closed to protect local documents. Check your connection and retry.'),QuotaExceededError:t('浏览器存储空间不足。请先备份重要文档，再释放空间后重试。','Browser storage is full. Back up important documents, free space, and retry.'),FILE_READ_TIMEOUT:t('读取超时。若文件在 iCloud 或其他云盘，请先下载到本机后重试。','Reading timed out. Download cloud-drive files to this device, then retry.'),FILE_READ_FAILED:t('无法读取文件，请确认文件已下载到本机且有读取权限。','Cannot read the file. Make sure it is downloaded and readable.'),DOCUMENT_TOO_LARGE:t('正文超过首版 AI 上下文限制；手动编辑和下载仍可用。','The body text exceeds this version’s AI context limit. Manual editing and download remain available.'),INCOMPLETE_DOCUMENT:t('正文未能完整读取，未发送给 AI。','The body text could not be read completely and was not sent to AI.'),VERSION_CONFLICT:t('此文档已在另一个窗口更新。当前稿仍在编辑器中，请先下载备份，再重新打开。','This document changed in another window. Download your current draft before reopening.'),STALE_PROPOSAL:t('文档或选区已变化。请重新选择文字并请求建议。','The document or selection has changed. Select the passage and request a new suggestion.'),AMBIGUOUS_SELECTION:t('无法唯一定位这段文字。请只选择同一段落中唯一的一处内容。','The passage could not be located uniquely. Select unique text within a single paragraph.'),REPLACEMENT_VERIFICATION_FAILED:t('修改回读未通过，已撤销本次修改。请核对文档后重试。','The change could not be verified and was undone. Check the document before retrying.'),DOCUMENT_CHANGED:t('读取期间文档发生变化，请稍后重试。','The document changed while reading. Please try again.'),NO_DOCUMENT:t('请先打开一份文档。','Open a document first.'),INVALID_DOCX:t('这不是可读取的 DOCX 文件。请检查文件格式或是否加密。','This is not a readable DOCX. Check its format or encryption.'),FILE_TOO_LARGE:t('首版支持 20 MB 以内的 DOCX。','This version supports DOCX files up to 20 MB.'),AI_STREAM_INTERRUPTED:t('连接中断，回复尚未完成。请核对文档改动记录和费用状态。','The connection ended before the reply completed. Check document changes and billing status before another request.'),EDITOR_BOOT_TIMEOUT:t('编辑器在十分钟内未能完成加载。请检查网络后重试。','The editor could not finish loading within ten minutes. Check your connection and retry.'),EDITOR_BOOT_FAILED:t('编辑器未能加载。请检查网络后重试。','The editor could not load. Check your connection and retry.'),EDITOR_ENGINE_FAILED:t('编辑器已停止响应。请重新加载工作区。','The editor stopped responding. Reload the workspace.'),INVALID_AI_RESPONSE:t('AI 响应格式不正确，请稍后重试。','The AI response could not be read. Please retry.')};
+ const map={service_unavailable:siteAway,CLEARED_ELSEWHERE:deletedText.cleared,CONVERSATION_DELETED:deletedText.chatDeleted,FORMAT_READ_ONLY:projectText.embeddedReadOnly,SESSION_UNVERIFIED:t('无法确认登录状态，为保护本机文档暂不打开工作区。请检查网络后重试。','Could not verify who is signed in, so the workspace stays closed to protect local documents. Check your connection and retry.'),QuotaExceededError:t('浏览器存储空间不足。请先备份重要文档，再到“最近删除”中彻底删除不需要的文档，然后重试。','Browser storage is full. Back up important documents, permanently delete the ones you no longer need in Recently deleted, and retry.'),FILE_READ_TIMEOUT:t('读取超时。若文件在 iCloud 或其他云盘，请先下载到本机后重试。','Reading timed out. Download cloud-drive files to this device, then retry.'),FILE_READ_FAILED:t('无法读取文件，请确认文件已下载到本机且有读取权限。','Cannot read the file. Make sure it is downloaded and readable.'),DOCUMENT_TOO_LARGE:t('正文超过首版 AI 上下文限制；手动编辑和下载仍可用。','The body text exceeds this version’s AI context limit. Manual editing and download remain available.'),INCOMPLETE_DOCUMENT:t('正文未能完整读取，未发送给 AI。','The body text could not be read completely and was not sent to AI.'),VERSION_CONFLICT:t('此文档已在另一个窗口更新。当前稿仍在编辑器中，请先下载备份，再重新打开。','This document changed in another window. Download your current draft before reopening.'),STALE_PROPOSAL:t('文档或选区已变化。请重新选择文字并请求建议。','The document or selection has changed. Select the passage and request a new suggestion.'),AMBIGUOUS_SELECTION:t('无法唯一定位这段文字。请只选择同一段落中唯一的一处内容。','The passage could not be located uniquely. Select unique text within a single paragraph.'),REPLACEMENT_VERIFICATION_FAILED:t('修改回读未通过，已撤销本次修改。请核对文档后重试。','The change could not be verified and was undone. Check the document before retrying.'),DOCUMENT_CHANGED:t('读取期间文档发生变化，请稍后重试。','The document changed while reading. Please try again.'),NO_DOCUMENT:t('请先打开一份文档。','Open a document first.'),INVALID_DOCX:t('这不是可读取的 DOCX 文件。请检查文件格式或是否加密。','This is not a readable DOCX. Check its format or encryption.'),FILE_TOO_LARGE:t('首版支持 20 MB 以内的 DOCX。','This version supports DOCX files up to 20 MB.'),AI_STREAM_INTERRUPTED:t('连接中断，回复尚未完成。请核对文档改动记录和费用状态。','The connection ended before the reply completed. Check document changes and billing status before another request.'),EDITOR_BOOT_TIMEOUT:t('编辑器在十分钟内未能完成加载。请检查网络后重试。','The editor could not finish loading within ten minutes. Check your connection and retry.'),EDITOR_BOOT_FAILED:t('编辑器未能加载。请检查网络后重试。','The editor could not load. Check your connection and retry.'),EDITOR_ENGINE_FAILED:t('编辑器已停止响应。请重新加载工作区。','The editor stopped responding. Reload the workspace.'),INVALID_AI_RESPONSE:t('AI 响应格式不正确，请稍后重试。','The AI response could not be read. Please retry.')};
  return map[code]||e?.message||t('操作未完成，请重试。','The operation did not complete. Please retry.');
 };
-function toast(message){clearTimeout(toastTimer);$('#toast').textContent=message;$('#toast').hidden=false;toastTimer=setTimeout(()=>$('#toast').hidden=true,5000)}
-function fail(e){console.error('Workbench operation failed:',e?.code||e?.name||'Error');toast(errorText(e))}
+function toast(message,undoId,ms=undoId?15000:5000){clearTimeout(toastTimer);$('#toast').textContent=message;if(undoId)$('#toast').insertAdjacentHTML('beforeend',` <button type="button" data-restore-file="${esc(undoId)}">${esc(deletedText.undo)}</button>`);$('#toast').hidden=false;toastTimer=setTimeout(()=>$('#toast').hidden=true,ms)}
+function fail(e){console.error('Workbench operation failed:',e?.code||e?.name||'Error');toast(errorText(e));if(e?.code==='CONVERSATION_DELETED')void loadMessages().catch(()=>{})}
 function setBusy(value){
  state.busy=value;$('#editor-cover').hidden=!value;
  if(!state.booting){$('#boot-progress').hidden=true;$('#boot-progress-label').hidden=true;$('#boot-progress-live').textContent='';lastBootAnnouncement='';$('#editor-cover .spinner').hidden=false}
@@ -135,6 +138,7 @@ function sessionState(s){
  watchOpening(s.status==='loading');
  if(s.status==='error'&&!s.file){state.activeId=null;clearSelection();render()}
  if(s.file){const i=state.files.findIndex(f=>f.id===s.file.id);if(i>=0)state.files[i]=s.file}
+ if(s.status==='saved'&&!state.booting&&Date.now()-storageChecked>60000)void checkStorage();
  const labels={dirty:t('尚未保存','Unsaved'),saving:t('正在保存','Saving'),saved:t('已保存','Saved'),loading:t('正在打开','Opening'),error:t('保存未完成','Not saved'),empty:t('无打开文档','No document')};
  $('#save-button').innerHTML=icon(s.status==='saved'?'check':'save')+`<span>${labels[s.status]||''}</span>`;
  $('#save-button').dataset.status=s.status;$('#status-text').textContent=labels[s.status]||'';
@@ -209,7 +213,7 @@ function editorPainted(){
  for(let k=0;k<d.length;k+=4){const v=d[k]+d[k+1]+d[k+2];if(v>735)white++;else if(d[k+3]===255)surround++}
  const n=d.length/4;return white/n>0.2&&surround/n>0.02;
 }
-/** The strip the engine leaves unpainted above its menu until the first resize (see openInEditor). */
+/** The strip the engine leaves unpainted above its menu until the first resize (see layOut). */
 function darkStrip(){
  const c=$('#editor-container iframe')?.contentDocument?.querySelector('#qtcanvas');if(!c?.width)return false;
  const g=new OffscreenCanvas(1,1).getContext('2d');
@@ -247,12 +251,12 @@ async function swapPreview(){
  sendQueued();
 }
 function newSession(){const session=new EditorSession({container:$('#editor-container'),store:state.store,onState:sessionState,onBusy:setBusy,onBoot:bootState,language,fonts:state.fonts});session.frame.addEventListener('load',()=>session.frame.contentWindow?.addEventListener('blur',noteLeave));return session}
-/** Shows a file, then nudges the engine to lay out its window again: it opens with a dark strip above the menu. */
 let shownZoom=0;
+/** After every load, nudges the engine to lay out its window again: it opens with a dark strip above the menu. */
+function layOut(){state.session.frame.contentWindow?.dispatchEvent(new Event('resize'))}
 async function openInEditor(file){
  await state.session.show(file);
- if(!file)return;
- shownZoom=fitZoom(state.session.frame.clientWidth);state.session.frame.contentWindow?.dispatchEvent(new Event('resize'));
+ if(file){shownZoom=fitZoom(state.session.frame.clientWidth);layOut()}
 }
 // The page was fitted to the width it opened at: fit it again when the pane or the phone turns.
 // Zooming counts as a revision, which would stop a running AI edit, so it waits for that to end.
@@ -395,7 +399,56 @@ async function importFiles(files,retrySaved=null){
 async function fileMenu(id){const f=state.files.find(f=>f.id===id);if(!f)return;const dialog=openDialog(`<h2>${esc(f.name)}</h2><div class="action-menu"><button data-menu-choice="rename">${t('重命名','Rename')}</button><button data-menu-choice="download">${t('下载 DOCX','Download DOCX')}</button><button data-menu-choice="delete" class="danger-text">${t('删除文档','Delete document')}</button></div><form method="dialog"><button class="secondary-button">${t('取消','Cancel')}</button></form>`);const choice=await new Promise(resolve=>{dialog.addEventListener('click',function listener(e){const b=e.target.closest('[data-menu-choice]');if(b){dialog.removeEventListener('click',listener);dialog.close();resolve(b.dataset.menuChoice)}},{once:false});dialog.addEventListener('close',()=>resolve(null),{once:true})});
  if(choice==='rename'){const name=await modal({title:t('重命名文档','Rename document'),value:f.name});if(name){const updated=await state.store.renameFile(id,docxName(name));state.files[state.files.findIndex(f=>f.id===id)]=updated;if(state.session.file?.id===id)state.session.file.name=updated.name;render()}}
  if(choice==='download'){if(id===state.activeId)await download();else downloadFile(f.name,(await state.store.getFile(id)).bytes)}
- if(choice==='delete'&&await modal({title:t('删除文档？','Delete this document?'),description:t('此操作会删除本浏览器中的文档。建议先下载备份。','This removes the document from this browser. Download a backup first.'),confirm:t('删除','Delete'),danger:true})){await closeFile(id);await state.store.deleteFile(id);state.files=state.files.filter(f=>f.id!==id);render()}
+ if(choice==='delete'&&await modal({title:t('删除文档？','Delete this document?'),description:deletedText.deleteHint,confirm:t('删除','Delete'),danger:true}))await deleteDocument(id,f.name);
+}
+const fill=(text,values)=>text.replace(/\{(\w+)\}/g,(_,key)=>values[key]);
+async function deleteDocument(id,name){
+ await closeFile(id);let kept=true;const asked=await state.store.getFile(id);
+ try{await state.store.deleteFile(id)}catch(e){
+  // Moving it needs room of its own. Without any, deleting for good is the only way to free some: that needs its own answer.
+  if(e?.name!=='QuotaExceededError')throw e;
+  if(!await modal({title:deletedText.erase,description:fill(deletedText.noRoom,{name}),confirm:deletedText.erase,danger:true}))return;
+  if(!asked||!await state.store.eraseInPlace(id,asked.version)){state.files=await state.store.listFiles(state.projectId);render();toast(deletedText.changed);return}
+  kept=false;
+ }
+ state.files=state.files.filter(f=>f.id!==id);render();if(kept)toast(fill(deletedText.moved,{name}),id);void checkStorage();
+}
+async function restoreDocument(id){
+ const inList=$('#dialog').open,file=await state.store.restoreFile(id);
+ if(file){
+  if(file.projectId===state.projectId){state.files.push(file);render()}
+  toast(fill(deletedText.restored,{name:file.name,project:projectName(state.projects.find(p=>p.id===file.projectId))}));
+ }
+ if(inList)await showDeleted($('#toast').textContent);else if(file&&file.projectId===state.projectId)await openFile(id);
+}
+async function eraseDocument(id){
+ const file=(await state.store.listDeletedFiles()).find(f=>f.id===id);
+ await eraseEntries(file?[file]:[],{title:deletedText.erase,description:file&&fill(deletedText.eraseHint,{name:file.name})});
+}
+async function clearExpired(){
+ const files=(await state.store.listDeletedFiles()).filter(f=>f.expired),count=files.length;
+ await eraseEntries(files,{title:fill(deletedText.clearExpired,{count}),description:fill(deletedText.clearExpiredHint,{count})});
+}
+/** Another tab can restore a document while the question is open: only what was asked about, and still is as listed, goes. */
+async function eraseEntries(files,question){
+ let status=files.length?'':deletedText.changed;
+ if(files.length&&await modal({...question,confirm:deletedText.erase,danger:true})){
+  if((await state.store.eraseDeleted(files)).length<files.length)status=deletedText.changed;
+  void checkStorage();
+ }
+ await showDeleted(status);
+}
+async function showDeleted(status=''){
+ const files=await state.store.listDeletedFiles(),expired=files.filter(f=>f.expired).length;
+ openDialog(`<form method="dialog"><h2>${esc(deletedText.title)}</h2><p>${esc(deletedText.description)}</p><p role="status">${esc(status)}</p><div class="deleted-list">${files.map(f=>`<div class="deleted-item"><span><bdi>${esc(f.name)}</bdi><small>${esc(f.expired?deletedText.expired:fill(deletedText.daysLeft,{count:f.daysLeft}))}</small></span><button type="button" class="text-button" data-restore-file="${esc(f.id)}">${esc(deletedText.restore)}</button><button type="button" class="text-button danger-text" data-erase-file="${esc(f.id)}">${esc(deletedText.erase)}</button></div>`).join('')||`<p>${esc(deletedText.empty)}</p>`}</div><div class="dialog-actions">${expired?`<button type="button" class="secondary-button" data-action="clear-expired">${esc(fill(deletedText.clearExpired,{count:expired}))}</button>`:''}<button value="close" class="secondary-button">${esc(deletedText.close)}</button></div></form>`).querySelector('[value=close]').focus();
+}
+// Warns while there is still room to act; what to delete is always the user's choice.
+let storageChecked=0,storageNoticeDismissed=false;
+async function checkStorage(){
+ storageChecked=Date.now();const box=$('#storage-notice'),low=await storageLow();
+ if(!low){box.hidden=true;return}
+ if(storageNoticeDismissed||!box.hidden)return;
+ box.hidden=false;if(!box.checkVisibility())toast(deletedText.storageLow);
 }
 async function copyProject(){
  if(state.aiRunning||historyBusy||importing)return;
@@ -464,7 +517,7 @@ function renderCapabilities(){
  const c=state.capabilities,box=$('#ai-account-status'),enabled=mode==='agent'?c?.agentEnabled:c?.aiEnabled;
  const reason=mode==='agent'?c?.agentReason:c?.reason;
  const price=mode==='agent'?t('直接修改最多4轮；本次合计最高预留 ','Edit mode uses up to 4 calls; maximum total reservation: ')+money(c?.agent?.maxRunChargeCents,c?.currency):t('单次最高预留 ','Maximum reservation per request: ')+money(c?.maxChargeCents,c?.currency);
- const upgradeLink=!enabled&&reason==='no_credits'?`<a href="/${language}/pricing?checkout=pro" target="_blank" rel="noopener noreferrer">${t('开通个人 Pro（首3月 ¥9.9/月）','Upgrade Pro')}</a>`:'';
+ const upgradeLink=!enabled&&reason==='no_credits'?`<a href="/${language}/pricing?checkout=pro" target="_blank" rel="noopener noreferrer">${t('开通 Pro','Get Pro')}</a>`:'';
  box.hidden=reason==='consent_required';
  box.innerHTML=`<span>${esc(enabled?t('发送即同意按实际用量计费；','Sending authorizes usage billing; ')+price:reasonText(reason))}</span> ${upgradeLink}${!c?.authenticated?`<a href="${esc($('#account-link').getAttribute('href'))}" target="_blank" rel="noopener noreferrer">${t('登录','Sign in')}</a>`:''}<button type="button" data-action="refresh-ai">${t('刷新状态','Refresh status')}</button>${c?.activeRequest?`<button type="button" data-action="check-active">${t('查看未决请求','Check pending request')}</button>`:''}${c?.consent?.consentAt?`<button type="button" data-action="consent-withdraw" title="${esc(consentText.noticeTitle+' · '+new Date(c.consent.consentAt).toLocaleString(en?'en-US':'zh-CN'))}">${esc(consentText.withdraw)}</button>`:''}`;
  $('#send-button').disabled=!enabled||!!state.queued||!!state.engineFailed;renderWaiting();
@@ -483,7 +536,7 @@ function receiptHTML(m){
 }
 async function checkReceipt(id){
  const projectId=state.projectId,conversationId=historyStore.data(projectId).activeId,messages=state.messages;const owner=messages.find(m=>m.role==='assistant'&&(m.requestId===id||m.agent?.requests.some(r=>r.requestId===id)));const m=owner?.agent?owner.agent.requests.find(r=>r.requestId===id):owner;if(!m)return;
- try{const r=await fetch('/api/web/requests/'+encodeURIComponent(id)+'?lang='+language,{credentials:'same-origin',cache:'no-store'});const data=await r.json();if(!r.ok||data.requestId!==id)throw Error(data.error?.message||t('费用状态待核对','Billing status unverified'));m.receipt=data;delete m.receiptError}catch(e){m.receiptError=e.message}
+ try{const r=await fetch('/api/web/requests/'+encodeURIComponent(id)+'?lang='+language,{credentials:'same-origin',cache:'no-store'});const data=await r.json().catch(()=>null);if(!r.ok||data?.requestId!==id)throw Error(data?.error?.message||t('费用状态待核对','Billing status unverified'));m.receipt=data;delete m.receiptError}catch(e){m.receiptError=e.message}
  const box=document.querySelector(`[data-receipt="${id}"]`);if(box)box.outerHTML=receiptHTML(m);if(owner?.agent&&state.messages===messages)renderMessages();await historyStore.updateReceipt(projectId,conversationId,id,m);
 }
 async function checkActiveRequest(){const id=state.capabilities?.activeRequest?.requestId;if(!id)return;let m=state.messages.find(m=>(m.requestId===id||m.agent?.requests.some(r=>r.requestId===id))&&m.role==='assistant');if(!m){m={role:'assistant',content:t('账户中有未决 AI 请求。','Your account has a pending AI request.'),requestId:id};state.messages.push(m);renderMessages();await saveMessages()}await checkReceipt(id);await refreshCapabilities()}
@@ -505,7 +558,7 @@ async function conversationAction(kind,id){
  if(state.aiRunning||historyBusy||state.projectId!==projectId)return;
  historyBusy=true;$('#project-select').disabled=true;$('#conversation-error').hidden=true;$('#conversation-current').textContent=t('正在保存对话…','Saving conversation…');
  try{await saveMessages();state.messages=await historyStore.change(projectId,kind,id,title);restorableAgentRun=null;renderMessages();renderHistory()}
- catch(e){$('#conversation-error').hidden=false;$('#conversation-error').textContent=t('对话未能保存，旧记录已保留。请重试刚才的操作。','Conversation could not be saved. Previous history is retained. Please retry the action.')+' '+errorText(e)}
+ catch(e){if(e.code==='CONVERSATION_DELETED'){fail(e);return}$('#conversation-error').hidden=false;$('#conversation-error').textContent=t('对话未能保存，旧记录已保留。请重试刚才的操作。','Conversation could not be saved. Previous history is retained. Please retry the action.')+' '+errorText(e)}
  finally{historyBusy=false;$('#project-select').disabled=state.aiRunning||!!importing;renderHistory()}
 }
 
@@ -524,7 +577,9 @@ function agentFailure(record){
  if(record.status==='stopped')return t('已停止继续调用；请核对已经完成或待核实的文档操作。','Further calls stopped. Check completed or unverified document operations.');
  if(record.status==='completed')return null;
  const code=record.error?.code;
+ const unfinished=t('本轮未完成。请先检查操作记录、文档和费用；不会自动重试。','This run did not finish. Check the operation log, document and billing first; it will not retry automatically.');
  const known={
+  service_unavailable:siteAway+t('。','. ')+unfinished,
   STALE_AGENT_RUN:t('文档已变化，本轮停止。请核对当前内容后重新发起。','The document changed. This run stopped; check its contents before starting again.'),
   AGENT_TIMEOUT:t('本轮处理超时。请先核对文档与费用，可继续发起下一轮修改。','This run timed out. Check the document and billing before continuing.'),
   AGENT_OPERATION_FAILED:t('部分操作未能确认完成，本轮停止。请检查文档。','An operation could not be verified. This run stopped; check the document.'),
@@ -536,7 +591,7 @@ function agentFailure(record){
   upstream_failed:t('AI 服务响应中断且自动重试未成功。已完成的改动已保存，请稍后再试。','The AI service interrupted after automatic retries. Completed changes are saved; please try again.'),
   price_changed:t('报价已变化，后续调用未发送。请刷新额度状态。','The quote changed; no further call was sent. Refresh billing status.')
  };
- return known[code]||(['no_credits','busy','unauthorized','ai_unavailable','consent_required'].includes(code)?reasonText(code):t('本轮未完成。请先检查操作记录、文档和费用；不会自动重试。','This run did not finish. Check the operation log, document and billing first; it will not retry automatically.'));
+ return known[code]||(['no_credits','busy','unauthorized','ai_unavailable','consent_required'].includes(code)?reasonText(code):unfinished);
 }
 // Refused for a missing consent before anything ran: the typed text goes back to the box, no message stays behind.
 function keepDraft(message,reply){
@@ -590,7 +645,7 @@ async function sendChat(message){
  if(controller.signal.aborted){state.aiRunning=false;state.controller=null;renderMessages();toast(t('已停止，尚未发送给 AI。','Stopped before sending to AI.'));return}
  const requestId=crypto.randomUUID();const selection=mode==='rewrite'?state.selection:null;
  if(mode==='rewrite'&&(!selection||selection.fileId!==snapshot.document.id||selection.version!==snapshot.document.version)){state.aiRunning=false;clearSelection();renderMessages();throw Error('STALE_PROPOSAL')}
- const payload={requestId,language,mode,message:message.trim(),document:snapshot.document,history:state.messages.filter(m=>m.fileId===snapshot.document.id&&!m.error&&!m.proposal).slice(-8).filter(m=>m.content?.length<=4000).map(m=>({role:m.role,content:m.content})),...(selection?{selection:{text:selection.text}}:{})};
+ const payload={requestId,language,mode,message:message.trim(),document:snapshot.document,history:state.messages.filter(m=>m.fileId===snapshot.document.id&&!m.error&&!m.proposal).slice(-8).filter(m=>m.content?.length<=4000).map(m=>({role:m.role,content:m.content})),...(selection?{selection:{text:selection.text}}:{}),...(state.capabilities?.sendQuote?{quotedMaxCents:state.capabilities.maxChargeCents}:{})};
  if(new TextEncoder().encode(JSON.stringify(payload)).length>48000){state.aiRunning=false;renderMessages();throw Error('DOCUMENT_TOO_LARGE')}
  const user={role:'user',content:message.trim(),fileId:snapshot.document.id,fileName:snapshot.document.name};const reply={role:'assistant',content:'',pending:true,fileId:snapshot.document.id,fileName:snapshot.document.name,requestId,selectionText:selection?.text};state.messages.push(user,reply);try{await saveMessages()}catch(e){state.messages.splice(-2);state.aiRunning=false;renderMessages();throw e}state.aiRunning=true;clearSent(user.fileId);renderMessages();
  try{
@@ -617,12 +672,12 @@ const actions={
  'toggle-files':()=>document.body.classList.toggle('files-hidden'),'toggle-ai':()=>document.body.classList.toggle('ai-hidden'),
  'clear-chat':()=>conversationAction('new'),history:()=>{$('#conversation-history').hidden=!$('#conversation-history').hidden;renderHistory()},
  'cancel-import':()=>importing?.controller.abort(),'retry-import':()=>{if(importRetry)return importFiles(importRetry.files,importRetry.saved)},'dismiss-import':()=>{$('#import-status').hidden=true;importRetry=null;rememberUnread([])},
- 'clear-local':clearLocalData,'dismiss-guest-notice':()=>{const box=$('#guest-notice');try{localStorage.setItem(guestNoticeKey(),box.dataset.count||'0')}catch{}box.hidden=true},'preview-download':()=>{if(preview)downloadFile(preview.file.name,preview.file.bytes)},
+ 'clear-local':()=>clearLocalData(),'recently-deleted':()=>showDeleted(),'clear-expired':clearExpired,'dismiss-storage-notice':()=>{storageNoticeDismissed=true;$('#storage-notice').hidden=true},'dismiss-guest-notice':()=>{const box=$('#guest-notice');try{localStorage.setItem(guestNoticeKey(),box.dataset.count||'0')}catch{}box.hidden=true},'preview-download':()=>{if(preview)downloadFile(preview.file.name,preview.file.bytes)},
  persist:async()=>{const granted=await navigator.storage?.persist?.();$('#persist-status').textContent=granted?t('已获得持久存储权限','Persistent storage granted'):t('浏览器未授予权限，请继续下载备份。','Not granted by this browser. Keep downloaded backups.')},
 };
 document.addEventListener('click',e=>{
  const target=e.target.closest('button');if(!target)return;
- const task=target.dataset.conversation?()=>conversationAction('switch',target.dataset.conversation):target.dataset.renameConversation?()=>conversationAction('rename',target.dataset.renameConversation):target.dataset.deleteConversation?()=>conversationAction('delete',target.dataset.deleteConversation):target.dataset.restoreAgent?()=>restoreAgent(target.dataset.restoreAgent):target.dataset.checkRequest?()=>checkReceipt(target.dataset.checkRequest):target.dataset.file?()=>openFile(target.dataset.file):target.dataset.close?()=>closeFile(target.dataset.close):target.dataset.fileMenu?()=>fileMenu(target.dataset.fileMenu):target.dataset.apply!==undefined?()=>applySuggestion(Number(target.dataset.apply)):target.dataset.prompt?()=>{if(state.queued)return;$('#chat-input').value=target.dataset.prompt;$('#chat-input').focus()}:actions[target.dataset.action];
+ const task=target.dataset.conversation?()=>conversationAction('switch',target.dataset.conversation):target.dataset.renameConversation?()=>conversationAction('rename',target.dataset.renameConversation):target.dataset.deleteConversation?()=>conversationAction('delete',target.dataset.deleteConversation):target.dataset.restoreAgent?()=>restoreAgent(target.dataset.restoreAgent):target.dataset.checkRequest?()=>checkReceipt(target.dataset.checkRequest):target.dataset.file?()=>openFile(target.dataset.file):target.dataset.close?()=>closeFile(target.dataset.close):target.dataset.fileMenu?()=>fileMenu(target.dataset.fileMenu):target.dataset.restoreFile?()=>restoreDocument(target.dataset.restoreFile):target.dataset.eraseFile?()=>eraseDocument(target.dataset.eraseFile):target.dataset.apply!==undefined?()=>applySuggestion(Number(target.dataset.apply)):target.dataset.prompt?()=>{if(state.queued)return;$('#chat-input').value=target.dataset.prompt;$('#chat-input').focus()}:actions[target.dataset.action];
  if((state.previewing||state.booting)&&target.dataset.action==='import'&&!importing){$('#file-input').click();return}
  if(state.previewing){if(['download','preview-download'].includes(target.dataset.action)){downloadFile(preview.file.name,preview.file.bytes);return}if(target.getAttribute('aria-disabled')==='true'||state.engineFailed&&target.dataset.action==='capture-selection'){blockedToast();return}}
  if(task){if(historyBusy){toast(t('正在保存对话，请稍候。','Saving conversation. Please wait.'));return}if(importing&&!(openSlow&&target.dataset.action==='reload')&&!['cancel-import','toggle-files','toggle-ai'].includes(target.dataset.action)){toast(t('正在导入文件，请稍候。','Importing files. Please wait.'));return}if(activeAgentRun&&!target.dataset.checkRequest&&!['stop-ai','toggle-files','toggle-ai','refresh-ai','check-active','consent-withdraw','consent-accept','consent-notice'].includes(target.dataset.action)){toast(t('AI 正在操作当前文档，请先停止。','AI is working on this document. Stop it before another operation.'));return}if(state.booting&&!target.dataset.prompt&&!['reload','unqueue','toggle-files','toggle-ai','mode-agent','mode-chat','refresh-ai','consent-withdraw','consent-accept','consent-notice'].includes(target.dataset.action))return;if(state.busy&&!['unqueue','stop-ai','toggle-files','toggle-ai','reload','consent-withdraw','consent-accept','consent-notice'].includes(target.dataset.action))return;Promise.resolve().then(task).catch(fail)}
@@ -684,24 +739,53 @@ async function showGuestNotice(){
  box.hidden=false;
 }
 // Self-service wipe of the CURRENT account's (or guest's) local data, with a backup offer first.
-async function clearLocalData(){
+async function clearLocalData(note=''){
  if(state.booting||state.aiRunning||activeAgentRun||importing)return;
  try{await state.session?.save()}catch{}
- const dialog=openDialog(`<form method="dialog"><h2>${t('清除本浏览器中我的本地数据','Clear my local data in this browser')}</h2><p>${t('将永久删除此浏览器中当前账户的全部项目、文档和对话，且无法恢复；其他设备和其他账户不受影响。建议先下载备份。','This permanently deletes all projects, documents and chats of the current account in this browser and cannot be undone. Other devices and accounts are not affected. Download a backup first.')}</p><p id="cleanup-note" role="status"></p><div class="dialog-actions"><button type="button" value="backup" class="secondary-button">${t('先下载备份（ZIP）','Download backup first (ZIP)')}</button><button value="cancel" class="secondary-button">${t('取消','Cancel')}</button><button value="delete" class="danger-button">${t('清除','Clear')}</button></div></form>`);
+ const seen=await state.store.fileStates(); // what the answer is about; another tab may change it meanwhile
+ const dialog=openDialog(`<form method="dialog"><h2>${t('清除本浏览器中我的本地数据','Clear my local data in this browser')}</h2><p>${t('将永久删除此浏览器中当前账户的全部项目、文档和对话，且无法恢复；其他设备和其他账户不受影响。建议先下载备份。','This permanently deletes all projects, documents and chats of the current account in this browser and cannot be undone. Other devices and accounts are not affected. Download a backup first.')}</p><p>${esc(deletedText.clearHint)}</p><p id="cleanup-note" role="status">${esc(note)}</p><div class="dialog-actions"><button type="button" value="backup" class="secondary-button">${t('先下载备份（ZIP）','Download backup first (ZIP)')}</button><button value="cancel" class="secondary-button">${t('取消','Cancel')}</button><button value="delete" class="danger-button">${t('清除','Clear')}</button></div></form>`);
  dialog.querySelector('[value=backup]').addEventListener('click',async()=>{
   try{const {bytes}=await exportScopeZip(state.scope);if(bytes){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/zip'}));a.download='workbench-backup.zip';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);$('#cleanup-note').textContent=t('备份已下载。','Backup downloaded.')}else $('#cleanup-note').textContent=t('没有可备份的文档。','No documents to back up.')}
   catch(e){$('#cleanup-note').textContent=errorText(e)}
  });
  await new Promise(resolve=>dialog.addEventListener('close',resolve,{once:true}));
  if(dialog.returnValue!=='delete')return;
- leavingScope=true;state.store.close();
- try{await deleteScope(state.scope);location.reload()}catch(e){fail(e);setTimeout(()=>location.reload(),1500)}
+ if(!await state.store.clearAll(seen))return clearLocalData(deletedText.changed);
+ // The emptied database stays: deleting it would wait for every other tab to close, and so would opening it again.
+ leavingScope=true;state.store.close();location.reload();
+}
+// Another tab emptied this browser's data: nothing held here may be stored again, so start over from what is there now.
+// Only what was never stored is kept: the message being written comes back, and a changed document is offered as a download.
+const CLEARED_KEY='awd-web-cleared';
+let clearedSeen=false;
+async function clearedElsewhere(){
+ if(clearedSeen||leavingScope)return;clearedSeen=true;
+ if(!state.booting){
+  while(state.aiRunning||importing||historyBusy)await new Promise(r=>setTimeout(r,100));
+  if(state.session?.file)await state.session.save().catch(()=>{}); // takes in the last keystrokes; storing them is refused
+  if(state.session?.atRisk&&!await discardAfterCleared()){clearedSeen=false;return}
+ }
+ try{sessionStorage.setItem(CLEARED_KEY,JSON.stringify({draft:$('#chat-input').value}))}catch{}
+ leavingScope=true;state.store.close();location.reload();
+}
+async function discardAfterCleared(){
+ const dialog=openDialog(`<form method="dialog"><h2>${esc(deletedText.cleared)}</h2><p>${esc(fill(deletedText.clearedUnsaved,{name:state.session.file.name}))}</p><p role="status"></p><div class="dialog-actions"><button value="cancel" class="secondary-button">${esc(deletedText.close)}</button><button value="proceed" class="danger-button">${esc(deletedText.proceed)}</button><button type="button" value="copy" class="primary-button">${esc(deletedText.downloadCopy)}</button></div></form>`);
+ const copy=dialog.querySelector('[value=copy]');copy.focus();
+ copy.addEventListener('click',()=>download().catch(e=>{dialog.querySelector('[role=status]').textContent=errorText(e)}));
+ await new Promise(resolve=>dialog.addEventListener('close',resolve,{once:true}));
+ return dialog.returnValue==='proceed';
+}
+function afterCleared(){
+ let kept;try{kept=JSON.parse(sessionStorage.getItem(CLEARED_KEY));sessionStorage.removeItem(CLEARED_KEY)}catch{}
+ if(!kept)return;
+ toast(deletedText.cleared,null,15000);if(kept.draft)$('#chat-input').value=kept.draft;
 }
 // Moving between the page and the editor frame also fires focus: ask the server again only after the user really left (to sign in, for example).
 let away=document.hidden;
 const noteLeave=()=>setTimeout(()=>{if(!document.hasFocus())away=true});
 window.addEventListener('blur',noteLeave);document.addEventListener('visibilitychange',()=>{if(document.hidden)away=true});
-window.addEventListener('focus',()=>{if(!state.aiRunning){if(away){away=false;refreshCapabilities()}void checkScope()}});
+window.addEventListener('focus',()=>{void state.store?.getSetting('activeProject').catch(()=>{}); // finds out whether another tab cleared everything
+ if(!state.aiRunning){if(away){away=false;refreshCapabilities()}void checkScope()}});
 // The editor engine draws through WebGL. Without any WebGL (graphics acceleration off or blocklisted) it shows a
 // blank page and crashes on the next document load (e.g. undoing an AI run), so say so up front (dev-board#2794).
 function hasWebGL(){
@@ -709,11 +793,12 @@ function hasWebGL(){
  return false;
 }
 async function start(){
+ afterCleared();
  void refreshCapabilities();
  const noWebGL=!hasWebGL(),unsupported=!window.isSecureContext||!window.crossOriginIsolated||typeof SharedArrayBuffer==='undefined'||noWebGL;
  state.scope=await resolveScope();
  if(state.scope!==GUEST_SCOPE)await adoptLegacyDatabase(state.scope);
- state.store=await openWorkspace({scope:state.scope});historyStore=new ConversationStore(state.store);state.projects=await state.store.listProjects();
+ state.store=await openWorkspace({scope:state.scope,onCleared:()=>void clearedElsewhere()});historyStore=new ConversationStore(state.store);state.projects=await state.store.listProjects();
  const firstVisit=!state.projects.length;
  const temporary=await state.store.ensureTemporaryProject();
  state.projects=[temporary,...state.projects.filter(p=>p.id!==temporary.id)];
@@ -740,7 +825,7 @@ async function start(){
  for(const m of state.messages){if(m.pending){m.pending=false;if(m.agent){m.agent.status='interrupted';for(const step of m.agent.steps)if(step.status==='executing')step.status='unknown';}m.error=t('连接已结束，请核对费用状态；不会自动重发。','Connection ended. Check billing status; the request is not resent.');delete m.proposal}}
  if(state.messages.length)renderMessages();
  for(const m of state.messages.filter(m=>m.role==='assistant')){if(m.requestId&&!m.receipt)void checkReceipt(m.requestId);for(const r of m.agent?.requests||[])if(!r.receipt)void checkReceipt(r.requestId)}
- void removeEmptyForeignStores().catch(()=>{});
+ void removeEmptyForeignStores().catch(()=>{});void checkStorage();
  if(state.scope!==GUEST_SCOPE)void showGuestNotice().catch(()=>{});
  prefetchFonts();
 }

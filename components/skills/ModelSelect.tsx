@@ -7,6 +7,7 @@ export interface AiModelInfo {
   label: string;
   note: { zh: string; en: string };
   deep: boolean;
+  safetyRetention?: boolean;
 }
 
 /**
@@ -21,6 +22,7 @@ export function ModelSelect({
   disabled,
   onDark,
   ariaLabel,
+  safetyNote,
 }: {
   lang: Locale;
   models: AiModelInfo[];
@@ -29,6 +31,8 @@ export function ModelSelect({
   disabled?: boolean;
   onDark?: boolean;
   ariaLabel: string;
+  /** 供应商可能为安全审查保留部分内容的模型，在名称后面加这一句 */
+  safetyNote: string;
 }) {
   if (!models.length) return null;
   return (
@@ -45,7 +49,7 @@ export function ModelSelect({
     >
       {models.map(m => (
         <option key={m.id} value={m.id}>
-          {m.label} · {pickLocale(m.note, lang)}
+          {[m.label, pickLocale(m.note, lang), m.safetyRetention && safetyNote].filter(Boolean).join(' · ')}
         </option>
       ))}
     </select>

@@ -1,8 +1,9 @@
-import { platformModels } from '@/lib/platform-ai/catalog';
+import { INTL_DEFAULT_MODEL, platformModels } from '@/lib/platform-ai/catalog';
+import { aiRegion, modelAllowed } from '@/lib/platform-ai/ai-region';
 import { zeroRetentionRouting } from '@/lib/platform-ai/zero-retention';
 import { platformProvider, bailianConfig, bailianConfigured } from '@/lib/platform-ai/config';
 import { NextRequest, NextResponse } from 'next/server';
-import { isAdminRequest } from '@/lib/admin';
+import { adminDenied, forAdmin, isAdminRequest } from '@/lib/admin';
 import {
   getAiConfig,
   getExchangeRateInfo,
@@ -27,9 +28,9 @@ export const dynamic = 'force-dynamic';
  */
 export async function GET(request: NextRequest) {
   if (!isAdminRequest(request)) {
-    return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+    return adminDenied(request, NextResponse.json({ error: 'unauthorized' }, { status: 401 }));
   }
-  if (platformProvider() === 'bailian') return NextResponse.json({ provider:'bailian',provisioningConfigured:bailianConfigured(),encryptionConfigured:isEncryptionConfigured(),allocatedLimitUsd:0,credits:null });
+  if (platformProvider() === 'bailian') return NextResponse.json(forAdmin(request, { provider:'bailian',provisioningConfigured:bailianConfigured(),encryptionConfigured:isEncryptionConfigured(),allocatedLimitUsd:0,credits:null }));
   const allocatedRow = getDb()
     .prepare('SELECT COALESCE(SUM(limitUsd), 0) AS s FROM openrouter_keys WHERE disabledAt IS NULL')
     .get() as { s: number };
@@ -40,20 +41,20 @@ export async function GET(request: NextRequest) {
     accounts: accountOverview(),
   };
   if (!isMgmtConfigured()) {
-    return NextResponse.json({ ...base, credits: null });
+    return NextResponse.json(forAdmin(request, { ...base, credits: null }));
   }
   try {
     const credits = await getCredits();
-    return NextResponse.json({ ...base, credits });
+    return NextResponse.json(forAdmin(request, { ...base, credits }));
   } catch {
-    return NextResponse.json({ ...base, credits: null, creditsError: true });
+    return NextResponse.json(forAdmin(request, { ...base, credits: null, creditsError: true }));
   }
 }
 
 /** 保存 OpenRouter 配置（写 data/ai-config.json；环境变量存在时环境变量优先） */
 export async function PUT(request: NextRequest) {
   if (!isAdminRequest(request)) {
-    return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+    return adminDenied(request, NextResponse.json({ error: 'unauthorized' }, { status: 401 }));
   }
   try {
     const body = await request.json();
@@ -156,12 +157,13 @@ export async function PUT(request: NextRequest) {
   }
 }
 
-/** 连通性测试：用当前配置发一个最小请求 */
+/** 连通性测试：用当前配置发一个最小请求；配置的模型在管理员所在地区不提供时，改测平台默认模型 */
 export async function POST(request: NextRequest) {
   if (!isAdminRequest(request)) {
-    return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+    return adminDenied(request, NextResponse.json({ error: 'unauthorized' }, { status: 401 }));
   }
-  const { apiKey, model } = getAiConfig();
+  const { apiKey, model: configured } = getAiConfig();
+  const model = modelAllowed(configured, aiRegion(request.headers)) ? configured : INTL_DEFAULT_MODEL;
   if (!apiKey) {
     return NextResponse.json({ error: 'ai_not_configured' }, { status: 503 });
   }

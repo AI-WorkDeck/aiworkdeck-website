@@ -250,7 +250,7 @@ interface ListItem {
 }
 
 export function Transparency() {
-    const { fetch, url } = useAdminSite();
+    const { fetch, url, readonly } = useAdminSite();
     const [list, setList] = useState<ListItem[] | null>(null);
     const [period, setPeriod] = useState<string>('');
     const [newPeriod, setNewPeriod] = useState(defaultPeriod());
@@ -542,6 +542,7 @@ export function Transparency() {
                     {/* 操作条 */}
                     <Panel>
                         <div className="flex flex-wrap items-center gap-2">
+                            {!readonly && <>
                             <Button size="sm" onClick={autofill} disabled={busy} className="gap-1.5">
                                 <Wand2 className="h-3.5 w-3.5" strokeWidth={1.75} />
                                 自动取数
@@ -555,6 +556,7 @@ export function Transparency() {
                                 覆盖已填值
                             </label>
                             <span className="mx-1 h-5 w-px bg-neutral-gray-light" />
+                            </>}
                             <Button size="sm" variant="outline" onClick={save} disabled={busy}>
                                 保存草稿
                             </Button>

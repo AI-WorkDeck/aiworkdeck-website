@@ -301,4 +301,173 @@ console.log('\n[F] 不变式');
     ok(`全库 ${users.length} 个账户余额与批次之和逐一对账通过`);
 }
 
+// ===========================================================================
+// G. 账户页展示流水聚合：预扣 + 退回 + 实扣合并成一行，原始账本与导出接口不动（事项 543）
+// ===========================================================================
+console.log('\n[G] 账户页展示流水聚合（事项 543）');
+{
+    const { listLedger } = await import('@/lib/wallet');
+    const { listDisplayLedger, mergeLedgerForDisplay } = await import('@/lib/wallet-display-ledger');
+    const { reserveCostCny, submitted, settleCostCny, release } = await import('@/lib/platform-ai/billing');
+
+    const u = crypto.randomUUID();
+    const usersPath = path.join(cwd, 'data', 'users.json');
+    const existingUsers = JSON.parse(fs.readFileSync(usersPath, 'utf8'));
+    existingUsers.push({
+        id: u,
+        username: 'ledger-merge-tester',
+        email: 'merge@test.local',
+        passwordHash: 'x:y',
+        displayName: 'Merge Tester',
+        createdAt: new Date().toISOString(),
+    });
+    fs.writeFileSync(usersPath, JSON.stringify(existingUsers));
+
+    // 1) 充值 1000 分
+    withTransaction(db => grantCredits(db, { userId: u, pool: 'topup', amountCents: 1000, ledgerKind: 'recharge' }));
+
+    // 2) AI 调用 A（已结算）：预扣 120 分，中途穿插一笔消费，再退回 120 分 + 实扣 35 分
+    const reqA = `req-settled-${crypto.randomUUID()}`;
+    const rowA = reserveCostCny(u, reqA, { prompt: 'a' }, 'synthetic-model', 1, {});
+    submitted(u, reqA);
+    // 穿插一笔独立购买 -200 分（验证合并后连续余额不会倒跳）
+    withTransaction(db => spendCredits(db, { userId: u, amountCents: 200, ledgerKind: 'purchase' }));
+    settleCostCny(u, reqA, 0.35 / rowA.margin, { prompt_tokens: 100, completion_tokens: 50 });
+
+    // 3) AI 调用 B（已释放/失败）：预扣后全额退回，净变动为 0 → 不产生噪声行
+    const reqB = `req-released-${crypto.randomUUID()}`;
+    reserveCostCny(u, reqB, { prompt: 'b' }, 'synthetic-model', 1, {});
+    release(u, reqB);
+
+    // 4) AI 调用 C（尚未结清）：仅有预扣 → 展示「结算中」
+    const reqC = `req-pending-${crypto.randomUUID()}`;
+    const rowC = reserveCostCny(u, reqC, { prompt: 'c' }, 'synthetic-model', 0.5, {});
+    submitted(u, reqC);
+
+    // 原始账本与 listLedger（桌面/导出）保持原始逐行记录不变
+    const raw = listLedger(u, { limit: 100 });
+    assert.strictEqual(raw.total, 8, '原始账本保留全部 8 行（充值1 + A三行 + 购买1 + B两行 + C预扣1）');
+
+    // 账户页展示层合并为 4 行（倒序：C结算中、A实扣、购买、充值）
+    const display = listDisplayLedger(u, { limit: 20, offset: 0 });
+    assert.strictEqual(display.total, 4, '展示层应合并为 4 行：充值 + 购买 + A实际扣费 + C结算中（B全退不占位）');
+    const asc = [...display.entries].reverse();
+    assert.deepStrictEqual(
+        asc.map(e => ({ kind: e.kind, amountCents: e.amountCents, settling: !!e.settling })),
+        [
+            { kind: 'recharge', amountCents: 1000, settling: false },
+            { kind: 'purchase', amountCents: -200, settling: false },
+            { kind: 'ai_alloc', amountCents: -35, settling: false },
+            { kind: 'ai_alloc', amountCents: -rowC.reserveCents, settling: true },
+        ]
+    );
+    // 合计与余额完全一致，且每行连续余额严格递推
+    const sum = display.entries.reduce((acc, e) => acc + e.amountCents, 0);
+    assert.strictEqual(sum, getBalance(u), '展示流水金额合计必须与账户当前余额一致');
+    assert.strictEqual(display.entries[0].balanceAfterCents, getBalance(u), '最新一行余额必须等于当前余额');
+    for (let i = 1; i < asc.length; i++) {
+        assert.strictEqual(
+            asc[i].balanceAfterCents,
+            asc[i - 1].balanceAfterCents + asc[i].amountCents,
+            '合并后连续余额逐行对得上，不因穿插预扣而倒跳'
+        );
+    }
+
+    // 分页边界：跨页切分不会把同一次 AI 拆开
+    const p1 = listDisplayLedger(u, { limit: 2, offset: 0 });
+    const p2 = listDisplayLedger(u, { limit: 2, offset: 2 });
+    assert.strictEqual(p1.total, 4);
+    assert.strictEqual(p2.total, 4);
+    assert.deepStrictEqual([...p1.entries, ...p2.entries], display.entries);
+
+    // 订阅额度抵扣的 0 元实际扣费行（subscriptionCents > 0）必须保留展示，且净订阅额 = 实扣额
+    const subMerged = mergeLedgerForDisplay([
+        { id: 1, userId: u, ts: '2026-12-29T00:00:00Z', kind: 'ai_alloc', amountCents: 0, balanceAfterCents: 0, refOrderId: null, meta: { service: 'platform_ai', phase: 'reserve', requestId: 'sub-1', subscriptionCents: 100, billedCents: 100 } },
+        { id: 2, userId: u, ts: '2026-12-29T00:00:01Z', kind: 'adjust', amountCents: 0, balanceAfterCents: 0, refOrderId: null, meta: { service: 'platform_ai', phase: 'unreserve', requestId: 'sub-1', subscriptionCents: 100, billedCents: 100 } },
+        { id: 3, userId: u, ts: '2026-12-29T00:00:01Z', kind: 'ai_alloc', amountCents: 0, balanceAfterCents: 0, refOrderId: null, meta: { service: 'platform_ai', phase: 'settle', requestId: 'sub-1', subscriptionCents: 18, billedCents: 18 } },
+    ]);
+    assert.strictEqual(subMerged.length, 1);
+    assert.strictEqual(subMerged[0].amountCents, 0);
+    assert.strictEqual(subMerged[0].subscriptionCents, 18);
+    assert.strictEqual(subMerged[0].settling, undefined);
+
+    // web_ai 同样按 requestId 合并
+    const webMerged = mergeLedgerForDisplay([
+        { id: 10, userId: u, ts: '2026-12-29T00:00:00Z', kind: 'recharge', amountCents: 500, balanceAfterCents: 500, refOrderId: null, meta: null },
+        { id: 11, userId: u, ts: '2026-12-29T00:01:00Z', kind: 'service_spend', amountCents: -80, balanceAfterCents: 420, refOrderId: null, meta: { service: 'web_ai', phase: 'reserve', requestId: 'w-1' } },
+        { id: 12, userId: u, ts: '2026-12-29T00:01:05Z', kind: 'adjust', amountCents: 80, balanceAfterCents: 500, refOrderId: null, meta: { service: 'web_ai', phase: 'unreserve', requestId: 'w-1' } },
+        { id: 13, userId: u, ts: '2026-12-29T00:01:05Z', kind: 'service_spend', amountCents: -15, balanceAfterCents: 485, refOrderId: null, meta: { service: 'web_ai', phase: 'settle', requestId: 'w-1' } },
+    ]);
+    assert.strictEqual(webMerged.length, 2);
+    assert.strictEqual(webMerged[1].amountCents, -15);
+    assert.strictEqual(webMerged[1].balanceAfterCents, 485);
+
+    // 后付费全额记为欠款的 AI 使用：结清后不得消失，且退回行没有 debtCents 字段时须按对应预扣减去
+    const postpaidDebtOnly = mergeLedgerForDisplay([
+        { id: 20, userId: u, ts: '2026-12-29T01:00:00Z', kind: 'ai_alloc', amountCents: 0, balanceAfterCents: 0, refOrderId: null, meta: { service: 'platform_ai', phase: 'reserve', requestId: 'pp-1', billedCents: 120, walletCents: 0, debtCents: 120 } },
+        { id: 21, userId: u, ts: '2026-12-29T01:00:05Z', kind: 'adjust', amountCents: 0, balanceAfterCents: 0, refOrderId: null, meta: { service: 'platform_ai', phase: 'unreserve', requestId: 'pp-1', refundOf: 20 } },
+        { id: 22, userId: u, ts: '2026-12-29T01:00:05Z', kind: 'ai_alloc', amountCents: 0, balanceAfterCents: 0, refOrderId: null, meta: { service: 'platform_ai', phase: 'settle', requestId: 'pp-1', billedCents: 35, walletCents: 0, debtCents: 35 } },
+    ]) as Array<{ amountCents: number; debtCents?: number; billedCents: number; settling?: boolean }>;
+    assert.strictEqual(postpaidDebtOnly.length, 1, '后付费全额记为欠款的 AI 使用结清后必须保留展示');
+    assert.strictEqual(postpaidDebtOnly[0].amountCents, 0);
+    assert.strictEqual(postpaidDebtOnly[0].debtCents, 35, '应保留净欠款金额 35 分');
+    assert.strictEqual(postpaidDebtOnly[0].billedCents, 35);
+    assert.strictEqual(postpaidDebtOnly[0].settling, undefined);
+
+    // 后付费预扣后全额释放（未产生实扣）：净欠款 0，仍不展示噪声行
+    const postpaidReleased = mergeLedgerForDisplay([
+        { id: 30, userId: u, ts: '2026-12-29T01:01:00Z', kind: 'ai_alloc', amountCents: 0, balanceAfterCents: 0, refOrderId: null, meta: { service: 'platform_ai', phase: 'reserve', requestId: 'pp-rel', billedCents: 120, walletCents: 0, debtCents: 120 } },
+        { id: 31, userId: u, ts: '2026-12-29T01:01:02Z', kind: 'adjust', amountCents: 0, balanceAfterCents: 0, refOrderId: null, meta: { service: 'platform_ai', phase: 'release', requestId: 'pp-rel', refundOf: 30 } },
+    ]);
+    assert.strictEqual(postpaidReleased.length, 0, '后付费预扣全额释放后净欠款为 0，不留噪声行');
+
+    // 后付费预扣尚未结清：保留 settling 与预扣欠款额
+    const postpaidSettling = mergeLedgerForDisplay([
+        { id: 40, userId: u, ts: '2026-12-29T01:02:00Z', kind: 'ai_alloc', amountCents: 0, balanceAfterCents: 0, refOrderId: null, meta: { service: 'platform_ai', phase: 'reserve', requestId: 'pp-hold', billedCents: 120, walletCents: 0, debtCents: 120 } },
+    ]) as Array<{ amountCents: number; debtCents?: number; settling?: boolean }>;
+    assert.strictEqual(postpaidSettling.length, 1);
+    assert.strictEqual(postpaidSettling[0].settling, true);
+    assert.strictEqual(postpaidSettling[0].debtCents, 120);
+
+    // 部分扣余额 + 部分记欠款
+    const postpaidMixed = mergeLedgerForDisplay([
+        { id: 50, userId: u, ts: '2026-12-29T01:03:00Z', kind: 'recharge', amountCents: 10, balanceAfterCents: 10, refOrderId: null, meta: null },
+        { id: 51, userId: u, ts: '2026-12-29T01:03:01Z', kind: 'ai_alloc', amountCents: -10, balanceAfterCents: 0, refOrderId: null, meta: { service: 'platform_ai', phase: 'reserve', requestId: 'pp-mix', billedCents: 120, walletCents: 10, debtCents: 110 } },
+        { id: 52, userId: u, ts: '2026-12-29T01:03:02Z', kind: 'adjust', amountCents: 10, balanceAfterCents: 10, refOrderId: null, meta: { service: 'platform_ai', phase: 'unreserve', requestId: 'pp-mix', refundOf: 51 } },
+        { id: 53, userId: u, ts: '2026-12-29T01:03:02Z', kind: 'ai_alloc', amountCents: -10, balanceAfterCents: 0, refOrderId: null, meta: { service: 'platform_ai', phase: 'settle', requestId: 'pp-mix', billedCents: 35, walletCents: 10, debtCents: 25 } },
+    ]) as Array<{ amountCents: number; debtCents?: number; balanceAfterCents: number; billedCents: number }>;
+    assert.strictEqual(postpaidMixed.length, 2);
+    assert.strictEqual(postpaidMixed[1].amountCents, -10);
+    assert.strictEqual(postpaidMixed[1].debtCents, 25);
+    assert.strictEqual(postpaidMixed[1].balanceAfterCents, 0);
+    assert.strictEqual(postpaidMixed[1].billedCents, 35);
+
+    // 真实落库复现（后付费 0 余额账户：reserveCostCny -> submitted -> settleCostCny 实收 35 分全记欠款）
+    const { acceptPostpaid, registerCreditGrant, creditPosition, POSTPAID_VERSION } = await import('@/lib/postpaid');
+    const prevPostpaid = process.env.AWD_POSTPAID_ENABLED;
+    process.env.AWD_POSTPAID_ENABLED = 'true';
+    try {
+        const uPost = 'u-display-postpaid-debt';
+        const nowPost = new Date().toISOString();
+        const endPost = new Date(Date.now() + 30 * 86_400_000).toISOString();
+        withTransaction(d => registerCreditGrant(d, uPost, 'grant-postpaid-543', 1000, nowPost, endPost));
+        acceptPostpaid(uPost, POSTPAID_VERSION, nowPost);
+        const reqP = 'disp-postpaid-1';
+        const rowP = reserveCostCny(uPost, reqP, { prompt: 'postpaid' }, 'm', 1, {});
+        submitted(uPost, reqP);
+        settleCostCny(uPost, reqP, 0.35 / rowP.margin, { prompt_tokens: 10, completion_tokens: 5 });
+        assert.strictEqual(creditPosition(uPost).debt, 35, '账户欠款应为 35 分');
+        const postDisplay = listDisplayLedger(uPost, { limit: 20 });
+        assert.strictEqual(postDisplay.total, 1, '真实落库的后付费全欠款 AI 结算不得从账户页消失');
+        assert.strictEqual((postDisplay.entries[0] as { debtCents?: number }).debtCents, 35);
+        assert.strictEqual(postDisplay.entries[0].amountCents, 0);
+        assert.strictEqual(postDisplay.entries[0].balanceAfterCents, getBalance(uPost));
+    } finally {
+        if (prevPostpaid === undefined) delete process.env.AWD_POSTPAID_ENABLED;
+        else process.env.AWD_POSTPAID_ENABLED = prevPostpaid;
+    }
+
+    ok('账户页展示流水合并：AI 预扣+退回+实扣合一、未结清标结算中、后付费欠款保留、合计对齐余额、原始记录与分页不受影响');
+}
+
 console.log(`\n全部通过：${passed} 项`);

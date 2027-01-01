@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSessionUser } from '@/lib/sessions';
-import { isAdminRequest } from '@/lib/admin';
+import { adminDenied, isAdminRequest } from '@/lib/admin';
 import { deletePost, setPostFlags } from '@/lib/forum';
 
 export const dynamic = 'force-dynamic';
@@ -10,7 +10,7 @@ export async function DELETE(request: NextRequest, ctx: { params: Promise<{ id: 
     const user = await getSessionUser();
     const admin = isAdminRequest(request);
     if (!user && !admin) {
-        return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+        return adminDenied(request, NextResponse.json({ error: 'unauthorized' }, { status: 401 }));
     }
     const { id } = await ctx.params;
     const ok = deletePost(id, user?.id ?? '', admin);
@@ -23,7 +23,7 @@ export async function DELETE(request: NextRequest, ctx: { params: Promise<{ id: 
 /** 管理员开关：置顶/精选/隐藏。 */
 export async function PATCH(request: NextRequest, ctx: { params: Promise<{ id: string }> }) {
     if (!isAdminRequest(request)) {
-        return NextResponse.json({ error: 'forbidden' }, { status: 403 });
+        return adminDenied(request, NextResponse.json({ error: 'forbidden' }, { status: 403 }));
     }
     const { id } = await ctx.params;
     let body: { pinned?: unknown; featured?: unknown; hidden?: unknown };
