@@ -98,6 +98,12 @@ for (let i = 0; i < MAIL_MAX_ATTEMPTS; i++) {
 }
 throws(() => verifyCode(SCENE_SIGNIN, EMAIL, '333333'), `错 ${MAIL_MAX_ATTEMPTS} 次后正确码也应失效`);
 
+// 输错一次后再输对，同一枚码仍然有效
+seedCode('336699');
+throws(() => verifyCode(SCENE_SIGNIN, EMAIL, '000000'), '先输错一次');
+assert.strictEqual(verifyCode(SCENE_SIGNIN, EMAIL, '336699'), EMAIL, '输错一次后正确码应仍可通过');
+ok('输错一次后再输对，正确码仍然通过');
+
 // 场景隔离：signin 的码不能拿去核销别的场景（将来加 bind 场景时这条就是闸）
 seedCode('444444');
 throws(() => verifyCode('bind', EMAIL, '444444'), '跨场景核销必须失败');

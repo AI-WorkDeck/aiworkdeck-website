@@ -103,13 +103,13 @@ function allowed(t: string, col: string): unknown {
  * 否则测试失败——列名换个叫法（如 subjectId）也躲不过去。
  */
 const NO_ACCOUNT: Record<string, string[]> = {
-    '配置、统计与系统表': ['schema_version', 'service_pricing', 'circle_firms', 'cost_account', 'cost_snapshot', 'sign_in_reader', 'bqt_settings', 'bqt_settings_audit',
-        'telemetry_event', 'telemetry_rollup', 'transparency_report', 'transparency_receipt', 'postpaid_shadow_unmapped'],
+    '配置、统计与系统表': ['schema_version', 'sms_dispatch', 'service_pricing', 'circle_firms', 'cost_account', 'cost_snapshot', 'sign_in_reader', 'bqt_settings', 'bqt_settings_audit',
+        'telemetry_event', 'telemetry_rollup', 'transparency_report', 'transparency_receipt', 'postpaid_shadow_unmapped', 'runtime_token_signer'],
     '挂在别的行上，那一行已处理': ['bailian_retired_key', 'openrouter_rotated_key', 'openrouter_key_replacement', 'or_usage_snapshot', 'subscription_usage', 'postpaid_repayment', 'postpaid_repayment_reversal'],
     '团队与团队知识库，属于团队': ['firm', 'team_project_alias', 'vault', 'vault_file', 'vault_content', 'vault_legacy_import', 'vault_legacy_path'],
     '按手机号、邮箱、外部编号清理': ['sms_code', 'mail_code', 'sms_send_log', 'mail_send_log', 'login_attempt', 'bqt_entitlement_snapshot'],
     '账户编号在 id 列，按类型清理（verify-admin-metrics 里测）': ['internal_mark'],
-    '几分钟内过期': ['captcha_challenge'],
+    '几分钟内过期': ['captcha_challenge', 'relay_signature'],
     '只有登录会话的哈希，30 天内过期': ['terms_card_hidden'],
     '审计记录不改写': ['admin_audit'],
     '旧用户名的指纹，不连到账户': ['retired_username'],
@@ -203,6 +203,11 @@ const activeFiles = () => JSON.stringify(['profile-sections.json', 'quiz-results
     (k, v) => (k === 'passwordHash' || k === 'passwordVersion' ? undefined : v));
 const activeFilesBefore = activeFiles();
 
+const issueRecords = () => db.prepare('SELECT id, at, userId, keyId, purpose FROM runtime_token_issue ORDER BY id').all() as { id: number; userId: string }[];
+const issueRecordsBefore = issueRecords();
+const aiCalls = () => db.prepare('SELECT * FROM platform_ai_request ORDER BY rowid').all() as { userId: string; keyId: number | null }[];
+const aiCallsBefore = aiCalls();
+
 // ---- 1. 没有订单、只有试用额度的账户 ----
 assert.ok('deletedAt' in await deleteAccount(plain.id));
 assert.deepEqual(stillLinked(plain.id).filter(c => c !== 'sign_in_change.userId'), [], '试用额度与计次不应留下');
@@ -228,6 +233,15 @@ assert.deepEqual(Object.entries(keptRow).filter(([, v]) => v !== '').map(([k]) =
 assert.match(String(keptRow.username), /^deleted-/);
 ok('AI 出境同意记录原样保留，账户行里没有能认出人的资料');
 const tomb = tombstoneUserId(author.id);
+// 签发记录：国际站整行删除；国内站只去掉账户编号，其余一字不差，也不换成能和别的记录连起来的占位值。别人的都不动
+assert.equal(issueRecordsBefore.filter(r => r.userId === author.id).length, 1);
+assert.deepEqual(issueRecords(), SITE === 'intl' ? issueRecordsBefore.filter(r => r.userId !== author.id)
+    : issueRecordsBefore.map(r => (r.userId === author.id ? { ...r, userId: '' } : r)));
+ok(SITE === 'intl' ? '签发记录：注销账户的整行删除' : '签发记录：只去掉账户编号，时间、Key 编号、用途不变');
+// 平台 AI 用量：换掉账户编号，清空账户 Key 编号，次数、用量、费用一字不差。别人的都不动
+assert.equal(aiCallsBefore.filter(r => r.userId === author.id && r.keyId !== null).length, 1);
+assert.deepEqual(aiCalls(), aiCallsBefore.map(r => (r.userId === author.id ? { ...r, userId: tomb, keyId: null } : r)));
+ok('平台 AI 用量：账户 Key 编号已清空，次数与费用不变');
 assert.equal(money([tomb]), moneyBefore);
 ok('财务行保留：行数、金额、日期、单号一字不差，只换掉账户编号');
 const order = db.prepare('SELECT payerOpenid, providerRef FROM orders WHERE userId=?').get(tomb) as Record<string, unknown>;

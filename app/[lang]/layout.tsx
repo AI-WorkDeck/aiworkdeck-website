@@ -7,6 +7,7 @@ import '../workspace-tour.css';
 import '../ide-home.css';
 import '../glass-home.css';
 import '../glass-site.css';
+import '../glass-pricing.css';
 import '../brand.generated.css'; // last: another brand's values win
 import { i18n, isLocale, LOCALE_META, type Locale } from '@/i18n-config';
 import { getDictionary } from '@/get-dictionary';
@@ -130,7 +131,18 @@ export default async function RootLayout({
         <JsonLd data={webSiteJsonLd(lang)} />
         <div className="flex min-h-screen flex-col">
           <a href="#main-content" className="skip-link">{dict.common.skipToContent}</a>
-          <Navbar lang={lang} dict={dict} githubStars={githubStars} />
+          <Navbar
+            lang={lang}
+            dict={{
+              common: {
+                nav: dict.common.nav,
+                webWorkbench: { download: dict.common.webWorkbench.download },
+              },
+              featureRequestPage: { floatLabel: dict.featureRequestPage.floatLabel },
+              supportDialog: dict.supportDialog,
+            }}
+            githubStars={githubStars}
+          />
           <main id="main-content" className="flex-1">
             {children}
           </main>

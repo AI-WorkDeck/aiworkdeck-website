@@ -10,7 +10,10 @@ import { faqPageJsonLd, REPO_URL } from '@/lib/structured-data';
 import { pageAlternates } from '@/lib/page-metadata';
 import { siteConfig, SITE_ID } from '@/lib/site-config';
 import { communityFaq } from '@/lib/community-faq';
+import { ServicePriceList } from '@/components/pricing/ServicePriceList';
+import { servicePrices } from '@/lib/service-prices';
 import { signupGrantDisplay, signupGrantLine } from '@/lib/signup-grant-display';
+import { routeParams } from '@/lib/route-locale';
 
 // Pricing includes the current, time-limited signup grant.
 export const dynamic = 'force-dynamic';
@@ -86,13 +89,13 @@ function FaqList({ items }: { items: FaqEntry[] }) {
 const answerLink = 'inline-flex min-h-11 items-center gap-1.5 font-medium text-king-forest underline underline-offset-4';
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Locale }> }): Promise<Metadata> {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const t = communityFaq(lang);
     return { title: t.title, description: t.subtitle, alternates: pageAlternates(lang, '/faq', { crossSite: true }) };
 }
 
 export default async function FaqPage({ params }: { params: Promise<{ lang: Locale }> }) {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const t = communityFaq(lang);
     const dict = await getDictionary(lang);
     const pricing = dict.pricingPage;
@@ -135,6 +138,7 @@ export default async function FaqPage({ params }: { params: Promise<{ lang: Loca
                 body: (
                     <>
                         <p>{pricing.faq.vendors.a}</p>
+                        <ServicePriceList prices={servicePrices(pricing, lang)} compact />
                         <ul className="divide-y divide-neutral-gray-light border-y border-neutral-gray-light">
                             {vendors.map(v => (
                                 <li key={v.key} className="flex flex-wrap items-center justify-between gap-x-4">
@@ -166,7 +170,7 @@ export default async function FaqPage({ params }: { params: Promise<{ lang: Loca
                             href={`#${section.id}`}
                             className="inline-flex h-9 items-center gap-2 rounded-full border border-neutral-gray-light bg-neutral-white px-4 text-xs font-medium text-ink-body transition-colors hover:border-king-gold-line hover:bg-white"
                         >
-                            <span className="font-mono text-[10.5px] text-king-gold-text">{String(idx + 1).padStart(2, '0')}</span>
+                            <span className="font-mono tabular-nums text-[10.5px] text-king-gold-text">{String(idx + 1).padStart(2, '0')}</span>
                             {section.title}
                         </a>
                     ))}
@@ -174,7 +178,7 @@ export default async function FaqPage({ params }: { params: Promise<{ lang: Loca
                         href="#pricing"
                         className="inline-flex h-9 items-center gap-2 rounded-full border border-neutral-gray-light bg-neutral-white px-4 text-xs font-medium text-ink-body transition-colors hover:border-king-gold-line hover:bg-white"
                     >
-                        <span className="font-mono text-[10.5px] text-king-gold-text">{String(t.sections.length + 1).padStart(2, '0')}</span>
+                        <span className="font-mono tabular-nums text-[10.5px] text-king-gold-text">{String(t.sections.length + 1).padStart(2, '0')}</span>
                         {t.pricingTitle}
                     </a>
                 </nav>

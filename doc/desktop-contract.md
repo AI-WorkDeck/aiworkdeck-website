@@ -131,6 +131,7 @@ vhost 里必须给 `^~ /api/` 与 `^~ /update/` 加优先级更高的 location �
 | displayName | string | 昵称 |
 | phone | string \| null | 经短信验证的手机号（11 位裸号），未绑定为 null（2026-08-20 新增，供 awdk-login 桥「桥接认领」做手机端账号归一，dev-board#30） |
 | balanceCents | number | **可用 Credits**，整数分（未过期批次之和；Credits 重构后不再是「钱包余额最后一行」） |
+| freeCreditCents | number | balanceCents 里只能用于 AI 等按量服务、不能购买的部分（新用户免费额度）。没有时**不出现** |
 | plan | string | `paid` / `free` / `expired`，口径同上 |
 | avatarUpdatedAt | string \| null | 头像上传时点（ISO 8601），没有头像为 null（2026-09-10 新增，dev-board#564） |
 | displayNameIsDefault | boolean | 展示名仍是系统默认值（2026-09-10 新增，dev-board#564） |
@@ -288,6 +289,23 @@ trialStartedAt, trialEndsAt, region, serverTime`（字段集由 `scripts/verify-
 **未采纳**——一把长期主凭据泄露即可拉取全站 key。若将来出现第二方托管的 server 实例，
 再单独立项做「per-account 授权 + 撤销」。
 
+**云端后端替用户请求时的国家说明（`X-AWD-Person-Country`，2026-12-28 追加，国际站）**：云端后端调用 `ai-key`、`ai-usage`、
+`ai/v1/models`、`ai/v1/chat/completions` 与下面的 `ai-key/region` 时，用这个请求头写明用户所在国家：两位大写代码，多个用逗号分隔，不知道就写 `unknown`。
+
+- 官网对带这个请求头的请求，以及用手机 / Office 插件登录 Key（含由它换出的 `awdai_` 令牌）发来的请求，只在「看到的地址允许，且写明的每个国家都在该族清单上」时把
+  `closedWeight` 判为真；没写、写空、写 `unknown` 或格式不对，一律为假。它只能收窄结果，不能放宽。
+- 桌面端本机发来的请求不带这个请求头，照旧按自己的地址判断。
+- 国家不落库、不记日志。实现见 `lib/platform-ai/person-region.ts`。
+
+### POST /api/account/ai-key/region（Bearer：已经发出的平台 AI key 或 `awdai_` 令牌，国际站，2026-12-28 追加）
+
+云端后端手里只有 runtime key、没有 awdk_ 时，用它把这把 key 的模型设置更新到用户当前的国家，用户不用重新登录。
+请求头 `X-AWD-Person-Country` 同上；请求体 `{ "accountId": "<account/me 的 accountId>" }`，只用来找到要比对的记录，凭据是 key 本身。
+
+- **200** `{ aiRegion }`：字段同 `ai-key`。返回时 OpenRouter 已确认 key 的设置与 `closedWeight` 一致，设置不归本站管理的 key 三个族都为假；结果相同的重复请求 10 分钟内不再访问 OpenRouter。
+- **401** key 与账户不符、已停用或账户已注销；**502** `upstream_failed` 设置未能确认，按「都不允许」处理，稍后重试；**404** 国内站没有这个端点。
+- 旧的 key 不需要重发：下一次使用时由云端后端调用本端点，或下一次 `ai-key` / `ai-usage` 请求时，设置自动更正。
+
 ### GET /api/account/ai-usage（Bearer 或 Cookie）
 
 **读取即同步**：把远端新增用量折成 Credits 扣减，并把 key 的 limit 重设为
@@ -340,6 +358,10 @@ false，但它明明可用。**判据一律改用 `creditsCents > 0`。**
 | 400 | not_purchasable | 该条目免费 |
 | 409 | already_owned | 已拥有（Credits 分文不扣，事务整体回滚） |
 | 409 | insufficient_credits | Credits 不足 |
+
+新用户的免费额度只能用于 AI 等按量计费的服务，不能购买（规则上线前已发出的免费额度照旧）。账户里还有这种额度、
+其余部分又不够付时，仍答 409 `insufficient_credits`，另带 `freeCreditForAiOnly: true` 与 `topUpCents`
+（买下这一项还要充值多少，已取整到 1 元 / 1 美元），`message` 写明原因与金额。不扣款、不建单。
 
 刻意不用 402：付费闸门的 402 是 registry bundle 端点的语义，这里复用会让桌面端
 把「余额不够」当成「未购买」。也刻意不用 401/403，理由同 ai-usage 第 1 条。
@@ -695,12 +717,14 @@ false，但它明明可用。**判据一律改用 `creditsCents > 0`。**
 | POST | `/api/account/team/invites/{id}/accept` | 被邀请手机号本人（已绑手机号） | → `{ team }` |
 | PATCH | `/api/account/team/members/{accountId}` | OWNER / ADMIN | `{ role?, title? }`（至少一项）→ `{ member, firmJoinCode? }`；ADMIN 降为 MEMBER 时关闭他发出的未接受邀请，总部 ADMIN 另换律所邀请码并带回新码；`title` 见下 |
 | DELETE | `/api/account/team/members/{accountId}` | OWNER/ADMIN 或本人退出 | → `{ ok: true, joinCode?, firmJoinCode? }`：移除他人时换团队邀请码、关闭发给他的和他发出的未接受邀请并带回新码；移除之前（含同一秒）发的邀请这个账号不能再接受，404 `invite_not_found`，移除总部 ADMIN 时律所邀请码一起换；本人退出不换 |
-| POST | `/api/account/team/usage` | 团队成员 | 日聚合上报 → `{ date, projects }` |
+| POST | `/api/account/team/usage` | 团队成员 | 日聚合上报（支持可选 `deviceId`、`consentEpoch`、`replaceLegacy`）→ `{ date, projects, ignored? }` |
+| POST | `/api/account/team/consent` | 团队成员 | `{ consentEpoch }` → `{ consentEpoch, memberConsentRequired: false }`，成员确认当前归属纪元（入所/换所后重新同意） |
 | GET | `/api/account/team/summary?range=7\|30\|90&scope=team\|firm` | 团队成员 | 见下；`scope` 缺省 `team` |
 | PUT | `/api/account/team/projects/{projectKey}/alias` | OWNER/ADMIN | `{ label }` → `{ ok: true }` |
 
-`team` = `{ id, name, ownerAccountId, shareProjectNames, firmId, createdAt, workloadBoardEnabled }`（`firmId` 未入所为 null；
-`workloadBoardEnabled` 是算好的看板开关：入所 = 律所的开关，未入所 = 本团队的开关，默认 false）；
+`team` = `{ id, name, ownerAccountId, shareProjectNames, firmId, firmJoinedAt, createdAt, workloadBoardEnabled, workloadBoardEnabledAt, consentEpoch }`（`firmId` / `firmJoinedAt` 未入所为 null；
+`workloadBoardEnabled` 是算好的看板开关：入所 = 律所的开关，未入所 = 本团队的开关，默认 false；`workloadBoardEnabledAt` 为最近一次开启时刻，关闭为 null；`consentEpoch` 为当前归属纪元）；
+`GET /api/account/team` 有团队时另带 `myJoinedAt`（成员入队时刻）、`usageStartDate`（官网算好的起算日期 `YYYY-MM-DD`，看板关着为 null）与 `memberConsentRequired`（入所/换所或曾在他队上报过数据后须重新同意）；
 `members[]` = `{ accountId, displayName, role, title, joinedAt, openInvites? }`（`title` 职务，未设为 null；`openInvites` = 他发出的未接受邀请数，仅 OWNER/ADMIN 看得到，为 0 时缺字段，移除或降级他时会一并关闭）；
 `invite` / `pendingInvites[]` / `invites[]` = `{ id, teamId, teamName, phone, role, createdAt, expiresAt }`；
 `firm` = `null` 或 `{ id, name, headTeamId, isHead, joinCode?, teams[] }`（`PATCH`/`POST` 回的 `firm` 另带 `workloadBoardEnabled`），
@@ -753,9 +777,22 @@ false，但它明明可用。**判据一律改用 `creditsCents > 0`。**
 - **团队工作量看板开关（dev-board#1890，默认关）**：入所团队由律所开关决定（总部 OWNER/ADMIN 经 `PATCH /team/firm`），
   未入所团队由本队开关决定（OWNER/ADMIN 经 `PATCH /team`）。开关关时 `POST /usage` 403 `workload_board_off`，
   `summary` 不读任何上报数据（KPI/`daily`/`members[].daily`/`projects` 全为 0 或空，名册照常）；
-  已存的数据不删，重新打开后照常展示。
-- 上报幂等：主键 `(accountId, date)`，同日重传整天覆盖，项目明细**整天替换**（重传里少掉的项目行会消失）。
-- 上报限制：body ≤ 64KB（超出 413 `payload_too_large`）、同 accountId 每分钟 ≤ 10 次
+  已存的数据不删，重新打开后照常展示。开启时刻记在 `workloadBoardEnabledAt`，关闭清回 null。
+- **统一起算日与时区口径（dev-board#1890 复核必改 3、4）**：由官网算出 `usageStartDate` 下发给桌面端，避免两边各算各的。
+  `usageStartDate` =「看板开启时刻、本人入队时刻、团队并入律所时刻」三者最晚时刻在本站日历下的**第二天**（国内站按北京时间 UTC+8，国际站按全球最早进入新一天的 UTC+14，不要求客户端发时区）。
+  当天混着前后两段，整天不算；重新开启看板后起算日随新开启时刻推进，撤回期间不补。
+  早于 `usageStartDate` 的上报：带新字段（`deviceId`/`consentEpoch`/`replaceLegacy`）的新桌面回 403（`date_before_firm_join` 或 `date_before_usage_start`）；
+  不带新字段的老桌面回 200 `{ date, projects: 0, ignored: true }` 且不落库，让老桌面继续传后续合法日期不卡死。
+  曾在别的团队上传过数据、换队后上报又没带 `consentEpoch` 的一律回 403 `firm_reconsent_required`。
+- **换律所隔离与重新同意（dev-board#1890 复核第 3 条 / 小问题 5）**：团队并入/更换律所时写入 `team.firm_joined_at`，旧律所或独立团队期间的
+  历史行不改挂到新律所，新律所 `scope=firm` 汇总只算并入次日起（同 `usageStartDate` 口径）且归属本所的记录；同时团队所有成员的 `memberConsentRequired`
+  变为 true，上报未携带匹配的 `consentEpoch` 一律 403 `firm_reconsent_required`。退出律所后本团队看板保持关闭，由原团队管理者重新打开。
+- **多设备、老桌面升级去重与换队隔离（dev-board#1890 复核必改 1、2、6、7，部署顺序：官网先上线，数据库只加不删）**：
+  主键为 `(teamId, accountId, date, deviceId)`。换团队后重传同一天不会挪走旧团队的历史行；同律所换子团队时，子团队管理者在 `scope=firm` 下仅看得到本团队明细，总部管理者按 `(accountId, date)` 合并跨子团队工时（同日计 1 天、受 16h 上限）。
+  同一成员两台电脑各传各自的 `deviceId`，汇总时按日相加（单日工时仍受 16 小时上限封顶）；旧桌面省略 `deviceId` 时统一归入 `'legacy'`。
+  老桌面升级到新桌面：同一个人只要有新设备的 `unassignedTasks` 快照且不早于 `legacy` 快照，汇总不再叠加 `legacy` 快照；新桌面沿用本机已上报日期台账不重传旧日，若确实要重传某天可带 `replaceLegacy: true`，官网在同一事务里替换该人当日 `legacy` 行（没带标记时照旧相加，兼顾两台电脑）。
+  **上线与回滚说明**：官网先部署（迁移 83 只加不删，兼容旧桌面与新桌面），桌面端后上线。回滚至旧版官网期间，旧版读写旧表 `team_usage_daily` / `team_project_daily`，新版读写新表 `team_usage_daily_device` / `team_project_daily_device`，回滚期间新旧表数据互相不可见；回滚期间在独立团队新建的成员（`firm_consent_epoch` 为 NULL）再次升级后照常上报，律所内团队仍须重新同意。
+- 上报限制：body ≤ 64KB（超出 413 `payload_too_large`）、同 accountId 每分钟 ≤ 60 次
   （超出 429 `rate_limited`，进程内计数）、`activeMinutes` 超 16 小时截断而不是拒收。
 - **`shareProjectNames` 默认 true，项目名随上报直接落库**（律所内部共享项目名默认视为
   正常协作，维护者裁决 dev-board#496）；团队可以随时 PATCH 关掉，关掉后项目名一律不落库
@@ -777,9 +814,9 @@ false，但它明明可用。**判据一律改用 `creditsCents > 0`。**
 - 用码加入一律是 **MEMBER**：码是公开传播的，凭一个码就能当管理员的团队没法要。
 - 用码加入/并入时**先判「我已经有队/有所了」再判码对不对**：反过来的话，已经在队里的人
   拿一堆码来试，能靠 404/409 的差别把哪些码有效摸出来。
-- 错误码：401 `unauthorized`；403 `forbidden` / `phone_required` / `owner_cannot_leave` / `head_cannot_leave` / `workload_board_off`；
+- 错误码：401 `unauthorized`；403 `forbidden` / `phone_required` / `owner_cannot_leave` / `head_cannot_leave` / `workload_board_off` / `firm_reconsent_required` / `date_before_firm_join` / `date_before_usage_start`；
   404 `no_team` / `no_firm` / `bad_code` / `member_not_found` / `invite_not_found` / `team_not_found`；
-  409 `already_in_team` / `already_in_firm` / `invite_accepted` / `invite_expired` / `firm_managed`；
+  409 `already_in_team` / `already_in_firm` / `invite_accepted` / `invite_expired` / `firm_managed` / `stale_consent_epoch`；
   400 `bad_request` / `bad_name` / `bad_role` / `bad_title` / `bad_phone` / `bad_date` / `bad_shareProjectNames` / `bad_workloadBoardEnabled`；
   413 `payload_too_large`；429 `rate_limited`。**服务端故障照常 5xx**，不要降级成 4xx——
   桌面端把 4xx 判为「凭据/请求明确有问题」。
@@ -937,10 +974,16 @@ AI 继续桌面直连 OpenRouter：官网按可用额度设置子 key 累计 lim
 
 用户要求仅保留五个系列的最新主力，DeepSeek分Pro/Flash两档。聊天候选固定为 qwen3.8-max、deepseek-v4-pro-0813、deepseek-v4.1-flash-1017、kimi/kimi-k3.1-pro、glm-5.3、MiniMax/MiniMax-M3.1-Flash，默认Qwen Max。仍与授权、实测可用、价格和能力目录取交集；未验证或供应商停用则隐藏，不用旧版本补位。新版本必须审阅名单、实际调用和用量回执后才纳入，不能按字符串排序自动选latest。百炼未提供DeepSeek V4.1 Pro，不得给V4 Pro贴4.1标签。此限制仅国内聊天模型；图片/语音专属功能及国际站保持原契约。本次仅合并，不部署。
 
+2026-12-29（dev-board#2989）：国际站 `GET /api/account/ai/v1/models` 追加可选字段 `mainModel`：回答人提问的模型，目前是 `anthropic/claude-opus-5.5`。只有请求地址所在地区允许 Claude、零留存名单里有供应方、账户可以调用海外模型时才有这个字段。`defaultModel` 不变，仍是 `deepseek/deepseek-v4-pro`：请求可能来自应用服务器，那时官网看到的是服务器的地区，不是用户的。客户端必须先过自己的地区判定才能用 `mainModel`；没有这个字段就照旧用 `defaultModel`。经网关调用 Claude 时，网关在发往供应方的那一份上加缓存标记；调用方自带标记仍一律 400。排队等到位置、真正发出之前再判一次地区。付费与免费 Skill 的默认、国内站都不变。
+
 2026-12-26：国际站 `GET /api/account/ai/v1/models` 里 `moonshotai/kimi-k3`、`deepseek/deepseek-v4-pro`、`z-ai/glm-5.2`、`moonshotai/kimi-k3.1-pro` 的单价改为可用供应方标准档最常见的价，不再是 OpenRouter 目录价。字段不变，只供显示和估算；其他模型和国内站不变。
 
 2026-12-24：国内站 `GET /api/account/ai/v1/models` 追加 `helperModels`（与 `models` 同形，目前是 `qwen3.8-flash`、`qwen3.8-omni-flash`）。它们不进菜单、不作默认，但可以按名字调用，按实际用量计费。没有这个字段的旧官网按空列表处理；名单里没有的调用回 404 `model_unavailable`。
 
 2026-12-23：候选增加 `qwen4-max`（只作可选项）。默认模型、自动档和自动补全的两路审读模型不变。`GET /api/account/ai/v1/models` 的模型行可带 `note`（提示键，目前只有 `long_files`），文案由客户端按自己的语言显示；不认识的键忽略，旧客户端不受影响。显式缓存的两种标记（`cache_control`、`prompt_cache_breakpoint`）一律拒绝。推理地点：百炼上架条目写「服务部署范围：中国内地」，但北京地域总规则写 2026-10-13 起上线的模型默认使用中国弹性区；未取得书面确认前，不承诺仅在境内推理。
+
+2026-12-29（国际站）：`GET /api/account/ai/v1/models` 的模型行可带 `note: "safety_retention"`，表示这个模型能用的不留存线路都可能为安全审查保留部分内容。客户端按自己的语言显示说明（中文「供应商可能为安全审查保留部分内容」）；不认识的键忽略，旧客户端不受影响。
+
+2026-12-29（国际站，新增）：`GET /api/ai/offered-models` 返回 `{models:[{id, note?:"safety_retention"}]}`，即平台提供的模型编号，与官网自己的菜单同一份判断（`lib/platform-ai/zero-retention.ts`）。不用登录，不带任何账户信息，所有人看到的一样；地区规则不在这里，由客户端照旧处理。直连 OpenRouter 的桌面按完整编号精确匹配，不在清单里的不显示。官网一次都没取到过供应方名单时回 503，客户端继续用上一次成功的清单，从没取到过就按自己内置的规则，不能显示空列表。国内站回 404。成功的回应可缓存 60 秒（`Cache-Control: public, max-age=60`），其他状态不缓存。同一 IP 每分钟最多 60 次，超出回 429 `rate_limited`（带 `Retry-After: 60`），客户端按取不到处理。官网取供应方名单失败后 45 秒内不再去取：有旧名单就回旧名单，没有就回 503。
 
 2026-12-23（国际站）：`GET /api/account/ai/v1/models` 只列出有不留存供应方的模型，字段不变；网关聊天按供应商报回的实际成本结算，不按菜单价。国内站不变。

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { isAdminRequest } from '@/lib/admin';
+import { adminDenied, isAdminRequest } from '@/lib/admin';
 import { GROUP_NAME_MAX, setGroup } from '@/lib/account-marks';
 
 export const dynamic = 'force-dynamic';
@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 /** 把账号放进一个组，或移出分组。body: { ids: string[], name: string }，name 为空即移出 */
 export async function POST(request: NextRequest) {
   if (!isAdminRequest(request)) {
-    return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+    return adminDenied(request, NextResponse.json({ error: 'unauthorized' }, { status: 401 }));
   }
   const { ids, name } = (await request.json().catch(() => null)) ?? {};
   if (!Array.isArray(ids) || !ids.length || ids.length > 500 || ids.some(id => typeof id !== 'string') || typeof name !== 'string' || name.trim().length > GROUP_NAME_MAX) {

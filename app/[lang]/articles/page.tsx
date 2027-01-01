@@ -5,13 +5,14 @@ import { PageHero } from '@/components/layout/PageHero';
 import { ArticleCard } from '@/components/articles/ArticleCard';
 import { getArticles } from '@/lib/articles';
 import { pageAlternates } from '@/lib/page-metadata';
+import { routeParams } from '@/lib/route-locale';
 
 export async function generateMetadata({
     params,
 }: {
     params: Promise<{ lang: Locale }>;
 }): Promise<Metadata> {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const dict = await getDictionary(lang);
     return {
         title: dict.articlesPage.title,
@@ -27,7 +28,7 @@ export default async function ArticlesPage({
 }: {
     params: Promise<{ lang: Locale }>;
 }) {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const dict = await getDictionary(lang);
     const t = dict.articlesPage;
     const articles = getArticles();
@@ -40,7 +41,7 @@ export default async function ArticlesPage({
             <div className="container mx-auto px-4 md:px-8 max-w-5xl pt-12">
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
                     {articles.map((article) => (
-                        <ArticleCard key={article.slug} lang={lang} article={article} readLabel={t.readOnWechat} />
+                        <ArticleCard key={article.slug} lang={lang} article={article} readLabel={t.readOnWechat} headingAs="h2" />
                     ))}
                 </div>
 

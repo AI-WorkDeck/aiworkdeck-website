@@ -14,6 +14,6 @@ export function currentVersionPath(page: LegalPage, base: string): string {
 
 /** 国内站法律文本页顶部通往旧版的链接。 */
 export function cnVersionLinks(page: LegalPage, lang: Locale, base: string): VersionLink[] {
-    const label = cnCurrentVersionLabel(lang);
+    const label = cnCurrentVersionLabel(lang, page);
     return label ? [{ href: currentVersionPath(page, base), label }] : [];
 }

@@ -4,6 +4,7 @@ import {
     extractGeoCountry,
     i18n,
     isLocaleNotOffered,
+    isRealLanguageTag,
     LANG_COOKIE,
     matchCountryToLocale,
     matchLanguageTagToLocale,
@@ -128,12 +129,17 @@ function handleSiteOptIn(request: NextRequest) {
         path: '/',
         maxAge: 60 * 60 * 24 * 365,
         sameSite: 'lax',
+        secure: process.env.NODE_ENV === 'production',
     });
     return response;
 }
 
 export function middleware(request: NextRequest) {
     const pathname = request.nextUrl.pathname;
+
+    if (pathname === '/.well-known/security.txt') {
+        return NextResponse.rewrite(new URL('/api/security-txt', request.url));
+    }
 
     // A part the brand leaves out has no API either.
     if (/^\/api\/(community|quiz)\//.test(pathname) && !isOffered(pathname.slice(4))) return NextResponse.json({ error: 'not_found' }, { status: 404 });
@@ -181,14 +187,15 @@ export function middleware(request: NextRequest) {
     // locale instead of a 404 (POLISH Q16). Only tag-shaped first segments, so ordinary paths are untouched.
     if (pathnameIsMissingLocale) {
         const [first = '', ...rest] = pathname.slice(1).split('/');
-        const alias = /^[a-z]{2,3}(?:[-_][a-z0-9]{2,8})+$/i.test(first) ? matchLanguageTagToLocale(first) : null;
+        const isTag = /^[a-z]{2,3}(?:[-_][a-z0-9]{2,8})+$/i.test(first);
+        const alias = isTag ? matchLanguageTagToLocale(first) : null;
         if (alias) {
             const url = request.nextUrl.clone();
             url.pathname = `/${alias}${rest.length ? `/${rest.join('/')}` : ''}`;
             return NextResponse.redirect(url, 308);
         }
-        // Old or foreign links to a language the brand does not offer. Not permanent: it may offer it later.
-        if (isLocaleNotOffered(first)) {
+        // Old or foreign links to a language the brand does not offer (/en, /en-US). Not permanent: it may offer it later.
+        if (isLocaleNotOffered((isRealLanguageTag(first) ? first.split(/[-_]/)[0] : first).toLowerCase())) {
             const url = request.nextUrl.clone();
             url.pathname = `/${[resolveRequestLocale(request), ...rest].join('/')}`;
             return NextResponse.redirect(url);
@@ -222,9 +229,12 @@ export function middleware(request: NextRequest) {
 // 被 locale 重定向后爬虫只能拿到 307（`/sitemap.xml` 从前就是 307 → `/zh/sitemap.xml` → 404）。
 // og.png 其实已被下面的图片扩展名规则兜住，仍显式列出——它是分享卡片的唯一图源，
 // 将来有人改那条扩展名正则时，这一行是提醒。
+// /web/assets/、/web/editor/、/web/licenses/ 为网页版静态子资源，直接跳过中间件，避免大文件
+// 每次穿过 Edge/Node 中间件；入口 /web 与 /web/ 仍经过中间件，保证 ?site=intl 跨站 cookie 正常落盘。
 export const config = {
     matcher: [
-        '/((?!api|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|llms.txt|og.png|.*\\.(?:svg|png|jpg|jpeg|gif|webp|mp4|webm)$).*)',
+        '/((?!api|_next/static|_next/image|\\.well-known/|web/assets/|web/editor/|web/licenses/|favicon.ico|robots.txt|sitemap.xml|llms.txt|og.png|.*\\.(?:svg|png|jpg|jpeg|gif|webp|mp4|webm)$).*)',
+        '/.well-known/security.txt',
         '/api/admin/:path*',
         '/api/community/:path*',
         '/api/quiz/:path*',

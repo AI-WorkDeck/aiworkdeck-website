@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import type { Locale } from '@/i18n-config';
 import { getSessionUser } from '@/lib/sessions';
-import { isAdminRequest } from '@/lib/admin';
+import { adminDenied, isAdminRequest } from '@/lib/admin';
 import { resolveRequestLocale } from '@/lib/api-locale';
 import { addChatMessage, listChatSince, deleteChatMessage } from '@/lib/chat';
 import { publicAuthor } from '@/lib/forum';
@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
 /** 管理员删消息（UGC 治理最小闸） */
 export async function DELETE(request: NextRequest) {
     if (!isAdminRequest(request)) {
-        return NextResponse.json({ error: 'forbidden' }, { status: 403 });
+        return adminDenied(request, NextResponse.json({ error: 'forbidden' }, { status: 403 }));
     }
     let body: { id?: unknown };
     try {

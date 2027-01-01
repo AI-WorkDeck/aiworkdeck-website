@@ -8,12 +8,16 @@ import { cnUpdateNote } from '@/lib/changes-cn.generated';
 import { hasLegalDoc, loadLegalDoc } from '@/content/legal';
 import { mobilePrivacyLinks } from '@/content/legal/mobile-privacy-links';
 import { crossSiteUrl, siteConfig } from '@/lib/site-config';
+import { routeParams } from '@/lib/route-locale';
+
+/** 到发布日和生效日的北京时间 0 点要自己变，不能停在构建那一刻。 */
+export const dynamic = 'force-dynamic';
 
 export default async function MobilePrivacyPage({ params, searchParams }: {
     params: Promise<{ lang: Locale }>;
     searchParams: Promise<{ scope?: string }>;
 }) {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const { scope } = await searchParams;
     // A brand without a text for the phone app shows its general privacy text.
     const general = scope === 'general' || !hasLegalDoc('mobile-privacy');

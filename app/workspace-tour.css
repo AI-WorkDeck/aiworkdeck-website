@@ -47,6 +47,7 @@
   .convergence-hero[data-motion="true"] .workspace-chapter-editor { left: 4%; width: 28%; opacity: var(--editor-copy, 0); }
   .convergence-hero[data-motion="true"] .workspace-chapter-assistant { left: 9%; opacity: var(--assistant-copy, 0); }
   .convergence-hero[data-motion="true"] .workspace-chapter h2 { font-size: clamp(26px, 2.8vw, 44px); overflow-wrap: break-word; text-wrap: balance; }
+  :is(:lang(zh), :lang(zh-Hant), :lang(ja)) .convergence-hero[data-motion="true"] .workspace-chapter h2 { text-wrap: auto; }
   .convergence-hero[data-motion="true"] .workspace-chapter-editor h2 { font-size: clamp(24px, 2.5vw, 40px); }
   .convergence-hero[data-motion="true"] .workspace-mobile-crop { display: none; }
   .convergence-hero[data-motion="true"] .workspace-chapter-progress { display: flex; align-items: center; justify-content: center; gap: 32px; position: absolute; left: 0; right: 0; bottom: 28px; opacity: var(--tour, 0); font-size: 12px; color: var(--neutral-gray-medium); }

@@ -3,6 +3,7 @@ import type Database from 'better-sqlite3';
 import { getDb, withTransaction } from './db';
 import { recordSignInChange } from './sign-in-changes';
 import { queueKeyReplacement } from './openrouter-keys';
+import { parseClient, recordsClientVersions } from './client-version';
 import { findUserById, isDeletedUser, recordUserLogin, User } from './users';
 
 /**
@@ -27,7 +28,7 @@ export interface ApiKeyInfo {
   label: string | null;
 }
 
-interface ApiKeyRow {
+export interface ApiKeyRow {
   id: number;
   userId: string;
   keyHash: string;
@@ -35,7 +36,11 @@ interface ApiKeyRow {
   createdAt: string;
   revokedAt: string | null;
   lastUsedAt: string | null;
+  label: string | null;
   bridge: number;
+  clientVersion: string | null;
+  clientOs: string | null;
+  clientSeenAt: string | null;
 }
 
 /** 后台「最后活跃」只要小时级精度；每次请求都写库是无谓的写放大。 */
@@ -44,9 +49,39 @@ const LAST_USED_RESOLUTION_MS = 60 * 60 * 1000;
 /** 有 `bridge` 标记之前，云端后端替手机 / 插件登录时固定用的设备名；桌面端报的是主机名加系统后缀，不会与此相同。 */
 const CLOUD_SIGN_IN_LABELS = ['Office 插件', 'Office Add-in'];
 
-/** 手机端 / Office 插件登录留下的 Key。按名字认旧 Key 只用于决定满额时先挤谁，不影响它能访问什么。 */
+/** 手机端 / Office 插件登录留下的 Key。按名字认旧 Key 用于决定满额时先挤谁，以及按谁的国家判断模型（platform-ai/person-region.ts），不影响它能访问哪些接口。 */
 function isPhoneOrAddinKey(key: { bridge: number; label: string | null }): boolean {
   return !!key.bridge || CLOUD_SIGN_IN_LABELS.includes(key.label ?? '');
+}
+
+/**
+ * 记下这把 Key 最近一次请求来自哪个桌面端版本：只留最新一次，同一版本一小时内不重复写。
+ * 云端后端替手机 / 插件登录拿到的 Key 不记：那些请求带的是后端自己的版本，不是用户的。
+ * 记不上不影响这次请求。
+ */
+export function recordClient(row: ApiKeyRow, userAgent: string | null): void {
+  try {
+    if (!recordsClientVersions() || isPhoneOrAddinKey(row)) return;
+    const client = parseClient(userAgent);
+    if (!client) return;
+    const now = Date.now();
+    if (client.version === row.clientVersion && (!client.os || client.os === row.clientOs)
+      && row.clientSeenAt && now - Date.parse(row.clientSeenAt) < LAST_USED_RESOLUTION_MS) return;
+    getDb().prepare(`UPDATE api_keys SET clientVersion = ?, clientKind = ?, clientOs = COALESCE(?, clientOs), clientSeenAt = ?
+      WHERE id = ? AND revokedAt IS NULL`).run(client.version, client.kind, client.os, new Date(now).toISOString(), row.id);
+  } catch {
+    console.warn('[api-keys] client version not recorded');
+  }
+}
+
+/** 这次请求带的账户 Key（或 `runtimeKeyId`：AI 令牌所属的 Key）是不是云端后端替手机 / 插件登录拿到的那种。 */
+export function bearerIsAppServerKey(authorization: string, runtimeKeyId: number | null): boolean {
+  const awdk = /^Bearer\s+(awdk_\S+)$/i.exec(authorization.trim())?.[1];
+  if (!awdk && runtimeKeyId === null) return false;
+  const row = (awdk
+    ? getDb().prepare('SELECT bridge, label FROM api_keys WHERE keyHash = ?').get(hashApiKey(awdk))
+    : getDb().prepare('SELECT bridge, label FROM api_keys WHERE id = ?').get(runtimeKeyId)) as { bridge: number; label: string | null } | undefined;
+  return !!row && isPhoneOrAddinKey(row);
 }
 
 /** 桥接 Key 的明文是否已过可用时间；由它换出的 AI 令牌不受此限，只随 Key 吊销。 */
@@ -228,7 +263,7 @@ export function revokeApiKeyByPlaintext(key: string): Pick<ApiKeyRow, 'id' | 'us
  * 不让早退分支泄露 key 存在性。安全性来自 SHA-256 原像抗性 + 索引查找耗时与 key 内容无关；
  * 下面的 timingSafeEqual 只是防御性冗余（row 本就是按 keyHash 等值查出的，二者必然相等）。
  */
-export function findUserByApiKey(key: string, opts: { allowBridge?: boolean } = {}): User | undefined {
+export function findUserByApiKey(key: string, opts: { allowBridge?: boolean; userAgent?: string | null } = {}): User | undefined {
   const candidate = typeof key === 'string' ? key : '';
   const candidateHash = hashApiKey(candidate);
   const row = getDb()
@@ -250,5 +285,6 @@ export function findUserByApiKey(key: string, opts: { allowBridge?: boolean } = 
   if (!row.lastUsedAt || now - Date.parse(row.lastUsedAt) >= LAST_USED_RESOLUTION_MS) {
     getDb().prepare('UPDATE api_keys SET lastUsedAt = ? WHERE id = ?').run(new Date(now).toISOString(), row.id);
   }
+  recordClient(row, opts.userAgent ?? null);
   return user;
 }

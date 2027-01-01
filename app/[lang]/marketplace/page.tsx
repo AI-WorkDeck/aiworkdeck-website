@@ -13,6 +13,7 @@ import { Reveal } from '@/components/motion/Reveal';
 import { Button } from '@/components/ui/button';
 import { MarketplaceHero } from './MarketplaceHero';
 import { pageAlternates } from '@/lib/page-metadata';
+import { routeParams } from '@/lib/route-locale';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,7 +22,7 @@ export async function generateMetadata({
 }: {
     params: Promise<{ lang: Locale }>;
 }): Promise<Metadata> {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const dict = await getDictionary(lang);
     return {
         title: dict.marketplacePage.title,
@@ -38,7 +39,7 @@ export default async function MarketplaceSkillsPage({
     params: Promise<{ lang: Locale }>;
     searchParams: Promise<{ q?: string; sort?: string; cat?: string }>;
 }) {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const { q, sort, cat } = await searchParams;
     const dict = await getDictionary(lang);
     const t = dict.skillsPage;
@@ -76,7 +77,7 @@ export default async function MarketplaceSkillsPage({
             {/* sticky 位在固定导航之下：滚动态导航在所有断点都是 top-4 悬浮岛 + h-16，底边 80px */}
             <div className="gs-bar border-b border-neutral-gray-light/80 bg-white/70 backdrop-blur-xl sticky top-20 z-30">
                 <div className="container mx-auto px-4 md:px-8 max-w-6xl flex items-center justify-between gap-6">
-                    <nav className="flex items-center gap-6 md:gap-7 overflow-x-auto py-0 -mb-px">
+                    <nav aria-label={t.allCategories} className="flex items-center gap-6 md:gap-7 overflow-x-auto py-0 -mb-px">
                         {[{ id: '', label: t.allCategories, n: allSkills.length }, ...SKILL_CATEGORIES.filter(c => catCount(c.id) > 0).map(c => ({ id: c.id, label: pickLocale(c, lang), n: catCount(c.id) }))].map(c => {
                             const active = (activeCat || '') === c.id;
                             return (
@@ -165,6 +166,7 @@ export default async function MarketplaceSkillsPage({
                                         dict={dict}
                                         skill={skill}
                                         author={author ? toPublicUser(author) : undefined}
+                                        headingAs="h2"
                                     />
                                 </Reveal>
                             );

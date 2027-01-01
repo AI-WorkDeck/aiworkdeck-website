@@ -1,26 +1,30 @@
 import type { Metadata } from 'next';
 import { tierDisplayName } from '@/lib/membership-display';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { Locale, LOCALE_META } from '@/i18n-config';
 import { getDictionary } from '@/get-dictionary';
 import { Button } from '@/components/ui/button';
 import { PageHero } from '@/components/layout/PageHero';
 import { pageAlternates } from '@/lib/page-metadata';
-import { MEMBERSHIP_TIERS } from '@/lib/membership';
+import { hasLevels, MEMBERSHIP_TIERS } from '@/lib/membership';
+import { getSessionUser } from '@/lib/sessions';
 import { SITE_ID } from '@/lib/site-config';
 import { MembershipYourStatus } from './MembershipYourStatus';
+import { routeParams } from '@/lib/route-locale';
 
 export async function generateMetadata({
     params,
 }: {
     params: Promise<{ lang: Locale }>;
 }): Promise<Metadata> {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const dict = await getDictionary(lang);
     return {
         title: dict.membership.metaTitle,
         description: dict.membership.metaDescription,
         alternates: pageAlternates(lang, '/membership', { crossSite: true }),
+        robots: { index: false },
     };
 }
 
@@ -45,7 +49,10 @@ export default async function MembershipPage({
 }: {
     params: Promise<{ lang: Locale }>;
 }) {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
+    // 只给原来就有等级的账户看；访客和新账户去定价页
+    const user = await getSessionUser();
+    if (!user || !hasLevels(user.createdAt)) redirect(`/${lang}/pricing`);
     const dict = await getDictionary(lang);
     const t = dict.membership;
     // Growth points count wallet cents in the site's own currency (CNY on cn, USD on intl).
@@ -61,7 +68,7 @@ export default async function MembershipPage({
     function benefitsFor(level: number, bonusPermille: number): string[] {
         const items: string[] = [];
         if (bonusPermille > 0) {
-            items.push(t.benefitBonus.replace('{bonus}', String(bonusPermille)));
+            items.push(t.benefitBonus.replace('{bonus}', String(bonusPermille / 10)));
         }
         if (level >= 4) items.push(t.benefitEarlyAccess);
         if (level >= 5) items.push(t.benefitSupportChannel);
@@ -120,7 +127,7 @@ export default async function MembershipPage({
                                                 {tier.threshold.toLocaleString(LOCALE_META[lang].bcp47)}
                                             </td>
                                             <td className="px-5 py-3.5 text-right font-mono tabular-nums text-king-forest font-semibold">
-                                                {tier.bonusPermille > 0 ? `+${tier.bonusPermille}‰` : '—'}
+                                                {tier.bonusPermille > 0 ? `+${tier.bonusPermille / 10}%` : '—'}
                                             </td>
                                             <td className="px-5 py-3.5 text-neutral-gray-medium">
                                                 {benefits.length > 0 ? benefits.join(' · ') : t.benefitNoneYet}

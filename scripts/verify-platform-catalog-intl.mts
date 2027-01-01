@@ -11,7 +11,9 @@ let menu=[model('new-provider/new-model'),model('qwen/test-free','0'),model('no-
 globalThis.fetch=async(url)=>{
   if(String(url)==='https://openrouter.ai/api/v1/endpoints/zdr'){listCalls++;return listUp?Response.json({data:hosts}):new Response('',{status:503});}
   assert.equal(String(url),'https://openrouter.ai/api/v1/models');return Response.json({data:menu});};
-const {listAiModels,defaultAiModel,resolveAiModel}=await import('@/lib/ai-models');
+const skillMenu=await import('@/lib/ai-models');
+const region=(on:boolean)=>({country:on?'US':null,closedWeight:{anthropic:on,openai:on,google:on},familiesEnabled:{anthropic:true,openai:true,google:true},checkedAt:''});
+const listAiModels=()=>skillMenu.listAiModels(region(true)),defaultAiModel=()=>skillMenu.defaultAiModel(region(true)),resolveAiModel=(id:unknown)=>skillMenu.resolveAiModel(id,region(true));
 assert.deepEqual((await listAiModels()).map(m=>m.id),['new-provider/new-model','qwen/test-free']);
 assert.equal((await defaultAiModel()).id,'new-provider/new-model');assert.equal((await resolveAiModel('qwen/test-free')).id,'qwen/test-free');assert.equal((await resolveAiModel('unknown')).id,'new-provider/new-model');
 process.env.OPENROUTER_MODEL='removed-model';assert.equal((await defaultAiModel()).id,'new-provider/new-model');
@@ -28,6 +30,11 @@ hosts=[host('a/only-excluded','Alibaba'),host('a/only-excluded','SiliconFlow'),h
   host('a/two-prices','xAI',false,'0.000002','xai'),host('a/two-prices','xAI',false,'0.000004','xai','priority'),host('a/priority-only','Parasail',false,'0.000001','parasail','ultrafast'),host('a/flex-only','Parasail',false,'0.000001','parasail','flex'),host('a/good','Together',false,'0.000009','together','flex')];
 reset();
 assert.deepEqual((await listAiModels()).map(m=>m.id),['a/only-safety','a/mixed','a/good','deepseek/deepseek-v4-pro','a/two-prices']);
+assert.deepEqual((await listAiModels()).filter(m=>m.safetyRetention).map(m=>m.id),['a/only-safety'],'only where every usable provider may keep parts for safety review');
+// The public list for desktops that talk to OpenRouter directly: the same check, no sign-in, no wording.
+const {GET}=await import('@/app/api/ai/offered-models/route');
+const offered=(ip='192.0.2.1')=>GET(new Request('http://localhost/api/ai/offered-models',{headers:{'x-real-ip':ip}}));
+assert.deepEqual(await (await offered()).json(),{models:[{id:'a/only-safety',note:'safety_retention'},{id:'a/mixed'},{id:'a/good'},{id:'deepseek/deepseek-v4-pro'},{id:'a/two-prices'}]});
 assert.equal((await defaultAiModel()).id,'deepseek/deepseek-v4-pro','a configured model without such a provider falls back to the platform default');
 for(const id of ['a/none','a/only-excluded','x-ai/grok-4.3'])assert.equal((await resolveAiModel(id)).id,'deepseek/deepseek-v4-pro',id);
 assert.deepEqual(await zeroRetentionRouting('a/good'),{provider:{zdr:true,data_collection:'deny',ignore:IGNORE,max_price:{prompt:1,completion:3}},service_tier:'default'},'always the standard tier by name');
@@ -37,6 +44,28 @@ assert.deepEqual((await zeroRetentionRouting('a/two-prices')).provider.max_price
 assert.ok(!(await listAiModels()).some(m=>['a/priority-only','a/flex-only'].includes(m.id)),'a model without a standard tier is not offered: the request asks for that tier');
 assert.deepEqual(await zeroRetentionMaxPrice('a/mixed'),{prompt:5,completion:3},'the dearest provider that may be used');
 assert.equal(listCalls,2,'the list is kept for a few minutes');
+// Provider list down: the last one is still served; never read at all: 503, so that the desktop keeps its own last list.
+listUp=false;{const now=Date.now;Date.now=()=>now()+600_000;assert.equal((await (await offered()).json()).models.length,5);Date.now=now;}
+reset();assert.equal((await offered()).status,503);
+// After a failure the list is left alone for 45 s: the last one goes out if there is one, else 503. Then it is asked again.
+{const now=Date.now;let ahead=0;Date.now=()=>now()+ahead;
+listUp=true;reset();const good=await offered();assert.equal(good.headers.get('cache-control'),'public, max-age=60');
+listUp=false;ahead=600_000;listCalls=0;
+for(let i=0;i<10;i++)assert.equal((await (await offered()).json()).models.length,5);
+assert.equal(listCalls,1,'old list: one attempt for ten requests');
+reset();listCalls=0;
+for(let i=0;i<10;i++){const r=await offered();assert.equal(r.status,503);assert.equal(r.headers.get('cache-control'),'no-store');}
+assert.equal(listCalls,1,'no list: one attempt for ten requests');
+listUp=true;ahead+=44_000;assert.equal((await offered()).status,503);assert.equal(listCalls,1);
+ahead+=2_000;assert.equal((await offered()).status,200);assert.equal(listCalls,2,'asked again after the pause');
+// 60 a minute for one address; others are not affected, and the next minute starts over
+ahead+=61_000;const from=(ip:string,n:number)=>Promise.all(Array.from({length:n},()=>offered(ip)));
+assert.ok((await from('192.0.2.7',60)).every(r=>r.status===200));
+const over=await offered('192.0.2.7');assert.equal(over.status,429);assert.equal((await over.json()).error,'rate_limited');assert.equal(over.headers.get('cache-control'),'no-store');
+assert.equal((await offered('192.0.2.8')).status,200);
+ahead+=61_000;assert.equal((await offered('192.0.2.7')).status,200);
+Date.now=now;}
+listUp=true;reset();
 
 // The AI relay carries the same limits, which the caller cannot set. It charges what OpenRouter reports, not the menu price.
 fs.mkdirSync('data',{recursive:true});fs.writeFileSync('data/users.json',JSON.stringify([{id:'relay',username:'relay',email:'relay@example.test',displayName:'R',passwordHash:'',createdAt:'2026-01-01'}]));
@@ -79,8 +108,9 @@ await assert.rejects(relay('a/two-prices',{},'relay-no-cost'),/usage_pending/);a
 const {GET:relayModels}=await import('@/app/api/account/ai/v1/models/route');
 const {generateApiKey}=await import('@/lib/api-keys');
 const key=generateApiKey('relay').key!.plaintextKey;
-const listed=async()=>{const res=await relayModels(new Request('https://www.workdeck.ai/api/account/ai/v1/models',{headers:{authorization:`Bearer ${key}`}}));return await res.json() as {defaultModel:string;models:{id:string}[]};};
+const listed=async()=>{const res=await relayModels(new Request('https://www.workdeck.ai/api/account/ai/v1/models',{headers:{authorization:`Bearer ${key}`}}));return await res.json() as {defaultModel:string;models:{id:string;note?:string}[]};};
 assert.deepEqual((await listed()).models.map(m=>m.id),['a/only-safety','a/mixed','a/good','deepseek/deepseek-v4-pro','a/two-prices']);
+assert.deepEqual((await listed()).models.filter(m=>m.note).map(m=>[m.id,m.note]),[['a/only-safety','safety_retention']]);
 assert.equal((await listed()).defaultModel,'deepseek/deepseek-v4-pro');
 
 // The hold covers a long-prompt price and, for models that search by themselves, one search.
@@ -188,10 +218,45 @@ const covered=async(when:string)=>{account(`k3-${when}`,10000);
   }};
 await covered('listed');
 
+// Claude Opus through the relay: markers only on the copy that goes out, only its two hosts, capped, and the charge is the reported cost x 1.2.
+{
+  const OPUS='anthropic/claude-opus-5.5';menu=[...menu,model(OPUS)];hosts=[...hosts,at(OPUS,'Google',4,20),at(OPUS,'Amazon Bedrock',4,20),at(OPUS,'Azure',4,20)];reset();await platformModels();
+  const {withCacheMarkers}=await import('@/lib/platform-ai/proxy');
+  const mark={cache_control:{type:'ephemeral'}},tool={role:'assistant',content:null,tool_calls:[{id:'c1',type:'function',function:{name:'f',arguments:'{}'}}]};
+  const messages=[{role:'system',content:'rules'},{role:'user',content:'one'},{role:'assistant',content:'two'},{role:'user',content:[{type:'text',text:'three'},{type:'text',text:'four'}]},tool,{role:'tool',tool_call_id:'c1',content:'five'}];
+  const before=JSON.stringify(messages),marked=withCacheMarkers(messages);
+  assert.equal(JSON.stringify(messages),before,'the request itself is not changed');
+  assert.deepEqual(marked,[{role:'system',content:[{type:'text',text:'rules',...mark}]},messages[1],{role:'assistant',content:[{type:'text',text:'two',...mark}]},
+    {role:'user',content:[{type:'text',text:'three'},{type:'text',text:'four',...mark}]},tool,{role:'tool',tool_call_id:'c1',content:[{type:'text',text:'five',...mark}]}]);
+  const saved={...process.env};fs.mkdirSync('data/geoip',{recursive:true});
+  const {countryMmdb,FIXTURE_NETWORKS,fixtureIp}=await import('./fixtures/mmdb-country-fixture');
+  fs.writeFileSync('data/geoip/dbip-country-lite.mmdb',countryMmdb(FIXTURE_NETWORKS,new Date(Date.now()-86_400_000)));
+  Object.assign(process.env,{AI_REGION_COUNTRY_SOURCE:'geoip',AI_CLOSED_WEIGHT_FAMILIES:'anthropic'});
+  account('opus',10000);
+  const send=(id:string,name:string,headers:Record<string,string>,extra:object={})=>chatCompletion('opus',new Request('https://www.workdeck.ai/api/account/ai/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json','x-request-id':id,...headers},
+    body:JSON.stringify({model:name,messages:[{role:'system',content:'rules'},{role:'user',content:'hi'}],max_tokens:1000,...extra})}),upstream);
+  usage={prompt_tokens:5000,completion_tokens:500,total_tokens:5500,cost:0.0123,prompt_tokens_details:{cached_tokens:4000}};
+  assert.equal((await send('opus-allowed',OPUS,{'x-real-ip':fixtureIp('US')})).status,200);
+  assert.deepEqual(relayed.messages,[{role:'system',content:[{type:'text',text:'rules',...mark}]},{role:'user',content:[{type:'text',text:'hi',...mark}]}]);
+  assert.deepEqual(relayed.provider,{zdr:true,data_collection:'deny',only:['Amazon Bedrock','Google'],ignore:IGNORE,max_price:{prompt:4,completion:20}});
+  assert.equal(Number(settled('opus-allowed').chargeExact),1.476,'0.0123 USD x 1.2');
+  await assert.rejects(send('opus-blocked',OPUS,{'x-real-ip':fixtureIp('CN')}),/model_unavailable/);
+  await assert.rejects(send('opus-unknown',OPUS,{}),/model_unavailable/);
+  // the region answer is lost while the request waits for its turn: nothing is sent, nothing is charged
+  const untouched=relayed={};
+  await assert.rejects(chatCompletion('opus',new Request('https://www.workdeck.ai/api/account/ai/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json','x-request-id':'opus-waited','x-real-ip':fixtureIp('US')},
+    body:JSON.stringify({model:OPUS,messages:[{role:'user',content:'hi'}],max_tokens:1000})}),upstream,()=>{process.env.AI_CLOSED_WEIGHT_FAMILIES='';return true;}),/model_unavailable/);
+  assert.equal(relayed,untouched);process.env.AI_CLOSED_WEIGHT_FAMILIES='anthropic';
+  await send('no-markers-1',V4,{'x-real-ip':fixtureIp('US')});assert.deepEqual(relayed.messages,[{role:'system',content:'rules'},{role:'user',content:'hi'}],'other models are sent as they came');
+  for(const k of ['AI_REGION_COUNTRY_SOURCE','AI_CLOSED_WEIGHT_FAMILIES'])if(saved[k]===undefined)delete process.env[k];else process.env[k]=saved[k];
+  menu=menu.filter(m=>m.id!==OPUS);hosts=hosts.filter(h=>h.model_id!==OPUS);reset();await platformModels();
+}
+
 // The list cannot be read: nothing is loosened. Only models whose providers are fixed in the code are offered.
 listUp=false;reset();
 const warn=console.warn;console.warn=()=>{};
 assert.deepEqual((await listAiModels()).map(m=>m.id),['deepseek/deepseek-v4-pro','x-ai/grok-4.3',K3]);
+assert.deepEqual((await zeroRetentionRouting('anthropic/claude-opus-5.5')).provider.max_price,{prompt:4,completion:20},'Claude Opus is capped without the list too');
 assert.deepEqual(await cap(),{prompt:3.3,completion:16.5},'Kimi K3 is capped without the list too');
 assert.deepEqual(await prices(),{[K3]:STANDARD[K3],[V4]:STANDARD[V4]});await covered('unlisted');
 assert.deepEqual(await zeroRetentionRouting('a/good'),{provider:{zdr:true,data_collection:'deny',ignore:IGNORE},service_tier:'default'},'no known price: still only the standard tier');

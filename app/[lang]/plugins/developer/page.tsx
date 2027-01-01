@@ -9,15 +9,16 @@ import { NOINDEX } from '@/lib/page-metadata';
 import { Button } from '@/components/ui/button';
 import { PageHero } from '@/components/layout/PageHero';
 import { DeveloperDashboard } from './DeveloperDashboard';
+import { routeParams } from '@/lib/route-locale';
 export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }: { params: Promise<{ lang: Locale }> }) {
-  const { lang } = await params;
+  const { lang } = await routeParams(params);
   return { title: (await getDictionary(lang)).developerPage.title, robots: NOINDEX };
 }
 export default async function Page({ params }: { params: Promise<{ lang: Locale }> }) {
-  const { lang } = await params;
+  const { lang } = await routeParams(params);
   const dict = await getDictionary(lang);
-  const t = dict.developerPage;
+  const t = { ...dict.developerPage, errors: { ...dict.developerPage.errors, service_unavailable: dict.authPage.errors.service_unavailable } };
   const user = await getSessionUser();
   return <main className="min-h-screen bg-neutral-gray-pale pb-24">
     <PageHero eyebrow={t.eyebrow} title={t.title} subtitle={t.subtitle} size="compact" width="3xl" />

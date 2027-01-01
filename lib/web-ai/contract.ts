@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 北京公富信息技术有限公司 and AI WorkDeck contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { INTL_MAIN_MODEL } from '../platform-ai/catalog';
 import { AGENT_LIMITS, AGENT_TOOLS, validateAgentContext, validateToolCall, validateToolResult } from '../../web-workbench/src/agent-contract.js';
 import { brandName } from '@/lib/brand';
 /** Legacy suggestions and bounded native document tools share per-generation accounting. */
@@ -7,13 +8,17 @@ import { brandName } from '@/lib/brand';
 export const WEB_MODEL = process.env.WEB_AI_MODEL?.trim() || (process.env.NEXT_PUBLIC_AWD_SITE === 'intl' ? 'qwen/qwen3-235b-a22b-2507' : 'qwen3.8-flash');
 export const LIMITS = { bodyBytes: 96_000, contextBytes: 48_000, messageChars: 4000, selectionChars: 6000, history: 10, outputTokens: 2048, outputChars: 16000, agentOutputTokens: 4096, agentOutputChars: 32000, timeoutMs: 120_000 } as const;
 export const PRICE_CAP = { prompt: 1, completion: 2, request: 0 } as const;
+/** International site, where the region rule allows Claude (dev-board#2989). Chosen per request by webModelFor(). It always thinks first, and that counts as output. */
+export const WEB_MAIN_MODEL = INTL_MAIN_MODEL;
+const MAIN_PRICE_CAP = { prompt: 4, completion: 20, request: 0 } as const, THINKING_TOKENS = 2048;
+export const priceCapFor = (model: string) => model === WEB_MAIN_MODEL ? MAIN_PRICE_CAP : PRICE_CAP;
+export const outputTokensFor = (mode: WebInput['mode'], model: string) => (mode === 'agent' ? LIMITS.agentOutputTokens : LIMITS.outputTokens) + (model === WEB_MAIN_MODEL ? THINKING_TOKENS : 0);
 // UTF-8 bytes bound byte-level tokenization; ample fixed allowance covers framing.
-// Only this fixed non-reasoning text model is enabled. Legacy modes have no tools.
+// Legacy modes have no tools.
 /** USD per million tokens. The hold covers the largest request this mode can send and the full max_tokens the provider is given. */
 export interface WebPrice { prompt: number; completion: number }
-export const reserveUsd = (mode: WebInput['mode'], price: WebPrice = PRICE_CAP) => mode === 'agent'
-  ? ((AGENT_LIMITS.contextBytes + 4096) * price.prompt + LIMITS.agentOutputTokens * price.completion) / 1_000_000
-  : ((LIMITS.contextBytes + 4096) * price.prompt + LIMITS.outputTokens * price.completion) / 1_000_000;
+export const reserveUsd = (mode: WebInput['mode'], price: WebPrice = PRICE_CAP, model = WEB_MODEL) =>
+  (((mode === 'agent' ? AGENT_LIMITS : LIMITS).contextBytes + 4096) * price.prompt + outputTokensFor(mode, model) * price.completion) / 1_000_000;
 export const RESERVE_USD = reserveUsd('chat');
 export const AGENT_RESERVE_USD = reserveUsd('agent');
 export interface AgentToolCall { id: string; type: 'function'; function: { name: string; arguments: string } }
@@ -24,6 +29,8 @@ export interface WebInput {
   history: { role: 'user' | 'assistant'; content: string }[];
   document: { id: string; version: number; name: string; text: string };
   selection?: { text: string };
+  /** chat/rewrite: the highest hold the page showed. The main model answers only when its hold fits. */
+  quotedMaxCents?: number;
   agentBudget?: { currency: string; perGenerationMaxChargeCents: number }; agentStep?: number; agentHistory?: (AgentAssistant | AgentResult)[]; agentContext?: Record<string, unknown>;
 }
 export class WebError extends Error {
@@ -36,11 +43,15 @@ export function validateInput(raw: unknown): WebInput {
   const b = object(raw), d = object(b.document);
   if (!validId(b.requestId) || !validId(d.id) || !Number.isSafeInteger(d.version) || Number(d.version) < 0 || !['zh', 'en'].includes(String(b.language)) || !['chat', 'rewrite', 'agent'].includes(String(b.mode))) throw new WebError('invalid_request');
   // Ignore no untrusted provider/model/account settings: reject unexpected top-level keys.
-  if (Object.keys(b).some(k => !['requestId', 'language', 'mode', 'message', 'history', 'document', 'selection', ...(b.mode === 'agent' ? ['agentStep', 'agentHistory', 'agentContext', 'agentBudget'] : [])].includes(k))) throw new WebError('invalid_request');
+  if (Object.keys(b).some(k => !['requestId', 'language', 'mode', 'message', 'history', 'document', 'selection', ...(b.mode === 'agent' ? ['agentStep', 'agentHistory', 'agentContext', 'agentBudget'] : ['quotedMaxCents'])].includes(k))) throw new WebError('invalid_request');
   const history = b.history ?? [];
   if (!Array.isArray(history) || history.length > LIMITS.history) throw new WebError('input_too_large', 413);
   const result: WebInput = { requestId: b.requestId, language: b.language as WebInput['language'], mode: b.mode as WebInput['mode'], message: str(b.message, LIMITS.messageChars), document: { id: d.id, version: Number(d.version), name: str(d.name, 255), text: str(d.text, LIMITS.contextBytes, true) }, history: history.map(v => { const m = object(v); if (m.role !== 'user' && m.role !== 'assistant') throw new WebError('invalid_request'); return { role: m.role, content: str(m.content, 4000) }; }) };
   if (b.selection !== undefined) result.selection = { text: str(object(b.selection).text, LIMITS.selectionChars) };
+  if (b.quotedMaxCents !== undefined) {
+    if (!Number.isSafeInteger(b.quotedMaxCents) || Number(b.quotedMaxCents) < 1 || Number(b.quotedMaxCents) > 10000) throw new WebError('invalid_request');
+    result.quotedMaxCents = Number(b.quotedMaxCents);
+  }
   if (result.mode === 'rewrite') {
     const s = result.selection?.text, t = result.document.text;
     if (!s || t.indexOf(s) < 0 || t.indexOf(s) !== t.lastIndexOf(s)) throw new WebError('selection_not_unique');
@@ -84,7 +95,7 @@ export function validateAgentCall(raw: unknown): AgentToolCall {
   try { validateToolCall(fn.name, JSON.parse(args)); } catch { throw new WebError('invalid_tool_call', 502); }
   return { id: call.id, type: 'function', function: { name: fn.name, arguments: args } };
 }
-export function reserveUsdFor(input: WebInput, price: WebPrice = PRICE_CAP) { return reserveUsd(input.mode, price); }
+export function reserveUsdFor(input: WebInput, price: WebPrice = PRICE_CAP, model = WEB_MODEL) { return reserveUsd(input.mode, price, model); }
 const AGENT_APPLIED_REMINDER = 'The tool result above is the verified outcome of your previous call, and the document and context.targets in this conversation already include it. If the user instruction is now fully carried out, reply in plain text summarizing the verified changes and make NO tool call. Only call a tool for a requested change that is still missing from the current document.';
 export function messagesFor(input: WebInput) {
   if (input.mode === 'agent') {

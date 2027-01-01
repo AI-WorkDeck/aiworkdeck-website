@@ -17,7 +17,7 @@ for (const base of process.argv.slice(2)) {
     let bytes = 0;
     page.on('requestfinished', async r => { try { bytes += (await r.sizes()).responseBodySize; } catch { /* aborted */ } });
     const t0 = Date.now();
-    await page.goto(`${base}/web/?lang=en`, { waitUntil: 'load', timeout: 120000 });
+    await page.goto(`${base}/web?lang=en`, { waitUntil: 'load', timeout: 120000 });
     let readyMs = null;
     for (let i = 0; i < 600; i++) {
       await page.waitForTimeout(500);

@@ -10,7 +10,9 @@ function brandHosts() {
   const { sites } = JSON.parse(fs.readFileSync(path.join(process.cwd(), "lib/brand.generated.json"), "utf8"));
   const enabled = [sites.cn, sites.intl].filter((site) => site?.enabled);
   const download = enabled.filter((site) => site.hosts.downloads);
+  const own = process.env.NEXT_PUBLIC_AWD_SITE === "intl" ? sites.intl : sites.cn; // SITE_ID of lib/site-config.ts
   return {
+    addin: process.env.NEXT_PUBLIC_AWD_ADDIN_ORIGIN_OVERRIDE?.trim() || own?.hosts?.cloudBackend || "",
     sites: enabled.flatMap((site) => [site.web.origin, ...(site.web.aliases ?? [])]).join(" "),
     downloads: download.map((site) => ` ${site.hosts.downloads}`).join(""),
     media: download.map((site) => ` ${site.hosts.downloads} ${site.web.origin}`).join(""),
@@ -148,6 +150,33 @@ const nextConfig: NextConfig = {
         source: "/web/editor/:path*",
         headers: [{ key: "Content-Security-Policy", value: "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob:; frame-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'" }],
       },
+      // Content-hashed Vite bundles (old hashes are retained across releases by scripts/web-install-artifact.mjs).
+      {
+        source: "/web/assets/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
+        source: "/web/editor/assets/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      // Current engine/font URLs are unversioned. Revalidate until a coordinated
+      // versioned-URL migration also preserves old assets across deploys and rollback.
+      {
+        source: "/web/editor/lowa/:path*",
+        headers: [{ key: "Cache-Control", value: "no-cache" }],
+      },
+      {
+        source: "/web/editor/lowa/.encodings.json",
+        headers: [{ key: "Cache-Control", value: "no-cache" }],
+      },
+      {
+        source: "/web/editor/lowa/:version/.encodings.json",
+        headers: [{ key: "Cache-Control", value: "no-cache" }],
+      },
+      {
+        source: "/web/editor/compressed/:path*",
+        headers: [{ key: "Cache-Control", value: "no-cache" }],
+      },
       // Manifest pins these bytes as Brotli, not an uncompressed WASM/data file.
       {
         source: "/web/editor/lowa/soffice.wasm",
@@ -163,12 +192,29 @@ const nextConfig: NextConfig = {
           { key: "Content-Encoding", value: "br" },
         ],
       },
+      // The next editor puts the engine version into the address. This release does not use these addresses itself:
+      // after a rollback to it, pages opened before the rollback still load that engine from them.
+      {
+        source: "/web/editor/lowa/:version/soffice.wasm",
+        headers: [
+          { key: "Content-Type", value: "application/wasm" },
+          { key: "Content-Encoding", value: "br" },
+        ],
+      },
+      {
+        source: "/web/editor/lowa/:version/soffice.data",
+        headers: [
+          { key: "Content-Type", value: "application/octet-stream" },
+          { key: "Content-Encoding", value: "br" },
+        ],
+      },
       // Explicit compressed paths keep original font URLs safe during upgrades/rollback.
-      ...["cjk.ttc", "cjk-serif.otf", "cjk-kai.ttf", "cjk-fangsong.ttf"].map((font) => ({
-        source: `/web/editor/compressed/${font}`,
+      // Everything in this folder is Brotli (web-workbench/scripts/asset-representations.mjs).
+      ...[["ttf", "font/ttf"], ["otf", "font/otf"], ["ttc", "font/collection"]].map(([extension, type]) => ({
+        source: `/web/editor/compressed/:font([\\w-]+\\.${extension})`,
         headers: [
           { key: "Content-Encoding", value: "br" },
-          { key: "Content-Type", value: font.endsWith(".ttf") ? "font/ttf" : "font/otf" },
+          { key: "Content-Type", value: type },
         ],
       })),
       // 头像是匿名公开图片（见 app/api/avatar/[userId]/route.ts 顶部注释），
@@ -200,6 +246,11 @@ const nextConfig: NextConfig = {
           { key: "Content-Security-Policy", value: contentSecurityPolicy("* file:") },
           { key: "X-Frame-Options", value: "ALLOWALL" },
         ],
+      },
+      // The remote workbench page talks to this site's own cloud backend; the rest of /web stays local (dev-board#1918).
+      {
+        source: "/web/remote",
+        headers: [{ key: "Content-Security-Policy", value: `default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: ${brandHosts().addin}; frame-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'` }],
       },
     ];
   },

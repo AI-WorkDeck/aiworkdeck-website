@@ -3,9 +3,10 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { SERVICE_UNAVAILABLE } from '@/lib/api-result';
 import { T } from './text';
 
-export function Login({ offline, onDone }: { offline: boolean; onDone: () => void }) {
+export function Login({ offline, tooMany, onDone }: { offline: boolean; tooMany: string; onDone: () => void }) {
     const [token, setToken] = useState('');
     const [error, setError] = useState(offline ? T.login.offline : '');
     const [busy, setBusy] = useState(false);
@@ -16,7 +17,8 @@ export function Login({ offline, onDone }: { offline: boolean; onDone: () => voi
         try {
             const res = await window.fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }) });
             if (res.ok) return onDone();
-            setError(res.status === 503 ? T.login.off : T.login.wrong);
+            const body = await res.json().catch(() => ({ error: SERVICE_UNAVAILABLE }));
+            setError(body.error === SERVICE_UNAVAILABLE ? T.login.offline : res.status === 503 ? T.login.off : res.status === 429 ? tooMany : T.login.wrong);
         } catch {
             setError(T.login.offline);
         } finally {

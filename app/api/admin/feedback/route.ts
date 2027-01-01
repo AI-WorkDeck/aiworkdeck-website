@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { isAdminRequest } from '@/lib/admin';
+import { adminDenied, isAdminRequest } from '@/lib/admin';
 import { inboxConfigured, inboxFetch } from '@/lib/feedback-inbox';
 
 export const dynamic = 'force-dynamic';
@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 /** 反馈列表：代理云端收件箱 GET /api/feedback（信封 {code,data:{items}}），admin cookie 鉴权。 */
 export async function GET(request: NextRequest) {
   if (!isAdminRequest(request)) {
-    return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+    return adminDenied(request, NextResponse.json({ error: 'unauthorized' }, { status: 401 }));
   }
   if (!inboxConfigured()) {
     return NextResponse.json({ configured: false, items: [] });

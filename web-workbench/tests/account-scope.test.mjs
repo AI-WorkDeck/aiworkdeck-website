@@ -102,7 +102,7 @@ test("the UI exposes no cross-account access: only the current scope is ever ope
   // Every export/delete in the UI targets state.scope, except silent removal of EMPTY stores.
   for (const m of main.matchAll(/exportScopeZip\(([^)]*)\)/g)) if (!m[0].includes("import")) assert.equal(m[1], "state.scope");
   assert.match(main, /clear-local/);
-  assert.match(main, /deleteScope\(state\.scope\)/);
+  assert.match(main, /state\.store\.clearAll\(/);
   assert.match(main, /if\(!await countScopeFiles\(scope\)\)await deleteScope\(scope\)/);
 });
 

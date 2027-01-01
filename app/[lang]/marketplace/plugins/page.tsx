@@ -4,7 +4,7 @@ import { Blocks, ShieldCheck, Wrench, Download, Code2 } from 'lucide-react';
 import { toBaseLocale, LOCALE_META, type Locale } from '@/i18n-config';
 import { getDictionary } from '@/get-dictionary';
 import { listStorePlugins, MIN_SHOWN_INSTALLS, type StorePlugin } from '@/lib/store-plugins';
-import { listFeatureProducts } from '@/lib/products';
+import { isFreeFeature, listFeatureProducts } from '@/lib/products';
 import { hasEntitlement } from '@/lib/purchases';
 import { getSessionUser } from '@/lib/sessions';
 import { Reveal } from '@/components/motion/Reveal';
@@ -16,6 +16,7 @@ import { MarketplaceHero } from '../MarketplaceHero';
 import { PluginMarketTags } from '@/components/plugins/PluginMarketTags';
 import { pageAlternates } from '@/lib/page-metadata';
 import { plural } from '@/lib/plural';
+import { routeParams } from '@/lib/route-locale';
 
 export const dynamic = 'force-dynamic';
 
@@ -38,7 +39,7 @@ export async function generateMetadata({
 }: {
     params: Promise<{ lang: Locale }>;
 }): Promise<Metadata> {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const dict = await getDictionary(lang);
     return {
         title: `${dict.pluginsPage.title} · ${dict.marketplacePage.title}`,
@@ -49,13 +50,13 @@ export async function generateMetadata({
 
 /** Marketplace · 插件页签（dev-board#327：原 /plugins 并入） */
 export default async function MarketplacePluginsPage({ params }: { params: Promise<{ lang: Locale }> }) {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const dict = await getDictionary(lang);
     const t = dict.pluginsPage;
     const en = toBaseLocale(lang) === 'en';
     const me = await getSessionUser();
     // 包晴天律师（积分通道开着）：购买按钮改为扣包晴天积分
-    const featureProducts = listFeatureProducts().filter(p => p.priceCents > 0).map(p => ({
+    const featureProducts = listFeatureProducts().filter(p => p.priceCents > 0 && !isFreeFeature(p.key)).map(p => ({
         ...p,
         owned: !!me && hasEntitlement(me.id, p.key),
     }));

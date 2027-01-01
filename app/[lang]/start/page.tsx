@@ -22,6 +22,7 @@ import { MobileAppSection } from './MobileAppSection';
 import { pageAlternates } from '@/lib/page-metadata';
 import { WebVersionLink } from '@/components/WebVersionLink';
 import { WEB_EDITOR } from '@/lib/features';
+import { routeParams } from '@/lib/route-locale';
 
 /** 来源统计（dev-board#304）：作者主页 CTA 带 ref=u-<username>，落地记一笔评估转化 */
 function logStartRef(ref: string, mobile: boolean) {
@@ -41,7 +42,7 @@ export async function generateMetadata({
 }: {
     params: Promise<{ lang: Locale }>;
 }): Promise<Metadata> {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const dict = await getDictionary(lang);
     return {
         title: dict.startPage.title,
@@ -57,7 +58,7 @@ export default async function StartPage({
     params: Promise<{ lang: Locale }>;
     searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const query = await searchParams;
     const ref = typeof query.ref === 'string' ? query.ref : query.ref?.[0];
     const setupQuery = new URLSearchParams();
@@ -129,7 +130,7 @@ export default async function StartPage({
                 {!isMobile && WEB_EDITOR && (
                     <p className="mt-8 mb-16 text-[13.5px] leading-relaxed text-neutral-gray-medium">
                         {t.webFallback.text}{' '}
-                        <WebVersionLink href={`/web/?lang=${lang}`} className="font-semibold text-king-forest underline decoration-king-gold underline-offset-4 hover:decoration-king-forest">{t.webFallback.link}</WebVersionLink>
+                        <WebVersionLink href={`/web?lang=${lang}`} className="font-semibold text-king-forest underline decoration-king-gold underline-offset-4 hover:decoration-king-forest">{t.webFallback.link}</WebVersionLink>
                     </p>
                 )}
             </div>
@@ -167,9 +168,9 @@ function SiteChoice({ t, edition, currentHost, setupPath }: { t: Awaited<ReturnT
                         {t.accountNote}
                     </p>
                     <ul className="space-y-1.5">
-                        <li><strong className="font-medium text-neutral-gray-dark">{siteConfigOf('cn').host}</strong> — {t.cnSiteDesc}</li>
-                        <li><strong className="font-medium text-neutral-gray-dark">{siteConfigOf('intl').host}</strong> — {t.intlSiteDesc}</li>
-                        {US_SITE_ORIGIN && <li><strong className="font-medium text-neutral-gray-dark">{new URL(US_SITE_ORIGIN).host}</strong> — {t.usSiteDesc}</li>}
+                        <li><strong data-no-autospace className="font-medium text-neutral-gray-dark">{siteConfigOf('cn').host}</strong> — {t.cnSiteDesc}</li>
+                        <li><strong data-no-autospace className="font-medium text-neutral-gray-dark">{siteConfigOf('intl').host}</strong> — {t.intlSiteDesc}</li>
+                        {US_SITE_ORIGIN && <li><strong data-no-autospace className="font-medium text-neutral-gray-dark">{new URL(US_SITE_ORIGIN).host}</strong> — {t.usSiteDesc}</li>}
                     </ul>
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-neutral-gray-light/60 pt-3">
                         <p className="text-[11.5px] text-neutral-gray-medium">

@@ -10,13 +10,14 @@ import { getSessionUser } from '@/lib/sessions';
 import { maskPhoneForName } from '@/lib/users';
 import { NOINDEX } from '@/lib/page-metadata';
 import { ReadyStep } from './ReadyStep';
+import { routeParams } from '@/lib/route-locale';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { robots: NOINDEX };
 
 /** Where a new account lands: one next step. Everything else stays on the account page. */
 export default async function AccountReadyPage({ params }: { params: Promise<{ lang: Locale }> }) {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const user = await getSessionUser();
     // Someone who already uses an app does not need the download
     if (!user || hasEverSignedInToApp(user.id)) redirect(`/${lang}/account`);
@@ -33,7 +34,7 @@ export default async function AccountReadyPage({ params }: { params: Promise<{ l
             <div className="mx-auto max-w-md">
                 <h1 className="text-3xl font-semibold text-neutral-dark-bg">{t.title}</h1>
                 {account && <p className="mt-3 break-all text-sm text-neutral-gray-medium">{t.signedInAs.replace('{account}', account)}</p>}
-                <ReadyStep t={t} webUrl={`/web/?lang=${lang}`} phoneUrl={`/${lang}/start?view=phone`}
+                <ReadyStep t={t} updateNote={dict.desktopUpdateNote} webUrl={`/web?lang=${lang}`} phoneUrl={`/${lang}/start?view=phone`}
                     releasesUrl={RELEASES_PAGE_URL} mac={release?.mac ? `${size(release.mac.sizeMb)} · ${steps.macNote}` : null}
                     win={release?.win ? `${size(release.win.sizeMb)} · ${steps.win}` : null} />
                 <p className="mt-12 text-sm">

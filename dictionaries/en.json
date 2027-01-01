@@ -195,8 +195,8 @@
       "demoDisclaimer": "Illustrative UI — no real client data"
     },
     "grant": {
-      "withDeadline": "Sign up before {deadline} and get {amount} in sign-up credits",
-      "noDeadline": "Sign up and get {amount} in sign-up credits"
+      "withDeadline": "Sign up before {deadline}: {amount} free to try the AI. Then top up as you go, no subscription needed.",
+      "noDeadline": "{amount} free to try the AI. Then top up as you go, no subscription needed."
     },
     "pricing": {
       "title": "Simple, Transparent Pricing",
@@ -208,15 +208,15 @@
         "perk1": "Full core feature set under the AGPLv3 license, desktop app free to use",
         "perk2": "AI chat, speech transcription, and OCR procured centrally by the platform, no separate vendor accounts",
         "perk3": "A flat 20% averages out payment-channel fees; topping up on our site costs the least",
-        "perk4": "Pay as you go with Credits, sign-up credit included",
+        "perk4": "Pay as you go with Credits",
         "perk4Grant": "Pay as you go with Credits. {grant}",
         "cta": "Get started free"
       },
       "teaser": {
-        "line": "{price}/month for AI allowance, clipboard, staging and 3GB cloud storage.",
+        "line": "The software is free. Pay for the AI you use.",
         "primary": "Explore Pro benefits",
         "secondary": "Get started free",
-        "introOffer": "Intro offer: {intro}/mo for your first {months} months (regularly {standard}/mo), then standard pricing with no auto-renewal."
+        "introOffer": "Personal Pro · {intro} for 30 days (first {months} times), then {standard} per 30 days."
       },
       "internal": {
         "badge": "Recommended",
@@ -309,7 +309,6 @@
       "ecosystem": "Skill Ecosystem",
       "charts": "Skill Charts",
       "forum": "Discussions",
-      "membership": "Membership",
       "submitPlugin": "Submit a Plugin",
       "allArticles": "All articles",
       "quiz": "Legal Persona test",
@@ -564,7 +563,8 @@
       "speech": "Speech and recording",
       "tasks": "Calendar and tasks",
       "clipboard": "Clipboard",
-      "worklog_read": "Summary of your own work records"
+      "worklog_read": "Summary of your own work records",
+      "project_create": "Create projects (requires your click)"
     }
   },
   "developPage": {
@@ -756,6 +756,7 @@
     "priceUnavailable": "Paid submissions aren’t open on this site yet. {terms}",
     "termsLink": "See the Terms, section 6.",
     "submitFailed": "Submission failed",
+    "serviceUnavailable": "The service is updating, please try again in a moment",
     "okMsg": "Received {id} v{version}; it is now in the review queue.",
     "networkError": "Network error, please retry",
     "uploading": "Uploading…",
@@ -814,6 +815,7 @@
     "submitBtn": "Submit for review",
     "okMsg": "Received {id} v{version}. It is now in the review queue.",
     "submitFailed": "Submission failed",
+    "serviceUnavailable": "The service is updating, please try again in a moment",
     "networkError": "Network error, please retry",
     "reviewNotice": "Every pack goes through a human security review and is signed by the platform before it goes live, which usually takes 1-3 business days. The outcome shows up under \"My pack submissions\" further down this page, and we email you as well if your account has an address on file.",
     "mineTitle": "My pack submissions",
@@ -912,6 +914,7 @@
       "progressThinking": "Thinking it through, no output yet — {seconds}s elapsed",
       "progressReasoning": "Deep thinking — {chars} reasoning characters, {seconds}s elapsed",
       "modelLabel": "Model",
+      "safetyRetentionNote": "The provider may keep some content for safety review",
       "deepHint": "Deep-thinking models are slower but more thorough — please be patient",
       "billingCharged": "This run cost about {amount}, covered by your balance",
       "billingOnHouse": "This run cost {amount} — balance insufficient, on the house this time",
@@ -928,6 +931,7 @@
       "deleteConversation": "Delete conversation",
       "publishedTag": "Published",
       "modelLabel": "Model",
+      "safetyRetentionNote": "The provider may keep some content for safety review",
       "intro": "Tell the AI what kind of skill you want. It asks the key questions, then produces a full draft. Conversations save automatically — come back anytime.",
       "starters": [
         "A skill that reviews employment contracts",
@@ -1148,7 +1152,8 @@
     "bqtScanHint": "For verified Baoqingtian lawyers only. Monthly Qingtian Coins are granted automatically upon sign-in.",
     "bqtScanExpired": "QR code expired",
     "bqtScanRefresh": "Refresh QR Code",
-    "bqtScanBackPassword": "Back to password / code sign-in"
+    "bqtScanBackPassword": "Back to password / code sign-in",
+    "topUpNext": "Sign in to go on with your {amount} top-up"
   },
   "accountPage": {
     "postpaid": {
@@ -1169,7 +1174,10 @@
       "error": "Could not save. Please retry.",
       "terms": "Usage consumes eligible gifts, then wallet funds, then credit equal to eligible gifts in the current period. Subscription benefits remain; Pro includes 3 GiB. Uploads are free; storage is billed over 30 days and downloads by bytes sent, including retries. Above the credit limit, new paid work stops. A reminder follows after 72 hours; if the debt is not fully paid after 120 hours, personal cloud data is permanently deleted, including cloud-only files. Local files are untouched. Partial payment does not restart the clock. Top-ups repay debt first. Each overdue case permits one successful free export per object, with failed attempts capped at three times its size. Cleared cloud data cannot be restored by payment; resuming backup requires an explicit action.",
       "storageRate": "{amount} / GiB / 30 d",
-      "egressRate": "{amount} / GiB"
+      "egressRate": "{amount} / GiB",
+      "used": "Space used",
+      "price": "Price",
+      "rules": "Rules"
     },
     "devicesTitle": "Connected devices",
     "devicesGuide": "Devices appear here after you sign in on the desktop app or the Office add-in. Revoking disconnects that device; it will need to sign in again. Mobile app sign-ins are also listed as Office add-in.",
@@ -1178,6 +1186,7 @@
     "recharge": "Top up",
     "ledgerTitle": "Transactions",
     "ledgerEmpty": "No transactions yet",
+    "ledgerSettling": "Settling; any excess hold will be refunded",
     "aiCarryLine": "Small charges are added up and taken from your balance in steps of {unit}. Not yet deducted: {amount}.",
     "searchPriceCorrection": "Web search price correction",
     "backgroundModelRefund": "Background processing used a more expensive model; the difference has been returned",
@@ -1199,9 +1208,9 @@
     "nextPage": "Next",
     "rechargeTitle": "Top up wallet",
     "paymentResultTitle": "Payment result",
-    "rechargeHint": "Pick an amount and pay via WeChat QR code; your balance updates once confirmed",
-    "rechargeHintRedirect": "Pick an amount and pay on Stripe’s checkout page; your balance updates as soon as you return",
-    "customAmount": "Custom amount ({currency})",
+    "rechargeHint": "Pick an amount and pay via WeChat QR code; your balance updates once confirmed.",
+    "rechargeHintRedirect": "Pick an amount and pay on Stripe’s checkout page; your balance updates as soon as you return.",
+    "customAmount": "Other amount",
     "customPlaceholder": "1 - {max}",
     "rechargeCreate": "Generate payment QR code",
     "rechargeCreateRedirect": "Continue to payment",
@@ -1236,7 +1245,6 @@
     "aiKeyLabel": "Provisioned key",
     "aiKeyDesktopHint": "The desktop app fetches this key automatically once connected; you can also copy it for manual configuration.",
     "purchasesTitle": "My purchases",
-    "purchasesEmpty": "No purchases yet",
     "colItem": "Item",
     "colPrice": "Price",
     "colPurchasedAt": "Purchased at",
@@ -1252,6 +1260,7 @@
     "earningsTotal": "Total",
     "earningsPending": "Pending",
     "earningsSettled": "Settled",
+    "redeemAsk": "Have a gift code?",
     "redeemTitle": "Gift code",
     "redeemPlaceholder": "AWDG-XXXX-XXXX-XXXX",
     "redeem": "Redeem",
@@ -1271,6 +1280,9 @@
       "bqt_recharge_via_bqt": "Baoqingtian accounts pay with Baoqingtian points, so credit gift codes do not apply. The code was not used.",
       "bqt_member": "Baoqingtian accounts are billed through Baoqingtian and cannot bind a Circle firm code."
     },
+    "creditExpiry": "Expiry dates",
+    "freeLeft": "{total} to try the AI, {left} left",
+    "freeFirst": "The AI uses the free credit first, then the money you top up.",
     "rewardPortion": "{amount} from earnings or gifts",
     "nextExpiry": "{amount} expires {date}",
     "membershipTitle": "Membership Tier",
@@ -1323,7 +1335,7 @@
     "editProfile": "Edit profile",
     "nameDefaultBanner": "Add your name. It is what colleagues see on shared cases",
     "nameDefaultBannerCta": "Add name",
-    "statBalance": "Credits balance",
+    "statBalance": "Current balance",
     "statSkills": "Published skills",
     "statDownloads": "Total installs",
     "groupStart": "Get started",
@@ -1495,7 +1507,7 @@
       "details": "View plan and benefits",
       "bqtSource": "provided by your Baoqingtian membership",
       "bqtRenewHint": "Pro benefits come with your Baoqingtian membership. Renew it in the Baoqingtian app.",
-      "introEligible": "Intro offer available ({remaining} of {total} months remaining)"
+      "introEligible": "The price for the first {total} times is still good for {remaining}."
     },
     "rechargeOrderDesc": "Wallet top-up",
     "quotaSyncFailed": "Quota sync incomplete. Please refresh shortly.",
@@ -1550,9 +1562,10 @@
       "priorityHint": "DeepSeek usage is paid from your Baoqingtian points first; when points run out it automatically uses your account balance. Other models and services use your account balance.",
       "fetchedAt": "Updated {time}"
     },
-    "rechargeProTip": "Tip: Personal Pro is {intro}/mo right now (regularly {monthly}/mo) and includes {monthlyCredits} Credits per 30 days, 3GB cloud storage, and unlimited clipboard.",
-    "rechargeProTipCta": "Get Personal Pro for [[price.intro]] instead ->",
-    "dangerFactOneSite": "Skills, plugins and features you have bought cannot be recovered."
+    "rechargeProTipCta": "See Personal Pro",
+    "paymentClosed": "Your account cannot make payments on the website for now. You can keep using your existing balance.",
+    "dangerFactOneSite": "Skills, plugins and features you have bought cannot be recovered.",
+    "ledgerRecordedAsDebt": "Recorded as debt {amount}"
   },
   "accountRequest": {
     "title": "Submit a request",
@@ -1597,6 +1610,7 @@
     "expiredTitle": "Payment not confirmed yet",
     "newCode": "Get a new code",
     "failed": "Payment failed",
+    "serviceUnavailable": "The service is updating, please try again in a moment",
     "retry": "Retry",
     "creating": "Creating order…",
     "amountLabel": "Amount"
@@ -1639,6 +1653,7 @@
     "retryInput": "Try again",
     "timeout": "Payment timed out, please start over",
     "createFailed": "Failed to create order",
+    "serviceUnavailable": "The service is updating, please try again in a moment",
     "networkError": "Network error"
   },
   "featureRequestPage": {
@@ -1701,6 +1716,10 @@
     "history": {
       "eyebrow": "Release history",
       "title": "What changed in each version"
+    },
+    "cloudBackupNote": {
+      "title": "Cloud backups deleted by mistake can be recovered",
+      "body": "After your computer syncs the deletion of a single file to the cloud, its cloud backup is now kept for up to 30 more days in case it has to be recovered. During that time it is not shown on your phone and does not count toward the cloud space you have used; removal then begins, and is retried if it does not succeed. Turning off cloud file backup, deleting the whole project or deleting your account skips this period and starts cleanup at once."
     },
     "mechanicsTitle": "How updates work",
     "release0870": {
@@ -1790,6 +1809,186 @@
         "Security: stronger access checks for projects and files. If you run your own server with several users, please update soon."
       ]
     },
+    "release0990": {
+      "headline": "A new project overview, and AI asks before editing Word directly when a change cannot be tracked",
+      "knownIssues": {
+        "title": "Known issues",
+        "items": [
+          {
+            "what": "If cloud backup is on and you open [[brand]] before every file has been copied when you change computers or move a project folder, or without first connecting the external drive a project is on, the cloud backup of any missing file is deleted too and cannot be recovered.",
+            "workaround": "Wait until every file has been copied before you open [[brand]]. If a project is on an external drive, connect the drive first."
+          },
+          {
+            "what": "When an AI answer says a statute was verified, that does not mean every statute was found, or that what the answer says matches the original text.",
+            "workaround": "Statutes may not be marked as unverified when you are not signed in to your [[brand]] account (the legal database is then not searched), when your balance has run out, your sign-in has expired or the network is down, or when the search finds nothing. Check statutes against the original text before you rely on them. The next version will add most of the missing marks, but it will not yet compare the wording with the original text."
+          },
+          {
+            "what": "After switching to another open file, click in the text before you type, and continue once you see your text appear. If you type without clicking first, the text is not entered and no notice appears. In rare cases it may go into another open file. The first few letters may also be lost if you type right after opening a file or while your computer is slow to respond.",
+            "workaround": "If something is missing, check your other open files too. The next version will improve this."
+          },
+          {
+            "what": "If you switch to another conversation while the AI is editing a document, some of the edits made in the meantime may not be written to the file, and you may not see a notice.",
+            "workaround": "Wait for it to finish before you switch to another conversation. To undo the AI's changes, click \"Undo this AI run\" before you switch conversations; otherwise the undo may not work. If you have already switched away, check the file against the changes the AI says it made."
+          },
+          {
+            "what": "After you edit and save a Word file in [[brand]], some content you did not change may disappear or look different, and you may not see a notice. Known cases: cross-references; hyperlinks that begin with a page number, date or reference number; automatic page numbers inside comments; formulas in tables; some tables of contents; content filled in from document properties, such as cover page titles; drop-down choices and automatically filled text in contract templates; tables in headers; automatic section titles in headers and footers; headers or footers that differ between sections; and tracked changes and comments already in the file (inserted text may turn into normal text, deleted text may come back as normal text, and records of formatting changes and a few comments may be lost). Opening a file to read it does not change the file, but some tracked changes may already show as normal text once the file is open, so rely on what Word or WPS shows.",
+            "workaround": "Before you edit an important Word file, save a copy of the original. After saving, check these places against the original and restore anything that is wrong."
+          },
+          {
+            "what": "If you edit a file with the [[brand]] add-in in Word, Excel or PowerPoint while the same file is open in the desktop app, the desktop app's autosave may overwrite what the add-in wrote. You may not see a notice, and you may not be able to get those edits back.",
+            "workaround": "Before you edit a file with the add-in, close the same file in the desktop app. If you have already worked this way, check the file for the changes the add-in made."
+          },
+          {
+            "what": "Exporting the due diligence working paper index, verification plan or gap list again overwrites the file with the same name in the \"_交付件\" folder, including any changes you made by hand. You will not see a notice.",
+            "workaround": "If you have edited one, rename it before you export again."
+          },
+          {
+            "what": "On Windows, after you delete a project, its version history stays on the computer, and you may not see a notice.",
+            "workaround": "A later version will fix this and remove what was left behind. Until then, keep this in mind before you hand over or dispose of the computer."
+          },
+          {
+            "what": "On Windows, quit [[brand]] before you shut down, restart or install a new version.",
+            "workaround": "If you do any of these while the app is open, in rare cases the project records it keeps on this computer may be damaged, and the app may not open or may not show your file list. Files already saved in project folders you chose yourself are not affected. Files in a Temporary project also stay on this computer, but the app may not show them. If this happens, do not delete the app's data. Contact us first."
+          },
+          {
+            "what": "When you ask AI about a Word file with tracked changes, it may treat clauses that those changes delete as still in force if the file has not been saved yet or your message has an attachment.",
+            "workaround": "Save a copy of the original first, then save the file, ask again without an attachment, and check the answer against the original."
+          },
+          {
+            "what": "If a file has tracked changes and you save it after AI has read it, floating images next to a deletion may be lost, and deleted footnotes, endnotes and whole table rows may no longer show as deleted.",
+            "workaround": "Save a copy of the original first, and check these places after saving."
+          },
+          {
+            "what": "After a folder is renamed, if you create a new folder with the old name, adding a file with a name already used in the renamed folder may say \"a file with this name already exists\".",
+            "workaround": "Give the file another name and it goes in. (Only projects whose files are stored in the app.)"
+          },
+          {
+            "what": "If you change a few letters inside a hyperlink with tracked changes on, the rest of that link may no longer be clickable after you save the Word document.",
+            "workaround": "The text itself is kept; add the link again."
+          },
+          {
+            "what": "In a Word document with tracked changes, deleting a page number or other automatic field right next to a hyperlink and then saving can, in rare cases, produce a file that will not open.",
+            "workaround": "This will be fixed in a later version."
+          },
+          {
+            "what": "When a document is set to allow comments only, AI edits fail and the pane shows only an English error message.",
+            "workaround": "The text is not changed."
+          },
+          {
+            "what": "Clicking \"Retrieve file\" again for the same cloud file saves another copy and charges the transfer again.",
+            "workaround": "The first copy is unchanged."
+          },
+          {
+            "what": "If the cross-border consent prompt appears and you start a new conversation instead of agreeing, the text you had written stays in the new conversation's input box.",
+            "workaround": "It was not sent or charged; delete it if you do not need it."
+          },
+          {
+            "what": "While the project overview shows \"Not saved\", what you just typed exists only in the current window. If the app is force-quit, the computer freezes or the power goes off, it is lost.",
+            "workaround": "Click \"Save again\" first, or copy the text somewhere else."
+          },
+          {
+            "what": "If you mark the old next step as done while your new one is still unsaved, the project overview wrongly says \"Not saved: changed elsewhere\".",
+            "workaround": "Your new text is still there; click \"Save again\" to save it."
+          },
+          {
+            "what": "After a document you edited in Word is sent back to your computer, the project shows it as one changed file since the last version.",
+            "workaround": "The content is not affected."
+          },
+          {
+            "what": "If saving still shows \"A cell is still being edited. Press Enter, then save again\"",
+            "workaround": "Finish typing, press Enter, then save and close the file."
+          },
+          {
+            "what": "In AI answers, the weekday written next to a date is sometimes wrong.",
+            "workaround": "Rely on the date, and check important deadlines against a calendar or the original document."
+          },
+          {
+            "what": "Amounts the AI calculates itself, such as penalties or interest, can be wrong, and sometimes appear in a draft without being asked for.",
+            "workaround": "Check the calculation before you use them."
+          },
+          {
+            "what": "A scheduled result may describe a drafted letter as sent, or count a deadline from it.",
+            "workaround": "Check the receipt or original first."
+          },
+          {
+            "what": "A scheduled task is set only after its card appears and you confirm it.",
+            "workaround": "If no card appears, nothing has been scheduled; please ask again in other words."
+          },
+          {
+            "what": "Scheduled tasks do not read project memory or the team knowledge base for now.",
+            "workaround": "To tell one which side you represent, write it in the assistant's \"Profile\" or in the task's text on the task's page."
+          },
+          {
+            "what": "The assistant sometimes says it has remembered something that was not saved.",
+            "workaround": "To have it remember something, write \"Remember: …\"; what was saved is shown on the Memory page."
+          },
+          {
+            "what": "To-dos created in a temporary project do not yet appear in My To-dos or the calendar and do not remind you.",
+            "workaround": "They work normally once the temporary project is turned into a regular project."
+          },
+          {
+            "what": "After the AI finishes a presentation, the chat and the file list may not update on their own, so it can look as if it is still working.",
+            "workaround": "Open the conversation again from Conversation History, then click Overview and go back to Files to see the result."
+          },
+          {
+            "what": "On the international site, decks with pictures cannot be created for now: choosing either \"HD Image (Recommended)\" or \"Editable (Beta)\" on the confirmation card stays in progress.",
+            "workaround": "To get a deck, tell the AI: \"Make a presentation without images, one slide at a time, with the slide editor.\""
+          },
+          {
+            "what": "On the China site, if your account has no cloud space, pulling a file from another computer or sending one to another computer inside the Word pane is refused.",
+            "workaround": ""
+          },
+          {
+            "what": "If your Word pane has been open since before December 30, close it and open it again before pulling a file from another computer.",
+            "workaround": "In such an old pane, clicking again during a transfer may charge the transfer a second time; the one that was not saved is refunded automatically after 7 days."
+          },
+          {
+            "what": "With a few files that have tracked changes, the editor gets slower as you click in the text, type or use the AI, and may stop responding for a long time. Saving and reopening does not fix it, and hidden bookmarks are added to the file; your text and tracked changes are not affected.",
+            "workaround": "After you open such a file, look at the toolbar above the document. If it shows an \"Inline markup\" list, open it and choose \"Revisions in balloons\". If not, click \"Review\" and choose \"Revisions in balloons\" under \"Markup view\". Do this before you click in the text or type, each time you open the file. With this setting, a few files may lose the record of one tracked formatting change to a paragraph. If the editor has already stopped responding, wait a few minutes and save as soon as it recovers. If it has not recovered after ten minutes, the app usually cannot be closed the normal way. Force quit it and open it again. On a Mac, press Option+Command+Esc, select [[brand]] and click Force Quit. On Windows, press Ctrl+Shift+Esc to open Task Manager, select [[brand]] under Processes and click End task. After you reopen the file, choose \"Revisions in balloons\" again before you click in the text. Anything typed after the last automatic save will be lost, possibly with no message when you reopen, so please check the file. Saving such a file can take several minutes; wait until it is saved before you close it."
+          }
+        ]
+      },
+      "items": [
+        "A new project overview: at the top is the one thing to do now (one of your open tasks, your \"Next step\", or the latest file). Below it, \"Other tasks\", \"Recent files\" and \"Recent chats\" appear according to what the project has, each list showing up to 5 items at first. The left column keeps only case details and activity. A project with nothing in it yet shows just a drop area.",
+        "When a project already has files, you can drag files or folders onto the project overview to import them into the current project. They are copied; the originals stay where they are. If a file with the same name is already in the project, you are told so and nothing is overwritten.",
+        "If case details are not saved, you are asked before leaving the page or quitting: \"Stay here\" or \"Don't save, leave\".",
+        "Settings › Account has a new \"Recent Usage\" list. Amounts that come from the website's actual charges are shown as charged; the others are labelled as estimates. A use that has just ended and has no amount yet shows \"Pending settlement\"; if there is still no amount later, it shows \"No amount available\".",
+        "When AI edits a Word file and a change cannot keep a tracked-change mark, it asks whether to edit directly instead of changing it silently. This works the same in the Word pane and in the app's own editor. When deleting table rows or columns in the app's own editor, the confirmation card says this step is not tracked and can be undone before you close the file.",
+        "If a penalty or interest amount written by AI cannot be found in the files it could read or in your own words, a note says it may have been calculated by AI and should be checked before use. In scheduled tasks and suggested edits, the note goes at the top of the report, not into the draft.",
+        "(China site only) When the website provides the list of processing locations, models are grouped as \"Content stays in mainland China\" and \"Content may leave mainland China\". Consent is asked only when you choose a model whose content may leave mainland China and you have not agreed yet, and no longer at sign-in. The Office add-in works the same way.",
+        "(China site only) From this version, your consent to or withdrawal from \"AI content may be processed outside mainland China\" is also recorded on the website as proof. If you already agreed on this computer, that is recorded once.",
+        "(International site only) You are usually charged no more than the price shown in the model list. Models marked \"Reference price\" can cost more.",
+        "Excel tables and Word files embedded in a Word file are no longer lost when you save. The few places that still cannot be kept, and files with macros and templates, open read-only with the reason shown.",
+        "PowerPoint and Excel show \"Saved\" only after the content is actually written to the file. If an Excel cell's input cannot be committed when you save, it says \"A cell is still being edited. Press Enter, then save again\". Clicking an empty placeholder in a slide no longer counts as a change.",
+        "A contract review that only asks for issues to be marked no longer changes the text.",
+        "Redaction mistakes ordinary contract wording less often, recognises more party labels, and reads announcements and PDFs more accurately. Uncertain items are listed separately in the preview for you to check.",
+        "Suggestion buttons under a reply are checked against the conversation and the current material for specific names and figures, and suggestions without support are filtered out. When you undo an AI edit, the old suggestions are dropped.",
+        "Dates written with a time of day are now recognised in files, and the app works out their weekday for the AI to use. \"The coming week\" means the seven days from today; \"next week\" still means Monday to Sunday.",
+        "Scheduled tasks run on the model chosen on the task card and no longer switch models quietly. If that model is no longer offered on your site, the task pauses and says why. Exception: when you upgrade to this version, older tasks set to a model your site no longer offers switch to the default model instead of pausing.",
+        "In the assistant chat, when you explicitly ask it to remember something and it is not saved to memory, the \"not saved\" note comes at the top of the reply where possible. What is learned in one matter stays in that matter, and deleted memories are no longer used. Short names for matters and parties are recognised; without one, the full name is kept.",
+        "Arithmetic in AI answers is checked again: if a calculation that can be read in full is off by a factor of ten, the AI is asked to correct it; if it is still wrong, the end of the answer asks you to check it.",
+        "Cost estimates use the model actually sent to. If the model is unknown, you are told it cannot be estimated.",
+        "No extra model call, and no extra charge, just to guess the matter type.",
+        "Without LibreOffice, converting a single Word, Excel or PowerPoint file to PDF uses the app's built-in engine.",
+        "If you use platform transcription and have not yet confirmed the transcription notice, \"Generate captions\" shows it right away.",
+        "Autocomplete while writing drops fewer correct Chinese suggestions. (International site only) Autocomplete on the platform channel works again.",
+        "In projects on the official cloud, before AI creates a file it checks your cloud space; if it fails, no half-made file is left behind, and without cloud space you are told so.",
+        "Closing your account or deleting a project also removes the GitHub or Gitee repository links and tokens stored by plugins.",
+        "When a document sent back from the Word pane replaces the project's copy, there is new protection that keeps the old content. Only one copy is kept per file, and when documents are sent back in quick succession the copy just replaced may not be kept. This is not a full version history.",
+        "(China site only) Photo sorting from the phone and automatic writing review work again.",
+        "(International site only) Privacy settings now cover tool preselection, feedback triage and due diligence reference images. Due diligence reference images are not yet offered on the international platform channel.",
+        "Web and team-server versions: favourites and work records follow project permissions, and administrators manage statistics and settings. Client members see only task titles, status and dates. The page says work records are kept on the server for 180 days. A server with no model set up says so.",
+        "The privacy notice explains what AI remembers.",
+        "Files received from the phone or another device no longer overwrite a file with the same name in the project, and \"Retrieve file\" no longer overwrites either. If the same transfer arrives twice, it is saved only once.",
+        "After \"Retrieve file\" into the current project, the file list refreshes at once.",
+        "Reading a meeting transcript through a meeting plugin no longer stops halfway.",
+        "On Windows, the file menu now says \"Show in Explorer\" for opening the containing folder, instead of the Mac wording. If opening the folder fails, the message also uses the right name for your system.",
+        "Editing an Excel file while it uploads now shows the true save status.",
+        "The app can quit even when its local service has stopped.",
+        "On data upgraded from 0.96.0, extraction with many columns failed with a server error. Fixed.",
+        "A question held back by the cross-border consent prompt no longer shows as failed to send."
+      ]
+    },
     "release0960": {
       "headline": "Upgraded document engine with shaded comments, reliable updates from mainland China, and a cleaner AI workspace",
       "items": [
@@ -1815,7 +2014,7 @@
         "Languages: on a Mac set to Japanese, Korean, Arabic or any other of the 20 supported languages, the app now opens in that language and “Follow system” works. The Grounded Writing panel in the editor follows the app language too.",
         "Starting and updating: if the app's local service is slow to start, the launch page and the Welcome page's recent files and model list load by themselves once it is ready. App updates move on from a slow download source, a failed background check no longer shows “Update incomplete”, and a leftover installer is cleaned up. On Windows, uninstalling also removes the 600 MB installer copy the app kept.",
         "Also: when your plan's cloud backup space is full, backup settings say so and how to free space, and the app stops asking the cloud every minute. Conflict check results read in plain words, without internal rule codes.",
-        "0.95.1: on the international site, platform AI now runs on open-weight models: DeepSeek V4 by default and Kimi K3 for harder tasks. Requests go only to providers that keep no data (zero data retention), and never to hosts in mainland China. AI chat works again.",
+        "0.95.1: on the international site, platform AI now runs on open-weight models: DeepSeek V4 by default and Kimi K3 for harder tasks. At the time, requests to these models went only to providers that had committed to zero data retention, and never to hosts in mainland China. AI chat works again.",
         "0.95.2: on the international site, AI replies no longer fail when your balance only covers a shorter answer. When a request can't run, the message now says whether it is your balance or a problem on our side.",
         "Known issue: Tracked changes made in the editor are saved with a time shifted by your time zone offset (for example 8 hours late in Beijing time when viewed in Word); the changed text and the author are correct. Fix planned for a later update.",
         "Known issue: After deleting at the edge of commented text and then undoing, the comment may no longer cover its original text. The comment itself is kept. A fix comes with the next engine update.",
@@ -2011,7 +2210,8 @@
         "missingPlatform": "This release has no {platform} build.",
         "allReleases": "Find earlier builds on the releases page",
         "whatsNew": "What’s new in this version",
-        "openSourceNote": "What you download is the Community Edition: the desktop app is open source under the AGPLv3, and the source lives on {repo}. Premium features such as AI chat, OCR and transcription call paid third-party services, so they need Credits first — the {pricing} explains how billing works.",
+        "specDetailsAria": "Open-source, installation, and language details",
+        "openSourceNote": "What you download is the Community Edition: the desktop app is open source under the AGPLv3, and the source lives on {repo}. AI chat, text recognition and transcription are paid by use; the free credit at sign-up lets you try them first. Prices are on the {pricing}.",
         "openSourceRepo": "GitHub",
         "openSourcePricing": "pricing page",
         "bilingualNote": "One installer covers every interface language. After installing, switch under Settings › Language; the interface, document editor and AI replies all follow. There is no separate English download.",
@@ -2020,7 +2220,8 @@
         "addinMac": "macOS installer (.dmg)",
         "addinWin": "Windows installer (.exe)",
         "addinWps": "WPS one-click install",
-        "addinNote": "The macOS installer is notarized by Apple; click \"Allow\" if macOS asks to access data from other apps. On Windows choose \"Run anyway\" if SmartScreen appears. The WPS install page requires WPS Office on this machine; allow the browser to open WPS Office if asked."
+        "addinNote": "The macOS installer is notarized by Apple; click \"Allow\" if macOS asks to access data from other apps. On Windows choose \"Run anyway\" if SmartScreen appears. The WPS install page requires WPS Office on this machine; allow the browser to open WPS Office if asked.",
+        "addinDetailsAria": "Office / WPS add-in installation details"
       },
       "login": {
         "title": "Open the desktop app and sign in",
@@ -2069,7 +2270,7 @@
     "colBonus": "Top-up bonus",
     "colBenefits": "Perks",
     "benefitBadge": "Tier badge on your profile",
-    "benefitBonus": "Extra {bonus}‰ bonus on top-ups",
+    "benefitBonus": "Extra {bonus}% bonus on top-ups",
     "benefitEarlyAccess": "Early access to new features",
     "benefitSupportChannel": "Dedicated support channel",
     "benefitNoneYet": "—",
@@ -2080,8 +2281,7 @@
     "yourStatusNext": "{points} more growth points to {name}",
     "yourStatusMax": "You’ve reached the top tier",
     "footerNote": "Top-up bonuses are credited as gift Credits, valid for 24 months from the date they’re credited, and are not redeemable for cash or refundable.",
-    "ctaTopup": "Top up now",
-    "yourStatusLoginHint": "Log in to see your tier and growth progress"
+    "ctaTopup": "Top up now"
   },
   "communityPage": {
     "eyebrow": "Community",
@@ -2227,9 +2427,7 @@
   "pricingPage": {
     "eyebrow": "Pricing",
     "title": "Pricing",
-    "metaDescription": "Pay as you go, Personal Pro at CNY [[price.standard]] per month, or a dedicated deployment. Pro includes periodic Credits, unlimited clipboard and staging, and 3GB persistent cloud storage.",
-    "heroTitle": "Community Edition is free. Personal Pro is {price} a month.",
-    "heroSubtitle": "The desktop app is open source and free, and your files stay on your machine. Pro adds periodic Credits, 3GB of cloud storage and an unlimited clipboard; one purchase covers 30 days, with no automatic renewal.",
+    "heroTitle": "The software is free. Pay for the AI you use.",
     "why": {
       "title": "If the project is open source, why does it charge?",
       "steps": [
@@ -2297,8 +2495,8 @@
       },
       "topup": {
         "q": "What happens when the sign-up credit runs out?",
-        "aWxpay": "Top up any amount on your account page via WeChat Pay. There is no minimum and nothing renews automatically. Credits are then drawn down call by call at the vendor charge × 1.2 — you spend what you use, and the rest stays put. Topping up on our own site carries the lowest channel cost, and it’s the way we recommend.",
-        "aStripe": "Top up any amount on your account page via Stripe. There is no minimum and nothing renews automatically. Credits are then drawn down call by call at the vendor charge × 1.2 — you spend what you use, and the rest stays put. Topping up on our own site carries the lowest channel cost, and it’s the way we recommend."
+        "aWxpay": "The free credit is for trying the AI, not for buying plugins. Top up any amount on your account page via WeChat Pay. There is no minimum and nothing renews automatically. Credits are then drawn down call by call at the vendor charge × 1.2 — you spend what you use, and the rest stays put. Topping up on our own site carries the lowest channel cost, and it’s the way we recommend.",
+        "aStripe": "The free credit is for trying the AI, not for buying plugins. Top up any amount on your account page via Stripe. There is no minimum and nothing renews automatically. Credits are then drawn down call by call at the vendor charge × 1.2 — you spend what you use, and the rest stays put. Topping up on our own site carries the lowest channel cost, and it’s the way we recommend."
       },
       "negotiate": {
         "q": "Are the prices negotiable?",
@@ -2315,7 +2513,7 @@
       },
       "vendors": {
         "q": "What do the upstream services cost?",
-        "a": "Unit prices are whatever each vendor currently lists on its official pricing page; we don’t publish a price list of our own, and your credits are drawn down at the vendor charge × 1.2. These are the outside services the app calls, with their official pricing pages."
+        "a": "We charge what the vendor charges, times 1.2. Prices today:"
       }
     },
     "heroAside": "Your wallet balance never expires; the Pro allowance resets each period. They're tracked separately.",
@@ -2325,73 +2523,53 @@
     "faqPricesBriefBody": "If you need closed-source distribution, proprietary plugins, SaaS operation or official certification marks, talk to us about commercial licensing and the Certified programs.",
     "faqPricesBriefCta": "Email about commercial licensing",
     "creditsCrossLink": {
-      "before": "For how Credits are charged and what each AI service costs, see",
+      "before": "How prices are worked out:",
       "label": "FAQ · How we charge"
     },
     "openSource": {
-      "title": "Pay as you go",
-      "price": "Start free",
-      "desc": "Top up when needed and unlock features individually.",
-      "perk1": "Local projects, document editing and file organization",
-      "perk2": "{topup} buys 100 Credits, spent as you use online services",
-      "perk3": "Unlock clipboard and staging separately",
-      "perk4": "200 MB phone-to-desktop relay, cleared once files arrive",
-      "agplTitle": "AGPL boundary (non-exhaustive)",
-      "agplCanLabel": "You may: ",
-      "agplCan": "use it for research or personal work, and self-host or redistribute it under the AGPL-3.0 (including publishing the corresponding source).",
-      "agplNeedLabel": "Typical cases that need a commercial license: ",
-      "agplNeed": "offering WorkDeck or derivatives as a closed-source product/SaaS; providing network services without meeting AGPL network-interaction disclosure; shipping proprietary same-process plugins/customizations for closed commercial delivery; needing trademarks, certification marks, or official Certified endorsement.",
-      "agplFootnote": "Non-exhaustive list; details in repo legal/ (including COMMERCIAL-LICENSE). Questions: [[support.main]].",
-      "agplLegalLink": "View COMMERCIAL-LICENSE",
-      "ctaSecondary": "Top up and unlock"
+      "title": "Top up",
+      "desc": "Never expires. You pay for what you use.",
+      "perk1": {
+        "one": "{amount} reviews about {count} ten-page contract.",
+        "other": "{amount} reviews about {count} ten-page contracts."
+      }
     },
     "pro": {
-      "badge": "Recommended",
       "title": "Personal Pro",
-      "price": "{monthly} / mo",
-      "trial": "One purchase covers 30 days. No automatic renewal.",
-      "perk1": "{monthlyCredits} Credits per 30 days, up to {weeklyCredits} every 7 days",
+      "price": "{monthly} / 30 days",
+      "trial": "No automatic renewal.",
+      "perk1": "{monthly} of AI use, up to {weekly} a week",
       "perk2": "Unlimited clipboard history and file staging",
-      "perk3": "3GB persistent cloud storage with a shared project catalog",
-      "perk4": "See usage, remaining allowance and reset times",
       "excludes": "Not included: multi-seat firm plans, on-prem, closed-source commercial licenses, Certified deployments; paid marketplace Skills billed per listing.",
-      "ctaPrimary": "Try it free first",
-      "ctaSecondary": "Get Personal Pro",
-      "footnote": "Allowance expires each period and is not cash. Extra usage stops unless you enable wallet spending. Unlimited local features do not remove cloud storage limits.",
+      "ctaSecondary": "Get Pro",
+      "footnote": "Unused AI does not carry over. When it runs out, AI stops unless you choose to use your balance.",
       "checkout": {
-        "choosePlan": "Choose a Pro plan",
         "pay": "Pay",
-        "monthly": "Monthly",
-        "perMonth": "/ month",
-        "continue": "Pay with WeChat",
         "creating": "Creating order…",
         "scan": "WeChat Pay · Personal Pro",
-        "qrHint": "Access starts right after payment. One-time purchase — no auto-renewal.",
-        "amountLabel": "Amount",
+        "qrHint": "Access starts right after payment.",
         "timeout": "Payment not confirmed yet. If you have already paid, don't pay again: it is credited automatically once confirmed. If not, you can still scan the code above.",
         "expired": "This code has expired. If you have already paid, don't pay again: it is credited automatically once confirmed. If not, please get a new code.",
         "expiredTitle": "Payment not confirmed yet",
         "newCode": "Get a new code",
         "failed": "Could not create the order",
+        "serviceUnavailable": "The service is updating, please try again in a moment",
         "retry": "Retry",
         "close": "Not now",
         "back": "Back",
-        "terms": "One-time purchase, no auto-renewal. Refunds and invoices follow the agreement.",
+        "terms": "Refunds and invoices follow the agreement.",
         "comingSoon": "Pro purchase is not available right now",
         "successTitle": "Welcome to Personal Pro",
-        "successBody": "Payment successful. Personal Pro is active through {date}. Cloud AI stays available. One-time purchase — no auto-renewal.",
-        "successBodyPending": "Payment successful. Personal Pro is active; see your account for the end date. Cloud AI stays available. One-time purchase — no auto-renewal.",
+        "successBody": "Payment successful. Personal Pro is active through {date}. Cloud AI stays available. No automatic renewal.",
+        "successBodyPending": "Payment successful. Personal Pro is active; see your account for the end date. Cloud AI stays available. No automatic renewal.",
         "successAccount": "View Pro plan",
         "successDownload": "Back to projects / Download",
         "successPending": "Confirming payment…",
         "successUnknown": "No payment result yet. If you were charged, check your account page shortly.",
-        "bqtRenewHint": "Pro benefits come with your Baoqingtian membership. Renew it in the Baoqingtian app.",
-        "introSummary": "Intro rate: {intro}/mo for the first {months} months (regularly {standard}/mo), no auto-renewal.",
-        "valueSummary": "Includes {monthlyCredits} Credits / 30 days (up to {weeklyCredits} / 7 days) + 3GB cloud backup + unlimited clipboard & staging"
+        "bqtRenewHint": "Pro benefits come with your Baoqingtian membership. Renew it in the Baoqingtian app."
       },
-      "introBadge": "Intro · 3 mo",
-      "introNote": "{intro}/mo for your first {months} months, then {standard}/mo (one-time pass, no auto-renewal)",
-      "ctaIntro": "Get Pro for {price}"
+      "introNote": "{intro} for 30 days (first {months} times), then {standard} per 30 days.",
+      "iphone": "Bought on iPhone, it renews by itself."
     },
     "team": {
       "title": "Dedicated deployment",
@@ -2426,10 +2604,6 @@
     },
     "saasFaq": {
       "title": "FAQ",
-      "trial": {
-        "q": "What are the trial rules?",
-        "a": "New-user trials are 14 days or 80 AI turns, whichever comes first. Progress is visible in-app; after the trial you can upgrade to Personal Pro or keep using local features that do not need cloud AI (per the product). One “call” = one user-started AI turn that returns a displayable assistant result (an entire stream counts as 1); failures with no result and pure local actions do not count. Details follow the purchase/trial agreement and in-app notices."
-      },
       "seats": {
         "q": "How are seats counted?",
         "a": "Personal Pro is one paid account. Firm and enterprise plans count activated paid seats: 5 seats means 5 people can sign in."
@@ -2448,15 +2622,14 @@
       },
       "allowance": {
         "q": "How do allowance and wallet balance differ?",
-        "a": "CNY 1 buys 1 Credit at current service prices. Pro includes {monthlyCredits} Credits per 30 days, capped at {weeklyCredits} every 7 days from the period start; the final week ends with the period. Allowance does not roll over and cannot buy permanent unlocks or be withdrawn. Wallet spending beyond the allowance requires opt-in."
+        "a": "Money you top up never expires and you pay for what you use. Pro includes {monthly} of AI use per 30 days, up to {weekly} a week; unused AI does not carry over."
       },
       "storage": {
         "q": "How do relay storage and cloud storage differ?",
         "a": "200MB is temporary occupancy, not monthly traffic. It is freed after receipt; uncollected items expire after 30 days. Pro separately includes 3GB persistent storage. Files on your desktop require that desktop to be online. After expiry, existing cloud files remain downloadable or deletable, but new uploads are blocked."
       },
       "intro": {
-        "q": "How does the {intro}/mo for {months} months intro offer work? Does it auto-renew?",
-        "a": "Your account receives the {intro}/mo intro rate for its first {months} monthly Pro purchases (30 days each). Starting with the 4th purchase, the regular {standard}/mo rate applies. Each pass is a one-time payment with no auto-renewal."
+        "q": "What does Pro cost? Does it renew by itself?"
       }
     },
     "deploymentBanner": {
@@ -2465,8 +2638,40 @@
       "body": "Estimate servers, staffing and first-year budget by team size, model mode and optional services.",
       "cta": "Open deployment planner"
     },
-    "heroSubtitleIntro": "Free open-source desktop workspace with local files. Get Personal Pro for {intro}/mo for your first {months} months (regularly {standard}/mo), including Credits, 3GB cloud storage, and unlimited clipboard. 30-day one-time pass, no auto-renewal.",
-    "metaDescriptionIntl": "[[brand]] is free and open source. Pay as you go for AI from a USD wallet, or self-host and use your own models. Dedicated deployments for firms are quoted individually."
+    "use": {
+      "title": "What things cost",
+      "law": "Law or case look-up",
+      "ocr": "Scanned page",
+      "asr": "Speech to text",
+      "company": "Company record",
+      "perCall": "{price} each",
+      "perPage": "{price} per page",
+      "perHour": "{price} per hour",
+      "fromPrice": "from {price}",
+      "ai": "AI chat is charged by actual use, and the app shows the cost after each answer.",
+      "rounded": "Amounts are rounded to the cent."
+    },
+    "panes": {
+      "orMore": "or more",
+      "never": "Never expires.",
+      "questions": {
+        "one": "About {count} question",
+        "other": "About {count} questions"
+      },
+      "law": {
+        "one": "*or* {count} law look-up",
+        "other": "*or* {count} law look-ups"
+      },
+      "contracts": {
+        "one": "*or* {count} ten-page contract reviewed",
+        "other": "*or* {count} ten-page contracts reviewed"
+      },
+      "days": "30 days",
+      "after": "First {months} times, then {standard} per 30 days.",
+      "aiUse": "{monthly} of AI use",
+      "weekly": "use up to {weekly} a week",
+      "storage": "{size} cloud storage"
+    }
   },
   "notFoundPage": {
     "code": "404",
@@ -2603,7 +2808,7 @@
         "videoLoading": "Loading video…",
         "videoError": "The video can't play right now — the connection may be slow or the link expired.",
         "videoRetry": "Try again",
-        "introOffer": "Intro offer: Personal Pro {intro}/mo for your first {months} months (regularly {standard}/mo, no auto-renewal) →"
+        "introOffer": "Personal Pro · {intro} for 30 days (first {months} times), then {standard} per 30 days. →"
       },
       "facts": {
         "license": "open-source license",
@@ -2948,7 +3153,8 @@
     "report": "Content reports contain text you choose to submit and necessary account, platform, conversation and handling records. They support investigation and, where automated triage is enabled, may be processed by configured AI services. This reporting entry does not automatically attach full chats, project files or runtime logs.",
     "relayInbox": "**Mobile standing-instruction inbox (live in-memory relay, no cloud storage).** When you view or act on standing-instruction entries from mobile, requests pass in memory through our existing add-in cloud backend ([[web.backends]]) to your online desktop, which returns the report summary and applies your decision locally; nothing is persisted to cloud DB, disk, or logs.",
     "relayAssistants": "**Talking to assistants and viewing standing instructions from mobile (live relay, no cloud storage).** When you view your assistants and the status of standing instructions on your phone, or chat with an assistant, what you say, the assistant's answers, and the names, content, matter names, progress and spend of assistants and standing instructions, as well as the name of the file being worked on, are relayed live through our cloud between your phone and your computer that is currently online. The conversation is handled by your computer and saved on it; the cloud only relays it in memory and does not write it to a database, store it on disk, or record its content. When your computer is offline, your phone only shows that it is offline.",
-    "assistantContext": "An assistant's profile and memories are saved only on your computer. When you chat with that assistant, or it carries out a standing instruction, they are sent as context to the AI model you have chosen."
+    "assistantContext": "An assistant's profile and memories are saved only on your computer. When you chat with that assistant, or it carries out a standing instruction, they are sent as context to the AI model you have chosen.",
+    "matterMemory": "The habits and matter details the AI remembers in a matter are stored on your computer; for projects on a team server, on that server. They are sent to the AI model you chose when you chat. If a personal habit you ask the AI to remember names the matter or its numbers, it is saved in that matter's memory instead of your personal memory, and the other members of the project, except clients, can see it. Most of them can be viewed, changed and deleted on the matter's memory page. A few items have no page: parties, dates and cited provisions that older versions collected from chats by themselves, and the project name, type, related companies, transaction structure and amount that the AI fills in directly."
   },
   "communityFaq": {
     "scope": "These answers cover the Community Edition desktop app, mobile app, Office add-in and community website.",
@@ -3117,6 +3323,10 @@
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "Country lookup for AI models uses the IP to Country Lite database, licensed under CC BY 4.0."
   },
+  "desktopUpdateNote": {
+    "wait": "If files are being unzipped or imported, wait until that finishes, then wait one more minute before you update.",
+    "quit": "Quit [[brand]] before you run the installer."
+  },
   "accountReady": {
     "title": "Your account is ready",
     "signedInAs": "Account: {account}",
@@ -3129,5 +3339,114 @@
     "webNote": "Nothing to install. The first start downloads about 100 MB.",
     "account": "Go to my account"
   },
-  "tushareProRequired": "Basic Tushare data is included in Pro at no charge per call."
+  "tushareProRequired": "Basic Tushare data is included in Pro at no charge per call.",
+  "guidesPage": {
+    "common": {
+      "eyebrow": "How to",
+      "inApp": "How to do it in [[brand]]",
+      "limits": "Good to know first",
+      "tryWeb": "Try it in your browser",
+      "pricing": "See pricing",
+      "next": "Read next",
+      "endTitle": "Try it on a contract of your own"
+    },
+    "hideNames": {
+      "metaTitle": "Hide client names before AI",
+      "metaDescription": "How to swap names, numbers and addresses for codes before you give a contract to AI, and put them back afterwards. Four steps and a real screenshot of a made-up contract.",
+      "title": "Hide client names before you use AI",
+      "subtitle": "Swap names, numbers and addresses for codes. AI can still follow the contract, and you put the real names back when it is done.",
+      "stepsTitle": "Four steps that work in any software",
+      "steps": [
+        {
+          "title": "Make a copy and change only the copy",
+          "body": "Leave the original alone. Keep the client’s name out of the copy’s file name too."
+        },
+        {
+          "title": "Give each person one code and stick to it",
+          "body": "Write “Company B” for the company and “Person B” for the person, the same way every time, so AI can tell who is who. Keep the list of codes and real names somewhere separate."
+        },
+        {
+          "title": "Swap numbers and addresses too",
+          "body": "Replace phone numbers, emails, ID numbers, account numbers and street addresses. Names can also sit in headers, comments, pictures and file properties."
+        },
+        {
+          "title": "Read it through before you send it",
+          "body": "Find and replace misses short names and typos. An unusual deal detail can also give the client away. Take that whole passage out."
+        }
+      ],
+      "exampleTitle": "What it looks like",
+      "example": [
+        {
+          "label": "Before",
+          "text": "Farhill Sample Design Ltd. puts Daniel Whitmore in charge. Payment goes to account 6222020200001234567."
+        },
+        {
+          "label": "After",
+          "text": "Company B puts Person B in charge. Payment goes to [Account 1]."
+        }
+      ],
+      "appSteps": [
+        "In File Redaction, use “Browse” to pick the file. Don’t open the original first. Once you are signed in, opening a file lets AI review send its text to AI. AI review is on by default, and you can turn it off.",
+        "Type people’s names and short names into “Additional Sensitive Terms (Optional)”, then choose “Preview redaction”. The names, numbers and addresses it finds turn into codes, and the same person always gets the same code.",
+        "Read the preview, set a password and create the copy. The original stays as it is.",
+        "Start a new project with only this copy in it, then give it to AI. Afterwards, put the file back in the first project and enter the password to restore the real names. Keep the client’s name out of project names too."
+      ],
+      "imageAlt": "File Redaction preview of a made-up contract: two people’s names were typed in by hand, and companies, people and emails are now codes",
+      "caption": "The real app with a made-up contract. The two people’s names were typed in by hand. The labels inside the codes are in Chinese, whatever language you use.",
+      "limits": [
+        "Automatic detection misses things and sometimes gets them wrong. Always read the preview yourself before you create the copy.",
+        "It does not pick up English names on its own. Type in every name that is not Chinese.",
+        "It does not touch pictures, embedded files, the names of people who made tracked changes, or file properties. Scans and old DOC files are not supported.",
+        "Names it finds in the file name turn into codes too, but any it misses stay there. Check the file name before you send the copy. If a code gets edited, the real name may not come back."
+      ],
+      "webNote": "The browser version can’t hide names yet. Download the desktop app for that. You can use the browser version to try tracked changes."
+    },
+    "trackedChanges": {
+      "metaTitle": "AI edits as tracked changes",
+      "metaDescription": "How to have AI edit a contract so that every edit is a Word tracked change you can accept or reject. Four steps, a request you can copy and a real screenshot.",
+      "title": "Let AI edit a contract with tracked changes",
+      "subtitle": "You see every edit, and you decide whether to accept or reject it.",
+      "stepsTitle": "Four steps that work in any software",
+      "steps": [
+        {
+          "title": "Turn on Track Changes before AI edits",
+          "body": "In Word, it is on the Review tab. If your AI only hands back a finished text, use Compare in Word to find what changed."
+        },
+        {
+          "title": "Say who you act for and what is off limits",
+          "body": "For amounts, time limits and jurisdiction, ask for suggestions only."
+        },
+        {
+          "title": "Go through the edits one by one",
+          "body": "Reject what you don’t agree with. Don’t rely on AI’s own summary, because it can leave things out."
+        },
+        {
+          "title": "Check the numbers yourself",
+          "body": "AI can get amounts, dates and time limits wrong and still sound right. Check them against the original."
+        }
+      ],
+      "exampleTitle": "A request you can copy",
+      "example": [
+        {
+          "label": "Send this to AI",
+          "text": "I act for Party B. Edit this contract with tracked changes. Change only the words that need to change, and give your reason for each edit in a comment. For amounts, time limits and jurisdiction, suggest but don’t edit. If a change can’t be tracked, ask me first."
+        }
+      ],
+      "appSteps": [
+        "In the AI panel, choose “Review a contract with redlines” and pick a contract.",
+        "Choose which party you act for. For amounts, time limits and jurisdiction, you can choose “Suggest only, I decide”.",
+        "The edits go into a new file as tracked changes, with the reasons in comments. The other side’s draft stays as it is.",
+        "Accept or reject each edit, then send the Word file. The other side sees tracked changes in Word too."
+      ],
+      "imageAlt": "A made-up contract in the editor with three tracked changes to the payment period, the comment period and liability: removed words are struck through, new words are underlined",
+      "caption": "The real app with a made-up contract. The three edits were written in advance for this picture. They are not the result of an AI review.",
+      "limits": [
+        "Some changes can’t be tracked, such as deleting a table row. It then asks whether you want to make the change directly.",
+        "Only the words that change are marked, not the whole paragraph. Now and then a single word is marked in pieces.",
+        "AI makes mistakes. Check amounts, dates and days of the week yourself.",
+        "AI reads the text of the contract. If it is confidential, hide the client’s name first."
+      ],
+      "webNote": "The browser version needs no installation and also keeps tracked changes. The first visit downloads about 100 MB, AI needs you to sign in, and it works better on a computer than on a phone."
+    }
+  }
 }

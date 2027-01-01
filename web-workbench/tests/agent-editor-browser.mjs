@@ -7,8 +7,11 @@ import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
-import puppeteer from 'puppeteer-core';
+import {launchBrowser} from './launch-browser.mjs';
 import JSZip from 'jszip';
+import {mapReadOnlyLoad} from '../scripts/runtime-transform.mjs';
+import {mapCaretLineHeight} from '../scripts/ime-caret-transform.mjs';
+import {brandEditor,readBrand} from '../scripts/brand.mjs';
 import {createPreviewServer} from '../scripts/preview.mjs';
 import {createDocument} from '../src/docx.js';
 const root=fileURLToPath(new URL('../',import.meta.url));
@@ -21,7 +24,7 @@ await fs.mkdir(out,{recursive:true});
 const profile=await fs.mkdtemp(path.join(os.tmpdir(),'awd-agent-editor-'));
 const evidence={assetRoot,realModel:false,synthetic:true,steps:[],errors:[],started:new Date().toISOString(),sourceHashes:{}};
 const nativeHash=createHash('sha256').update(await fs.readFile(path.join(assetRoot,'office_thread.js'))).digest('hex');
-assert.equal(nativeHash,createHash('sha256').update(await fs.readFile(path.join(root,'vendor/core/frontend/src/zetaoffice/public/office_thread.js'))).digest('hex'));
+assert.equal(nativeHash,createHash('sha256').update(brandEditor(mapCaretLineHeight(mapReadOnlyLoad(await fs.readFile(path.join(root,'vendor/core/frontend/src/zetaoffice/public/office_thread.js'),'utf8'))),await readBrand(root))).digest('hex'),'the pinned worker plus the build\'s own changes');
 evidence.nativeWorkerHash=nativeHash;
 for(const name of ['editor.js','agent-editor.js','agent-contract.js'])evidence.sourceHashes[name]=createHash('sha256').update(await fs.readFile(path.join(root,'src',name))).digest('hex');
 const server=createPreviewServer({testSupport:true});
@@ -45,8 +48,8 @@ server.on('request',async(req,res)=>{
    res.setHeader('Content-Type','text/html');res.end('<!doctype html><meta charset="utf-8"><title>Native agent synthetic fixture</title><style>iframe{width:100%;height:920px;border:0}body{margin:0}</style><div id="editor"></div>');return;
   }
   const name=url.pathname.slice('/agent-test/'.length);
-  if(!['editor.js','agent-editor.js','agent-contract.js','proposal.js','storage.js'].includes(name)){res.writeHead(404);res.end();return}
-  let source=await fs.readFile(path.join(root,'src',name),'utf8');
+  if(!['editor.js','agent-editor.js','agent-contract.js','proposal.js','storage.js','embedded-files.js','same-document.js','jszip.js'].includes(name)){res.writeHead(404);res.end();return}
+  let source=name==='jszip.js'?await fs.readFile(path.join(root,'node_modules/jszip/dist/jszip.min.js'),'utf8')+'\nexport default window.JSZip;':(await fs.readFile(path.join(root,'src',name),'utf8')).replace("from 'jszip'","from './jszip.js'");
   if(name==='editor.js')source=source.replace('../vendor/core/frontend/src/composables/useZetaOfficeWebview.js','/test-support/useZetaOfficeWebview.js');
   res.setHeader('Content-Type','text/javascript');res.end(source);
  }catch(error){res.writeHead(500);res.end('Fixture error')}
@@ -56,7 +59,7 @@ let browser,page,watchdog;
 const pass=name=>{console.log('PASS',name);evidence.steps.push(name)};
 try{
  const work=async()=>{
-  browser=await puppeteer.launch({executablePath:process.env.PUPPETEER_EXECUTABLE_PATH||'/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',headless:'new',userDataDir:profile,protocolTimeout:45000,args:['--no-sandbox','--disable-dev-shm-usage']});
+  browser=await launchBrowser({executablePath:process.env.PUPPETEER_EXECUTABLE_PATH||'/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',headless:'new',userDataDir:profile,protocolTimeout:45000,args:['--no-sandbox','--disable-dev-shm-usage']});
   evidence.ownedBrowserPid=browser.process().pid;
   page=await browser.newPage();await page.setViewport({width:1440,height:1000});
   page.on('pageerror',e=>evidence.errors.push(e.message));
