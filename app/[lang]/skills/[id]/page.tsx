@@ -22,6 +22,7 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import { PageHero } from '@/components/layout/PageHero';
 import { skillJsonLd } from '@/lib/structured-data';
 import { plural } from '@/lib/plural';
+import { routeParams } from '@/lib/route-locale';
 
 export const dynamic = 'force-dynamic';
 
@@ -38,7 +39,7 @@ export async function generateMetadata({
 }: {
     params: Promise<{ lang: Locale; id: string }>;
 }): Promise<Metadata> {
-    const { lang, id } = await params;
+    const { lang, id } = await routeParams(params);
     const dict = await getDictionary(lang);
     const alternates = pageAlternates(lang, `/skills/${id}`);
     // 不发跨站 hreflang：两站的 Skill 落点各自独立，同一个 id 在另一站多半不存在
@@ -61,7 +62,7 @@ export default async function SkillDetailPage({
 }: {
     params: Promise<{ lang: Locale; id: string }>;
 }) {
-    const { lang, id } = await params;
+    const { lang, id } = await routeParams(params);
     const dict = await getDictionary(lang);
     const t = dict.skillsPage;
 

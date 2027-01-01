@@ -13,6 +13,7 @@ import { pageAlternates } from '@/lib/page-metadata';
 import { cn } from '@/lib/utils';
 import { MIN_SHOWN_INSTALLS } from '@/lib/store-plugins';
 import { plural } from '@/lib/plural';
+import { routeParams } from '@/lib/route-locale';
 
 /**
  * Skill 榜单页（dev-board#301）：免费/收费/创作者/收益四榜齐发。
@@ -30,7 +31,7 @@ export async function generateMetadata({
 }: {
     params: Promise<{ lang: Locale }>;
 }): Promise<Metadata> {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const dict = await getDictionary(lang);
     return {
         title: dict.chartsPage.title,
@@ -46,7 +47,7 @@ export default async function ChartsPage({
     params: Promise<{ lang: Locale }>;
     searchParams: Promise<{ window?: string }>;
 }) {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const { window: win } = await searchParams;
     const weekly = win === 'weekly';
     const dict = await getDictionary(lang);

@@ -6,6 +6,7 @@ import { loadLegalDoc } from '@/content/legal';
 import { legalShownNote } from '@/content/legal/shown-language';
 import { cnCurrentVersionLabel } from '@/lib/changes-cn.generated';
 import { NOINDEX } from '@/lib/page-metadata';
+import { routeParams } from '@/lib/route-locale';
 
 /** 到发布日和生效日的北京时间 0 点要自己变，不能停在构建那一刻。 */
 export const dynamic = 'force-dynamic';
@@ -14,7 +15,7 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { robots: NOINDEX };
 
 export default async function CurrentInAppTermsPage({ params }: { params: Promise<{ lang: Locale }> }) {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const label = cnCurrentVersionLabel(lang, 'terms');
     if (!label) notFound();
     const { doc } = await loadLegalDoc('terms', lang, 'current');

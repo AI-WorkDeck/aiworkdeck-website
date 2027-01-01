@@ -10,6 +10,7 @@ import { getDictionary } from '@/get-dictionary';
 import { PageHero } from '@/components/layout/PageHero';
 import { pageAlternates } from '@/lib/page-metadata';
 import { brand, brandName } from '@/lib/brand';
+import { routeParams } from '@/lib/route-locale';
 
 /** Registration details of the company that operates this site. */
 export async function generateMetadata({
@@ -17,7 +18,7 @@ export async function generateMetadata({
 }: {
     params: Promise<{ lang: Locale }>;
 }): Promise<Metadata> {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const { entity } = await publicEntityForRequest();
     const copy = companyAboutCopy(await getDictionary(lang), lang, entity);
     return {
@@ -35,7 +36,7 @@ export default async function AboutPage({
 }: {
     params: Promise<{ lang: Locale }>;
 }) {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const { entity, isUs } = await publicEntityForRequest();
     const copy = companyAboutCopy(await getDictionary(lang), lang, entity);
     const registryUrl = siteConfig.id === 'intl' ? US_REGISTRY_URL : CN_REGISTRY_URL;

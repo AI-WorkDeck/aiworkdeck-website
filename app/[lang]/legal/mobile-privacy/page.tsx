@@ -10,19 +10,20 @@ import { cnUpdateNote } from '@/lib/changes-cn.generated';
 import { mobilePrivacyLinks } from '@/content/legal/mobile-privacy-links';
 import { pageAlternates } from '@/lib/page-metadata';
 import { crossSiteUrl, siteConfig } from '@/lib/site-config';
+import { routeParams } from '@/lib/route-locale';
 
 /** 到发布日和生效日的北京时间 0 点要自己变，不能停在构建那一刻。 */
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Locale }> }): Promise<Metadata> {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     if (!hasLegalDoc('mobile-privacy')) notFound();
     const { doc } = await loadLegalDoc('mobile-privacy', lang);
     return { title: doc.title, description: doc.intro.slice(0, 160), alternates: pageAlternates(lang, '/legal/mobile-privacy') };
 }
 
 export default async function MobilePrivacyPage({ params }: { params: Promise<{ lang: Locale }> }) {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     if (!hasLegalDoc('mobile-privacy')) notFound();
     const { doc } = await loadLegalDoc('mobile-privacy', lang);
     const links = mobilePrivacyLinks(lang);

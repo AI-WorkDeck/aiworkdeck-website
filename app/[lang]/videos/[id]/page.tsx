@@ -20,6 +20,7 @@ import {
 } from '@/lib/videos';
 import { VideoPoster } from '@/components/home/VideoPoster';
 import { videoCopyFor } from '@/components/home/IdeHome';
+import { routeParams } from '@/lib/route-locale';
 
 type Params = Promise<{ lang: Locale; id: string }>;
 
@@ -28,7 +29,7 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-    const { lang, id } = await params;
+    const { lang, id } = await routeParams(params);
     const ep = findEpisode(id);
     if (!ep) return {};
     const t = (await getDictionary(lang)).videosPage;
@@ -42,7 +43,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 /** 单集页：每集一个可分享、可被搜索的地址（宣传片与全集列表在 /videos）。 */
 export default async function EpisodePage({ params }: { params: Params }) {
-    const { lang, id } = await params;
+    const { lang, id } = await routeParams(params);
     const ep = findEpisode(id);
     if (!ep) notFound();
     const dict = await getDictionary(lang);
