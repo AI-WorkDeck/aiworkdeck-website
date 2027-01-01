@@ -16,7 +16,7 @@ const { DEVELOPER_PERMISSIONS } = await import('@/lib/developer-contract');
 const { buildTemplateZip } = await import('@/lib/plugin-template');
 
 const CANONICAL = ['file_read', 'file_write', 'network', 'editor', 'ai', 'im',
-  'notifications', 'lawfirm', 'speech', 'tasks', 'clipboard', 'worklog_read'];
+  'notifications', 'lawfirm', 'speech', 'tasks', 'clipboard', 'worklog_read', 'project_create'];
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 let passed = 0;
@@ -28,7 +28,7 @@ check('developer profile list equals canonical', () => assert.deepEqual([...DEVE
 function errorOf(permissions: unknown[]): string {
   try { validatePluginPlatformManifest({ id: 'perm-check', permissions }, new Map()); return ''; } catch (e) { return String((e as Error).message); }
 }
-check('validator accepts every canonical permission (incl. worklog_read for pitch-materials 0.2.1)', () => {
+check('validator accepts every canonical permission (incl. worklog_read and project_create for pitch-materials)', () => {
   for (const p of CANONICAL) assert.doesNotMatch(errorOf([p]), /^permissions/, p);
   assert.doesNotMatch(errorOf(CANONICAL), /^permissions/);
 });

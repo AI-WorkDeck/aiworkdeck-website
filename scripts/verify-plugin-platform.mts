@@ -68,7 +68,9 @@ function reject(label: string, mutate: (m: ReturnType<typeof fixture>) => void) 
   check(label, () => { const m = fixture(); mutate(m); assert.equal(submitPlugin(packageOf(m), AUTHOR).error, 'manifest_invalid'); });
 }
 check('worklog_read permission accepted (pitch-materials 0.2.1)', () => { const m = fixture(); m.permissions.push('worklog_read'); assert.equal(submitPlugin(packageOf(m), AUTHOR).plugin?.status, 'pending'); });
+check('project_create permission accepted (pitch-materials 0.3.0)', () => { const m = fixture(); m.permissions.push('project_create'); assert.equal(submitPlugin(packageOf(m), AUTHOR).plugin?.status, 'pending'); });
 reject('unknown permission rejected', m => m.permissions.push('worklog_write'));
+reject('near-miss of project_create rejected', m => m.permissions.push('projects_create'));
 reject('encoded view path rejected', m => m.contributes.views[0].entry = 'web/%2e%2e/index.html');
 reject('missing view file rejected', m => m.contributes.views[0].entry = 'web/missing.html');
 reject('duplicate placement rejected', m => m.contributes.views.push({ ...m.contributes.views[0], id: 'second' }));
@@ -157,9 +159,15 @@ async function post(m: unknown, cookie = true) {
   return POST(new NextRequest('http://localhost/api/plugins', { method: 'POST', headers: cookie ? { Cookie: `awd_session=${token}` } : {}, body: form }));
 }
 assert.equal((await post(fixture(), false)).status, 401); passed++; console.log('PASS actual POST requires session');
-const accepted = await post(fixture()); assert.equal(accepted.status, 200); assert.equal((await accepted.json()).plugin.status, 'pending'); passed++; console.log('PASS actual authenticated POST remains pending');
-const invalid = fixture(); invalid.contributes.mcpServers[0].tools[0].inputSchema.oneOf = [];
-const refused = await post(invalid); assert.equal(refused.status, 400); assert.equal((await refused.json()).error, 'manifest_invalid'); passed++; console.log('PASS actual POST rejects unsupported schema');
+const { SITE_ID } = await import('@/lib/site-config');
+if (SITE_ID === 'cn') {
+  const accepted = await post(fixture()); assert.equal(accepted.status, 200); assert.equal((await accepted.json()).plugin.status, 'pending'); passed++; console.log('PASS actual authenticated POST remains pending');
+  const invalid = fixture(); invalid.contributes.mcpServers[0].tools[0].inputSchema.oneOf = [];
+  const refused = await post(invalid); assert.equal(refused.status, 400); assert.equal((await refused.json()).error, 'manifest_invalid'); passed++; console.log('PASS actual POST rejects unsupported schema');
+} else {
+  // The international site only mirrors reviewed plugins; a signed-in submission is refused by design.
+  const elsewhere = await post(fixture()); assert.equal(elsewhere.status, 409); assert.equal((await elsewhere.json()).error, 'submission_region_unavailable'); passed++; console.log('PASS actual authenticated POST is refused on the international site');
+}
 
 // Execute the generated simulator script in a deterministic DOM shell: no browser/network service.
 const html = zip.readAsText('dev/host-simulator.html');

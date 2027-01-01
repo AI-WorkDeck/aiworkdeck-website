@@ -1,5 +1,6 @@
 import { GatewayError } from '../errors';
 import { getVendorConfig } from '../config';
+import type { Locale } from '@/i18n-config';
 import type { AdapterContext, AdapterOp, ServiceAdapter } from './types';
 import { searchAdapter } from './search';
 import { ocrAdapter } from './ocr';
@@ -50,8 +51,8 @@ export function resolveOp(service: string, op: string): { adapter: ServiceAdapte
     return { adapter, run };
 }
 
-export function adapterContext(userId: string, signal: AbortSignal): AdapterContext {
-    return { userId, vendor: getVendorConfig(), signal };
+export function adapterContext(userId: string, signal: AbortSignal, lang: Locale): AdapterContext {
+    return { userId, vendor: getVendorConfig(), signal, lang };
 }
 
 /** 已注册的服务名，供 pricing 校验与 /api/gateway/pricing 过滤用。 */

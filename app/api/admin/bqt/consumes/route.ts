@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { NextRequest, NextResponse } from 'next/server';
+import { forAdmin } from '@/lib/admin';
 import { bqtAdminGuard, bqtConsumeStats, listBqtConsumes, parseConsumeFilter } from '@/lib/bqt-admin';
 
 export const dynamic = 'force-dynamic';
@@ -10,5 +11,5 @@ export const dynamic = 'force-dynamic';
 export async function GET(request: NextRequest) {
   const denied = bqtAdminGuard(request);
   if (denied) return denied;
-  return NextResponse.json({ ...listBqtConsumes(parseConsumeFilter(request.nextUrl.searchParams)), stats: bqtConsumeStats() });
+  return NextResponse.json(forAdmin(request, { ...listBqtConsumes(parseConsumeFilter(request.nextUrl.searchParams)), stats: bqtConsumeStats() }));
 }

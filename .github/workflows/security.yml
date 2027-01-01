@@ -72,6 +72,8 @@ jobs:
       - run: npm ci
       - run: node scripts/check-dependency-security.mjs
       - run: npx tsx scripts/verify-dependency-security.mts
+      - name: Brand kit and brand values (brand-kit.lock)
+        run: npm run brand
       - name: Authentication-tag regression
         run: |
           repo="$PWD"

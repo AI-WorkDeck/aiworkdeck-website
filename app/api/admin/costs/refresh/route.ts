@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { isAdminRequest } from '@/lib/admin';
+import { adminDenied, isAdminRequest } from '@/lib/admin';
 import { listCostAccounts, refreshAutoBalances, maybeSendCostAlert, maybeSendExpiryAlert } from '@/lib/cost-ledger';
 import { checkGeoipAlarm } from '@/lib/platform-ai/geoip-alert';
 import { refreshClosedBlockPolicies } from '@/lib/platform-ai/closed-block';
@@ -19,7 +19,7 @@ export const dynamic = 'force-dynamic';
  */
 export async function POST(request: NextRequest) {
     if (!isAdminRequest(request)) {
-        return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+        return adminDenied(request, NextResponse.json({ error: 'unauthorized' }, { status: 401 }));
     }
     const refresh = await refreshAutoBalances();
     const accounts = listCostAccounts();

@@ -16,8 +16,8 @@ function detectDevice(): Device {
 }
 const noChange = () => () => {};
 
-export function ReadyStep({ t, webUrl, phoneUrl, releasesUrl, mac, win }: {
-    t: Record<string, string>; webUrl: string; phoneUrl: string; releasesUrl: string;
+export function ReadyStep({ t, updateNote, webUrl, phoneUrl, releasesUrl, mac, win }: {
+    t: Record<string, string>; updateNote: { wait: string; quit: string }; webUrl: string; phoneUrl: string; releasesUrl?: string;
     /** Size and requirements of the installer; null when this release has none. */
     mac: string | null; win: string | null;
 }) {
@@ -54,10 +54,13 @@ export function ReadyStep({ t, webUrl, phoneUrl, releasesUrl, mac, win }: {
                     </div>
                 ))}
                 {/* This release has no installer for this computer, or the list could not be read */}
-                {installers.length === 0 && (
+                {installers.length === 0 && releasesUrl && (
                     <Button size="lg" className="w-full font-bold" onClick={() => window.location.assign(releasesUrl)}>{t.downloadOther}</Button>
                 )}
             </div>
+            {(installers.length > 0 || releasesUrl) && (
+                <p className="mt-3 text-sm text-neutral-gray-medium">{updateNote.wait}<br />{updateNote.quit}</p>
+            )}
             <p className="mt-8 text-sm">
                 <WebVersionLink href={webUrl} className="font-semibold text-king-forest underline underline-offset-4">{t.web}</WebVersionLink>
                 <span className="mt-1 block text-neutral-gray-medium">{t.webNote}</span>

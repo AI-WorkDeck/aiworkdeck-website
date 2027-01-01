@@ -17,6 +17,7 @@
 import crypto from 'crypto';
 import { getDb, withTransaction } from './db';
 import { assertCodeSendAllowed } from './code-send-guard';
+import { type CodeSource } from './relay-source';
 import { isReviewIdentity, reviewCodeAccepts } from './review-account';
 import { deliver, mailConfigured } from './mail-transport';
 import { pickLangText } from './api-locale';
@@ -31,6 +32,8 @@ import {
   MAIL_CODE_TTL_MS, MAIL_RESEND_COOLDOWN_MS, MAIL_MAX_ATTEMPTS,
   MAIL_MAX_PER_ADDRESS_PER_DAY, MAIL_DAY_WINDOW_MS,
 } from './mail-constants';
+import { SUPPORT_EMAIL, brandName, brand } from '@/lib/brand';
+import { brandMail } from '@/lib/mail-template';
 
 export const SCENE_SIGNIN = 'signin';
 export const SCENE_PASSWORD_RESET = 'password_reset';
@@ -92,8 +95,8 @@ function codeMessage(code: string, ttlMinutes: number, scene: string, userLang: 
   const purpose = scene === SCENE_SIGNIN ? t('登录或注册', 'to sign in or create your account')
     : scene === SCENE_PASSWORD_RESET ? t('重置密码', 'to reset your password')
     : t('验证邮箱', 'to verify your email address');
-  const subject = t(`AI WorkDeck 验证码 ${code}，用于${purpose}`, `${code} is your AI WorkDeck code ${purpose}`);
-  const lead = t(`你正在 AI WorkDeck ${purpose}，验证码是：`, `Use this code ${purpose} on AI WorkDeck:`);
+  const subject = t(`${brandName('zh')} 验证码 ${code}，用于${purpose}`, `${code} is your ${brandName('en')} code ${purpose}`);
+  const lead = t(`你正在 ${brandName('zh')} ${purpose}，验证码是：`, `Use this code ${purpose} on ${brandName('en')}:`);
   const life = t(`${ttlMinutes} 分钟内有效，只能用一次。请不要把验证码告诉别人。`, `It expires in ${ttlMinutes} minutes and can only be used once. Do not share it with anyone.`);
   const ignore = t('如果不是你本人操作，不用理会这封邮件。', 'If you did not request this, you can safely ignore this email.');
   return {
@@ -103,9 +106,10 @@ function codeMessage(code: string, ttlMinutes: number, scene: string, userLang: 
       // 邮件客户端剥 CSS 变量与深色模式自动反色两条硬约束：颜色内联写死十六进制，
       // 保持白底深字（浅茶金/竹月青这类浅底浅字组合在被反色的客户端里会失去对比度）。
       `<p>${lead}</p>` +
-      `<p style="font-size:28px;font-weight:700;letter-spacing:4px;margin:16px 0;color:#2E5A50">${code}</p>` +
+      `<p style="font-size:28px;font-weight:700;letter-spacing:4px;margin:16px 0;color:${brand.mailColour}">${code}</p>` +
       `<p>${life}</p>` +
       `<p style="color:#6B675C;font-size:13px">${ignore}</p>`,
+    ...brandMail({ name: scene === SCENE_PASSWORD_RESET ? 'password-reset-code' : 'sign-in-code', vars: { code, minutes: String(ttlMinutes) } }),
   };
 }
 
@@ -154,7 +158,7 @@ function checkSendAllowed(scene: string, email: string, now: number, lang: Local
     .prepare('SELECT COUNT(*) AS n FROM mail_send_log WHERE scene = ? AND email = ? AND sentAt > ?')
     .get(scene, email, now - MAIL_DAY_WINDOW_MS) as { n: number };
   if (dayCount.n >= MAIL_MAX_PER_ADDRESS_PER_DAY) {
-    throw new MailError(pickLangText(lang, '这个邮箱今天获取验证码的次数已到上限，请明天再试，或邮件联系 hi@aiworkdeck.com', 'Daily code limit reached for this address, please try tomorrow or email hi@aiworkdeck.com'));
+    throw new MailError(pickLangText(lang, `这个邮箱今天获取验证码的次数已到上限，请明天再试，或邮件联系 ${SUPPORT_EMAIL}`, `Daily code limit reached for this address, please try tomorrow or email ${SUPPORT_EMAIL}`));
   }
 }
 
@@ -165,7 +169,7 @@ function checkSendAllowed(scene: string, email: string, now: number, lang: Local
  * 「该邮箱是否注册过」的枚举面。代价是任何地址都能触发一封信，靠上面的冷却与当日
  * 配额兜住。是否新用户只在 `verify` 成功后才透露。
  */
-export async function sendCode(scene: string, rawEmail: string, ip: string = '', lang: Locale = siteConfig.defaultLocale): Promise<void> {
+export async function sendCode(scene: string, rawEmail: string, from: string | CodeSource = '', lang: Locale = siteConfig.defaultLocale): Promise<void> {
   const email = normalizeEmail(rawEmail);
   // 审核账号（lib/review-account.ts）：它的码是固定的，没有「发一枚新码」这回事。
   // 早退在限流之前——落一条 mail_send_log 就会让审核员被冷却/日配额挡住，
@@ -173,12 +177,22 @@ export async function sendCode(scene: string, rawEmail: string, ip: string = '',
   if (scene === SCENE_SIGNIN && isReviewIdentity(email)) return;
   const now = Date.now();
   // 同短信：先按 IP 与全局判，再按地址判。换地址绕不过前者。
-  assertCodeSendAllowed(ip, now, lang);
-  checkSendAllowed(scene, email, now, lang);
+  const source = typeof from === 'string' ? { ip: from, relayed: false } : from;
+  // 查和记在同一个事务里、发之前就记：否则同一瞬间的多个请求都查到「还没发过」，全部放行
+  const reserved = withTransaction(db => {
+    assertCodeSendAllowed(from, now, lang);
+    checkSendAllowed(scene, email, now, lang);
+    return db.prepare('INSERT INTO mail_send_log (scene, email, sentAt, ip, relayed) VALUES (?, ?, ?, ?, ?)').run(scene, email, now, source.ip || null, source.relayed ? 1 : 0).lastInsertRowid;
+  });
 
   const code = newCode();
-  // 先发再落库：发失败就不该产生一条可用的码，也不该占冷却
-  await sendMail(email, code, scene, lang);
+  // 发失败就不该产生一条可用的码，也不该占冷却：把刚记的那一条退回
+  try {
+    await sendMail(email, code, scene, lang);
+  } catch (e) {
+    getDb().prepare('DELETE FROM mail_send_log WHERE rowid = ? AND email = ? AND sentAt = ?').run(reserved, email, now);
+    throw e;
+  }
 
   const db = getDb();
   db.prepare(
@@ -187,8 +201,6 @@ export async function sendCode(scene: string, rawEmail: string, ip: string = '',
      ON CONFLICT(scene, email) DO UPDATE SET
        codeHash = excluded.codeHash, expiresAt = excluded.expiresAt, attempts = 0`
   ).run(scene, email, hashCode(email, code), now + MAIL_CODE_TTL_MS);
-  db.prepare('INSERT INTO mail_send_log (scene, email, sentAt, ip) VALUES (?, ?, ?, ?)')
-    .run(scene, email, now, ip || null);
   // 顺手清理过期记录，避免日志表无限增长
   db.prepare('DELETE FROM mail_send_log WHERE sentAt < ?').run(now - MAIL_DAY_WINDOW_MS);
 }

@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
     Dialog,
     DialogContent,
-    DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -12,8 +11,16 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Loader2, CheckCircle, XCircle, Info } from 'lucide-react';
 import { siteConfig, formatSiteAmount } from '@/lib/site-config';
-import { SAAS_PRICING, SUBSCRIPTION_LIMITS } from '@/lib/saas-pricing';
+import { countsFor, shortAmount } from '@/lib/saas-pricing';
+import { amountMinor, amountText, TOP_UP_AMOUNTS, TOP_UP_DEFAULT } from '@/lib/top-up';
+import { SELLS_PRO, SELLS_TOP_UP } from '@/lib/features';
+import { ServicePriceList } from '@/components/pricing/ServicePriceList';
+import { FoldArrow } from '@/components/pricing/FoldArrow';
+import type { Locale } from '@/i18n-config';
+import { CountLines } from '@/components/pricing/PaneText';
+import type { ServicePrices } from '@/lib/service-prices';
 import { goToTermsCard } from '@/lib/terms-required';
+import { SERVICE_UNAVAILABLE } from '@/lib/api-result';
 import { askPayment, latestOnly, watchPayment } from '@/lib/watch-payment';
 
 /**
@@ -25,16 +32,21 @@ import { askPayment, latestOnly, watchPayment } from '@/lib/watch-payment';
  * 回跳后仍然只认 /api/payment/query 的结论——那条路径背后是通道回查 + 验签。
  */
 
-/** 快捷档位（本币整数单位）。美元档不按汇率折算人民币档，各取本地习惯的心理价位。 */
-const PRESET_UNITS: number[] = siteConfig.currency === 'USD' ? [10, 20, 50] : [50, 100, 300];
 /** 单笔上限，与服务端 ORDER_MAX_CENTS（1,000,000 个最小单位）保持同一个数。 */
 const MAX_UNITS = 10000;
-const DEFAULT_UNITS = siteConfig.currency === 'USD' ? '20' : '100';
+const DEFAULT_UNITS = amountText(TOP_UP_DEFAULT);
+/** 输入框里的金额，换成分；不能充的返回 null。 */
+const validMinor = (text: string): number | null => {
+    const minor = amountMinor(text);
+    return minor !== null && minor <= MAX_UNITS * 100 ? minor : null;
+};
 /** 回跳落地后的确认窗口：webhook 与回跳并行，落地那一刻可能还没入账。 */
 const RETURN_CONFIRM_TRIES = 10;
 const SCAN_CONFIRM_TRIES = 60;
 
 interface RechargeDialogProps {
+    lang: Locale;
+    prices: ServicePrices;
     open: boolean;
     /** 打开时填好的金额；不给就用默认档。 */
     initialUnits?: string;
@@ -46,7 +58,7 @@ interface RechargeDialogProps {
     paymentClosed?: ReactNode;
 }
 
-export function RechargeDialog({ open, initialUnits, onOpenChange, dict, onPaid, paymentClosed }: RechargeDialogProps) {
+export function RechargeDialog({ lang, prices, open, initialUnits, onOpenChange, dict, onPaid, paymentClosed }: RechargeDialogProps) {
     const t = dict.accountPage;
     const isRedirectChannel = siteConfig.paymentChannel === 'stripe';
     const [units, setUnits] = useState<string>(DEFAULT_UNITS);
@@ -174,8 +186,8 @@ export function RechargeDialog({ open, initialUnits, onOpenChange, dict, onPaid,
     }, [returnOrder]);
 
     const handleCreateOrder = async () => {
-        const unitsNum = Number(units);
-        if (!Number.isInteger(unitsNum) || unitsNum <= 0 || unitsNum > MAX_UNITS) {
+        const minor = validMinor(units);
+        if (minor === null) {
             setErrorMsg(
                 t.rechargeInvalid.replace('{max}', String(MAX_UNITS)).replace('{currency}', siteConfig.currency)
             );
@@ -192,19 +204,19 @@ export function RechargeDialog({ open, initialUnits, onOpenChange, dict, onPaid,
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    amount: unitsNum * 100,
+                    amount: minor,
                     kind: 'recharge',
                     description: t.rechargeOrderDesc || t.rechargeTitle,
                     idempotencyKey: crypto.randomUUID(),
                 }),
             });
-            const data = await res.json();
+            const data = await res.json().catch(() => ({ error: SERVICE_UNAVAILABLE }));
             // 等建单时窗口已经关了：这张单不显示，也不去等它
             if (!wanted()) return;
-            if (goToTermsCard(data, `${window.location.pathname}?recharge=1&amount=${unitsNum}`)) return;
+            if (goToTermsCard(data, `${window.location.pathname}?recharge=1&amount=${minor / 100}`)) return;
             if (!data.success) {
                 setStatus('error');
-                setErrorMsg(data.error || t.rechargeFailed);
+                setErrorMsg(data.error === SERVICE_UNAVAILABLE ? dict.authPage.errors.service_unavailable : data.error || t.rechargeFailed);
                 return;
             }
             // 判别联合：没有 present 字段的是老响应，只可能是二维码形态
@@ -220,7 +232,7 @@ export function RechargeDialog({ open, initialUnits, onOpenChange, dict, onPaid,
                 return;
             }
             setQrCode(data.qrCode);
-            setCodeCents(unitsNum * 100);
+            setCodeCents(minor);
             setUnconfirmed(false);
             setStatus('pending');
             // 两分钟没确认到，码照样能付：码留着，只改说法，别让人再付一次
@@ -234,6 +246,8 @@ export function RechargeDialog({ open, initialUnits, onOpenChange, dict, onPaid,
         }
     };
 
+    const counts = countsFor(prices.counts, validMinor(units) ?? 0);
+
     const handleClose = () => {
         reset();
         onOpenChange(false);
@@ -241,97 +255,82 @@ export function RechargeDialog({ open, initialUnits, onOpenChange, dict, onPaid,
 
     return (
         <Dialog open={open} onOpenChange={handleClose}>
-            <DialogContent closeLabel={t.close} className="sm:max-w-md">
-                <DialogHeader>
-                    <DialogTitle className="font-semibold text-center text-xl">
+            <DialogContent closeLabel={t.close} sheet>
+                    <DialogTitle className="gp-sheet-title">
                         {/* 回跳落地时这个对话框是「支付结果」而不是「钱包充值」：
                             同一个落点也会接到购买单，顶着充值标题说话就是答非所问 */}
                         {status === 'success'
                             ? successMsg || t.rechargeSuccess
                             : returnOrder
                               ? t.paymentResultTitle
-                              : t.rechargeTitle}
+                              : t.recharge}
                     </DialogTitle>
-                </DialogHeader>
 
                 {status === 'idle' && paymentClosed && <div className="py-4">{paymentClosed}</div>}
 
-                {status === 'idle' && !paymentClosed && (
-                    <div className="space-y-6 py-4">
-                        <p className="text-center text-sm text-neutral-gray-medium">
-                            {isRedirectChannel ? t.rechargeHintRedirect : t.rechargeHint}
-                        </p>
+                {status === 'idle' && !paymentClosed && SELLS_TOP_UP && (
+                    <>
+                        <p className="gp-price"><bdi>{shortAmount(validMinor(units) ?? 0)}</bdi></p>
+                        <p className="gp-sub">{dict.pricingPage.openSource.desc}</p>
+                        {counts.length > 0 && <CountLines lang={lang} counts={counts} />}
 
-                        {!isRedirectChannel && t.rechargeProTip && (
-                            <div className="rounded-lg border border-king-forest/25 bg-king-mint-lightest/50 p-3.5 text-xs leading-relaxed text-neutral-dark-bg">
-                                <p className="font-medium text-king-forest">
-                                    {t.rechargeProTip
-                                        .replace('{intro}', SAAS_PRICING.proIntroMonthly)
-                                        .replace('{monthly}', SAAS_PRICING.proMonthly)
-                                        .replace('{monthlyCredits}', String(SUBSCRIPTION_LIMITS.monthlyCents / 100))}
-                                </p>
+                        <div className="gp-amounts" role="group" aria-label={t.rechargeAmountLabel}>
+                            {TOP_UP_AMOUNTS.map(preset => (
                                 <button
-                                    type="button"
-                                    onClick={() => {
-                                        handleClose();
-                                        document.getElementById('subscription')?.scrollIntoView({ behavior: 'smooth' });
-                                        window.dispatchEvent(new CustomEvent('awd:open-pro-checkout'));
-                                    }}
-                                    className="mt-1.5 font-semibold text-king-forest underline underline-offset-4 hover:text-king-forest/80"
-                                >
-                                    {t.rechargeProTipCta}
-                                </button>
-                            </div>
-                        )}
-
-                        <div className="flex flex-wrap gap-2 justify-center">
-                            {PRESET_UNITS.map(preset => (
-                                <Button
                                     key={preset}
-                                    variant={units === String(preset) ? 'default' : 'outline'}
-                                    size="sm"
-                                    onClick={() => setUnits(String(preset))}
-                                    className={units === String(preset) ? 'bg-king-forest' : ''}
+                                    type="button"
+                                    aria-pressed={units === amountText(preset)}
+                                    onClick={() => { setUnits(amountText(preset)); setErrorMsg(''); }}
                                 >
-                                    {formatSiteAmount(preset * 100)}
-                                </Button>
+                                    <bdi>{shortAmount(preset)}</bdi>
+                                </button>
                             ))}
                         </div>
 
-                        <div className="space-y-2">
+                        <div className="mt-4 space-y-2">
                             <Label htmlFor="recharge-amount" className="text-neutral-gray-dark">
-                                {t.customAmount.replace('{currency}', siteConfig.currency)}
+                                {t.customAmount}
                             </Label>
-                            <Input
-                                id="recharge-amount"
-                                type="number"
-                                min="1"
-                                max={MAX_UNITS}
-                                step="1"
-                                value={units}
-                                onChange={e => setUnits(e.target.value)}
-                                placeholder={t.customPlaceholder.replace('{max}', String(MAX_UNITS))}
-                            />
-                            {errorMsg && <p className="text-sm text-red-500">{errorMsg}</p>}
+                            <div dir="ltr" className="flex items-center gap-2">
+                                <span className="font-semibold">{siteConfig.currencySymbol}</span>
+                                <Input
+                                    id="recharge-amount"
+                                    type="number"
+                                    min="1"
+                                    max={MAX_UNITS}
+                                    step={TOP_UP_AMOUNTS.some(minor => minor % 100) ? '0.01' : '1'}
+                                    value={units}
+                                    onChange={e => setUnits(e.target.value)}
+                                    placeholder={t.customPlaceholder.replace('{max}', String(MAX_UNITS))}
+                                />
+                            </div>
+                            {errorMsg && <p role="alert" className="text-sm text-red-700">{errorMsg}</p>}
                         </div>
 
-                        <Button
-                            onClick={handleCreateOrder}
-                            disabled={loading}
-                            className="w-full bg-king-forest hover:bg-king-forest/90"
-                        >
-                            {loading ? (
-                                <>
-                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                    {t.creating}
-                                </>
-                            ) : isRedirectChannel ? (
-                                t.rechargeCreateRedirect
-                            ) : (
-                                t.rechargeCreate
-                            )}
-                        </Button>
-                    </div>
+                        <button type="button" onClick={handleCreateOrder} disabled={loading} className="gp-btn gp-btn-main">
+                            {loading ? <><Loader2 className="h-4 w-4 animate-spin" />{t.creating}</> : isRedirectChannel ? t.rechargeCreateRedirect : t.rechargeCreate}
+                        </button>
+                        <p className="gp-note">{isRedirectChannel ? t.rechargeHintRedirect : t.rechargeHint}</p>
+
+                        <details className="gp-fold">
+                            <summary>{prices.title}<FoldArrow /></summary>
+                            <ServicePriceList prices={prices} compact />
+                        </details>
+
+                        {SELLS_PRO && !isRedirectChannel && (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    handleClose();
+                                    document.getElementById('subscription')?.scrollIntoView({ behavior: 'smooth' });
+                                    window.dispatchEvent(new CustomEvent('awd:open-pro-checkout'));
+                                }}
+                                className="min-h-11 text-sm font-semibold text-king-forest underline underline-offset-4 hover:text-king-forest/80"
+                            >
+                                {t.rechargeProTipCta}
+                            </button>
+                        )}
+                    </>
                 )}
 
                 {status === 'redirecting' && (
@@ -398,7 +397,7 @@ export function RechargeDialog({ open, initialUnits, onOpenChange, dict, onPaid,
                         <div className="flex flex-wrap gap-2 justify-center">
                             {expired ? (
                                 <Button variant="outline" disabled={loading} onClick={handleCreateOrder}>{t.newCode}</Button>
-                            ) : (
+                            ) : SELLS_TOP_UP && (
                                 <Button variant="outline" onClick={() => { setStatus('idle'); setErrorMsg(''); }}>
                                     {t.retryInput}
                                 </Button>

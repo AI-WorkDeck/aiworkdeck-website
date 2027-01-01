@@ -55,7 +55,7 @@
       "paper": "ペーパー",
       "plum": "プラム"
     },
-    "eyebrow": "AI WorkDeck クリエイター認定証",
+    "eyebrow": "[[brand]] クリエイター認定証",
     "title": "クリエイター認定証",
     "awardedTo": "受賞者: {name}",
     "download": "認定証をダウンロード",
@@ -63,7 +63,7 @@
     "viewProfile": "クリエイタープロフィールを見る"
   },
   "common": {
-    "productName": "AI WorkDeck",
+    "productName": "[[brand]]",
     "productTagline": "弁護士のための IDE：案件ファイル、文書作成、AI をひとつの画面で。",
     "webWorkbench": {
       "download": "デスクトップアプリをダウンロード"
@@ -73,12 +73,12 @@
       "close": "」"
     },
     "seo": {
-      "homeTitle": "AI WorkDeck — 法律AIワークスペース&弁護士向けIDE(Windows / macOS)",
-      "homeDescription": "AI WorkDeckは、弁護士や文書業務の多いチームのためのオープンソース・ローカルファーストの法律AIワークスペースです。変更履歴機能を備えたOffice並みのエディタ、引用チェック付きAI文章作成、Word/WPSアドイン、プラグインマーケットプレイスを提供します。"
+      "homeTitle": "[[brand]] — 法律AIワークスペース&弁護士向けIDE(Windows / macOS)",
+      "homeDescription": "[[brand]]は、弁護士や文書業務の多いチームのためのオープンソース・ローカルファーストの法律AIワークスペースです。変更履歴機能を備えたOffice並みのエディタ、引用チェック付きAI文章作成、Word/WPSアドイン、プラグインマーケットプレイスを提供します。"
     },
     "nav": {
       "videos": "動画",
-      "starAria": "GitHub で AI WorkDeck に Star を付ける",
+      "starAria": "GitHub で [[brand]] に Star を付ける",
       "product": "製品",
       "articles": "記事",
       "pricing": "料金",
@@ -96,7 +96,7 @@
       "communityEdition": "コミュニティエディション",
       "faq": "よくある質問",
       "deployment": "デプロイ",
-      "homeAria": "AI WorkDeck ホーム",
+      "homeAria": "[[brand]] ホーム",
       "mainNavAria": "メインナビゲーション",
       "explore": "探索",
       "closeNavAria": "ナビゲーションメニューを閉じる",
@@ -106,7 +106,7 @@
       "signInAccount": "アカウントにサインイン"
     },
     "hero": {
-      "title": "AI WorkDeck",
+      "title": "[[brand]]",
       "subtitle": "弁護士とドキュメント専門職のためのAIワークスペース。",
       "lead": "執筆、閲読、調査、申請。すべてをひとつのデスクで。",
       "description": "ドキュメント編集、AIドラフティング、引用チェック、プラグインエコシステムを、ひとつのデスクに集約。ローカルファースト：ファイルがマシンの外に出ることはありません。",
@@ -189,8 +189,8 @@
       "demoDisclaimer": "UIはイメージです — 実際のクライアントデータは含まれていません"
     },
     "grant": {
-      "withDeadline": "{deadline}までにサインアップすると、{amount}分のサインアップCreditsを受け取れます",
-      "noDeadline": "サインアップして{amount}分のサインアップCreditsを受け取ろう"
+      "withDeadline": "{deadline}までの登録で、AI のお試し用に {amount} を無料進呈。使い切ったら必要な分だけチャージ、定期購読は不要です。",
+      "noDeadline": "AI のお試し用に {amount} を無料進呈。使い切ったら必要な分だけチャージ、定期購読は不要です。"
     },
     "pricing": {
       "title": "シンプルで透明な料金プラン",
@@ -202,15 +202,15 @@
         "perk1": "AGPLv3ライセンスに基づくコア機能のフルセット、デスクトップアプリは無料で利用可能",
         "perk2": "AIチャット、音声文字起こし、OCRはプラットフォームが一括提供するため、ベンダーアカウントの個別契約は不要",
         "perk3": "一律20%で決済手数料を平均化。当サイトでのチャージが最もお得です",
-        "perk4": "Creditsで従量課金、登録時にCredits進呈",
+        "perk4": "Creditsで従量課金",
         "perk4Grant": "Creditsで従量課金。{grant}",
         "cta": "無料で始める"
       },
       "teaser": {
-        "line": "月額{price}でAI利用枠、クリップボード、ステージング、3GBのクラウドストレージをご利用いただけます。",
+        "line": "ソフトは無料。AI は使った分だけ。",
         "primary": "Pro特典を見る",
         "secondary": "無料で始める",
-        "introOffer": "期間限定：最初の {months} ヶ月は {intro}/月（通常 {standard}/月）、4ヶ月目から通常料金・自動更新なし。"
+        "introOffer": "Personal Pro · 30日間 {intro}（最初の{months}回）、その後は30日ごとに {standard}。"
       },
       "internal": {
         "badge": "おすすめ",
@@ -227,11 +227,11 @@
       "oem": {
         "title": "OEM & 再配布ライセンス",
         "price": "{price} / 年から",
-        "desc": "AI WorkDeck のコアを製品に組み込み、自社の顧客に提供",
+        "desc": "[[brand]] のコアを製品に組み込み、自社の顧客に提供",
         "perk1": "リーガルテック企業・インテグレーター向けの再配布権",
         "perk2": "最低年間料金 plus 関連収益のシェア、条件は個別にご相談ください",
         "perk3": "エンドカスタマーに対するAGPLの義務はありません",
-        "perk4": "オプションのブランディングおよび認定プログラム（「Powered by AI WorkDeck」）",
+        "perk4": "オプションのブランディングおよび認定プログラム（「Powered by [[brand]]」）",
         "cta": "営業担当に問い合わせる",
         "mailSubject": "OEMライセンスのお問い合わせ"
       },
@@ -264,7 +264,7 @@
       },
       "founding": {
         "title": "創設顧客プログラム",
-        "body": "商用ライセンスの最初の3社のお客様は、初年度50%割引と製品ロードマップへの優先的な意見反映の特典を受けられます。その見返りとして、AI WorkDeckはお客様の組織名をウェブサイトや資料で紹介し、導入事例として使用することがあります。残りの枠は本ページに記載の通りです。",
+        "body": "商用ライセンスの最初の3社のお客様は、初年度50%割引と製品ロードマップへの優先的な意見反映の特典を受けられます。その見返りとして、[[brand]]はお客様の組織名をウェブサイトや資料で紹介し、導入事例として使用することがあります。残りの枠は本ページに記載の通りです。",
         "cta": "創設顧客になる",
         "mailSubject": "創設顧客プログラム"
       },
@@ -295,7 +295,7 @@
       "terms": "利用規約",
       "privacy": "プライバシーポリシー",
       "more": "その他",
-      "copyright": "© {year} AI WorkDeck. 全著作権所有。",
+      "copyright": "© {year} [[brand]]. 全著作権所有。",
       "updates": "更新情報",
       "featureRequest": "機能をリクエスト",
       "start": "始める",
@@ -303,7 +303,6 @@
       "ecosystem": "Skillエコシステム",
       "charts": "Skillチャート",
       "forum": "ディスカッション",
-      "membership": "メンバーシップ",
       "submitPlugin": "プラグインを提出",
       "allArticles": "すべての記事",
       "quiz": "法的ペルソナテスト",
@@ -332,7 +331,7 @@
   },
   "articlesPage": {
     "title": "実際の案件での使い方：公式アカウント記事より",
-    "metaDescription": "AI WorkDeckがWeChatで発信している製品ガイドやノート：訴訟、デューデリジェンスなどの実案件デスクトップワークフロー。",
+    "metaDescription": "[[brand]]がWeChatで発信している製品ガイドやノート：訴訟、デューデリジェンスなどの実案件デスクトップワークフロー。",
     "eyebrow": "記事 · WeChat",
     "subtitle": "当社のWeChat公式アカウントで公開している製品の解説とノートです。",
     "readOnWechat": "WeChatで読む",
@@ -340,9 +339,9 @@
   },
   "skillsPage": {
     "detailMetaTitle": "{name} — リーガルAI Skill",
-    "detailMetaSuffix": "WindowsとmacOS向けオープンソースのリーガルAIワークスペース「AI WorkDeck」内で、弁護士向けにすぐに使えるSkillです。",
+    "detailMetaSuffix": "WindowsとmacOS向けオープンソースのリーガルAIワークスペース「[[brand]]」内で、弁護士向けにすぐに使えるSkillです。",
     "profileMetaTitle": "{name} · コントリビューター",
-    "profileMetaDescription": "{name}がAI WorkDeck — 弁護士やドキュメント作業の多いチームのためのオープンソースリーガルAIワークスペース — で公開したSkill、プラグイン、コミュニティ投稿。",
+    "profileMetaDescription": "{name}が[[brand]] — 弁護士やドキュメント作業の多いチームのためのオープンソースリーガルAIワークスペース — で公開したSkill、プラグイン、コミュニティ投稿。",
     "comments": {
       "title": "ディスカッション",
       "placeholder": "思いやりのある投稿をしましょう。スレッド形式の返信に対応しています。コメントには公開プロフィールが表示されます。",
@@ -367,8 +366,8 @@
       }
     },
     "founderChip": "創設コントリビューター No.{n}",
-    "heroCta": "AI WorkDeckを一緒に使う",
-    "ctaBannerTitle": "{name}と一緒にAI WorkDeckを使い始める",
+    "heroCta": "[[brand]]を一緒に使う",
+    "ctaBannerTitle": "{name}と一緒に[[brand]]を使い始める",
     "ctaBannerDesc": "法務・文書業務のためのAIネイティブなワークデスク。ドキュメントはお使いのマシンから出ません。",
     "resume": {
       "heroEduHint": "「プロフィールを編集」で学歴を追加すると、ここに学校と学位が表示されます",
@@ -424,7 +423,7 @@
       "contactPublicNote": "連絡先情報はプロフィールに公開され、訪問者があなたに連絡できるようになります。非表示にする場合は空欄のままにしてください。"
     },
     "badgesTitle": "受賞歴",
-    "certBannerTitle": "この証明書はAI WorkDeck Skillクリエイターのものです。",
+    "certBannerTitle": "この証明書は[[brand]] Skillクリエイターのものです。",
     "certBannerDesc": "作品をご覧ください — あなたの専門知識もSkillにできます。",
     "certBannerCta": "Skillを公開する",
     "certBannerQuiz": "または、あなたがどのような法律のプロか診断する",
@@ -449,7 +448,7 @@
     "copied": "コピーしました",
     "installTitle": "デスクトップにインストール",
     "installSteps": [
-      "AI WorkDeckデスクトップ版を開き、「Plugin Marketplace」に移動します",
+      "[[brand]]デスクトップ版を開き、「Plugin Marketplace」に移動します",
       "検索ボックスにこのスキルの名前を入力",
       "「インストール」をクリックし、チャットでトリガーキーワードを入力して有効化します"
     ],
@@ -498,12 +497,12 @@
   },
   "pluginsPage": {
     "title": "プラグイン",
-    "metaDescription": "AI WorkDeck向けの署名済みプラグイン：WordおよびWPSアドイン、OCR、文字起こし、デューデリジェンスツールなど。各バージョンは弁護士がインストールする前にレビュー・署名されます。",
-    "intro": "プラグインはAI WorkDeckに新しいツールとインターフェースをもたらします。Skillとは異なり、プラグインには実行可能コードが含まれるため、すべてのバージョンがプラットフォームにより手動でレビュー・署名され、クライアントがインストール時に署名を検証します。",
+    "metaDescription": "[[brand]]向けの署名済みプラグイン：WordおよびWPSアドイン、OCR、文字起こし、デューデリジェンスツールなど。各バージョンは弁護士がインストールする前にレビュー・署名されます。",
+    "intro": "プラグインは[[brand]]に新しいツールとインターフェースをもたらします。Skillとは異なり、プラグインには実行可能コードが含まれるため、すべてのバージョンがプラットフォームにより手動でレビュー・署名され、クライアントがインストール時に署名を検証します。",
     "develop": "プラグインを開発",
     "submit": "プラグインを提出",
     "officialTitle": "公式プラグイン",
-    "officialTag": "AI WorkDeck が開発・署名",
+    "officialTag": "[[brand]] が開発・署名",
     "officialIntro": "私たちが開発・保守するプラグインです。多くはデスクトップアプリに同梱され、左サイドバーに表示されます。すべてマーケットプレイスから自動更新されます。サードパーティのプラグインも同じレベルの機能を提供できます。",
     "featureTitle": "機能のアンロック",
     "featureTag": "一度の購入で、アカウントに永久に有効",
@@ -520,7 +519,7 @@
     "footNote": "プラグインはホストアプリと同じプロセスで、同じ権限で動作します。インストール前に提供元を信頼できるか確認してください。上記の権限タグは作者自身による申告であり、レビューでクロスチェックされますが、実行時の制限ではありません。",
     "detail": {
       "installTitle": "インストール方法",
-      "installBody": "AI WorkDeck デスクトップアプリでマーケットプレイスを開き、「{name}」を検索してください。",
+      "installBody": "[[brand]] デスクトップアプリでマーケットプレイスを開き、「{name}」を検索してください。",
       "permissionsTitle": "権限",
       "chinaOnly": "中国本土のアカウントのみ",
       "chineseOnly": "中国語のみ"
@@ -537,15 +536,16 @@
       "speech": "音声と録音",
       "tasks": "カレンダーとタスク",
       "clipboard": "クリップボード",
-      "worklog_read": "自分の作業記録の集計"
+      "worklog_read": "自分の作業記録の集計",
+      "project_create": "プロジェクトの作成（クリック操作が必要）"
     }
   },
   "developPage": {
     "metaTitle": "プラグイン開発ガイド",
-    "metaDescription": "最小限の動作サンプルから公開まで、AI WorkDeck向けプラグインの作り方を解説します。",
+    "metaDescription": "最小限の動作サンプルから公開まで、[[brand]]向けプラグインの作り方を解説します。",
     "eyebrow": "プラグイン開発",
     "title": "プラグインを書く",
-    "intro": "プラグインはAI WorkDeckに新しいツールを追加し、AIが会話の中からあなたのコードを呼び出せるようにします。このガイドは最小限の動作サンプルから始まり、レビュー提出までを扱います。",
+    "intro": "プラグインは[[brand]]に新しいツールを追加し、AIが会話の中からあなたのコードを呼び出せるようにします。このガイドは最小限の動作サンプルから始まり、レビュー提出までを扱います。",
     "downloadTemplate": "テンプレートプロジェクトをダウンロード",
     "goSubmit": "プラグインを提出する",
     "copy": "コピー",
@@ -592,7 +592,7 @@
     "s2P7": "zipにはファイル自体が含まれている必要があります。余分なディレクトリを入れ子にしないでください。解凍すると、フォルダではなくmanifest.jsonが直接表示されるようにしてください。",
     "s3Title": "提出前に自分のマシンで試す",
     "s3P1a": "審査を待つ必要はありません。",
-    "s3P1b": "ディレクトリ全体をローカルのプラグインフォルダにコピーし、AI WorkDeckを再起動してください:",
+    "s3P1b": "ディレクトリ全体をローカルのプラグインフォルダにコピーし、[[brand]]を再起動してください:",
     "s3P2": "プラグインが「プラグインマーケットプレイス → インストール済み」に表示されるはずです。有効化したら、そのツールを使うはずの内容を会話で尋ね、AIが呼び出すかどうかを確認してください。呼び出されない場合、多くは@Toolのdescriptionが使用場面を適切に説明できていないことが原因です。",
     "s4Title": "manifest.jsonの各フィールドの意味",
     "s4ThField": "フィールド",
@@ -681,7 +681,7 @@
     "s8P3": "エラーはrejectされたPromiseとしてerr.code付きで届きます。manifestが呼び出しに必要な権限を宣言していない場合は permission_denied、ホストが認識できない場合は unknown_method です。files.readはテキストを5 MBに制限し(超過分はtruncatedがtrueになります)、storageは各プラグイン合計64 KBに制限します。",
     "s8ThemeTitle": "テーマチャネル(v2.6)",
     "s8ThemeLead": "ハンドシェイクのコンテキストに theme('light'|'dark')と themeTokens(--awd-* CSS変数のテーブル)が含まれるようになりました。また、ホストは以降の切り替えのたびに { type: 'theme', theme, tokens } をプッシュします。SDKは自動的に適用します。data-themeの設定、awd-theme-light/awd-theme-darkクラスの切り替え、各トークンのCSSカスタムプロパティへの書き込みを行うため、プラグインのCSSはJS不要で var(--awd-surface) をそのまま使えます。スクリプトで動作を制御する場合は、awd.theme.get() で現在値を取得し、awd.theme.onChange(cb) で購読してください。ホストシミュレーターのヘッダーにはライト/ダークの切り替えボタンがあるため、デスクトップアプリをインストールせずに両方のテーマをテストできます。",
-    "s8SimLead": "テンプレートにはホストシミュレーター dev/host-simulator.html も同梱されています。デスクトップホストを装い、ハンドシェイクを実行し、すべてのメソッドにダミーデータで応答し、各ブリッジメッセージをログに記録します。ローカルの静的サーバーを起動すれば、AI WorkDeckをインストールせずにブラウザで開発できます。",
+    "s8SimLead": "テンプレートにはホストシミュレーター dev/host-simulator.html も同梱されています。デスクトップホストを装い、ハンドシェイクを実行し、すべてのメソッドにダミーデータで応答し、各ブリッジメッセージをログに記録します。ローカルの静的サーバーを起動すれば、[[brand]]をインストールせずにブラウザで開発できます。",
     "s8SimNote": "file:// で直接開くと通常は真っ白な画面が表示されます。ブラウザは file:// からのサンドボックス化された子ドキュメントの読み込みを拒否するためです。サーバーがURLを書き換えてもいけません:npx serve はデフォルトでクリーンURLを有効にし、/web/index.html を /web にリダイレクトするため、相対パスのSDK参照が404になります。",
     "s8Download": "Webプラグインテンプレートをダウンロード",
     "ctaTitle": "準備完了",
@@ -696,7 +696,7 @@
     "loginRequired": "サインインしてプラグインを提出",
     "goLogin": "サインイン",
     "title": "プラグインを提出",
-    "intro": "プラグインはAI WorkDeckにツールとスタンドアロンパネルを追加します。すべてのバージョンが人による審査と静的スキャンを経て、承認されたパッケージはプラットフォームによって署名され、デスクトップアプリがインストール時に検証します。",
+    "intro": "プラグインは[[brand]]にツールとスタンドアロンパネルを追加します。すべてのバージョンが人による審査と静的スキャンを経て、承認されたパッケージはプラットフォームによって署名され、デスクトップアプリがインストール時に検証します。",
     "warnTitle": "プラグインは実行可能コードです。Skillよりもはるかに厳格な審査が行われます。",
     "warnBodyA": "プラグインはデスクトップホストと同じプロセスで同等の権限で動作するため、すべてのバージョンが手動で審査されます。manifestの ",
     "warnBodyB": " がコードの実際の動作を正確に反映していることを確認してください。静的スキャンを実行して宣言と照合し、一致しない場合は即座に却下します。",
@@ -723,12 +723,13 @@
     "webTemplateBtn": "Webプラグインテンプレートをダウンロード",
     "webDocLink": "SDKクイックスタート",
     "filePick": "クリックしてプラグインパッケージ(.zip)を選択",
-    "priceLabel": "価格(CNY)",
-    "priceHint": "0 = 無料。空欄のままにすると前バージョンの価格が維持されます。最高 CNY 1999。有料の項目が売れると、売上金額の70%をCredits（出金不可）として受け取ります。{terms}",
-    "priceInvalid": "価格は0(無料)または0.01~1999 CNYの範囲で指定してください",
+    "priceLabel": "価格([[price.currency]])",
+    "priceHint": "0 = 無料。空欄のままにすると前バージョンの価格が維持されます。最高 [[price.currency]] 1999。有料の項目が売れると、売上金額の[[share.author]]%をCredits（出金不可）として受け取ります。{terms}",
+    "priceInvalid": "価格は0(無料)または0.01~1999 [[price.currency]]の範囲で指定してください",
     "priceUnavailable": "このサイトでは有料の投稿をまだ受け付けていません。{terms}",
     "termsLink": "利用規約第6条をご覧ください。",
     "submitFailed": "送信に失敗しました",
+    "serviceUnavailable": "サービスを更新中です。しばらくしてからもう一度お試しください",
     "okMsg": "{id} v{version} を受信しました。現在審査キューに入っています。",
     "networkError": "ネットワークエラーが発生しました。再試行してください",
     "uploading": "アップロード中…",
@@ -755,6 +756,7 @@
     "developerNoticeLink": "開発者センター",
     "attributionNotice": "プラグインが承認されると、公開表示名と作者プロフィールがマーケットプレイスのページと貢献者名簿に表示されます。",
     "submissionRegionNotice": "国際サイトは審査済みプラグインのミラーのみで、現地での投稿は受け付けません。中国サイトから提出してください。アカウントは別のため、案内に沿ってログインしてください。",
+    "submissionNotOffered": "このサイトは審査済みのプラグインを掲載しており、投稿は受け付けていません。",
     "submissionRegionLink": "中国サイトで提出"
   },
   "packSubmitPage": {
@@ -786,6 +788,7 @@
     "submitBtn": "審査に提出",
     "okMsg": "{id} v{version} を受信しました。現在レビュー待ちのキューに入っています。",
     "submitFailed": "送信に失敗しました",
+    "serviceUnavailable": "サービスを更新中です。しばらくしてからもう一度お試しください",
     "networkError": "ネットワークエラーが発生しました。再試行してください",
     "reviewNotice": "すべてのパックは、公開前に人によるセキュリティレビューを受け、プラットフォームによって署名されます。通常 1〜3 営業日かかります。結果はこのページの下にある「マイパックの提出」に表示され、アカウントにメールアドレスが登録されている場合はメールでもお知らせします。",
     "mineTitle": "マイパックの提出",
@@ -829,9 +832,9 @@
       "promptPlaceholder": "# 雇用契約書レビュー\n\nあなたは労働法を専門とする中国（PRC）の弁護士です。\n\n## ワークフロー\n1. ドキュメントを全文読む；\n2. 条項ごとに確認する：試用期間、競業避止、違約金、勤務時間、契約解除；\n3. 各問題について：該当箇所を引用し、リスクを説明し、貼り付けてすぐ使える文言を提示する；\n4. Word形式のレビューメモを作成する。\n\n## 要件\n- リスクを高 / 中 / 低で格付けする；\n- 法令は引用前に必ず確認する；\n- 確信が持てない場合はその旨を伝え、法令や判例を決してでっち上げない。",
       "output": "成果物のイメージ（任意）",
       "outputPlaceholder": "例: 総合評価、リスク一覧（引用 / リスク / 提案文言）、追加の推奨事項を含むレビューメモ。",
-      "price": "価格(CNY)",
+      "price": "価格([[price.currency]])",
       "pricePlaceholder": "0",
-      "priceHint": "0 = 無料。最高 CNY 1999。有料の項目が売れると、売上金額の70%をCredits（出金不可）として受け取ります。{terms}",
+      "priceHint": "0 = 無料。最高 [[price.currency]] 1999。有料の項目が売れると、売上金額の[[share.author]]%をCredits（出金不可）として受け取ります。{terms}",
       "priceUnavailable": "このサイトでは有料の投稿をまだ受け付けていません。{terms}",
       "termsLink": "利用規約第6条をご覧ください。"
     },
@@ -853,7 +856,7 @@
       "unauthorized": "先にサインインしてください",
       "generic": "エラーが発生しました。もう一度お試しください",
       "invalid_category": "カテゴリが無効です",
-      "invalid_price": "価格は0（無料）またはCNY 0.01〜1999の範囲である必要があります"
+      "invalid_price": "価格は0（無料）または[[price.currency]] 0.01〜1999の範囲である必要があります"
     },
     "aiAssist": {
       "title": "AIにスキルの下書きを作成させる",
@@ -875,13 +878,16 @@
         "ai_cancelled": "生成をキャンセルしました。"
       },
       "consent": "このブリーフがドラフト生成のために OpenRouter, Inc.(米国)に送信されることを理解し、その移送に同意します。",
-      "consentMainland": "このブリーフがドラフト生成のために AI WorkDeck の中国サーバーから Alibaba Cloud Model Studio（百錬）の北京接続先へ送信され、選択したモデルの実際の提供者が処理することを理解しています。処理地域は選択したモデルの配置情報に従い、一部のモデルは中国本土外で処理する場合があります。この移送に同意します。",
+      "consentMainland": "このブリーフは [[brand]] の中国サーバーを経由して Alibaba Cloud Model Studio（百錬）に送信され、選択したモデルが下書きを作成します。中国本土外で処理される場合があります（モデルと受領者の一覧を参照）。この送信に同意します。",
+      "consentMainlandLink": "モデルと受領者の一覧",
+      "consentMainlandGeneral": "このブリーフがドラフト生成のために [[brand]] の中国サーバーから Alibaba Cloud Model Studio（百錬）の北京接続先へ送信され、選択したモデルの実際の提供者が処理することを理解しています。処理地域は選択したモデルの配置情報に従い、一部のモデルは中国本土外で処理する場合があります。この移送に同意します。",
       "consentLink": "プライバシーポリシー · 越境データ移転",
       "progress": "生成中 — 現在 {chars} 文字、経過 {seconds} 秒",
       "cancel": "キャンセル",
       "progressThinking": "思考中、まだ出力なし — 経過 {seconds} 秒",
       "progressReasoning": "深い思考 — 推理 {chars} 文字、経過 {seconds} 秒",
       "modelLabel": "モデル",
+      "safetyRetentionNote": "提供元が安全性の確認のため内容の一部を保持することがあります",
       "deepHint": "深い思考モデルは遅いですが、より綿密です — しばらくお待ちください",
       "billingCharged": "今回の実行の費用は約{amount}で、残高から支払われます",
       "billingOnHouse": "今回の実行には {amount} がかかりました — 残高不足のため、今回は無料です",
@@ -898,6 +904,7 @@
       "deleteConversation": "会話を削除",
       "publishedTag": "公開済み",
       "modelLabel": "モデル",
+      "safetyRetentionNote": "提供元が安全性の確認のため内容の一部を保持することがあります",
       "intro": "どんなスキルが必要か AI に伝えてください。重要な質問をした後、完全なドラフトを作成します。会話は自動保存されるので、いつでも再開できます。",
       "starters": [
         "雇用契約書をレビューするスキル",
@@ -1005,7 +1012,7 @@
       "invalid_code": "コードが正しくないか、有効期限が切れています",
       "sms_not_configured": "現在このサイトではSMSを利用できません。しばらくしてからもう一度お試しください",
       "sms_not_supported_on_site": "このサイトは携帯電話番号に対応していません。メールアドレスをご利用ください",
-      "phone_binding_required": "このアカウントには紐付けられた携帯電話番号がなく、期限も過ぎています。hi@aiworkdeck.com までメールしてください",
+      "phone_binding_required": "このアカウントには紐付けられた携帯電話番号がなく、期限も過ぎています。[[support.main]] までメールしてください",
       "register_use_phone": "携帯電話番号とSMSコードでアカウントを作成してください",
       "mail_send_failed": "メールの送信に失敗しました。しばらくしてからもう一度お試しください。",
       "mail_not_configured": "現在このサイトではメールコードを利用できません。パスワードでサインインしてください",
@@ -1115,7 +1122,8 @@
     "bqtScanHint": "認証済みの Baoqingtian 弁護士のみ利用できます。サインインすると、毎月の Qingtian Coins が自動的に付与されます。",
     "bqtScanExpired": "QR コードの有効期限が切れました",
     "bqtScanRefresh": "QR コードを更新",
-    "bqtScanBackPassword": "パスワード / コードでのサインインに戻る"
+    "bqtScanBackPassword": "パスワード / コードでのサインインに戻る",
+    "topUpNext": "ログインすると {amount} のチャージに進みます"
   },
   "accountPage": {
     "postpaid": {
@@ -1136,7 +1144,10 @@
       "error": "保存できませんでした。再試行してください。",
       "terms": "料金は対象の付与額、残高、当期付与額と同額の与信の順に使用します。購読特典とProの3 GiBは維持されます。アップロードは無料。保存は30日単位、ダウンロードと再試行は送信バイト数で課金します。限度超過で新規有料処理を停止し、72時間後に通知、120時間後も完済していなければクラウドのみのファイルを含む個人クラウドデータを完全削除します。ローカルは変更しません。一部返済で期限は延長されず、チャージは返済優先です。延滞案件ごとに各対象を1回無料でエクスポートでき、失敗時の累計通信量はサイズの3倍までです。支払いで削除済みデータは戻りません。バックアップ再開には明示操作が必要です。",
       "storageRate": "{amount} / GiB / 30 d",
-      "egressRate": "{amount} / GiB"
+      "egressRate": "{amount} / GiB",
+      "used": "使用中の容量",
+      "price": "料金",
+      "rules": "ルール"
     },
     "devicesTitle": "接続済みデバイス",
     "devicesGuide": "デスクトップアプリまたはOfficeアドインにサインインすると、デバイスがここに表示されます。取り消すとそのデバイスとの接続が切断され、再度サインインする必要があります。モバイルアプリからのサインインもOfficeアドインとして表示されます。",
@@ -1145,6 +1156,7 @@
     "recharge": "チャージ",
     "ledgerTitle": "取引履歴",
     "ledgerEmpty": "取引はまだありません",
+    "ledgerSettling": "精算中（超過分は返金されます）",
     "aiCarryLine": "少額の料金は合算され、残高から{unit}単位で差し引かれます。未差し引き額：{amount}",
     "searchPriceCorrection": "ウェブ検索料金の訂正",
     "backgroundModelRefund": "バックグラウンド処理で高額なモデルが使われたため、差額を返還しました",
@@ -1166,9 +1178,9 @@
     "nextPage": "次へ",
     "rechargeTitle": "ウォレットへのチャージ",
     "paymentResultTitle": "支払い結果",
-    "rechargeHint": "金額を選択してWeChatのQRコードで支払います。確認が完了すると残高が更新されます",
-    "rechargeHintRedirect": "金額を選択してStripeの決済ページで支払います。戻ってくるとすぐに残高が更新されます",
-    "customAmount": "カスタム金額 ({currency})",
+    "rechargeHint": "金額を選択してWeChatのQRコードで支払います。確認が完了すると残高が更新されます。",
+    "rechargeHintRedirect": "金額を選択してStripeの決済ページで支払います。戻ってくるとすぐに残高が更新されます。",
+    "customAmount": "その他の金額",
     "customPlaceholder": "1 - {max}",
     "rechargeCreate": "支払いQRコードを生成",
     "rechargeCreateRedirect": "支払いへ進む",
@@ -1203,7 +1215,6 @@
     "aiKeyLabel": "プロビジョニング済みキー",
     "aiKeyDesktopHint": "デスクトップアプリは接続後にこのキーを自動的に取得します。手動設定用にコピーすることもできます。",
     "purchasesTitle": "購入履歴",
-    "purchasesEmpty": "購入履歴はまだありません",
     "colItem": "項目",
     "colPrice": "価格",
     "colPurchasedAt": "購入日時",
@@ -1213,12 +1224,13 @@
       "feature": "機能解除"
     },
     "earningsTitle": "クリエイター収益",
-    "earningsHint": "有料の項目が売れると、売上金額の70%をCredits（出金不可）として受け取ります。{terms}",
+    "earningsHint": "有料の項目が売れると、売上金額の[[share.author]]%をCredits（出金不可）として受け取ります。{terms}",
     "earningsHintIntl": "このサイトでは有料の投稿をまだ受け付けていません。{terms}",
     "termsLink": "利用規約第6条をご覧ください。",
     "earningsTotal": "合計",
     "earningsPending": "保留中",
     "earningsSettled": "精算済み",
+    "redeemAsk": "ギフトコードをお持ちですか？",
     "redeemTitle": "ギフトコード",
     "redeemPlaceholder": "AWDG-XXXX-XXXX-XXXX",
     "redeem": "引き換える",
@@ -1238,6 +1250,9 @@
       "bqt_recharge_via_bqt": "Baoqingtian アカウントはポイントで支払うため、チャージ型ギフトコードは使えません。コードは消費されていません。",
       "bqt_member": "Baoqingtian アカウントは Baoqingtian 経由で課金されるため、Circle 事務所コードを登録できません。"
     },
+    "creditExpiry": "有効期限",
+    "freeLeft": "AI お試し用 {total}、残り {left}",
+    "freeFirst": "AI の利用には、まず無料分、次にチャージした分が使われます。",
     "rewardPortion": "獲得分またはギフト分から {amount}",
     "nextExpiry": "{amount} は {date} に失効します",
     "membershipTitle": "会員ランク",
@@ -1290,7 +1305,7 @@
     "editProfile": "プロフィールを編集",
     "nameDefaultBanner": "名前を追加しましょう。共有ケースで同僚に表示される名前です",
     "nameDefaultBannerCta": "名前を追加",
-    "statBalance": "クレジット残高",
+    "statBalance": "現在の残高",
     "statSkills": "公開済みのスキル",
     "statDownloads": "合計インストール数",
     "groupStart": "始める",
@@ -1321,7 +1336,7 @@
     },
     "groupTeam": "チーム",
     "teamTitle": "マイチーム",
-    "teamNoTeamDesc": "ここでチームを設定して、同僚と一緒に作業し、チームが AI WorkDeck をどのように使用しているかを確認できます。チームは事務所に参加することもでき、代表チームは事務所全体の数値を確認できます。",
+    "teamNoTeamDesc": "ここでチームを設定して、同僚と一緒に作業し、チームが [[brand]] をどのように使用しているかを確認できます。チームは事務所に参加することもでき、代表チームは事務所全体の数値を確認できます。",
     "teamPhoneRequiredHint": "チームを作成または参加する前に、電話番号を連携してください",
     "teamEmailRequiredHint": "チームを作成または参加する前に、メールアドレスを追加してください",
     "teamCreateTitle": "チームを作成",
@@ -1462,7 +1477,7 @@
       "details": "プランと特典を表示",
       "bqtSource": "Baoqingtian 会員による提供",
       "bqtRenewHint": "個人 Pro の特典は Baoqingtian 会員に含まれます。Baoqingtian アプリで会員を更新してください。",
-      "introEligible": "初回特典を利用可能（残り {remaining} / {total} ヶ月）"
+      "introEligible": "最初の{total}回の価格は、あと{remaining}回使えます。"
     },
     "rechargeOrderDesc": "ウォレットへのチャージ",
     "quotaSyncFailed": "クォータの同期が未完了です。しばらくしてから更新してください。",
@@ -1479,11 +1494,11 @@
     "developerCenterDesc": "無料のオープンソース作品には認証は不要です。認証済み開発者に応募すると、プラグインやパックの価格を設定し、Credits で精算される収益を確認できます。",
     "developerCenterCta": "開発者センターを開く",
     "siteNotice": {
-      "summaryCn": "中国本土サイト（aiworkdeck.com）をご利用中です。ここのアカウントと残高は国際サイト（workdeck.ai）とは別です。",
-      "summaryIntl": "国際サイトをご利用中です。ここのアカウントと残高は中国本土サイト（aiworkdeck.com）とは別です。",
+      "summaryCn": "中国本土サイト（[[web.cn]]）をご利用中です。ここのアカウントと残高は国際サイト（[[web.intl]]）とは別です。",
+      "summaryIntl": "国際サイトをご利用中です。ここのアカウントと残高は中国本土サイト（[[web.cn]]）とは別です。",
       "ariaLabel": "サイトのお知らせ",
       "detailsToggle": "詳細",
-      "detail1": "国際サイト(workdeck.ai)と米国サイト(aiworkdeck.us)は、海外向けアカウントおよび残高システムを共有しています。中国本土サイト(aiworkdeck.com)は、別のアカウントシステムとデータベースで運営されています。",
+      "detail1": "国際サイト([[web.intl]])と米国サイト([[web.us]])は、海外向けアカウントおよび残高システムを共有しています。中国本土サイト([[web.cn]])は、別のアカウントシステムとデータベースで運営されています。",
       "detail2": "デスクトップアプリを、登録とチャージを行ったサイトに接続してください。ウェブサイトの言語を切り替えても、アカウント、残高、ローカルプロジェクトは移動しません。"
     },
     "circleFirmBadge": "Circle Alliance 法律事務所",
@@ -1517,35 +1532,10 @@
       "priorityHint": "DeepSeek モデルの利用は包晴天ポイントから優先して差し引かれ、ポイントが不足すると自動的にアカウント残高を使います。その他のモデルとサービスはアカウント残高を使います。",
       "fetchedAt": "{time} 更新"
     },
-    "rechargeProTip": "ヒント：Personal Pro は今だけ初月 {intro}（通常 {monthly}/月）で、30日 {monthlyCredits} Credits と 3GB クラウドが付きます。",
-    "rechargeProTipCta": "¥9.9 で Personal Pro を開始 →",
-    "termsConsent": {
-      "title": "Moving to the US company is your choice",
-      "operator": "New services on the international site are provided by {company}, a US company ({address}; {email}).",
-      "agreeLead": "If you select \"Agree to move\",",
-      "agreeBody": "you accept the new {terms} and confirm that you have read the new {privacy} and {mobilePrivacy}. Your service relationship with your original contracting party, {original}, then ends, and the US company becomes responsible for your account, balance, purchased entitlements and the data needed to continue the service. Beijing Gongfu holds the server accounts. Staff of the US company and of Beijing Gongfu access the data from mainland China, and may also access it from the United States. Your original contracting party's earlier liabilities and your existing rights are not affected.",
-      "declineLead": "If you do not,",
-      "declineBody": "everything stays the same and your original contracting party remains responsible under the {previousTexts}. You need to agree first only to make a new payment on the website. Buying with your existing balance continues as before. Refunds, data export and account closure are not affected.",
-      "crossBorder": "Beijing Gongfu will provide this data to the US company; see the {transferNotice}.",
-      "termsLink": "Terms of Service",
-      "privacyLink": "Privacy Policy",
-      "mobilePrivacyLink": "Mobile Privacy Policy",
-      "previousLink": "previously applicable texts",
-      "transferNoticeLink": "cross-border transfer notice",
-      "agree": "Agree to move",
-      "later": "Not now, keep using",
-      "error": "That was not saved. Please try again.",
-      "ownTerms": "Terms you signed up under",
-      "required": "Select \"Agree to move\" before you pay on the website. Everything else keeps working.",
-      "staysPut": "Your account is served by BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED and works as before. New payments on the website are not available for now. You can keep using your existing balance.",
-      "crossBorderBox": "I agree that BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED may provide the personal information listed in the cross-border notice, including any sensitive personal information in it, to Zhen Shan Mei Grace Legacy US Limited outside mainland China.",
-      "crossBorderSee": "See the {transferNotice}.",
-      "crossBorderNeeded": "If you do not tick the box, you cannot move; your existing account and service continue unchanged.",
-      "withdraw": "Withdraw consent",
-      "keep": "Cancel",
-      "afterWithdrawal": "**After withdrawal:** the service cannot be provided without processing this information, so after withdrawal the US company can no longer serve your account, and your previous service relationship is not restored automatically. You can export your data first; any refundable balance is refunded before the account is closed.",
-      "withdrawnOn": "Consent withdrawn on {date}."
-    }
+    "rechargeProTipCta": "Personal Pro を見る",
+    "paymentClosed": "現在、お使いのアカウントではウェブサイトでのお支払いができません。残高は引き続きご利用いただけます。",
+    "dangerFactOneSite": "購入済みのSkill、プラグイン、機能は復元できません。",
+    "ledgerRecordedAsDebt": "未払い額として記録 {amount}"
   },
   "accountRequest": {
     "title": "リクエストを送信",
@@ -1590,6 +1580,7 @@
     "expiredTitle": "お支払いはまだ確認されていません",
     "newCode": "新しいコードを発行",
     "failed": "支払いに失敗しました",
+    "serviceUnavailable": "サービスを更新中です。しばらくしてからもう一度お試しください",
     "retry": "再試行",
     "creating": "注文を作成しています…",
     "amountLabel": "金額"
@@ -1607,7 +1598,7 @@
     "confirmationPending": "支払いはまだ確認されていません。お支払い済みの場合は再度ご確認ください。二重のお支払いにはご注意ください。",
     "canceled": "チェックアウトがキャンセルされました。寄付は確定されていません。",
     "recheck": "支払いを再確認",
-    "title": "AI WorkDeckを支援する",
+    "title": "[[brand]]を支援する",
     "titleSuccess": "ご支援ありがとうございます!",
     "motto": "あなたのご支援が改善の原動力です",
     "amountLabel": "金額",
@@ -1617,7 +1608,7 @@
       "USD": "米ドル（USD）"
     },
     "invalidAmount": "{min}以上、小数点以下2桁までで入力してください",
-    "orderDescription": "AI WorkDeckを支援する",
+    "orderDescription": "[[brand]]を支援する",
     "creating": "注文を作成しています…",
     "submit": "今すぐ支援する",
     "scanTitle": "WeChatでスキャンして支払う",
@@ -1632,12 +1623,13 @@
     "retryInput": "再試行する",
     "timeout": "支払いがタイムアウトしました。最初からやり直してください",
     "createFailed": "注文の作成に失敗しました",
+    "serviceUnavailable": "サービスを更新中です。しばらくしてからもう一度お試しください",
     "networkError": "ネットワークエラー"
   },
   "featureRequestPage": {
     "floatLabel": "機能をリクエスト",
     "title": "機能リクエスト",
-    "subtitle": "AI WorkDeckにどんなことをしてほしいかお聞かせください",
+    "subtitle": "[[brand]]にどんなことをしてほしいかお聞かせください",
     "intro": "解決してほしい課題や、あれば便利だと思う機能をお知らせください。すべての投稿はそのままトリアージキューに入り、開発チームが目を通します。連絡先をご記入いただいた場合、採用時や確認が必要な際にご連絡いたします。",
     "fields": {
       "text": "どのようなご要望ですか?(必須)",
@@ -1649,7 +1641,7 @@
     "submit": "送信",
     "submitting": "送信中…",
     "successTitle": "リクエストを受け付けました",
-    "successBody": "現在、トリアージキューに登録され、メンテナーが確認します。AI WorkDeck の改善にご協力いただきありがとうございます。",
+    "successBody": "現在、トリアージキューに登録され、メンテナーが確認します。[[brand]] の改善にご協力いただきありがとうございます。",
     "submitAnother": "別の項目を送信",
     "privacyNote": "送信内容の取り扱いについては、こちらをご覧ください:",
     "privacyLink": "プライバシーポリシー",
@@ -1663,13 +1655,13 @@
   },
   "updatesPage": {
     "title": "バージョン管理とアップデート",
-    "metaDescription": "AI WorkDeck デスクトップアプリのリリースノート：各バージョンにおける法律文書作成、プラグイン、アドインの変更点、そしてマイナーアップデートとメジャーアップデートが弁護士の皆さんにどのように届くかをご案内します。",
+    "metaDescription": "[[brand]] デスクトップアプリのリリースノート：各バージョンにおける法律文書作成、プラグイン、アドインの変更点、そしてマイナーアップデートとメジャーアップデートが弁護士の皆さんにどのように届くかをご案内します。",
     "eyebrow": "リリース",
     "heroLatest": "最新版 v{version} · {date} リリース",
     "subtitle": "マイナーバージョンはアプリ内で更新、メジャーバージョンはフルインストーラーで提供",
     "scheme": {
       "title": "バージョン番号について",
-      "body": "AI WorkDeck のバージョンは 0.X.Y の形式で表記されます。2 桁目の X がメジャーバージョン、3 桁目の Y がマイナーバージョンです。この 2 つは異なる方法で更新されます。",
+      "body": "[[brand]] のバージョンは 0.X.Y の形式で表記されます。2 桁目の X がメジャーバージョン、3 桁目の Y がマイナーバージョンです。この 2 つは異なる方法で更新されます。",
       "majorHint": "X が変わる = メジャーリリース（例：0.11 から 0.12）：本サイトからフルインストーラーをダウンロードし、旧バージョンに上書きインストールしてください。",
       "minorHint": "Y が変わる = マイナーリリース（例：0.11.1 から 0.11.2）：アプリ内で自動的に適用されます。インストーラーのダウンロードは不要です。"
     },
@@ -1695,11 +1687,15 @@
       "eyebrow": "リリース履歴",
       "title": "各バージョンの変更内容"
     },
+    "cloudBackupNote": {
+      "title": "誤って削除したクラウドバックアップを復元できるようになりました",
+      "body": "パソコンで個別のファイルを削除したことがクラウドに同期されると、そのクラウドバックアップは、復元が必要になった場合に備えて最長 30 日間保持されるようになりました。この期間中はスマートフォンに表示されず、使用済みのクラウド容量にも含まれません。期間が過ぎると消去を開始し、完了しなかった場合は再試行します。ファイルのクラウドバックアップをオフにした場合、プロジェクト全体を削除した場合、アカウントを削除した場合は、この期間を設けず、ただちに消去処理を開始します。"
+    },
     "mechanicsTitle": "アップデートの仕組み",
     "release0870": {
       "headline": "運営主体と法的情報を統一",
       "items": [
-        "AI WorkDeck の運営主体および著作権者を BEIJING GONG FU INFORMATION TECHNOLOGY LIMITED に統一しました。",
+        "[[brand]] の運営主体および著作権者を [[company]] に統一しました。",
         "デスクトップアプリ、公式サイト、Office/WPS アドインの「このアプリについて」、著作権、法的情報に同じ会社名を表示します。",
         "今回は新しい完全版インストーラーで更新します。インストール後、「このアプリについて」で更新された会社情報を確認できます。"
       ]
@@ -1783,6 +1779,186 @@
         "セキュリティ修正：プロジェクトとファイルのアクセス権の確認を強化しました。複数人で使うサーバーを自社で運用している場合は、早めに更新してください。"
       ]
     },
+    "release0990": {
+      "headline": "プロジェクト概要を刷新。AI が変更履歴を残せない修正を Word に加える場合は、直接編集する前に確認します",
+      "knownIssues": {
+        "title": "既知の問題",
+        "items": [
+          {
+            "what": "クラウドバックアップをオンにしている場合：パソコンを替えるときやプロジェクトのフォルダーを移動するときにすべてのファイルのコピーが終わる前に [[brand]] を開くと、またはプロジェクトが置かれた外付けドライブを接続しないまま開くと、見つからないファイルはクラウドのバックアップも削除され、元に戻せません。",
+            "workaround": "すべてのファイルのコピーが終わってから [[brand]] を開いてください。プロジェクトが外付けドライブにある場合は、先にドライブを接続してください。"
+          },
+          {
+            "what": "AI の回答に「確認済み」と書かれていても、すべての法令の条文が見つかったという意味ではなく、回答の内容が条文の原文と一致するという意味でもありません。",
+            "workaround": "[[brand]] アカウントにサインインしていない場合（このとき法律データベースは検索されません）、残高がなくなった場合、サインインの有効期限が切れた場合、ネットワークがつながらない場合、または検索で何も見つからない場合には、条文に「未確認」の表示が付かないことがあります。依拠する前に条文を原文と照らし合わせてください。次のバージョンで表示漏れの大部分は補いますが、条文の内容の照合はまだ行いません。"
+          },
+          {
+            "what": "開いている別のファイルに切り替えた後は、まず本文をクリックしてから入力し、文字が表示されるのを確認してから続けて入力してください。本文をクリックせずに入力すると、文字は入力されず、メッセージも表示されません。まれに、開いている別のファイルに入力されることもあります。ファイルを開いた直後や、パソコンの反応が遅いときに入力した場合も、最初の数文字が抜けることがあります。",
+            "workaround": "文字が欠けている場合は、開いている他のファイルも確認してください。次のバージョンで改善します。"
+          },
+          {
+            "what": "AI が文書を編集している間に別の会話に切り替えると、その間に行われた編集の一部がファイルに書き込まれないことがあります。その場合も、通知が表示されるとは限りません。",
+            "workaround": "AI の編集が終わるのを待ってから、別の会話に切り替えてください。AI の変更を元に戻す場合も、会話を切り替える前に「今回の AI 実行を元に戻す」をクリックしてください。切り替えた後では、元に戻せないことがあります。すでに切り替えてしまった場合は、AI が変更したと述べている箇所をファイルで確認してください。"
+          },
+          {
+            "what": "[[brand]] で Word ファイルを編集して保存すると、変更していない内容の一部が消えたり、見た目が変わったりすることがあり、通知が表示されないことがあります。確認されているのは、相互参照、ページ番号・日付・参照番号で始まるハイパーリンク、コメント内の自動ページ番号、表内の計算式、一部の目次、表紙のタイトルなど文書のプロパティから自動入力される内容、契約書テンプレートのドロップダウンの選択肢と自動入力された文字、ヘッダー内の表、ヘッダーとフッターに自動表示される章や節の見出し、セクションごとに異なるヘッダーやフッター、ファイルにもともと含まれている変更履歴とコメント（挿入した文字が通常の本文になったり、削除した文字が通常の本文に戻ったり、書式変更の記録や一部のコメントが失われたりすることがあります）です。ファイルを開いて読むだけなら、ファイルは変更されません。ただし、変更履歴を含むファイルを開くと、一部の変更履歴がすでに通常の本文として表示されていることがあります。Word または WPS での表示を基準にしてください。",
+            "workaround": "重要な Word ファイルを編集する前に、元のファイルのコピーを保存してください。保存後は、これらの箇所を元のファイルと照らし合わせ、誤っているものを元の内容に戻してください。"
+          },
+          {
+            "what": "同じファイルをデスクトップアプリで開いたまま、Word、Excel、PowerPoint の [[brand]] アドインで編集すると、デスクトップアプリの自動保存によって、アドインが書き込んだ内容が上書きされることがあります。通知が表示されないことがあり、その編集内容を元に戻せないこともあります。",
+            "workaround": "アドインでファイルを編集する前に、デスクトップアプリで同じファイルを閉じてください。すでにこのように作業した場合は、アドインが変更した箇所をファイルで確認してください。"
+          },
+          {
+            "what": "デューデリジェンスのワーキングペーパー目録、検証計画、不足項目リストをもう一度エクスポートすると、「_交付件」フォルダー内の同じ名前のファイルが、手作業で変更した内容も含めて上書きされます。通知は表示されません。",
+            "workaround": "変更したファイルがある場合は、ファイル名を変えてから、もう一度エクスポートしてください。"
+          },
+          {
+            "what": "Windows でプロジェクトを削除した後も、そのプロジェクトのバージョン履歴がこのコンピューターに残ります。通知が表示されないことがあります。",
+            "workaround": "今後のバージョンで修正し、以前に残ったものも削除します。それまでは、コンピューターを人に渡したり処分したりする前に、この点にご注意ください。"
+          },
+          {
+            "what": "Windows では、シャットダウン、再起動、新しいバージョンのインストールの前に、[[brand]] を終了してください。",
+            "workaround": "アプリを開いたままこれらを行うと、まれに、アプリがこのコンピューターに保存しているプロジェクトの記録が破損し、アプリが開かなくなったり、ファイル一覧が表示されなくなったりすることがあります。ご自身で選んだプロジェクトフォルダーに保存済みのファイルには影響しません。「一時プロジェクト」のファイルもこのコンピューターに残っていますが、アプリに表示されないことがあります。その場合は、アプリのデータを削除せず、まず当社にご連絡ください。"
+          },
+          {
+            "what": "変更履歴を含む Word ファイルについて AI に質問するとき、ファイルがまだ保存されていない場合や、メッセージにファイルを添付している場合、変更履歴で削除された条項を AI がまだ有効なものとして扱うことがあります。",
+            "workaround": "先に元のファイルのコピーを保存してからファイルを保存し、添付なしでもう一度質問して、回答を原文と照らし合わせてください。"
+          },
+          {
+            "what": "変更履歴を含むファイルを、AI が読み取った後に保存すると、削除箇所の隣にある浮動画像が失われることがあり、削除された脚注、文末脚注、表の行全体が削除として表示されなくなることがあります。",
+            "workaround": "先に元のファイルのコピーを保存し、保存後にこれらの箇所を確認してください。"
+          },
+          {
+            "what": "フォルダー名を変更した後、元の名前で新しいフォルダーを作成すると、名前を変更したフォルダーで使われている名前のファイルを追加する際に「同じ名前のファイルが既にあります」と表示される場合があります。",
+            "workaround": "ファイルに別の名前を付ければ追加できます。（ファイルをアプリ内に保存しているプロジェクトのみ。）"
+          },
+          {
+            "what": "変更履歴をオンにした状態でハイパーリンク内の数文字を変更すると、Word 文書の保存後、そのリンクの残りの部分がクリックできなくなる場合があります。",
+            "workaround": "文字そのものは残ります。リンクをもう一度追加してください。"
+          },
+          {
+            "what": "変更履歴のある Word 文書で、ハイパーリンクのすぐ隣にあるページ番号などの自動フィールドを削除して保存すると、まれに開けないファイルができることがあります。",
+            "workaround": "今後のバージョンで修正します。"
+          },
+          {
+            "what": "文書が「コメントのみ許可」に設定されていると、AI による編集は失敗し、ペインには英語のエラーメッセージだけが表示されます。",
+            "workaround": "本文は変更されません。"
+          },
+          {
+            "what": "同じクラウドファイルに対して「ファイルを取得」をもう一度クリックすると、コピーがもう 1 つ保存され、転送料金が再度かかります。",
+            "workaround": "最初のコピーは変わりません。"
+          },
+          {
+            "what": "越境に関する同意の確認が表示されたときに、同意せず新しい会話を始めると、入力していた文章は新しい会話の入力欄に残ります。",
+            "workaround": "送信も課金もされていません。不要なら削除してください。"
+          },
+          {
+            "what": "プロジェクト概要に「未保存」と表示されている間、入力した内容は現在のウィンドウにしかありません。アプリを強制終了したり、パソコンがフリーズしたり、電源が切れたりすると失われます。",
+            "workaround": "先に「もう一度保存」をクリックするか、文章を別の場所にコピーしてください。"
+          },
+          {
+            "what": "新しい「次の対応」が未保存のまま古いものを完了にすると、プロジェクト概要に誤って「未保存：他の場所で変更済み」と表示されます。",
+            "workaround": "新しく入力した文章は残っています。「もう一度保存」をクリックすると保存できます。"
+          },
+          {
+            "what": "Word で編集した文書がパソコンに戻されると、プロジェクトには前のバージョン以降に変更されたファイルが 1 件あると表示されます。",
+            "workaround": "内容に影響はありません。"
+          },
+          {
+            "what": "保存しても「セルはまだ入力中です。Enter キーを押してから、もう一度保存してください」と表示される場合",
+            "workaround": "入力を終えて Enter キーを押してから、ファイルを保存して閉じてください。"
+          },
+          {
+            "what": "AI の回答で、日付の横に書かれる曜日が誤っていることがあります。",
+            "workaround": "日付を基準にし、重要な期限はカレンダーや原本で確認してください。"
+          },
+          {
+            "what": "違約金や利息など、AI が自分で計算した金額は誤っている場合があり、依頼していないのに下書きに入ることもあります。",
+            "workaround": "使う前に計算を確認してください。"
+          },
+          {
+            "what": "予約タスクの結果では、起案しただけの書簡を送付済みと記載したり、それを基に期限を数えたりする場合があります。",
+            "workaround": "先に受領証や原本を確認してください。"
+          },
+          {
+            "what": "予約タスクは、カードが表示され、あなたが確認して初めて設定されます。",
+            "workaround": "カードが表示されない場合は何も予約されていません。別の言い方でもう一度依頼してください。"
+          },
+          {
+            "what": "予約タスクは、当面、プロジェクトのメモリやチームナレッジベースを読みません。",
+            "workaround": "どちらの側を代理しているかを伝えるには、アシスタントの「プロフィール」か、タスクのページにあるタスク本文に書いてください。"
+          },
+          {
+            "what": "保存されていないのに、アシスタントが覚えたと言うことがあります。",
+            "workaround": "覚えさせるには「覚えて：…」と書いてください。保存された内容は「メモリ」ページに表示されます。"
+          },
+          {
+            "what": "一時プロジェクトで作成した To-do は、まだ「自分のTo-do」やカレンダーに表示されず、通知もされません。",
+            "workaround": "一時プロジェクトを通常のプロジェクトに変えると、正常に動作します。"
+          },
+          {
+            "what": "AI がプレゼンテーションを作り終えた後、チャットとファイル一覧が自動で更新されず、まだ作業中のように見える場合があります。",
+            "workaround": "「会話履歴」から会話を開き直し、「概要」をクリックしてから「ファイル」に戻ると結果を確認できます。"
+          },
+          {
+            "what": "国際サイトでは、当面、画像入りのスライドを作成できません。確認カードで「HD 画像（推奨）」または「編集可能（ベータ）」のどちらを選んでも、作成中のままになります。",
+            "workaround": "スライドが必要な場合は、AI に「スライドエディターで、画像なしのプレゼンテーションを 1 枚ずつ作って」と伝えてください。"
+          },
+          {
+            "what": "中国サイトでは、アカウントにクラウド容量がない場合、Word のペイン内で別のパソコンからファイルを取り込んだり、別のパソコンへ送ったりすることは拒否されます。",
+            "workaround": ""
+          },
+          {
+            "what": "Word のペインを 12 月 30 日より前から開いたままにしている場合は、別のパソコンからファイルを取り込む前に、いったん閉じて開き直してください。",
+            "workaround": "そのような古いペインでは、転送中にもう一度クリックすると、転送料金が二重に請求されることがあります。保存されなかった分は 7 日後に自動的に返金されます。"
+          },
+          {
+            "what": "変更履歴を含む一部のファイルでは、本文をクリックしたり、入力したり、AI を使ったりするうちにエディターがだんだん遅くなり、長時間反応しなくなることもあります。保存して開き直しても改善せず、ファイルには目に見えないブックマークが増えます。本文と変更履歴には影響ありません。",
+            "workaround": "このようなファイルを開いたら、まず文書の上にあるツールバーを見てください。「インライン マークアップ」と表示されたドロップダウンがあれば、それを開いて「吹き出し内のリビジョン」を選びます。なければ「レビュー」をクリックし、「マークアップ表示」の下で「吹き出し内のリビジョン」を選びます。本文をクリックしたり入力したりするのは、選んだ後にしてください。ファイルを開くたびに選び直す必要があります。この設定にすると、一部のファイルで、段落書式の変更履歴が 1 か所分だけ失われることがあります。すでに反応しなくなっている場合は、まず数分待ち、回復したらすぐに保存してください。10 分たっても回復しないときは、通常の方法ではアプリを閉じられないことがほとんどです。アプリを強制終了してから開き直してください。Mac では、Option+Command+Esc を押し、[[brand]] を選んで「強制終了」をクリックします。Windows では、Ctrl+Shift+Esc を押してタスク マネージャーを開き、「プロセス」で [[brand]] を選んで「タスクの終了」をクリックします。ファイルを開き直したら、本文をクリックする前に、もう一度「吹き出し内のリビジョン」を選んでください。最後の自動保存より後に入力した内容は失われ、開き直したときに何も表示されないことがあるため、ファイルを確認してください。このようなファイルの保存には数分かかることがあります。保存が終わるまで待ってから閉じてください。"
+          }
+        ]
+      },
+      "items": [
+        "プロジェクト概要を刷新：一番上には今やるべきことを 1 つ表示します（未完了のタスクの 1 つ、「次の対応」、または最新のファイル）。その下には、プロジェクトの内容に応じて「その他のタスク」「最近のファイル」「最近の会話」が表示され、各一覧は最初は最大 5 件です。左の列には案件情報とアクティビティだけが残ります。まだ何もないプロジェクトには、ドロップエリアだけが表示されます。",
+        "プロジェクトにすでにファイルがある場合、ファイルやフォルダーをプロジェクト概要にドラッグして、現在のプロジェクトに取り込めます。コピーされるため、元のファイルはそのままです。同じ名前のファイルがプロジェクトにある場合はお知らせし、何も上書きしません。",
+        "案件情報が保存されていない場合、ページを離れる前やアプリを終了する前に「ここに留まる」か「保存せずに離れる」かを確認します。",
+        "「設定 › アカウント」に「最近の使用状況」の一覧を追加しました。ウェブサイトの実際の請求に基づく金額は請求額として表示し、それ以外は概算と表示します。終わったばかりでまだ金額がない利用は「精算待ち」と表示し、後になっても金額がない場合は「金額なし」と表示します。",
+        "AI が Word ファイルを編集する際、変更履歴の印を残せない変更がある場合は、黙って変更せず、直接編集するかどうかを確認します。Word のペインでもアプリ内蔵のエディターでも同じです。内蔵エディターで表の行や列を削除する場合は、この操作は変更履歴に記録されず、ファイルを閉じる前なら元に戻せることが確認カードに表示されます。",
+        "AI が書いた違約金や利息の金額が、AI が読めたファイルにもあなた自身の言葉にも見つからない場合は、AI が計算した可能性があり、使用前に確認すべき旨の注記が付きます。予約タスクと修正提案では、注記は下書きではなく報告の先頭に置かれます。",
+        "（中国サイトのみ）ウェブサイトが処理場所の一覧を提供する場合、モデルは「内容は中国本土にとどまります」と「内容が中国本土の外に出る場合があります」に分けて表示されます。同意を求めるのは、内容が中国本土の外に出る可能性のあるモデルを選び、まだ同意していない場合だけで、サインイン時には求めなくなりました。Office アドインも同じです。",
+        "（中国サイトのみ）このバージョンから、「AI の内容が中国本土以外で処理される場合がある」ことへの同意とその撤回は、証明としてウェブサイトにも記録されます。このパソコンですでに同意している場合は、一度記録されます。",
+        "（国際サイトのみ）通常、モデル一覧に表示された価格を超えて請求されることはありません。「参考価格」と表示されたモデルは、それより高くなることがあります。",
+        "Word ファイルに埋め込まれた Excel の表や Word ファイルが、保存時に失われなくなりました。まだ保持できない一部の箇所がある場合や、マクロを含むファイルとテンプレートは、理由を表示したうえで読み取り専用で開きます。",
+        "PowerPoint と Excel は、内容が実際にファイルに書き込まれた後にのみ「保存しました」と表示します。保存時に Excel のセルの入力を確定できない場合は、「セルはまだ入力中です。Enter キーを押してから、もう一度保存してください」と表示します。スライドの空のプレースホルダーをクリックしても、変更とはみなされなくなりました。",
+        "問題点の指摘だけを求める契約書レビューでは、本文を変更しなくなりました。",
+        "墨消しは、通常の契約文言を誤って対象にすることが減り、より多くの当事者の呼称を認識し、公告と PDF をより正確に読み取ります。判断がつかない項目は、確認できるようプレビューに別に一覧表示します。",
+        "返信の下の提案ボタンは、具体的な名称と数字を会話と現在の資料に照らして確認し、根拠のない提案は除外します。AI の編集を元に戻すと、古い提案は破棄されます。",
+        "時刻付きで書かれた日付もファイル内で認識するようになり、アプリが曜日を割り出して AI に渡します。「今後 1 週間」は今日からの 7 日間を指し、「来週」はこれまでどおり月曜から日曜を指します。",
+        "予約タスクは、タスクカードで選んだモデルで実行し、黙ってモデルを切り替えることはなくなりました。そのモデルがご利用のサイトで提供されなくなった場合、タスクは一時停止し、理由を表示します。例外：このバージョンへの更新時、ご利用のサイトで提供されていないモデルに設定された古いタスクは、一時停止せず既定のモデルに切り替わります。",
+        "アシスタントとのチャットで、覚えるよう明確に依頼した内容がメモリに保存されなかった場合、「保存されていません」という注記を、可能な限り返信の先頭に表示します。ある案件で学んだことはその案件内にとどまり、削除したメモリは使われなくなります。案件や当事者の略称を認識し、略称がない場合は正式名称を保ちます。",
+        "AI の回答内の計算を改めて検証します。全体を読み取れる計算が 10 倍ずれている場合は AI に訂正させ、それでも誤っている場合は、回答の末尾で確認をお願いします。",
+        "費用の概算には、実際に送信するモデルを使います。モデルが不明な場合は、概算できないことをお知らせします。",
+        "案件の種類を推測するためだけの追加のモデル呼び出しと追加料金はなくなりました。",
+        "LibreOffice がない場合、Word、Excel、PowerPoint の単一ファイルを PDF に変換する際は、アプリ内蔵のエンジンを使います。",
+        "プラットフォームの文字起こしを使っていて、文字起こしのご案内をまだ確認していない場合、「字幕を生成」を押すとすぐにご案内が表示されます。",
+        "入力中の自動補完で、正しい中国語の候補が捨てられることが減りました。（国際サイトのみ）プラットフォームチャネルの自動補完が再び使えるようになりました。",
+        "公式クラウド上のプロジェクトでは、AI がファイルを作成する前にクラウド容量を確認します。失敗した場合も作りかけのファイルは残らず、クラウド容量がない場合はその旨をお知らせします。",
+        "アカウントの解約やプロジェクトの削除を行うと、プラグインが保存した GitHub や Gitee のリポジトリのリンクとトークンも削除されます。",
+        "Word のペインから戻された文書がプロジェクトのコピーを置き換える際に、古い内容を残す保護を新たに追加しました。保持するのはファイルごとに 1 部だけで、文書が短時間に続けて戻された場合、置き換えられたばかりのコピーは保持されないことがあります。これは完全なバージョン履歴ではありません。",
+        "（中国サイトのみ）スマートフォンからの写真整理と自動の文書レビューが再び使えるようになりました。",
+        "（国際サイトのみ）プライバシー設定の対象に、ツールの事前選択、フィードバックのトリアージ、デューデリジェンスの参考画像が含まれるようになりました。デューデリジェンスの参考画像は、国際プラットフォームチャネルではまだ提供していません。",
+        "Web 版とチームサーバー版：お気に入りと作業記録はプロジェクトの権限に従い、統計と設定は管理者が管理します。クライアントメンバーに見えるのは、タスクのタイトル、ステータス、日付だけです。作業記録はサーバーに 180 日間保存される旨がページに表示されます。モデルが設定されていないサーバーは、その旨を表示します。",
+        "プライバシーに関するお知らせで、AI が何を記憶するかを説明しています。",
+        "スマートフォンや他の端末から受け取ったファイルは、プロジェクト内の同名ファイルを上書きしなくなりました。「ファイルを取得」も上書きしません。同じ転送が 2 回届いた場合、保存は 1 回だけです。",
+        "現在のプロジェクトに「ファイルを取得」した後、ファイル一覧がすぐに更新されます。",
+        "会議プラグインで会議の文字起こしを読むと途中で止まることがなくなりました。",
+        "Windows では、格納フォルダーを開くファイルメニューの項目が、Mac の表現ではなく「エクスプローラーで表示」になりました。フォルダーを開けなかった場合のメッセージでも、お使いのシステムに合った名称を使います。",
+        "Excel ファイルのアップロード中に編集すると、実際の保存状態が表示されるようになりました。",
+        "ローカルサービスが停止していても、アプリを終了できます。",
+        "0.96.0 から更新したデータで、列の多い抽出がサーバーエラーで失敗していました。修正しました。",
+        "越境同意の確認で保留された質問が、送信失敗と表示されなくなりました。"
+      ]
+    },
     "release0960": {
       "headline": "コメント網掛け対応の新エンジン、中国本土からの国際版更新フォールバック、すっきりした AI パネルとナレッジベース",
       "items": [
@@ -1799,7 +1975,7 @@
     "release0950": {
       "headline": "Word で開き直しても見た目が変わらない Word ファイル、新しいグリーンの配色、よりわかりやすい AI の返答",
       "items": [
-        "Word ファイルの見た目を保持：AI WorkDeck で保存した Word ファイルは、Word で開き直しても同じ見た目です。文字サイズ、行間、フォントは最初の保存で変わらなくなり、編集制限とパスワードもそのまま保たれます。フォントが指定されていない中国語の Word ファイルは、中国語版 Windows の Word と同じ表示になります。SimSun がないパソコンでも、SimSun、SimHei、Microsoft YaHei を使った中国語文書が Word よりもページ数が大幅に増えることはなくなりました。",
+        "Word ファイルの見た目を保持：[[brand]] で保存した Word ファイルは、Word で開き直しても同じ見た目です。文字サイズ、行間、フォントは最初の保存で変わらなくなり、編集制限とパスワードもそのまま保たれます。フォントが指定されていない中国語の Word ファイルは、中国語版 Windows の Word と同じ表示になります。SimSun がないパソコンでも、SimSun、SimHei、Microsoft YaHei を使った中国語文書が Word よりもページ数が大幅に増えることはなくなりました。",
         "Word の編集：「最終版」表示で、複数の段落にまたがる削除や貼り付けを元に戻しても、文書が壊れたりエディターが固まったりしなくなりました。複数のセルを選んで入力、貼り付け、削除すると、Word と同じように選択したセルがすべて空になり、新しい文字は最初のセルに入ります。あなたが行った編集でも AI が行った編集でも、反映できないときは、わかりやすいメッセージが 1 つ表示されます。Word 文書を開くとき、灰色の枠が一瞬表示されることもなくなりました。",
         "PowerPoint：スライドを追加した後、「上へ移動」と「末尾へ移動」が 1 回目のクリックから働きます。新しいスライドには、テンプレートどおりの大きさでタイトルが本文の上に並ぶ、正しい「タイトルとコンテンツ」レイアウトが使われます。レイアウト名は使用中の言語で表示されます。",
         "AI：返答は AI の内部の手順ではなく結果について書かれ、最後のひとことはあなたが使った言語で書かれます。AI が文書を保存したと伝えるのは、保存が実際に終わってからです。AI サービスが応答する前に失敗しても、アプリを再起動したあとでチャットに理由が残ります。自分の OpenRouter キーを使っている場合、接続が 1 回切れただけで、文書の分析、タグ、タイトルが未完了のままになることはなくなりました。",
@@ -1808,16 +1984,16 @@
         "言語：日本語、韓国語、アラビア語など、対応する 20 言語のいずれかに設定した Mac では、アプリがその言語で開き、「システムに従う」が機能します。エディターの「根拠付き執筆」パネルも、アプリの言語に合わせて表示されます。",
         "起動と更新：アプリのローカルサービスの起動が遅いとき、起動ページと、ウェルカムページの最近使ったファイルとモデル一覧は、準備ができると自動で読み込まれます。アプリの更新は、遅いダウンロード元から自動で切り替わります。バックグラウンドの確認に失敗しても「アップデート未完了」とは表示されなくなり、残っていたインストーラーは片付けられます。Windows では、アンインストール時に、アプリが残していた 600 MB のインストーラーのコピーも削除されます。",
         "その他：プランのクラウドバックアップの容量がいっぱいのとき、バックアップ設定でその旨と空き容量の作り方が表示され、アプリは 1 分ごとにクラウドへ問い合わせなくなります。利益相反チェックの結果は、内部のルールコードではなく、わかりやすい言葉で表示されます。",
-        "0.95.1：国際サイトのプラットフォーム AI はオープンウェイトモデルで動くようになりました。既定は DeepSeek V4 系のモデル、難しい作業には Kimi K3 を使います。リクエストはデータを保持しない（ゼロデータ保持）事業者だけに送られ、中国本土のサーバーは経由しません。AI チャットは再び使えます。",
+        "0.95.1：国際サイトのプラットフォーム AI はオープンウェイトモデルで動くようになりました。既定は DeepSeek V4 系のモデル、難しい作業には Kimi K3 を使います。当時、これらのモデルへのリクエストはゼロデータ保持を約束した事業者だけに送られ、中国本土のサーバーは経由していませんでした。AI チャットは再び使えます。",
         "0.95.2：国際サイトで、残高が短い回答分しかない場合でも AI の返信がエラーにならなくなりました。リクエストを処理できないときは、残高が原因なのか、当社側の問題なのかがメッセージに表示されます。",
         "既知の問題：エディターで行った変更履歴は、タイムゾーンの差の分だけずれた時刻で保存されます（たとえば Word で見ると、北京時間では 8 時間遅れます）。変更された文字と作成者は正しく表示されます。今後のアップデートで修正する予定です。",
         "既知の問題：コメント付きの文字の端で削除してから元に戻すと、コメントが元の文字を指さなくなることがあります。コメント自体は残ります。修正は次のエンジン更新で提供されます。",
         "既知の問題：コメント付きの文字は、まだ文書内でハイライト表示されません。コメントカードはこれまでどおり表示されます。ハイライトは次のエンジン更新で提供されます。",
         "既知の問題：ダークモードでは、Word のルーラー、Excel の行見出しと列見出し、スクロールバーが、まだ以前の暖かい茶色のままです。次のエンジン更新で新しい色に切り替わります。",
-        "既知の問題：編集制限のある Word 文書（読み取り専用、コメントのみ、変更履歴のみ、フォーム入力のみ）は、AI WorkDeck では警告なしに自由に編集できる状態で開きます。保存すると制限そのものは保たれます。このような文書は、先にコピーを保存するか、Word で変更してください。今後のアップデートで修正する予定です。",
+        "既知の問題：編集制限のある Word 文書（読み取り専用、コメントのみ、変更履歴のみ、フォーム入力のみ）は、[[brand]] では警告なしに自由に編集できる状態で開きます。保存すると制限そのものは保たれます。このような文書は、先にコピーを保存するか、Word で変更してください。今後のアップデートで修正する予定です。",
         "既知の問題：アプリの言語が英語のとき、AI がチャットに書く最後のひとことが、まれに中国語で返ってくることがあります（多くは中国語の文書を作成するときです）。文書そのものには影響しません。0.96.0 で修正する予定です。",
         "既知の問題：SimSun がある Windows パソコンでは、独自のスタイルを持たない一部の Word ファイルで、Word よりもページ数が増えることがあります。文字と書式は変わりません。今後のアップデートで確認して修正します。",
-        "既知の問題：ローカルデータを守るため、アプリのローカルサービスは、AI WorkDeck 自身、承認済みの Office/WPS アドイン、MCP 接続からのリクエストだけを受け付けるようになりました。ほかのローカルツール（たとえばローカルのアドレスに対する git clone）は拒否されます。案内と許可の方法は 今後のアップデートで提供されます。",
+        "既知の問題：ローカルデータを守るため、アプリのローカルサービスは、[[brand]] 自身、承認済みの Office/WPS アドイン、MCP 接続からのリクエストだけを受け付けるようになりました。ほかのローカルツール（たとえばローカルのアドレスに対する git clone）は拒否されます。案内と許可の方法は 今後のアップデートで提供されます。",
         "既知の問題：「吹き出し内のリビジョン」表示で、段落をまたぎ他の校閲者の変更履歴を含む範囲を削除してから元に戻すと、文書が損なわれることがあります。このような編集は「インライン マークアップ」表示で行ってください。",
         "0.95.0 の Windows 版：インストールしたアプリを Windows 11 のパソコンで手動でテストしました。0.94.4 からの更新、Word、Excel、PowerPoint、PDF ファイルの編集、中国語の表示を確認しています。自動化されたビルドとアップグレードのチェックにも合格しています。Word と WPS のアドインパネルは、Word や WPS の中ではテストしていません。"
       ]
@@ -1867,7 +2043,7 @@
         "署名ページの一括作成：1 つのテンプレートから、署名者ごと・文書ごとの署名ページを AI に作成させられます。株主 10 名 × 文書 10 件なら 100 枚を一度に作成し、個人・会社・パートナーシップそれぞれに合った署名欄を使います。1 つのファイルにまとめる（各ページは改ページ）ことも、1 枚ずつ別ファイルにすることもできます。情報の欠落や不正なファイル名がある場合は一括で作成せず、原因を項目ごとに示します。",
         "録音と会議：プロジェクトの会議録音パネルで「録音を自動で文字起こしし聴取記録を作成」をオンにすると、スマートフォンから送られた現場録音とパソコンで終了した録音が自動で文字起こしされ、「聴取記録-タイトル.docx」として録音フォルダに保存されます。オンにする前に費用を説明し（プラットフォームの文字起こしは録音時間に応じて Credits を消費、記録の作成は AI クレジットを消費）、完了しなかった場合はメッセージセンターでお知らせします。Tencent Meeting の自動同期をオンにすると、パネルを閉じていてもバックグラウンドで議事録を保存し、スマート議事録の ToDo はプロジェクトのタスクになります。「音声」プラグイン 1.0.10 と「Tencent Meeting」プラグイン 1.1.5 が必要です。",
         "作業記録が既定でオン：ファイルや Web ページを開いていた時間がプロジェクトごとに記録され、月末に工数としてそのまま取り込めます。記録はこのパソコンにのみ保存されます。初めてプロジェクトを開いたときに、オフにする方法を一度だけ案内します（トップバーの「作業記録」ボタン、ウィンドウが狭いときは「⋯」メニュー内）。以前にオフにしていた場合は、更新後もオフのままです。",
-        "その他：オフライン中の提出は案件ページのどこでも送信待ちと表示され、再接続すると自動で提出されます。事務所が運用する案件ライブラリでは、AI WorkDeck のクラウドバックアップを求められずに大きなファイルや録音を提出できます。プロジェクトグループのアシスタントは、グループ全員が閲覧できる案件ファイルを読み、返信の最後に読んだファイルを示します（サーバー更新後に有効）。サインイン済みならモデルメニューにサインインの案内が出なくなり、読み込みに失敗すると「再試行」が表示されます。更新の確認がネットワークで失敗した場合は数分以内に自動で再試行します。中国語以外の画面ではマーケットプレイスにスキルとプラグインの英語名が表示され、このバージョンではインストールできないプラグインの新バージョンには、先にアプリを更新するよう表示されます。Windows と Mac でローカルサービスの起動が速くなりました。"
+        "その他：オフライン中の提出は案件ページのどこでも送信待ちと表示され、再接続すると自動で提出されます。事務所が運用する案件ライブラリでは、[[brand]] のクラウドバックアップを求められずに大きなファイルや録音を提出できます。プロジェクトグループのアシスタントは、グループ全員が閲覧できる案件ファイルを読み、返信の最後に読んだファイルを示します（サーバー更新後に有効）。サインイン済みならモデルメニューにサインインの案内が出なくなり、読み込みに失敗すると「再試行」が表示されます。更新の確認がネットワークで失敗した場合は数分以内に自動で再試行します。中国語以外の画面ではマーケットプレイスにスキルとプラグインの英語名が表示され、このバージョンではインストールできないプラグインの新バージョンには、先にアプリを更新するよう表示されます。Windows と Mac でローカルサービスの起動が速くなりました。"
       ]
     },
     "release0910": {
@@ -1889,7 +2065,7 @@
         "アプリを開いてから約0.5秒で、進捗バー付きの起動画面が表示されます。進捗はこのコンピューターの前回の起動時間から推定するため、ローカルサービスの起動まで空白の画面で待つことはなくなりました。",
         "大きく書き換えられた長い契約書のバージョン比較が約10倍高速になりました。4,000段落の文書の半分を書き換えた場合、約15秒かかっていた処理が約1.3秒になり、結果はまったく同じです。",
         "繁体字中国語のインターフェースで台湾の用語を使用するようになりました。公式プラグインも同様です。",
-        "国際サイト（workdeck.ai）では、サインインと設定に中国本土の個人データ越境移転に関する個別同意が表示されなくなり、メールのみのサイトでは電話番号も求められなくなりました。中国本土向けサイトは変更ありません。"
+        "国際サイト（[[web.intl]]）では、サインインと設定に中国本土の個人データ越境移転に関する個別同意が表示されなくなり、メールのみのサイトでは電話番号も求められなくなりました。中国本土向けサイトは変更ありません。"
       ]
     },
     "release0890": {
@@ -1906,7 +2082,7 @@
         "設定ページに、アプリ、Skill、プラグインの貢献者を紹介する公開名簿へのリンクを追加しました。",
         "プラグインのネットワーク接続とクイック操作の応答がより安定しました。",
         "iCloud からまだダウンロードされていないファイルを含む入れ子フォルダーを開いても、バージョン初期化中に停止しなくなりました。ファイルがローカルに用意されると、初期バージョンが作成されます。",
-        "複数のプロジェクトにまたがって使用するプラグインが、現在開いているプロジェクト内の Word ファイルを、AI WorkDeck 独自のエディタで開いて編集できるようになりました。",
+        "複数のプロジェクトにまたがって使用するプラグインが、現在開いているプロジェクト内の Word ファイルを、[[brand]] 独自のエディタで開いて編集できるようになりました。",
         "GLM-5.2 と Kimi K3.1 Pro の表示価格を、プロバイダーの現行料金に合わせて修正しました。"
       ]
     }
@@ -1930,14 +2106,14 @@
     },
     "mobile": {
       "loggedOutHint": "電話番号またはメールを確認してパスワードを作成し、同じリージョンのアカウントでデスクトップまたはモバイルアプリにログインしてください。",
-      "wxTitle": "AI WorkDeck ミニプログラムを開く",
+      "wxTitle": "[[brand]] ミニプログラムを開く",
       "wxDesc": "ミニプログラムから登録を開き、電話番号を認証してパスワードを作成します。その後、電話番号とパスワードでサインインし、写真や音声メモをデスクトップのプロジェクトに送信できます。",
       "wxButton": "ミニプログラムを開く",
       "wxOpening": "ミニプログラムを開いています",
       "wxFailed": "ミニプログラムを開けませんでした。下記でご連絡先の認証とパスワードの作成を行ってください。",
       "wxOr": "または、下記でご連絡先の認証とパスワードの作成を行ってください",
       "readyTitle": "アカウントの準備ができました",
-      "readyDesc": "AI WorkDeck はコンピューターで使うアプリです。下記のアドレスをコンピューターで開いてダウンロードし、このアカウントでサインインしてください。",
+      "readyDesc": "[[brand]] はコンピューターで使うアプリです。下記のアドレスをコンピューターで開いてダウンロードし、このアカウントでサインインしてください。",
       "desktopStep": "デスクトップのブラウザーで開く",
       "copyLink": "ダウンロードリンクをコピー",
       "copied": "コピーしました",
@@ -1949,12 +2125,12 @@
       "browseCta": "スキルギャラリー"
     },
     "eyebrow": "始める",
-    "title": "AI WorkDeck を始めるための2つのステップ",
-    "lead": "AI WorkDeck はお使いのコンピューター上で動作し、AI に作業を依頼しない限り、ドキュメントはそこから出ません。インストール後、アプリ内からサインインしてください。初めての方は、同じ画面でアカウントを作成できます。",
-    "mobileSubtitle": "まずここでアカウントを作成し、次にお使いのコンピューターに AI WorkDeck をインストールして始めてください。",
+    "title": "[[brand]] を始めるための2つのステップ",
+    "lead": "[[brand]] はお使いのコンピューター上で動作し、AI に作業を依頼しない限り、ドキュメントはそこから出ません。インストール後、アプリ内からサインインしてください。初めての方は、同じ画面でアカウントを作成できます。",
+    "mobileSubtitle": "まずここでアカウントを作成し、次にお使いのコンピューターに [[brand]] をインストールして始めてください。",
     "siteChoice": {
       "title": "まず、適切なサイトを選択してください",
-      "desc": "AI WorkDeck には2つのサイトがあります。ソフトウェアは同一ですが、アカウントシステムは別です。登録、クレジット残高、購入履歴は共有されません。サインインしたサイトがそのままアカウントの所属先となり、後から移行することはできません。",
+      "desc": "[[brand]] には2つのサイトがあります。ソフトウェアは同一ですが、アカウントシステムは別です。登録、クレジット残高、購入履歴は共有されません。サインインしたサイトがそのままアカウントの所属先となり、後から移行することはできません。",
       "ariaLabel": "地域とアカウント",
       "editionPrefix": "コミュニティエディション",
       "regionIntl": "インターナショナル",
@@ -1963,7 +2139,7 @@
       "whichSiteQuestion": "3つのサイトのうち、どれを使えばよいですか？",
       "cnSiteDesc": "中国本土向け。通貨は人民元、決済は WeChat Pay。",
       "intlSiteDesc": "米国以外のインターナショナルユーザー向け。通貨は米ドル、カード決済に対応。",
-      "usSiteDesc": "米国のユーザー向け。workdeck.ai とインターナショナルのアカウント・残高・購入履歴を共有しています。",
+      "usSiteDesc": "米国のユーザー向け。[[web.intl]] とインターナショナルのアカウント・残高・購入履歴を共有しています。",
       "domainLoginNote": "ブラウザーでのサインイン情報は、各インターナショナルドメインごとに個別に保存されます。ドメインを切り替える場合は、再度サインインが必要になることがあります。",
       "continueSetupMainland": "中国本土サイトでセットアップを続ける",
       "continueSetupIntl": "インターナショナルサイトでセットアップを続ける",
@@ -2004,21 +2180,23 @@
         "missingPlatform": "このリリースには {platform} 向けビルドがありません。",
         "allReleases": "以前のビルドはリリースページで入手できます",
         "whatsNew": "このバージョンの新機能",
-        "openSourceNote": "ダウンロードするのはCommunity Editionです。デスクトップアプリはAGPLv3のオープンソースで、ソースコードは {repo} で公開されています。AIチャット、OCR、文字起こしなどのプレミアム機能は有料のサードパーティサービスを利用するため、先にクレジットの購入が必要です。課金の仕組みについては {pricing} をご覧ください。",
+        "specDetailsAria": "オープンソース・インストール・多言語対応の詳細",
+        "openSourceNote": "ダウンロードするのは Community Edition です。デスクトップアプリは AGPLv3 のオープンソースで、ソースコードは {repo} にあります。AI チャット、文字認識、文字起こしは使った分だけのお支払いで、登録時の無料分でまず試せます。料金は{pricing}をご覧ください。",
         "openSourceRepo": "GitHub",
         "openSourcePricing": "料金ページ",
         "bilingualNote": "1つのインストーラーにすべてのインターフェース言語が含まれています。インストール後、設定 › 言語 から切り替えられます。インターフェース、ドキュメントエディター、AIの返信もすべて連動します。英語版のみのダウンロードはありません。",
         "addinTitle": "Office / WPS アドイン(オプション)",
-        "addinDesc": "Word、Excel、PowerPoint内でAI WorkDeckを使用するには、タスクペインのアドインをインストールしてください:インストーラーをダウンロードして実行し、Officeを再起動すると、「ホーム」タブに「AI WorkDeckを開く」ボタンが表示されます。WPS Officeの場合はダウンロード不要で、ワンクリックインストールページを開いて「インストール」をクリックし、WPSを再起動するだけです(WindowsおよびLinuxのWriter、Spreadsheets、Presentationに対応)。デフォルトでは公式クラウドに接続します(電話番号またはメールアドレスでサインイン)。アドインの設定で、ローカルのデスクトップアプリや社内サーバーを指定することもできます。",
+        "addinDesc": "Word、Excel、PowerPoint内で[[brand]]を使用するには、タスクペインのアドインをインストールしてください:インストーラーをダウンロードして実行し、Officeを再起動すると、「ホーム」タブに「[[brand]]を開く」ボタンが表示されます。WPS Officeの場合はダウンロード不要で、ワンクリックインストールページを開いて「インストール」をクリックし、WPSを再起動するだけです(WindowsおよびLinuxのWriter、Spreadsheets、Presentationに対応)。デフォルトでは公式クラウドに接続します(電話番号またはメールアドレスでサインイン)。アドインの設定で、ローカルのデスクトップアプリや社内サーバーを指定することもできます。",
         "addinMac": "macOSインストーラー(.dmg)",
         "addinWin": "Windowsインストーラー(.exe)",
         "addinWps": "WPSワンクリックインストール",
-        "addinNote": "macOSインストーラーはAppleの公証を受けています。他のアプリからのデータへのアクセスを求められた場合は「許可」をクリックしてください。WindowsではSmartScreenが表示された場合に「実行」を選択してください。WPSのインストールページはこのマシンにWPS Officeが必要です。求められた場合は、ブラウザによるWPS Officeの起動を許可してください。"
+        "addinNote": "macOSインストーラーはAppleの公証を受けています。他のアプリからのデータへのアクセスを求められた場合は「許可」をクリックしてください。WindowsではSmartScreenが表示された場合に「実行」を選択してください。WPSのインストールページはこのマシンにWPS Officeが必要です。求められた場合は、ブラウザによるWPS Officeの起動を許可してください。",
+        "addinDetailsAria": "Office / WPS アドインのインストール詳細"
       },
       "login": {
         "title": "デスクトップアプリを開いてサインイン",
-        "descPhone": "AI WorkDeckを開いてください。初めてAIを使うときにサインインを求められます。電話番号とパスワードでサインインしてください。初めての方は「初回利用 / パスワードを作成」を選び、電話番号を認証してパスワードを設定してください。",
-        "descEmail": "AI WorkDeckを開いてください。初めてAIを使うときにサインインを求められます。メールアドレスとパスワードでサインインしてください。初めての方は「初回利用 / パスワードを作成」を選び、メールアドレスを認証してパスワードを設定してください。",
+        "descPhone": "[[brand]]を開いてください。初めてAIを使うときにサインインを求められます。電話番号とパスワードでサインインしてください。初めての方は「初回利用 / パスワードを作成」を選び、電話番号を認証してパスワードを設定してください。",
+        "descEmail": "[[brand]]を開いてください。初めてAIを使うときにサインインを求められます。メールアドレスとパスワードでサインインしてください。初めての方は「初回利用 / パスワードを作成」を選び、メールアドレスを認証してパスワードを設定してください。",
         "firstTime": "初回利用 / パスワードを作成",
         "mockSubtitle": "法務プロフェッショナルのためのAIワークベンチ",
         "phonePlaceholder": "電話番号",
@@ -2046,7 +2224,7 @@
   },
   "membership": {
     "metaTitle": "メンバーシップ階級",
-    "metaDescription": "AI WorkDeckのメンバーシップ階級は法務キャリアの階段に沿って設計されています。チャージや利用によって成長ポイントが貯まり、階級が上がるごとに弁護士向けのより大きなクレジット特典や特典が解放されます。",
+    "metaDescription": "[[brand]]のメンバーシップ階級は法務キャリアの階段に沿って設計されています。チャージや利用によって成長ポイントが貯まり、階級が上がるごとに弁護士向けのより大きなクレジット特典や特典が解放されます。",
     "eyebrow": "メンバーシップ",
     "title": "チャージも利用も多いほど、階級が上がり、特典も増えます。",
     "subtitle": "1{unit}チャージ = 成長ポイント10、1{unit}利用 = 成長ポイント5。7つの階級それぞれにバッジがあり、チャージ特典は階級が上がるほど増えます。",
@@ -2062,7 +2240,7 @@
     "colBonus": "チャージボーナス",
     "colBenefits": "特典",
     "benefitBadge": "プロフィールに表示されるティアバッジ",
-    "benefitBonus": "チャージ時に{bonus}‰の追加ボーナス",
+    "benefitBonus": "チャージ時に{bonus}%の追加ボーナス",
     "benefitEarlyAccess": "新機能への先行アクセス",
     "benefitSupportChannel": "専用サポートチャンネル",
     "benefitNoneYet": "—",
@@ -2073,13 +2251,12 @@
     "yourStatusNext": "あと {points} ポイントで {name} に到達します",
     "yourStatusMax": "最上位ランクに到達しています",
     "footerNote": "チャージボーナスはギフトクレジットとして付与され、付与日から24か月間有効です。現金への換金や返金はできません。",
-    "ctaTopup": "今すぐチャージ",
-    "yourStatusLoginHint": "ログインしてティアと成長状況を確認"
+    "ctaTopup": "今すぐチャージ"
   },
   "communityPage": {
     "eyebrow": "コミュニティ",
     "title": "コミュニティ",
-    "metaDescription": "法律専門家のためのAI WorkDeckコミュニティ：ブログ、ディスカッション、チャットルーム。",
+    "metaDescription": "法律専門家のための[[brand]]コミュニティ：ブログ、ディスカッション、チャットルーム。",
     "heroTitle": "他の弁護士と、AI を使った案件対応を語り合う。",
     "heroSubtitle": "長文記事、ディスカッション、チャットルーム。発起人はみな実務家です。",
     "githubCta": "GitHub Discussions ↗",
@@ -2144,7 +2321,7 @@
     },
     "chat": {
       "title": "チャットルーム",
-      "metaDescription": "AI WorkDeckのチャットルーム：法律家とリーガルテック開発者が、ドラフティング、プラグイン、Skillについて語り合うライブルーム。サインインして会話に参加しましょう。",
+      "metaDescription": "[[brand]]のチャットルーム：法律家とリーガルテック開発者が、ドラフティング、プラグイン、Skillについて語り合うライブルーム。サインインして会話に参加しましょう。",
       "subtitle": "サイト全体で1つの部屋。最新の500件のメッセージのみ保持され、古い書き込みは流れていきます。",
       "placeholder": "何か書いてみましょう…",
       "send": "送信",
@@ -2187,7 +2364,7 @@
     "retake": "もう一度受験する",
     "savedToProfile": "プロフィールに保存しました",
     "viewProfile": "プロフィールを見る",
-    "saveCta": "これをプロフィールに残すには、AI WorkDeckアカウントを作成してください",
+    "saveCta": "これをプロフィールに残すには、[[brand]]アカウントを作成してください",
     "saveCtaBtn": "登録して保存",
     "disclaimer": "あくまで娯楽用です — 心理評価ではありません。回答はブラウザ内で採点され、アップロードされることはありません。",
     "wechatGate": {
@@ -2205,7 +2382,7 @@
     "unlockLine": "このペルソナをロック解除した国内{n}人目です",
     "hotLine": "これまで最もロック解除されているのは: ",
     "bridge": {
-      "eyebrow": "AI WorkDeck · 法律のプロのためのAIワークベンチ",
+      "eyebrow": "[[brand]] · 法律のプロのためのAIワークベンチ",
       "start": "始める",
       "articles": "解説記事を読む",
       "marketplace": "スキルマーケットプレイス"
@@ -2217,9 +2394,7 @@
   "pricingPage": {
     "eyebrow": "料金",
     "title": "料金",
-    "metaDescription": "従量課金、月額CNY 149のPersonal Pro、または専用デプロイメントからお選びいただけます。Proプランには定期的なクレジット付与、無制限のクリップボードとステージング、3GBの永続クラウドストレージが含まれます。",
-    "heroTitle": "コミュニティ版は無料。個人向け Pro は月額 {price}。",
-    "heroSubtitle": "デスクトップ版はオープンソースで無料、ファイルは手元のパソコンに保存されます。Pro では期間ごとの Credits、3GB のクラウド容量、無制限のクリップボードが加わります。1回の購入で30日間、自動更新はありません。",
+    "heroTitle": "ソフトは無料。AI は使った分だけ。",
     "why": {
       "title": "オープンソースなのになぜ課金するの？",
       "steps": [
@@ -2287,8 +2462,8 @@
       },
       "topup": {
         "q": "サインアップ時のクレジットを使い切ったらどうなりますか？",
-        "aWxpay": "アカウントページからWeChat Payで任意の金額をチャージできます。最低金額の設定はなく、自動更新もありません。クレジットは、ベンダー料金 × 1.2のレートで呼び出しごとに消費されます。使った分だけ支払い、残額はそのまま保持されます。当サイトでのチャージが最もチャネルコストが低く、こちらをおすすめしています。",
-        "aStripe": "アカウントページからStripeで任意の金額をチャージできます。最低金額の設定はなく、自動更新もありません。クレジットは、ベンダー料金 × 1.2のレートで呼び出しごとに消費されます。使った分だけ支払い、残額はそのまま保持されます。当サイトでのチャージが最もチャネルコストが低く、こちらをおすすめしています。"
+        "aWxpay": "無料分は AI のお試し用で、プラグインの購入には使えません。アカウントページからWeChat Payで任意の金額をチャージできます。最低金額の設定はなく、自動更新もありません。クレジットは、ベンダー料金 × 1.2のレートで呼び出しごとに消費されます。使った分だけ支払い、残額はそのまま保持されます。当サイトでのチャージが最もチャネルコストが低く、こちらをおすすめしています。",
+        "aStripe": "無料分は AI のお試し用で、プラグインの購入には使えません。アカウントページからStripeで任意の金額をチャージできます。最低金額の設定はなく、自動更新もありません。クレジットは、ベンダー料金 × 1.2のレートで呼び出しごとに消費されます。使った分だけ支払い、残額はそのまま保持されます。当サイトでのチャージが最もチャネルコストが低く、こちらをおすすめしています。"
       },
       "negotiate": {
         "q": "価格は交渉可能ですか？",
@@ -2305,7 +2480,7 @@
       },
       "vendors": {
         "q": "上流サービスの料金はいくらですか？",
-        "a": "単価は各ベンダーが公式料金ページに掲載している価格そのものです。当社独自の価格表は公開しておらず、クレジットはベンダー料金 × 1.2のレートで消費されます。以下は、アプリが呼び出す外部サービスとその公式料金ページです。"
+        "a": "提供会社の料金の1.2倍をいただきます。現在の料金："
       }
     },
     "heroAside": "チャージ残高は繰り越されます。サブスクリプションの特典は各期間でリセットされます。両者は別々に管理されます。",
@@ -2315,73 +2490,50 @@
     "faqPricesBriefBody": "クローズドソースでの配布、プロプライエタリなプラグイン、SaaS運用、公式認証マークが必要な場合は、商用ライセンスおよび認定プログラムについてご相談ください。人数別の料金表やOEMの詳細は、メールでのご相談に移り、このページには掲載しなくなりました。",
     "faqPricesBriefCta": "商用ライセンスについてメールで問い合わせる",
     "creditsCrossLink": {
-      "before": "クレジットの課金方法と各 AI サービスの料金については、以下をご覧ください：",
+      "before": "料金の計算方法：",
       "label": "FAQ · 料金体系について"
     },
     "openSource": {
-      "title": "従量課金",
-      "price": "無料で始める",
-      "desc": "必要なときにチャージし、機能を個別にアンロックできます。",
-      "perk1": "ローカルプロジェクト、ドキュメント編集、ファイル整理",
-      "perk2": "{topup} のチャージ = 100クレジット、サービス利用量に応じて課金",
-      "perk3": "クリップボードとステージングは個別にアンロック",
-      "perk4": "200MBの一時中継ストレージ、受領後に解放",
-      "agplTitle": "AGPLの境界（網羅的ではありません）",
-      "agplCanLabel": "許可されること：",
-      "agplCan": "調査、個人利用、およびAGPL-3.0の義務（対応するソースコードの開示を含む）に基づくセルフホスト／再配布。",
-      "agplNeedLabel": "商用ライセンスが必要な典型例：",
-      "agplNeed": "WorkDeckまたはその派生物をクローズドソースの製品/SaaSとして提供すること。AGPLのネットワーク相互作用開示義務を満たさずにネットワークサービスを提供すること。クローズドな商用提供のためにプロプライエタリな同一プロセスのプラグイン/カスタマイズを出荷すること。商標、認証マーク、または公式の認定承認が必要なこと。",
-      "agplFootnote": "網羅的なリストではありません。詳細はリポジトリの legal/ をご覧ください（COMMERCIAL-LICENSE を含む）。ご質問：hi@aiworkdeck.com。",
-      "agplLegalLink": "COMMERCIAL-LICENSEを見る",
-      "ctaSecondary": "チャージしてアンロック"
+      "title": "チャージ",
+      "desc": "有効期限なし。使った分だけのお支払い。",
+      "perk1": "{amount} で10ページの契約書を約{count}件レビューできます。"
     },
     "pro": {
-      "badge": "おすすめ",
       "title": "Personal Pro",
-      "price": "{monthly} / 月",
-      "trial": "1回の購入で30日間利用可能。自動更新はありません。",
-      "perk1": "30日ごとに{monthlyCredits}クレジット、7日ごとに最大{weeklyCredits}",
+      "price": "{monthly} / 30日",
+      "trial": "自動更新なし。",
+      "perk1": "{monthly} 分の AI 利用、週の上限は {weekly}",
       "perk2": "無制限のクリップボード履歴とファイルステージング",
-      "perk3": "共有プロジェクトカタログ付きの3GBの永続クラウドストレージ",
-      "perk4": "使用量、残り枠、リセット時刻を確認",
       "excludes": "含まれないもの：法人向け複数ライセンスプラン、オンプレミス、クローズドソース商用ライセンス、Certified導入。マーケットプレイスの有料Skillsは掲載ごとに課金されます。",
-      "ctaPrimary": "購読前に試す",
-      "ctaSecondary": "Personal Proを入手",
-      "footnote": "利用枠は各期間で失効し、現金ではありません。ウォレット支払いを有効にしない限り、追加利用は停止します。ローカル機能の無制限利用はクラウドストレージの上限を解除するものではありません。",
+      "ctaSecondary": "Pro を開始",
+      "footnote": "使い残した AI 利用分は繰り越されません。使い切ると AI は停止しますが、チャージ残高に切り替えることもできます。",
       "checkout": {
-        "choosePlan": "Proプランを選択",
         "pay": "支払う",
-        "monthly": "月払い",
-        "perMonth": "/ 月",
-        "continue": "WeChat Payで支払う",
         "creating": "注文を作成しています…",
         "scan": "WeChat Pay · Personal Pro",
-        "qrHint": "支払い後すぐにアクセス可能。一回限りの購入 — 自動更新なし。",
-        "amountLabel": "金額",
+        "qrHint": "支払い後すぐにアクセス可能。",
         "timeout": "お支払いはまだ確認されていません。すでにお支払い済みの場合は、もう一度支払わないでください。確認され次第、自動的に反映されます。まだの場合は、上のコードを引き続き読み取れます。",
         "expired": "このコードの有効期限が切れました。すでにお支払い済みの場合は、もう一度支払わないでください。確認され次第、自動的に反映されます。まだの場合は、新しいコードを発行してください。",
         "expiredTitle": "お支払いはまだ確認されていません",
         "newCode": "新しいコードを発行",
         "failed": "注文を作成できませんでした",
+        "serviceUnavailable": "サービスを更新中です。しばらくしてからもう一度お試しください",
         "retry": "再試行",
         "close": "後で",
         "back": "戻る",
-        "terms": "一回限りの購入、自動更新なし。返金と請求書は契約に従います。",
+        "terms": "返金と請求書は契約に従います。",
         "comingSoon": "現在Pro購入はご利用いただけません",
         "successTitle": "Personal Proへようこそ",
-        "successBody": "支払いが完了しました。Personal Proは{date}まで有効です。クラウドAIは引き続きご利用いただけます。一回限りの購入 — 自動更新なし。",
-        "successBodyPending": "支払いが完了しました。Personal Proは有効です。終了日はアカウントページでご確認ください。クラウドAIは引き続きご利用いただけます。一回限りの購入 — 自動更新なし。",
+        "successBody": "支払いが完了しました。Personal Proは{date}まで有効です。クラウドAIは引き続きご利用いただけます。自動更新なし。",
+        "successBodyPending": "支払いが完了しました。Personal Proは有効です。終了日はアカウントページでご確認ください。クラウドAIは引き続きご利用いただけます。自動更新なし。",
         "successAccount": "Proプランを見る",
         "successDownload": "プロジェクトに戻る / ダウンロード",
         "successPending": "支払いを確認中…",
         "successUnknown": "支払い結果はまだありません。請求が発生している場合は、まもなくアカウントページをご確認ください。",
-        "bqtRenewHint": "個人 Pro の特典は Baoqingtian 会員に含まれます。Baoqingtian アプリで会員を更新してください。",
-        "introSummary": "初回 {months} ヶ月は月額 {intro}（通常 {standard}/月）・都度払いで自動更新はありません。",
-        "valueSummary": "30日ごとに {monthlyCredits} Credits（週上限 {weeklyCredits}）+ 3GB クラウド + 無制限クリップボード"
+        "bqtRenewHint": "個人 Pro の特典は Baoqingtian 会員に含まれます。Baoqingtian アプリで会員を更新してください。"
       },
-      "introBadge": "初回3ヶ月特典",
-      "introNote": "最初の {months} ヶ月は {intro}/月（4ヶ月目から {standard}/月・自動更新なし）",
-      "ctaIntro": "{price} で Pro を開始"
+      "introNote": "30日間 {intro}（最初の{months}回）、その後は30日ごとに {standard}。",
+      "iphone": "iPhone で購入した場合は自動更新されます。"
     },
     "team": {
       "title": "専用導入",
@@ -2394,8 +2546,8 @@
       "perk4": "商用ライセンスとカスタマイズは別途契約",
       "ctaPrimary": "デモを予約",
       "ctaSecondary": "メールでのお問い合わせ",
-      "demoSubject": "AI WorkDeck 法人/エンタープライズデモを予約",
-      "consultSubject": "AI WorkDeck Team / エンタープライズについて問い合わせ",
+      "demoSubject": "[[brand]] 法人/エンタープライズデモを予約",
+      "consultSubject": "[[brand]] Team / エンタープライズについて問い合わせ",
       "leadNote": "導入要件をすり合わせるため、メールでお問い合わせください。お見積りをお送りします。"
     },
     "commercialBrief": {
@@ -2403,12 +2555,12 @@
       "body": "AGPLを超えて、クローズドソースでの提供、独自プラグイン、SaaS運用、公式認証マークが必要な場合は、商用ライセンスおよびCertifiedプログラム（導入、プラグイン、パートナーの各トラック）についてご相談ください。",
       "disclaimer": "このページは商標や認証を付与するものではありません。Certified / 商標の使用には書面による契約が必要です。",
       "cta": "{email} までメールしてください",
-      "mailSubject": "AI WorkDeck商用ライセンス / 認定に関するお問い合わせ"
+      "mailSubject": "[[brand]]商用ライセンス / 認定に関するお問い合わせ"
     },
     "marketplaceAuthor": {
       "titleIntl": "マーケットプレイスでスキルとプラグインを公開",
       "title": "マーケットプレイスでスキル / プラグインを販売",
-      "body": "法務・ドキュメント業務向けの有料ワークフローを販売できます。有料の項目が売れると、売上金額の70%をCredits（出金不可）として受け取ります。{terms}",
+      "body": "法務・ドキュメント業務向けの有料ワークフローを販売できます。有料の項目が売れると、売上金額の[[share.author]]%をCredits（出金不可）として受け取ります。{terms}",
       "bodyIntl": "このサイトでは有料の投稿をまだ受け付けていません。{terms}",
       "termsLink": "利用規約第6条をご覧ください。",
       "ctaTerms": "マーケットプレイス規約",
@@ -2416,17 +2568,13 @@
     },
     "saasFaq": {
       "title": "よくある質問",
-      "trial": {
-        "q": "トライアルのルールは何ですか?",
-        "a": "新規ユーザーのトライアルは14日間、または80回のAIターンのどちらか早い方までです。進行状況はアプリ内で確認できます。トライアル終了後はPersonal Proにアップグレードするか、クラウドAIを必要としないローカル機能を引き続きご利用いただけます(製品の仕様による)。「1回」とは、ユーザーが開始し表示可能なアシスタント結果を返す1回のAIターンを指します(1ストリーム全体で1回)。結果が得られなかった失敗や純粋なローカル操作はカウントされません。詳細は購入/トライアル契約およびアプリ内のお知らせに従います。"
-      },
       "seats": {
         "q": "シート数はどのように数えますか?",
         "a": "Personal Pro は有料アカウント 1 件です。法律事務所・企業向けプランは有効化した有料シート数で数えます。5 シートなら 5 人がサインインできます。"
       },
       "agpl": {
         "q": "AGPLと商用ライセンスはどう違いますか?",
-        "a": "AGPL-3.0は、オープンソースの義務に従うことを条件に、研究、個人利用、自己ホスト/再配布を許可します。上記やカードに記載のケースは例示にすぎません。商用ライセンスが必要かどうかは、リポジトリのlegal/(COMMERCIAL-LICENSEを含む)に従い、デプロイと配布の形態によって判断されます。ご質問はhi@aiworkdeck.comまで。"
+        "a": "AGPL-3.0は、オープンソースの義務に従うことを条件に、研究、個人利用、自己ホスト/再配布を許可します。上記やカードに記載のケースは例示にすぎません。商用ライセンスが必要かどうかは、リポジトリのlegal/(COMMERCIAL-LICENSEを含む)に従い、デプロイと配布の形態によって判断されます。ご質問は[[support.main]]まで。"
       },
       "refund": {
         "q": "返金ポリシーは何ですか?",
@@ -2434,19 +2582,18 @@
       },
       "regions": {
         "q": "中国本土版サイトと国際版サイトの違いは?",
-        "a": "中国本土のユーザーは、決済と請求書を扱う aiworkdeck.com をご利用ください。それ以外の地域の方は workdeck.ai をご利用いただけます。どちらも製品機能は同じです。"
+        "a": "中国本土のユーザーは、決済と請求書を扱う [[web.cn]] をご利用ください。それ以外の地域の方は [[web.intl]] をご利用いただけます。どちらも製品機能は同じです。"
       },
       "allowance": {
         "q": "付与枠とウォレット残高はどう違いますか?",
-        "a": "現在のサービス価格では、CNY 1でクレジット1を購入できます。Proには30日ごとに{monthlyCredits}クレジットが含まれ、期間開始から7日ごとに{weeklyCredits}を上限とします。最終週は期間の終わりまで続きます。付与枠は繰り越されず、永久アンロックの購入や引き出しはできません。付与枠を超えるウォレット支出にはオプトインが必要です。"
+        "a": "チャージした金額に有効期限はなく、使った分だけのお支払いです。Pro には30日ごとに {monthly} 分の AI 利用が含まれ、週の上限は {weekly}。使い残しは繰り越されません。"
       },
       "storage": {
         "q": "中継ストレージとクラウドストレージの違いは?",
         "a": "200MBは一時的な占有容量であり、月間トラフィックではありません。受取後に解放されます。未受取のアイテムは30日後に失効します。Proには別途、永続ストレージ3GBが含まれます。デスクトップ上のファイルには、そのデスクトップがオンラインである必要があります。期限切れ後も既存のクラウドファイルはダウンロードまたは削除できますが、新規アップロードはブロックされます。"
       },
       "intro": {
-        "q": "最初の {months} ヶ月 {intro}/月の特典はどのように適用されますか？自動更新されますか？",
-        "a": "各アカウントにつき最初の {months} 回の月間購入（各30日）が {intro}/月となり、4回目以降は通常価格 {standard}/月になります。すべて都度払いで自動課金はありません。"
+        "q": "Pro の料金は？ 自動更新されますか？"
       }
     },
     "deploymentBanner": {
@@ -2455,8 +2602,31 @@
       "body": "チーム規模、モデルモード、オプションサービスに基づいて、サーバー、人員、初年度予算を見積もります。",
       "cta": "デプロイプランナーを開く"
     },
-    "heroSubtitleIntro": "デスクトップ版はオープンソースで無料。Personal Pro は最初の {months} ヶ月 {intro}/月（通常 {standard}/月）で Credits、3GB クラウド、無制限クリップボードを利用でき、30日ごとの都度購入で自動課金はありません。",
-    "metaDescriptionIntl": "AI WorkDeck は無料のオープンソースです。AI は米ドルのウォレットから従量課金で利用できるほか、セルフホストしてご自身のモデルを使うこともできます。法律事務所向け専用デプロイは個別見積もりです。"
+    "use": {
+      "title": "項目ごとの料金",
+      "law": "法令・判例検索",
+      "ocr": "スキャンしたページ",
+      "asr": "音声の文字起こし",
+      "company": "企業情報",
+      "perCall": "{price} / 回",
+      "perPage": "{price} / ページ",
+      "perHour": "{price} / 時間",
+      "fromPrice": "{price} から",
+      "ai": "AI チャットは実際の利用量に応じた料金で、回答のたびにアプリに費用が表示されます。",
+      "rounded": "金額はセント単位に四捨五入しています。"
+    },
+    "panes": {
+      "orMore": "から",
+      "never": "有効期限なし。",
+      "questions": "約 {count} 回の質問",
+      "law": "*または*法令検索 {count} 回",
+      "contracts": "*または*10ページの契約書レビュー {count} 件",
+      "days": "30日間",
+      "after": "最初の{months}回。その後は30日ごとに {standard}。",
+      "aiUse": "{monthly} 分の AI 利用",
+      "weekly": "利用は週 {weekly} まで",
+      "storage": "{size} のクラウド容量"
+    }
   },
   "notFoundPage": {
     "code": "404",
@@ -2468,7 +2638,7 @@
   "transparencyPage": {
     "eyebrow": "透明性",
     "title": "オープン会計報告",
-    "metaDescription": "AI WorkDeck は半年ごとに会計と利用状況を公開しています：収益、決済チャネルの手数料、サードパーティサービスのコスト、創業者の先行投資、余剰金の寄付先を、領収書付きでウェブサイトと GitHub 上で公開します。",
+    "metaDescription": "[[brand]] は半年ごとに会計と利用状況を公開しています：収益、決済チャネルの手数料、サードパーティサービスのコスト、創業者の先行投資、余剰金の寄付先を、領収書付きでウェブサイトと GitHub 上で公開します。",
     "heroTitle": "収入・コスト・寄付を、半年ごとに公開します。",
     "heroSubtitle": "チャネル手数料とサードパーティ費用を差し引いた残りは、まず発起人が立て替えたサーバーとドメインの費用に充当し、なお余った分はすべて全国規模の慈善団体に寄付します。領収書などの原本は公式サイトと GitHub で同時に公開します。",
     "githubCta": "GitHub で証憑を見る",
@@ -2488,7 +2658,7 @@
       "users": "登録ユーザー数",
       "usersNote": "中国サイトと国際サイトの合計です。",
       "installs": "累計インストール数",
-      "installsNote": "匿名テレメトリです。オフにでき、24か月間保持されるため、これは下限値です。",
+      "installsNote": "デスクトップ版のテレメトリです。オフにでき、24か月間保持されるため、これは下限値です。",
       "active": "アクティブなインストール（30日間）",
       "activeNote": "過去30日間にテレメトリを報告したインストールです。",
       "downloads": "インストーラーのダウンロード数",
@@ -2580,7 +2750,7 @@
         "openSource": "オープンソース · AGPLv3",
         "title": "弁護士のための IDE",
         "tagline": "雑務を手放し、法律の仕事へ。",
-        "lead": "プログラマーには以前から IDE がありました。ファイル、編集、検索、バージョン管理、AI がひとつのウィンドウに。AI WorkDeck はこの基盤を弁護士に届けます。案件単位で整理し、回答には必ず出典を示し、すべての変更を記録に残します。",
+        "lead": "プログラマーには以前から IDE がありました。ファイル、編集、検索、バージョン管理、AI がひとつのウィンドウに。[[brand]] はこの基盤を弁護士に届けます。案件単位で整理し、回答には必ず出典を示し、すべての変更を記録に残します。",
         "star": "GitHub で Star",
         "meta": "コミュニティ版は無料 · Windows / macOS · {count} の表示言語",
         "watch": "紹介映像を見る",
@@ -2588,12 +2758,12 @@
         "zoneCase": "記録",
         "zoneDoc": "書面",
         "zoneAi": "AI",
-        "imageAlt": "AI WorkDeck の実際の画面：左に事件記録、中央に作成中の訴状、右に AI アシスタント（架空の案件によるデモ）",
-        "videoAria": "AI WorkDeck 紹介映像",
+        "imageAlt": "[[brand]] の実際の画面：左に事件記録、中央に作成中の訴状、右に AI アシスタント（架空の案件によるデモ）",
+        "videoAria": "[[brand]] 紹介映像",
         "videoLoading": "動画を読み込んでいます…",
         "videoError": "動画を再生できません。通信が遅いか、リンクの有効期限が切れている可能性があります。",
         "videoRetry": "再試行",
-        "introOffer": "初回特典：Personal Pro 最初の {months} ヶ月は月額 {intro}（通常 {standard}/月・自動更新なし） →"
+        "introOffer": "Personal Pro · 30日間 {intro}（最初の{months}回）、その後は30日ごとに {standard}。 →"
       },
       "facts": {
         "license": "オープンソースライセンス",
@@ -2621,7 +2791,7 @@
           "資料を一つずつ貼り付ける",
           "回答を一段ずつコピーして戻す"
         ],
-        "ideTitle": "AI WorkDeck",
+        "ideTitle": "[[brand]]",
         "idePoints": [
           "文脈は案件とともにある",
           "AI が記録を読み、書面を直接修正",
@@ -2636,7 +2806,7 @@
           {
             "title": "AI が書面を直接編集",
             "body": "コピー＆ペーストはもう不要です。AI が記録を読み、実際の Word 文書に直接書き込みます。すべての編集は変更履歴として残り、承諾するか却下するかはあなたが決めます。すべての結論は出典にリンクされています。",
-            "alt": "AI WorkDeck：記録に対する AI の検討結果と、修正中の書面が並んで表示される画面"
+            "alt": "[[brand]]：記録に対する AI の検討結果と、修正中の書面が並んで表示される画面"
           },
           {
             "title": "現場と事務所がつながる",
@@ -2758,17 +2928,17 @@
   },
   "workspacePage": {
     "metaTitle": "プロジェクトワークスペースと左側ツール",
-    "metaDescription": "実際のデスクトップキャプチャを通じて、AI WorkDeck のプロジェクトファイル、検索、墨消し、プラグイン、Skills、クリップボード、お気に入りを確認できます。",
+    "metaDescription": "実際のデスクトップキャプチャを通じて、[[brand]] のプロジェクトファイル、検索、墨消し、プラグイン、Skills、クリップボード、お気に入りを確認できます。",
     "backToHome": "ホームに戻る",
-    "eyebrow": "AI WORKDECK / 左側ツール",
+    "eyebrow": "[[brand.upper]] / 左側ツール",
     "title": "プロジェクトをすぐ手元に。",
     "subtitle": "エクスプローラー、プロジェクト概要、ファイル検索、ファイルのマスキング、プラグイン、Skill。画像はすべて実際のクライアント画面で、案件は架空です。",
     "closeLead": "ソース、エディタ、AIをひとつに。",
-    "closeCta": "AI WorkDeck を始める",
+    "closeCta": "[[brand]] を始める",
     "navAria": "左側ツール",
     "navNote": "すべての画像は実際のアプリからキャプチャしたものです。",
     "viewCaptureAria": "{label} のキャプチャを見る",
-    "captureAlt": "AI WorkDeck の実際の左パネル: {label}",
+    "captureAlt": "[[brand]] の実際の左パネル: {label}",
     "captionDefault": "デスクトップキャプチャ · クリックで拡大",
     "captionOverview": "デスクトップ詳細 · クリックで拡大",
     "visitMarketplace": "マーケットプレイスを見る",
@@ -2874,6 +3044,7 @@
     "networkError": "接続できません。ネットワークを確認して再試行してください。",
     "retry": "再接続",
     "loginHint": "このログイン入口の管理パスワードを入力してください。ログイン後、中国サイトと国際サイトを切り替えられます。",
+    "loginHintOneSite": "管理パスワードを入力してください。",
     "priceRange": "価格は 0.01～1999 {unit}にしてください。",
     "giftRange": "額面は 0.01～10000 {unit}にしてください。",
     "conversion": "AI クレジット換算：米ドル枠 = {currency}の金額 / 為替レート / 利益倍率。小数点以下 2 桁で切り捨てます。",
@@ -2918,8 +3089,8 @@
   },
   "mobileAssistantPrivacy": {
     "security": "通信には HTTPS を使用し、本番環境へのアクセスは必要な担当者に限定します。完全に安全なシステムはありません。個人情報に関する事故は適用法令に従って対応し、通知します。",
-    "mobileTitle": "AI WorkDeck モバイルプライバシーポリシー",
-    "mobileIntro": "本ポリシーは、{operator} が iOS、Android、HarmonyOS 版 AI WorkDeck と WeChat ミニプログラムで扱う、アカウント、撮影・録音、プロジェクトファイル、クラウド転送、任意の AI 機能に関する個人情報を説明します。ファイルは選択したプロジェクトへ転送されます。デスクトップのローカル保存は、モバイルのファイルが送信されないことを意味しません。",
+    "mobileTitle": "[[brand]] モバイルプライバシーポリシー",
+    "mobileIntro": "本ポリシーは、{operator} が iOS、Android、HarmonyOS 版 [[brand]] と WeChat ミニプログラムで扱う、アカウント、撮影・録音、プロジェクトファイル、クラウド転送、任意の AI 機能に関する個人情報を説明します。ファイルは選択したプロジェクトへ転送されます。デスクトップのローカル保存は、モバイルのファイルが送信されないことを意味しません。",
     "platformDifferences": "以下の端末権限とローカル記録の詳細は Android に関するものです。iOS と HarmonyOS も許可された撮影座標をローカル記録に保存できます。アップロードフォームは座標やマニフェストを別送しませんが、元のメディア自体に位置情報が残る場合があります。WeChat ミニプログラムは位置 API を呼び出しません。システムアルバムへのコピーは iOS で既定オン、HarmonyOS と WeChat で既定オフで、各端末の設定で選べます。iOS のバックグラウンド録音はシステム音声機能とライブアクティビティを使い、Android の常駐通知とは異なります。各クライアントの個人カレンダーとリマインダーはシステムカレンダーを読み書きしません。",
     "androidPermissionsTitle": "3. Android の権限とバックグラウンド動作",
     "androidRecordsLabel": "Android のローカル撮影記録",
@@ -2932,10 +3103,10 @@
     "processing": "アシスタントには有効なサブスクリプション、クラウドバックアップの許可、および個別の同意が必要です。質問、必要な会話履歴、許可済みプロジェクトの要約と必要な原文は、当社クラウドを経由して {provider} と推論事業者に送信されます。必要な検索内容は企查查または北大法宝に送信される場合があります。",
     "retention": "要約、質問、回答、出典の関連情報はクラウドアカウントに保存されます。アシスタントを無効にすると要約と会話は削除されますが、元のファイルは削除されません。新しい会話を始めても過去の記録は削除されません。本ページのアカウント・データ削除窓口からも削除を申請できます。",
     "report": "コンテンツ報告には、自分で入力した説明と、必要なアカウント、プラットフォーム、会話識別子、対応記録が含まれます。サポート対応に利用し、自動分類が有効な場合は設定済みの AI サービスで処理することがあります。この報告機能は会話全文、プロジェクトファイル、実行ログを自動添付しません。",
-    "relayInbox": "**モバイルの継続指示受信箱（リアルタイム中継・メモリ上のみ・クラウドには保存しません）。** モバイルから継続指示の項目を表示または操作すると、リクエストは既存のアドイン用クラウドバックエンド（addin.aiworkdeck.com / addin.workdeck.ai）をメモリ上でのみ経由して、オンラインのお客様のデスクトップに届きます。デスクトップは報告の要約を返し、お客様の判断をローカルで実行します。クラウドのデータベース、ディスク、ログには何も保存されません。",
-    "relayInboxIntl": "**モバイルの継続指示受信箱（リアルタイム中継・メモリ上のみ・クラウドには保存しません）。** モバイルから継続指示の項目を表示または操作すると、リクエストは当社の既存のアドイン用クラウドバックエンド（addin.aiworkdeck.com / addin.workdeck.ai）をメモリ上でのみ経由して、オンラインのお客様のデスクトップに届きます。デスクトップは報告の要約を返し、お客様の判断をローカルで適用します。内容はクラウドのデータベースやディスクに保存されず、ログにも書き込まれません。",
+    "relayInbox": "**モバイルの継続指示受信箱（リアルタイム中継・メモリ上のみ・クラウドには保存しません）。** モバイルから継続指示の項目を表示または操作すると、リクエストは既存のアドイン用クラウドバックエンド（[[web.backends]]）をメモリ上でのみ経由して、オンラインのお客様のデスクトップに届きます。デスクトップは報告の要約を返し、お客様の判断をローカルで実行します。クラウドのデータベース、ディスク、ログには何も保存されません。",
     "relayAssistants": "**モバイルでのアシスタントとの会話と継続指示の表示（リアルタイム中継・クラウドには保存しません）。** スマートフォンでアシスタントや継続指示の状況を表示するとき、またはアシスタントと会話するときは、お客様の発言、アシスタントの回答、アシスタントと継続指示の名称・内容・案件名・進捗・費用、および処理中のファイル名が、当社のクラウドを経由して、お客様のスマートフォンと現在オンラインのお客様のパソコンとの間でリアルタイムに中継されます。会話はパソコンで処理され、パソコン上に保存されます。クラウドはメモリ上でのみ中継し、データベースへの書き込み、ディスクへの保存、内容のログ記録は行いません。パソコンがオフラインの場合、スマートフォンにはオフラインであることのみが表示されます。",
-    "assistantContext": "アシスタントのプロフィールと記憶は、お客様のパソコンにのみ保存されます。そのアシスタントと会話するとき、またはアシスタントが継続指示を実行するときは、コンテキストとして、お客様が選択した AI モデルに送信されます。"
+    "assistantContext": "アシスタントのプロフィールと記憶は、お客様のパソコンにのみ保存されます。そのアシスタントと会話するとき、またはアシスタントが継続指示を実行するときは、コンテキストとして、お客様が選択した AI モデルに送信されます。",
+    "matterMemory": "AI が案件の中で記憶した習慣や事項は、お客様のパソコンに保存されます。チームサーバー上のプロジェクトでは、そのサーバーに保存されます。会話の際には、お客様が選択した AI モデルに送信されます。お客様が AI に記憶させる個人の習慣に、その案件の名称や番号が書かれている場合、その内容はお客様の個人のメモリではなくその案件のメモリに保存され、依頼者を除くプロジェクトの他のメンバー全員が見ることができます。その多くは、案件のメモリページで閲覧、変更、削除できます。一部の項目には、対応するページがありません。旧バージョンが会話から自動で整理した当事者、日付、引用条文と、AI が直接入力するプロジェクト名、種類、関連会社、取引構造、金額です。"
   },
   "communityFaq": {
     "scope": "以下の回答はコミュニティ版のデスクトップアプリ、モバイルアプリ、Office アドイン、コミュニティサイトが対象です。",
@@ -2951,6 +3122,7 @@
       "ep-start-01": "インストール 権限 ログイン 登録 マイク",
       "ep-start-03": "レイアウト 設定 パネル",
       "ep-start-04": "フィードバック エラー 問い合わせ",
+      "ep-start-05": "アシスタント 時間どおり 決まった仕事 継続指示 定期 期限 期日 リマインダー 下書き",
       "ep-lit-01": "スマホ 携帯 同期 撮影 アップロード",
       "ep-lit-02": "OCR 文字認識 画像",
       "ep-lit-03": "録音 文字起こし 会議 音声",
@@ -2975,13 +3147,13 @@
     "next": "次の話",
     "moreInSeries": "{series}のほかの回",
     "metaTitle": "動画ガイド",
-    "metaDescription": "1 本約 2 分の AI WorkDeck 動画ガイド。実際の画面と架空の案件で、入門、訴訟実務、チーム連携、拡張機能を解説します。",
+    "metaDescription": "1 本約 2 分の [[brand]] 動画ガイド。実際の画面と架空の案件で、入門、訴訟実務、チーム連携、拡張機能を解説します。",
     "eyebrow": "動画ガイド",
     "title": "2 分で、ひとつの操作を。",
     "lead": "各回で具体的な疑問にひとつずつ答えます。映像は実際にインストールしたアプリのもので、案件・人物・会社はすべて架空です。",
     "langNote": "ガイドは現在、中国語の音声と字幕のみです。",
     "promoTitle": "紹介映像",
-    "promoBody": "AI WorkDeck とは何か、2 分でわかります。",
+    "promoBody": "[[brand]] とは何か、2 分でわかります。",
     "play": "再生",
     "episodeCount": "全 {count} 回",
     "series": {
@@ -3011,6 +3183,7 @@
       "ep-start-02": "AI チャットが山ほどあるのに、なぜワークスペース？",
       "ep-start-03": "画面は自分好みに配置できる？",
       "ep-start-04": "不具合を見つけたら、開発者にどう伝える？",
+      "ep-start-05": "案件が多くて期日を見落としそう。誰かに見ておいてもらえる？",
       "ep-lit-01": "現場の写真を PC の事件記録に取り込むには",
       "ep-lit-02": "写真やスキャンの文字、まだ手で打ち直す？",
       "ep-lit-03": "聴取の録音をすばやく文字にする",
@@ -3032,8 +3205,8 @@
   "companyEntity": {
     "about": {
       "eyebrow": "会社情報",
-      "title": "AI WorkDeck の運営会社",
-      "intro": "AI WorkDeck は {company} が運営するオープンソースの AI ワークスペースです。",
+      "title": "[[brand]] の運営会社",
+      "intro": "[[brand]] は {company} が運営するオープンソースの AI ワークスペースです。",
       "companyTitle": "会社概要",
       "labels": {
         "nameEn": "英語名称",
@@ -3048,7 +3221,7 @@
       "legalRepresentative": "法定代表者",
       "registryText": "中国語の登記名称または統一社会信用コードで会社の登記情報を確認できます。",
       "intl": {
-        "intro": "AI WorkDeck はオープンソースの AI ワークスペースです。国際版サイトは {company} が運営しています。",
+        "intro": "[[brand]] はオープンソースの AI ワークスペースです。国際版サイトは {company} が運営しています。",
         "companyName": "会社名",
         "registeredOffice": "登記上の事務所",
         "registryLinkLabel": "デラウェア州法人検索",
@@ -3060,20 +3233,17 @@
     "identity": "{role}：{company}。中国北京市に設立。統一社会信用コード：{number}。登記住所：{address}。連絡先：{email}。",
     "identityIntl": "{role}：{company}。米国デラウェア州で設立された法人（corporation）です。デラウェア州ファイル番号：{number}。登記上の事務所：{address}。連絡先：{email}。",
     "separateServices": "{site} は {mainlandCompany} が運営しています。{otherSite} は国際版サイトであり、{intlCompany} が独自の規約に基づいて運営しています。両サービスのデータベース、アカウント、パスワード、残高、購入済みの利用権およびアカウントキーは別々のものであり、移転することはできません。もう一方のサイトを利用するには、そのサイトで登録し、その利用規約とプライバシーポリシーをご確認ください。",
-    "separateServicesIntl": "{site} は国際版サイトであり、当社が運営しています。{otherSite} は中国本土向けの別のサービスであり、{mainlandCompany}（「Beijing Gongfu」）が独自の規約に基づいて運営しています。両サービスのデータベース、アカウント、パスワード、残高、購入済みの利用権およびアカウントキーは別々のものであり、移転することはできません。もう一方のサイトを利用するには、そのサイトで登録し、その利用規約とプライバシーポリシーをご確認ください。",
-    "crossBorder": "当社は米国の会社です。国際版サイトの主なサービスとデータベースはシンガポールでホスティングされています。Beijing Gongfu は中国本土にあり、サーバーおよびバックアップストレージのアカウントを保有しており、中国本土からそこにあるデータにアクセスできます。当社はまた、第6条に記載する、その他の国と地域の事業者を利用しています。GitHub に接続できない場合、デスクトップアプリケーションは北京にあるサーバー www.aiworkdeck.com から更新ファイルをダウンロードします。このサーバーは、お客様の IP アドレス、リクエスト時刻、リクエスト URL を受け取ります。",
     "controllerHosting": "中国本土（管理者）；シンガポール（ホスティング）",
     "revision": "会社情報の改訂日：{date}",
     "financialRetention": "該当会計年度末から最低7年間、適用法が求める場合はそれ以上保持します。アカウントの閉鎖によりこの期間は短縮されません。記録は会計目的に限り、アクセスを制限して保管します。",
-    "mobileHostingCn": "中国向けサービスのサーバーとオブジェクトストレージは中国本土にあります。",
-    "mobileHostingIntl": "国際版サービスは、シンガポールにあるサーバーとオブジェクトストレージを使用します。サーバーおよびバックアップストレージのアカウントは Beijing Gongfu が保有し、スマートフォンアップロード用ストレージのアカウントは Zhen Shan Mei Grace Legacy Limited（香港）が保有しています。ウェブサイトのプライバシーポリシー第6条をご覧ください。"
+    "mobileHostingCn": "中国向けサービスのサーバーとオブジェクトストレージは中国本土にあります。"
   },
   "contributorsPage": {
-    "metaTitle": "貢献者 | AI WorkDeck",
-    "metaDescription": "コード、Skill、プラグインを通じて AI WorkDeck を支えるすべての貢献者を紹介します。",
+    "metaTitle": "貢献者 | [[brand]]",
+    "metaDescription": "コード、Skill、プラグインを通じて [[brand]] を支えるすべての貢献者を紹介します。",
     "eyebrow": "コミュニティ · 貢献者",
     "title": "すべての貢献に名前を",
-    "intro": "AI WorkDeck はメンテナーとコミュニティが共に作っています。マージされたコードの貢献者と、このサイトで Skill やプラグインを公開した作者を紹介します。",
+    "intro": "[[brand]] はメンテナーとコミュニティが共に作っています。マージされたコードの貢献者と、このサイトで Skill やプラグインを公開した作者を紹介します。",
     "codeTitle": "コード貢献者",
     "codeIntro": "プルリクエストがメインリポジトリにマージされると、GitHub ユーザー名がここに表示されます。公開履歴から定期的に更新されます。",
     "mergedContributions": "{count} 件のコミット",
@@ -3093,6 +3263,10 @@
     "ipGeolocationCredit": "IP geolocation by DB-IP",
     "ipGeolocationLicence": "AI モデルの利用可能地域の判定には、CC BY 4.0 ライセンスの IP to Country Lite データベースを使用しています。"
   },
+  "desktopUpdateNote": {
+    "wait": "ファイルの解凍中またはインポート中の場合は、完了してから 1 分ほど待って更新してください。",
+    "quit": "[[brand]] を終了してから、インストーラーを実行してください。"
+  },
   "accountReady": {
     "title": "アカウントの準備ができました",
     "signedInAs": "アカウント：{account}",
@@ -3104,5 +3278,115 @@
     "web": "今すぐブラウザで使う",
     "webNote": "インストール不要。初回は約 100 MB をダウンロードします。",
     "account": "アカウントページへ"
+  },
+  "tushareProRequired": "Tushare の基本データは Pro に含まれ、呼び出しごとの料金はかかりません。",
+  "guidesPage": {
+    "common": {
+      "eyebrow": "使い方",
+      "inApp": "[[brand]] での手順",
+      "limits": "先に知っておきたいこと",
+      "tryWeb": "ブラウザで試す",
+      "pricing": "料金を見る",
+      "next": "次に読む",
+      "endTitle": "お手元の契約書で試す"
+    },
+    "hideNames": {
+      "metaTitle": "AIの前に依頼者名を隠す",
+      "metaDescription": "契約書をAIに渡す前に、名前、番号、住所を記号に置き換え、後で元に戻す方法です。4つの手順と、架空の契約書を使った実際の画面を載せています。",
+      "title": "AIを使う前に、依頼者名を隠す",
+      "subtitle": "名前、番号、住所を記号に置き換えても、AIは契約書を読めます。終わったら元に戻します。",
+      "stepsTitle": "どのソフトでも使える4つの手順",
+      "steps": [
+        {
+          "title": "コピーを作り、コピーだけを直す",
+          "body": "原本には触れません。コピーのファイル名にも依頼者名を入れないでください。"
+        },
+        {
+          "title": "同じ人には同じ記号を使う",
+          "body": "会社は「B社」、人は「B氏」のように統一すると、AIが誰のことか区別できます。記号と本名の対応表は別に保管します。"
+        },
+        {
+          "title": "番号と住所も置き換える",
+          "body": "電話番号、メール、身分証番号、口座番号、詳しい住所を置き換えます。ヘッダー、コメント、画像、ファイルのプロパティにも名前が残ることがあります。"
+        },
+        {
+          "title": "送る前に通読する",
+          "body": "一括置換では略称や誤字が漏れます。珍しい取引内容から相手が分かることもあります。その場合は段落ごと外します。"
+        }
+      ],
+      "exampleTitle": "置き換えるとこうなります",
+      "example": [
+        {
+          "label": "置き換え前",
+          "text": "Farhill Sample Design Ltd. は Daniel Whitmore が担当し、口座 6222020200001234567 に支払う。"
+        },
+        {
+          "label": "置き換え後",
+          "text": "B社はB氏が担当し、［口座1］に支払う。"
+        }
+      ],
+      "appSteps": [
+        "マスキング画面の「参照」でファイルを選びます。先に原本を開かないでください。サインイン後にファイルを開くと、AI校閲が本文を自動でAIに送ります。初期設定はオンで、オフにできます。",
+        "人名や略称を「追加の機密用語（任意）」に入力し、「マスキングをプレビュー」を選びます。見つかった名前、番号、住所が記号に変わり、同じ人には同じ記号が付きます。",
+        "プレビューを通読し、パスワードを決めてコピーを作ります。原本は変わりません。",
+        "新しいプロジェクトにこのコピーだけを入れ、AIに渡します。終わったら元のプロジェクトに戻し、パスワードを入力すると本名に戻せます。プロジェクト名にも依頼者名を入れないでください。"
+      ],
+      "imageAlt": "架空の契約書のマスキングプレビュー。手入力した2人の名前と、会社名、メールが記号に置き換わっている",
+      "caption": "実際の画面（英語表示）で、契約書は架空です。2人の名前は手で入力しました。記号の中の分類名は、どの言語でも中国語で表示されます。",
+      "limits": [
+        "自動検出には漏れや誤りがあります。コピーを作る前に、必ず自分で通読してください。",
+        "英語の人名は自動では見つかりません。中国語以外の人名は自分で入力してください。",
+        "画像、埋め込みファイル、変更履歴の作成者名、ファイルのプロパティは処理しません。スキャンと旧形式のDOCには対応していません。",
+        "ファイル名の中で見つかった名前も記号に変わりますが、見落とした名前は残ります。送る前にファイル名を確かめてください。記号が書き換わると、本名に戻せないことがあります。"
+      ],
+      "webNote": "ブラウザ版では、まだ名前を隠せません。この機能にはデスクトップ版が必要です。ブラウザ版では変更履歴を試せます。"
+    },
+    "trackedChanges": {
+      "metaTitle": "AIの修正を変更履歴に残す",
+      "metaDescription": "AIによる契約書の修正をすべてWordの変更履歴に残し、一つずつ承諾または却下する方法です。4つの手順、そのまま使える依頼文、実際の画面を載せています。",
+      "title": "AIの契約書修正を履歴に残す",
+      "subtitle": "すべての修正が見え、承諾するか却下するかは自分で決めます。",
+      "stepsTitle": "どのソフトでも使える4つの手順",
+      "steps": [
+        {
+          "title": "変更履歴をオンにしてからAIに頼む",
+          "body": "Wordの「校閲」で「変更履歴の記録」をオンにします。AIが完成した全文しか返さない場合は、Wordの「比較」で違いを確認します。"
+        },
+        {
+          "title": "誰の代理か、何を変えないかを伝える",
+          "body": "金額、期限、管轄などは、提案だけにするよう頼みます。"
+        },
+        {
+          "title": "一つずつ確認する",
+          "body": "同意できない修正は却下します。AIの要約には漏れがあるので、それだけに頼らないでください。"
+        },
+        {
+          "title": "数字は自分で確かめる",
+          "body": "金額、日付、期限は、もっともらしく間違っていることがあります。原本と照らし合わせます。"
+        }
+      ],
+      "exampleTitle": "そのまま使える依頼文",
+      "example": [
+        {
+          "label": "AIに送る文",
+          "text": "私は乙の代理人です。変更履歴を使ってこの契約書を修正してください。必要な語だけを直し、理由をコメントに書いてください。金額、期限、管轄は提案だけにして、直さないでください。履歴に残せない変更は、先に私に確認してください。"
+        }
+      ],
+      "appSteps": [
+        "AIパネルで「契約書をレビューして修正」を選び、契約書を選びます。",
+        "どちらの当事者の代理かを選びます。金額、期限、管轄などは「提案のみ（判断は自分で）」を選べます。",
+        "修正は新しいファイルに変更履歴として入り、理由はコメントに書かれます。相手の原稿は変わりません。",
+        "一つずつ承諾または却下し、Wordファイルを相手に送ります。相手もWordで変更履歴を確認できます。"
+      ],
+      "imageAlt": "エディターで開いた架空の契約書。支払期限、意見の期限、賠償範囲の3か所が変更履歴で示され、削除した語に取り消し線、追加した語に下線が付いている",
+      "caption": "実際の画面（英語表示）で、契約書は架空です。3か所の修正はこの画像用に用意したもので、AIが審査した結果ではありません。",
+      "limits": [
+        "表の行の削除など、履歴に残せない変更があります。その場合は、直接変更してよいかを先に尋ねます。",
+        "印が付くのは変わった語だけで、段落全体ではありません。まれに一つの単語が分かれて表示されます。",
+        "AIは間違えることがあります。金額、日付、曜日は自分で確かめてください。",
+        "AIは契約書の本文を読みます。秘密の契約書は、先に依頼者名を隠してください。"
+      ],
+      "webNote": "ブラウザ版はインストール不要で、変更履歴も残せます。初回は約100MBをダウンロードします。AIにはサインインが必要で、パソコンでの利用が向いています。"
+    }
   }
 }

@@ -58,10 +58,10 @@ export function hasUsedWebAi(userId: string): boolean {
 }
 
 export function getRequest(userId: string, requestId: string) { return getDb().prepare('SELECT * FROM web_ai_request WHERE userId=? AND requestId=?').get(userId, requestId) as WebRequestRow | undefined; }
-export const webReserveCents = (input: WebInput, exchangeRate: number, margin: number, price: WebPrice = PRICE_CAP) => Math.ceil(reserveUsdFor(input, price) * exchangeRate * margin * 100);
-export function reserveRequest(userId: string, input: WebInput, exchangeRate: number, margin: number, now = new Date().toISOString(), price: WebPrice = PRICE_CAP): WebRequestRow {
+export const webReserveCents = (input: WebInput, exchangeRate: number, margin: number, price: WebPrice = PRICE_CAP, model = WEB_MODEL) => Math.ceil(reserveUsdFor(input, price, model) * exchangeRate * margin * 100);
+export function reserveRequest(userId: string, input: WebInput, exchangeRate: number, margin: number, now = new Date().toISOString(), price: WebPrice = PRICE_CAP, model = WEB_MODEL): WebRequestRow {
   if (![exchangeRate, margin].every(n => Number.isFinite(n) && n > 0)) throw new WebError('ai_unavailable', 503);
-  const reserveCents = webReserveCents(input, exchangeRate, margin, price), hash = payloadHash(input);
+  const reserveCents = webReserveCents(input, exchangeRate, margin, price, model), hash = payloadHash(input);
   if (!Number.isSafeInteger(reserveCents) || reserveCents < 1 || reserveCents > 10000) throw new WebError('ai_unavailable', 503);
   if (input.mode === 'agent' && (!input.agentBudget || input.agentBudget.currency !== siteConfig.currency || reserveCents > input.agentBudget.perGenerationMaxChargeCents || (input.agentStep === 0 && reserveCents !== input.agentBudget.perGenerationMaxChargeCents))) throw new WebError('price_changed', 409);
   return withTransaction(db => {
@@ -78,9 +78,9 @@ export function reserveRequest(userId: string, input: WebInput, exchangeRate: nu
     reserveAgentStep(db,userId,input,reserveCents,now);
     const funding = captureServiceFunding(userId, now);
     let ledger;
-    try { ledger = spendCredits(db, { userId, amountCents: reserveCents, funding, ledgerKind: 'service_spend', nowIso: now, meta: { service: 'web_ai', phase: 'reserve', requestId: input.requestId, model: WEB_MODEL, ...(input.mode === 'agent' ? { runId: input.agentContext!.runId, agentStep: input.agentStep } : {}) } }); }
+    try { ledger = spendCredits(db, { userId, amountCents: reserveCents, funding, ledgerKind: 'service_spend', nowIso: now, meta: { service: 'web_ai', phase: 'reserve', requestId: input.requestId, model, ...(input.mode === 'agent' ? { runId: input.agentContext!.runId, agentStep: input.agentStep } : {}) } }); }
     catch (e) { if (e instanceof InsufficientCreditsError) throw new WebError('no_credits', 402); throw e; }
-    db.prepare(`INSERT INTO web_ai_request(userId,requestId,payloadHash,state,model,reserveCents,reserveLedgerId,fundingJson,exchangeRate,margin,createdAt,updatedAt) VALUES (?,?,?,'reserved',?,?,?,?,?,?,?,?)`).run(userId,input.requestId,hash,WEB_MODEL,reserveCents,ledger.id,JSON.stringify(funding),exchangeRate,margin,now,now);
+    db.prepare(`INSERT INTO web_ai_request(userId,requestId,payloadHash,state,model,reserveCents,reserveLedgerId,fundingJson,exchangeRate,margin,createdAt,updatedAt) VALUES (?,?,?,'reserved',?,?,?,?,?,?,?,?)`).run(userId,input.requestId,hash,model,reserveCents,ledger.id,JSON.stringify(funding),exchangeRate,margin,now,now);
     return getRequest(userId,input.requestId)!;
   });
 }
@@ -88,6 +88,10 @@ export function reserveRequest(userId: string, input: WebInput, exchangeRate: nu
 export function markSubmitted(userId: string, requestId: string) {
   const result = getDb().prepare("UPDATE web_ai_request SET state='submitted',updatedAt=? WHERE userId=? AND requestId=? AND state='reserved'").run(new Date().toISOString(),userId,requestId);
   if (result.changes !== 1) throw new WebError('request_exists',409);
+}
+/** The main model was refused or is no longer allowed, so WEB_MODEL answers: the receipt and the charge must name it. The hold stays, it is larger. */
+export function answerWithFallback(userId: string, requestId: string) {
+  getDb().prepare("UPDATE web_ai_request SET model=?,updatedAt=? WHERE userId=? AND requestId=? AND state IN ('reserved','submitted') AND generationId IS NULL").run(WEB_MODEL,new Date().toISOString(),userId,requestId);
 }
 export function rememberGeneration(userId: string, requestId: string, generationId: string) {
   if (!/^[a-zA-Z0-9_-]{1,200}$/.test(generationId)) throw new WebError('upstream_failed',502);

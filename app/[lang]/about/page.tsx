@@ -1,5 +1,5 @@
 import { Inline } from '@/components/legal/LegalDoc';
-import { operatorLine } from '@/content/legal/earlier-accounts-intl';
+import { operatorLine } from '@/lib/operator-change.generated';
 import { legalShownIn } from '@/content/legal/shown-language';
 import type { Metadata } from 'next';
 import { pickLocale, type Locale } from '@/i18n-config';
@@ -9,6 +9,7 @@ import { companyAboutCopy, CN_REGISTRY_URL, US_REGISTRY_URL, formatIncorporation
 import { getDictionary } from '@/get-dictionary';
 import { PageHero } from '@/components/layout/PageHero';
 import { pageAlternates } from '@/lib/page-metadata';
+import { brand, brandName } from '@/lib/brand';
 
 /** Registration details of the company that operates this site. */
 export async function generateMetadata({
@@ -23,7 +24,7 @@ export async function generateMetadata({
         title: copy.title,
         description: copy.intro.slice(0, 160),
         // 保留既有分站 URL 与 canonical 策略。
-        // canonical 在 .us 上也仍指 workdeck.ai：两个域名是同一份内容的别名，
+        // canonical 在 .us 上也仍指国际站主域名：两个域名是同一份内容的别名，
         // 各自自指等于告诉搜索引擎「这里有两份一模一样的站」。
         alternates: pageAlternates(lang, '/about'),
     };
@@ -38,7 +39,7 @@ export default async function AboutPage({
     const { entity, isUs } = await publicEntityForRequest();
     const copy = companyAboutCopy(await getDictionary(lang), lang, entity);
     const registryUrl = siteConfig.id === 'intl' ? US_REGISTRY_URL : CN_REGISTRY_URL;
-    const siteOrigin = isUs ? US_SITE_ORIGIN : siteConfig.origin;
+    const siteOrigin = (isUs && US_SITE_ORIGIN) || siteConfig.origin;
 
     const facts: Array<{ label: string; value: string; href?: string }> = [
         { label: copy.labels.nameEn, value: entity.nameEn },
@@ -53,10 +54,8 @@ export default async function AboutPage({
             value: formatIncorporationDate(entity.incorporatedOn, lang),
         });
     }
-    facts.push({ label: copy.registrationAuthority, value: pickLocale(entity.registrationAuthority, lang) });
-    if (entity.legalRepresentative) {
-        facts.push({ label: copy.legalRepresentative, value: pickLocale(entity.legalRepresentative, lang) });
-    }
+    if (entity.registrationAuthority) facts.push({ label: copy.registrationAuthority, value: pickLocale(entity.registrationAuthority, lang) });
+    if (entity.legalRepresentative) facts.push({ label: copy.legalRepresentative, value: pickLocale(entity.legalRepresentative, lang) });
     facts.push(
         { label: copy.labels.registeredOffice, value: pickLocale(entity.registeredAddress, lang) },
         { label: copy.labels.website, value: siteOrigin, href: siteOrigin },
@@ -65,18 +64,18 @@ export default async function AboutPage({
 
     const postalAddress = {
         '@type': 'PostalAddress',
-        ...entity.postalAddress,
+        ...(entity.postalAddress ?? { streetAddress: entity.registeredAddress.en }),
     };
 
     // 机器可读的同一组事实：核验方的自动化流程读 schema.org 比读版面可靠
     const jsonLd = {
         '@context': 'https://schema.org',
         '@type': 'Organization',
-        name: 'AI WorkDeck',
+        name: brandName('en'),
         legalName: entity.nameEn,
         ...(entity.nameZh ? { alternateName: entity.nameZh } : {}),
         url: siteOrigin,
-        logo: `${siteOrigin}/logo.png`,
+        logo: `${siteOrigin}/brand/logo.png`,
         email: entity.contactEmail,
         ...(entity.incorporatedOn ? { foundingDate: entity.incorporatedOn } : {}),
         identifier: {
@@ -148,6 +147,8 @@ export default async function AboutPage({
                         </p>
                     </div>
                 </section>
+
+                {brand.upstreamNotice && <p className="mt-14 text-[13px] leading-relaxed text-neutral-gray-medium" lang="en">{brand.upstreamNotice}</p>}
             </div>
         </div>
     );

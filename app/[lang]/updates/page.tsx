@@ -6,11 +6,15 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PageHero } from '@/components/layout/PageHero';
 import Link from 'next/link';
 import { RELEASES } from '@/content/releases';
-import { privacyNotice } from '@/content/legal/privacy-notice';
-import { operatorAnnouncement } from '@/content/legal/announcement-intl';
+import { operatorAnnouncement, privacyNotice } from '@/lib/operator-change.generated';
 import { Inline } from '@/components/legal/LegalDoc';
 import { REPO_URL } from '@/lib/structured-data';
+import { CLOUD_BACKUP_NOTE_DATE } from '@/lib/site-config';
 import { pageAlternates } from '@/lib/page-metadata';
+import { cnAnnouncements } from '@/lib/changes-cn.generated';
+
+/** 到发布日和生效日的北京时间 0 点要自己变，不能停在构建那一刻。 */
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({
     params,
@@ -67,8 +71,9 @@ export default async function UpdatesPage({
         ? { ...r, ...t[r.contentKey] }
         : { ...r, headline: pickLocale(r.headline, lang), items: r.items.map(item => pickLocale(item, lang)) });
     const latest = releases[0];
-    const announcement = operatorAnnouncement(lang);
-    const notice = announcement ? null : privacyNotice(lang);
+    const operator = operatorAnnouncement(lang);
+    const announcements = operator ? [operator] : cnAnnouncements(lang);
+    const notice = announcements.length ? null : privacyNotice(lang);
     const featuredReleases = releases.slice(0, 3);
     const archivedReleases = releases.slice(3);
 
@@ -90,19 +95,33 @@ export default async function UpdatesPage({
                         <Download className="h-4 w-4" strokeWidth={2} />
                         {dict.common.nav.download}
                     </Link>
-                    <Link
+                    {REPO_URL && <Link
                         href={`${REPO_URL}/releases`}
                         target="_blank"
                         className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-neutral-gray-light bg-neutral-white px-4 text-sm font-medium text-pine transition-colors hover:border-king-gold-line hover:bg-white"
                     >
                         {t.releasesLink} ↗
-                    </Link>
+                    </Link>}
                 </div>
+                <p className="mt-3 text-sm leading-relaxed text-neutral-gray-medium">
+                    {dict.desktopUpdateNote.wait}<br />{dict.desktopUpdateNote.quit}
+                </p>
             </PageHero>
 
             <div className="container mx-auto max-w-4xl px-4 pt-10 md:px-8">
-                {announcement && (
+                {CLOUD_BACKUP_NOTE_DATE && (
                     <Card variant="outline" className="mb-10 rounded-2xl border-neutral-gray-light bg-white">
+                        <CardHeader className="pb-3">
+                            <CardTitle className="text-base font-bold text-neutral-dark-bg">{t.cloudBackupNote.title}</CardTitle>
+                            <span className="font-mono text-xs tabular-nums text-neutral-gray-medium">{CLOUD_BACKUP_NOTE_DATE}</span>
+                        </CardHeader>
+                        <CardContent>
+                            <p className="text-sm leading-relaxed text-neutral-gray-medium">{t.cloudBackupNote.body}</p>
+                        </CardContent>
+                    </Card>
+                )}
+                {announcements.map(announcement => (
+                    <Card key={announcement.title} variant="outline" className="mb-10 rounded-2xl border-neutral-gray-light bg-white">
                         <CardHeader className="pb-3">
                             <CardTitle lang={announcement.textLang} className="text-base font-bold text-neutral-dark-bg">{announcement.title}</CardTitle>
                             <span className="font-mono text-xs tabular-nums text-neutral-gray-medium">{announcement.date}</span>
@@ -111,7 +130,7 @@ export default async function UpdatesPage({
                             {announcement.paragraphs.map((p, i) => <p key={i}><Inline text={p} /></p>)}
                         </CardContent>
                     </Card>
-                )}
+                ))}
                 {notice && (
                     <Card variant="outline" className="mb-10 rounded-2xl border-neutral-gray-light bg-white">
                         <CardHeader className="pb-3">
@@ -123,7 +142,7 @@ export default async function UpdatesPage({
                             </div>
                         </CardHeader>
                         <CardContent>
-                            <p className="text-sm leading-relaxed text-neutral-gray-medium">{notice.text}</p>
+                            <p className="text-sm leading-relaxed text-neutral-gray-medium"><Inline text={notice.text} /></p>
                         </CardContent>
                     </Card>
                 )}
@@ -220,16 +239,16 @@ export default async function UpdatesPage({
                     )}
                 </div>
 
-                <p className="mt-6 text-xs text-neutral-gray-medium">
+                {REPO_URL && <p className="mt-6 text-xs text-neutral-gray-medium">
                     {t.releasesHint}{' '}
                     <Link
-                        href="https://github.com/AI-WorkDeck/aiworkdeck/releases"
+                        href={`${REPO_URL}/releases`}
                         target="_blank"
                         className="font-semibold text-king-forest hover:underline"
                     >
                         {t.releasesLink}
                     </Link>
-                </p>
+                </p>}
 
                 {/* 更新机制说明：版本号规则 + 四个机制块 */}
                 <div className="mt-14">

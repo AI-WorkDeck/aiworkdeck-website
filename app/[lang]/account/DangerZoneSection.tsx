@@ -14,6 +14,7 @@ import {
 import { ClosingFacts } from './ClosingFacts';
 import { closingFacts } from '@/content/legal/closing-facts-intl';
 import { siteConfig } from '@/lib/site-config';
+import { SERVICE_UNAVAILABLE } from '@/lib/api-result';
 import { CheckCircle2, Loader2, Mail, TriangleAlert } from 'lucide-react';
 
 /**
@@ -51,7 +52,8 @@ export function DangerZoneSection({ lang, dict, openRequest }: { lang: Locale; d
     /** 账户已关闭，但剩余资料还在清理：标题与说明换一套，不说「已注销」 */
     const [cleaning, setCleaning] = useState(false);
 
-    const facts = closingFacts(Array.isArray(t.dangerFacts) ? t.dangerFacts : [], lang);
+    const facts = closingFacts((Array.isArray(t.dangerFacts) ? t.dangerFacts : [])
+        .map((fact: string, i: number) => (i === 1 && !siteConfig.otherSite ? t.dangerFactOneSite : fact)), lang);
 
     const leave = () => window.location.assign(`/${lang}`);
 
@@ -96,6 +98,11 @@ export function DangerZoneSection({ lang, dict, openRequest }: { lang: Locale; d
             if (res.ok && data.ok) {
                 setCleaning(data.cleaning === true);
                 setNotes(Array.isArray(data.notes) ? data.notes : []);
+                return;
+            }
+            // 官网自己不在（nginx 兜底页也带 message）不是「不能自助注销」的原因。按错误码认：接口自己的 503 要照原样说明
+            if (data.error === SERVICE_UNAVAILABLE) {
+                setError(dict.authPage.errors.service_unavailable);
                 return;
             }
             // 还没开始就失败（incomplete）不是「不能自助注销」，走下面的 dangerFailed 让用户再试一次

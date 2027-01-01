@@ -6,8 +6,19 @@ import { getDb, withTransaction } from '@/lib/db';
 import { getCredits, isMgmtConfigured } from '@/lib/openrouter-mgmt';
 import { getVendorConfig } from '@/lib/gateway/config';
 import { findPricing } from '@/lib/gateway/pricing';
+import {
+    applyPkulawBalanceCheck,
+    fetchPkulawPointsBalanceInfo,
+    getPkulawCreditsAlertStatus,
+    pkulawLowBalanceFloorPoints,
+    runPkulawCreditsMaintenance,
+    touchPkulawBalanceCheckTimestamp,
+    type PkulawBalanceInfo,
+    type PkulawCreditsAlertStatus,
+} from '@/lib/gateway/pkulaw-credits';
 import { signedForm } from '@/lib/sms-auth';
 import { SITE_ID } from '@/lib/site-config';
+import { brand, brandName } from '@/lib/brand';
 import { deliver } from './mail-transport';
 
 /**
@@ -37,7 +48,7 @@ import { deliver } from './mail-transport';
 export type CostKind = 'prepaid' | 'subscription';
 /** POINT/CALL 是「点数/次数」型余额：minor 值就是整数个数，没有小数位 */
 export type CostCurrency = 'CNY' | 'USD' | 'POINT' | 'CALL';
-export type AutoSource = 'openrouter' | 'aliyun_bss' | 'aliyun_bss_gongfu';
+export type AutoSource = 'openrouter' | 'aliyun_bss' | 'aliyun_bss_gongfu' | 'pkulaw_account';
 
 export interface CostCatalogEntry {
     service: string;
@@ -80,23 +91,24 @@ export const COST_CATALOG: CostCatalogEntry[] = [
     },
     {
         service: 'aliyun-gongfu',
-        name: '阿里云大陆站·公富（百炼 / 听悟 / OCR / 验证码 / OSS）',
+        name: `阿里云大陆站·${brand.company.shortName?.zh}（百炼 / 听悟 / OCR / 验证码 / OSS）`,
         kind: 'prepaid',
         currency: 'CNY',
         autoSource: 'aliyun_bss_gongfu',
         gatewayServices: ['asr', 'ocr'],
         // 新服务器按流量计费，账户一欠费就断网
         balanceFloorMinor: 30_000,
-        checkHint: '账户 1325564230108790（北京公富）：百炼、听悟、OCR、验证码与中转/备份 OSS 从此余额扣。充值：usercenter2.aliyun.com',
+        checkHint: `账户 1325564230108790（北京${brand.company.shortName?.zh}）：百炼、听悟、OCR、验证码与中转/备份 OSS 从此余额扣。充值：usercenter2.aliyun.com`,
     },
     {
         service: 'pkulaw',
         name: '北大法宝（MCP 点数）',
         kind: 'prepaid',
         currency: 'POINT',
-        autoSource: null,
+        autoSource: 'pkulaw_account',
         gatewayServices: ['pkulaw'],
-        checkHint: '剩余点数看 mcp.pkulaw.com 控制台（无查询接口，需手动记录）',
+        balanceFloorMinor: pkulawLowBalanceFloorPoints(),
+        checkHint: '剩余积分通过 pkulaw-account/mcp（get_points_balance，0 积分消耗）自动拉取；充值与明细见 mcp.pkulaw.com 控制台',
     },
     {
         service: 'qichacha',
@@ -294,7 +306,17 @@ interface BurnEstimate {
 
 const DAY_MS = 86_400_000;
 
-/** cost_account.billingJson 的形状：最近一次从阿里云 BSS 拉到的账单事实 */
+/** cost_account.billingJson 的形状：阿里云 BSS 账单事实 + 各账户通用的刷新失败记录与法宝冻结状态 */
+interface RefreshErrorInfo {
+    at: string;
+    message: string;
+}
+
+interface PkulawAccountStatusMeta {
+    frozen: boolean;
+    checkedAt: string;
+}
+
 interface AliyunBilling {
     at: string;
     /** 最近几个完整自然日（北京时间）的按量付费金额，由近到远，单位分 */
@@ -303,16 +325,59 @@ interface AliyunBilling {
     renewals: { name: string; id: string; endsAt: string }[];
     /** 没开自动续费的包年包月服务器与磁盘（旧数据没有这一项） */
     expiries?: { name: string; id: string; endsAt: string }[];
+    refreshError?: RefreshErrorInfo | null;
+    pkulawStatus?: PkulawAccountStatusMeta | null;
+}
+
+interface AccountMeta extends Partial<AliyunBilling> {
+    refreshError?: RefreshErrorInfo | null;
+    pkulawStatus?: PkulawAccountStatusMeta | null;
 }
 
 const PAYG_DAYS = 3;
 /** 账单超过 3 天没刷新成功就不再采信，退回余额降幅推算 */
 const BILLING_MAX_AGE_MS = 3 * DAY_MS;
 
-function readBilling(row: AccountRow | null, nowMs: number): AliyunBilling | null {
+function readAccountMeta(row: AccountRow | null): AccountMeta | null {
     if (!row?.billingJson) return null;
-    const billing = JSON.parse(row.billingJson) as AliyunBilling;
-    return nowMs - Date.parse(billing.at) <= BILLING_MAX_AGE_MS ? billing : null;
+    try {
+        const parsed = JSON.parse(row.billingJson) as unknown;
+        return parsed && typeof parsed === 'object' ? (parsed as AccountMeta) : null;
+    } catch {
+        return null;
+    }
+}
+
+function writeAccountMeta(
+    d: Database.Database,
+    service: string,
+    patch: Partial<AccountMeta>,
+    nowIso: string
+): void {
+    const row = ensureRow(d, service, nowIso);
+    const current = readAccountMeta(row) ?? {};
+    const next: AccountMeta = { ...current, ...patch };
+    if (patch.refreshError === null) delete next.refreshError;
+    d.prepare('UPDATE cost_account SET billingJson = ?, updatedAt = ? WHERE service = ?').run(
+        JSON.stringify(next),
+        nowIso,
+        service
+    );
+}
+
+function recordRefreshError(d: Database.Database, service: string, message: string, nowIso: string): void {
+    writeAccountMeta(
+        d,
+        service,
+        { refreshError: { at: nowIso, message: message.slice(0, 200) } },
+        nowIso
+    );
+}
+
+function readBilling(row: AccountRow | null, nowMs: number): AliyunBilling | null {
+    const billing = readAccountMeta(row);
+    if (!billing || typeof billing.at !== 'string' || !Array.isArray(billing.paygDays)) return null;
+    return nowMs - Date.parse(billing.at) <= BILLING_MAX_AGE_MS ? (billing as AliyunBilling) : null;
 }
 
 /** 近几日均值与最近一日取大者：用量突然上涨时按新的速度报，不被前两天摊薄 */
@@ -443,8 +508,16 @@ export interface CostAccountView extends CostCatalogEntry {
     belowFloor: boolean;
     /** 预警窗口（alertDays）内将自动续费、或到期后仍未续上的实例；续费从本账户余额扣 */
     renewals: { name: string; id: string; endsAt: string }[];
-    /** 自动取数是否已配好（openrouter：Management Key；aliyun：账单子用户 AK） */
+    /** 自动取数是否已配好（openrouter：Management Key；aliyun：账单子用户 AK；pkulaw：平台 Token） */
     autoConfigured: boolean;
+    /** 最近一次自动刷新失败的时间与原因；刷新成功后清空 */
+    lastRefreshError: { at: string; message: string } | null;
+    /** 预付账户余额 <= 0（含负数），按已用尽处理 */
+    balanceExhausted: boolean;
+    /** 仅 pkulaw：账户是否已冻结（冻结时有余额也不可用） */
+    accountFrozen?: boolean;
+    /** 仅 pkulaw：最近一次 900001 积分用尽告警状态 */
+    creditAlert?: PkulawCreditsAlertStatus;
     snapshots: SnapshotView[];
 }
 
@@ -458,27 +531,39 @@ function autoConfigured(entry: CostCatalogEntry): boolean {
         const cfg = getVendorConfig();
         return !!(cfg.billingGongfuAccessKeyId && cfg.billingGongfuAccessKeySecret);
     }
+    if (entry.autoSource === 'pkulaw_account') {
+        return !!getVendorConfig().pkulawToken;
+    }
     return false;
 }
 
 export function listCostAccounts(nowMs = Date.now()): CostAccountView[] {
     const d = getDb();
+    const pkulawAlert = getPkulawCreditsAlertStatus();
     return COST_CATALOG.map((entry) => {
         const row = readRow(d, entry.service);
+        const meta = readAccountMeta(row);
         const burn = estimateBurn(d, entry, row, nowMs);
         const balanceMinor = row?.balanceMinor ?? null;
+        const balanceExhausted = entry.kind === 'prepaid' && balanceMinor !== null && balanceMinor <= 0;
+        const accountFrozen = entry.service === 'pkulaw' ? Boolean(meta?.pkulawStatus?.frozen) : false;
+        const lastRefreshError = meta?.refreshError ?? null;
 
         let daysLeft: number | null = null;
         if (entry.kind === 'subscription') {
             const expires = row?.expiresAt ? Date.parse(row.expiresAt) : NaN;
             if (Number.isFinite(expires)) daysLeft = (expires - nowMs) / DAY_MS;
+        } else if (balanceExhausted) {
+            daysLeft = 0;
         } else if (balanceMinor !== null && burn && burn.minorPerDay > 0) {
             daysLeft = balanceMinor / burn.minorPerDay;
         }
 
         const alertDays = row?.alertDays ?? EMPTY_ROW.alertDays;
+        const floorMinor = entry.service === 'pkulaw' ? pkulawLowBalanceFloorPoints() : entry.balanceFloorMinor;
         const belowFloor =
-            entry.balanceFloorMinor !== undefined && balanceMinor !== null && balanceMinor <= entry.balanceFloorMinor;
+            floorMinor !== undefined && balanceMinor !== null && balanceMinor <= floorMinor;
+        const creditExhausted = entry.service === 'pkulaw' && pkulawAlert.active;
         const snapshots = d
             .prepare(
                 'SELECT ts, balanceMinor, usageMinor, source FROM cost_snapshot WHERE service = ? ORDER BY ts DESC LIMIT 12'
@@ -487,6 +572,7 @@ export function listCostAccounts(nowMs = Date.now()): CostAccountView[] {
 
         return {
             ...entry,
+            ...(floorMinor !== undefined ? { balanceFloorMinor: floorMinor } : {}),
             balanceMinor,
             balanceAt: row?.balanceAt ?? null,
             balanceSource: row?.balanceSource ?? null,
@@ -498,12 +584,20 @@ export function listCostAccounts(nowMs = Date.now()): CostAccountView[] {
             burnMinorPerDay: burn?.minorPerDay ?? null,
             burnBasis: burn?.basis ?? null,
             daysLeft,
-            alerting: belowFloor || (daysLeft !== null && daysLeft <= alertDays),
+            alerting:
+                creditExhausted ||
+                accountFrozen ||
+                balanceExhausted ||
+                belowFloor ||
+                (daysLeft !== null && daysLeft <= alertDays),
             belowFloor,
+            balanceExhausted,
+            lastRefreshError,
             renewals: (readBilling(row, nowMs)?.renewals ?? []).filter(
                 (r) => Date.parse(r.endsAt) - nowMs <= alertDays * DAY_MS
             ),
             autoConfigured: autoConfigured(entry),
+            ...(entry.service === 'pkulaw' ? { accountFrozen, creditAlert: pkulawAlert } : {}),
             snapshots,
         };
     });
@@ -733,9 +827,44 @@ export interface RefreshResult {
     errors: { service: string; message: string }[];
 }
 
+function savePkulawBalanceSnapshot(info: PkulawBalanceInfo, nowIso: string): void {
+    withTransaction((d) => {
+        recordBalance(d, 'pkulaw', info.availablePoints, null, 'auto', nowIso);
+        writeAccountMeta(
+            d,
+            'pkulaw',
+            { pkulawStatus: { frozen: info.frozen, checkedAt: nowIso }, refreshError: null },
+            nowIso
+        );
+    });
+}
+
+function sanitizeErrorMessage(e: unknown): string {
+    const raw = e instanceof Error ? e.message : String(e);
+    const token = getVendorConfig().pkulawToken;
+    return token ? raw.split(token).join('[redacted]') : raw;
+}
+
 /**
- * 拉一轮自动余额并落快照。**一家失败不拖累另一家**——错误逐家收进 errors 返回，
- * cron 日志与后台页都能看到具体是哪家、什么原因。
+ * 供 instrumentation.ts 既有 60 秒定时器调用：
+ * - 补发未发成功的北大法宝 900001 / 已恢复提醒（带退避与 6 小时限频，支持重启后补发）；
+ * - 仅在活跃 900001 故障期间，每小时最多查 1 次免费余额，确认未冻结且高于底线后自动消红条并发已恢复通知。
+ */
+export async function tickPkulawCreditsMonitor(nowMs = Date.now()) {
+    return runPkulawCreditsMaintenance({
+        nowMs,
+        onBalanceRefreshed: (info, nowIso) => {
+            savePkulawBalanceSnapshot(info, nowIso);
+        },
+        onBalanceError: (message, nowIso) => {
+            withTransaction((d) => recordRefreshError(d, 'pkulaw', message, nowIso));
+        },
+    });
+}
+
+/**
+ * 拉一轮自动余额并落快照。**一家失败不拖累另一家**——错误逐家收进 errors 并持久化到
+ * `lastRefreshError`（保留旧余额与旧时间），cron 日志与后台页都能看到具体是哪家、何时刷新失败。
  */
 export async function refreshAutoBalances(nowMs = Date.now()): Promise<RefreshResult> {
     const nowIso = new Date(nowMs).toISOString();
@@ -745,6 +874,13 @@ export async function refreshAutoBalances(nowMs = Date.now()): Promise<RefreshRe
     for (const entry of COST_CATALOG) {
         if (!entry.autoSource) continue;
         try {
+            if (entry.autoSource === 'pkulaw_account') {
+                const info = await fetchPkulawPointsBalanceInfo();
+                savePkulawBalanceSnapshot(info, nowIso);
+                applyPkulawBalanceCheck(info, nowIso);
+                refreshed.push({ service: entry.service, balanceMinor: info.availablePoints });
+                continue;
+            }
             let balanceMinor: number;
             let usageMinor: number | null = null;
             if (entry.autoSource === 'openrouter') {
@@ -754,15 +890,22 @@ export async function refreshAutoBalances(nowMs = Date.now()): Promise<RefreshRe
             } else {
                 balanceMinor = await fetchAliyunBalanceCents(entry.autoSource === 'aliyun_bss_gongfu' ? 'gongfu' : 'primary');
             }
-            withTransaction((d) => recordBalance(d, entry.service, balanceMinor, usageMinor, 'auto', nowIso));
+            withTransaction((d) => {
+                recordBalance(d, entry.service, balanceMinor, usageMinor, 'auto', nowIso);
+                writeAccountMeta(d, entry.service, { refreshError: null }, nowIso);
+            });
             refreshed.push({ service: entry.service, balanceMinor });
-            if (entry.autoSource !== 'openrouter') {
+            if (entry.autoSource === 'aliyun_bss' || entry.autoSource === 'aliyun_bss_gongfu') {
                 const billing = await fetchAliyunBilling(entry.autoSource === 'aliyun_bss_gongfu' ? 'gongfu' : 'primary', nowMs);
-                getDb().prepare('UPDATE cost_account SET billingJson = ? WHERE service = ?')
-                    .run(JSON.stringify(billing), entry.service);
+                withTransaction((d) => writeAccountMeta(d, entry.service, { ...billing, refreshError: null }, nowIso));
             }
         } catch (e) {
-            errors.push({ service: entry.service, message: e instanceof Error ? e.message : String(e) });
+            const safeMsg = sanitizeErrorMessage(e);
+            withTransaction((d) => recordRefreshError(d, entry.service, safeMsg, nowIso));
+            if (entry.autoSource === 'pkulaw_account') {
+                touchPkulawBalanceCheckTimestamp(nowIso);
+            }
+            errors.push({ service: entry.service, message: safeMsg });
         }
     }
     return { refreshed, errors };
@@ -775,6 +918,14 @@ export async function refreshAutoBalances(nowMs = Date.now()): Promise<RefreshRe
 const ALERT_THROTTLE_MS = 72 * 3_600_000;
 
 const yuan = (minor: number | null | undefined) => (minor == null ? '未知' : `¥${(minor / 100).toFixed(2)}`);
+
+function formatAccountBalance(minor: number | null | undefined, currency: CostCurrency): string {
+    if (minor == null) return '未知';
+    if (currency === 'CNY') return yuan(minor);
+    if (currency === 'USD') return `US$${(minor / 100).toFixed(2)}`;
+    if (currency === 'POINT') return `${minor} 点`;
+    return `${minor} 次`;
+}
 
 /**
  * 有账户跌破阈值时给维护者发一封提醒（与邮箱验证码同通道，见 lib/mail-transport.ts）。
@@ -809,9 +960,18 @@ export async function maybeSendCostAlert(
     const lines = alerting.map((a) => {
         const days = a.daysLeft === null ? '?' : String(Math.max(0, Math.floor(a.daysLeft)));
         const what = a.kind === 'subscription' ? '距到期' : '按当前日耗预计可用';
+        if (a.accountFrozen) {
+            return `- ${a.name}：账户已冻结（当前显示余额 ${formatAccountBalance(a.balanceMinor, a.currency)}，但无法使用）。${a.checkHint}`;
+        }
+        if (a.creditAlert?.active) {
+            return `- ${a.name}：已返回 900001（积分不足），本轮累计 ${a.creditAlert.count} 次，最近发生于 ${a.creditAlert.lastSeenAt ?? '未知'}。${a.checkHint}`;
+        }
+        if (a.balanceExhausted) {
+            return `- ${a.name}：余额已用尽（当前 ${formatAccountBalance(a.balanceMinor, a.currency)}）。${a.checkHint}`;
+        }
         if (a.belowFloor) {
             const estimate = a.daysLeft === null ? '' : `，${what}约 ${days} 天`;
-            return `- ${a.name}：余额 ${yuan(a.balanceMinor)}，已到底线 ${yuan(a.balanceFloorMinor)} 或更低${estimate}。${a.checkHint}`;
+            return `- ${a.name}：余额 ${formatAccountBalance(a.balanceMinor, a.currency)}，已到底线 ${formatAccountBalance(a.balanceFloorMinor, a.currency)} 或更低${estimate}。${a.checkHint}`;
         }
         return `- ${a.name}：${what}约 ${days} 天（阈值 ${a.alertDays} 天）。${a.checkHint}`;
     });
@@ -825,8 +985,8 @@ export async function maybeSendCostAlert(
     );
     const subject =
         alerting.length > 0
-            ? `[AI WorkDeck] 外部服务余额预警：${alerting.length} 项需要充值/续费`
-            : `[AI WorkDeck] 即将自动续费：${renewalLines.length} 项，请确认余额够扣`;
+            ? `[${brandName('zh')}] 外部服务余额预警：${alerting.length} 项需要充值/续费`
+            : `[${brandName('zh')}] 即将自动续费：${renewalLines.length} 项，请确认余额够扣`;
     const text =
         (lines.length > 0
             ? `以下外部服务即将见底或到期，请尽快充值/续费，避免用户侧服务中断：\n\n${lines.join('\n')}\n\n`
@@ -865,7 +1025,7 @@ const EXPIRY_NOTICE_DAYS = [3, 14];
  * 没开自动续费的服务器与磁盘快到期时提醒。每个实例在每个提醒点只发一次，不天天发；
  * 某天 cron 没跑或邮件没发出去，下次补发。同一天要提醒的合在一封里。
  *
- * 只由国内站发：两站都跑这个 cron、都能读资易账户，各发一封就重复了；公富账户只有国内站读得到。
+ * 只由国内站发：两站都跑这个 cron、都能读资易账户，各发一封就重复了；运营公司的账户只有国内站读得到。
  */
 export async function maybeSendExpiryAlert(
     nowMs = Date.now(),
@@ -896,7 +1056,7 @@ export async function maybeSendExpiryAlert(
         return `- ${x.name} ${x.id}：北京时间 ${date} 到期（还有约 ${Math.floor(x.left)} 天），账户「${x.account}」`;
     });
     return mailMaintainer(
-        `[AI WorkDeck] ${due.length} 台服务器/磁盘即将到期，没有开自动续费`,
+        `[${brandName('zh')}] ${due.length} 台服务器/磁盘即将到期，没有开自动续费`,
         `以下包年包月服务器或磁盘不会自动续费，到期就停机。随服务器一起买的磁盘与它同日到期。\n\n${lines.join('\n')}\n\n` +
             `要继续用，请在到期前到阿里云控制台续费；不再用的可以不管。到期前 14 天和 3 天各提醒一次。\n`,
         'cost_expiry_emailed',

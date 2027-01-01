@@ -7,8 +7,8 @@ import { syncAiQuota, usdFromCents } from '@/lib/ai-quota';
 import { getAiConfig } from '@/lib/ai-config';
 import { getUserMarginMultiplier } from '@/lib/circle-firms';
 import { getSpendableBalance } from '@/lib/credits';
-import { errorBody, parseProposal, WebError, type WebInput } from './contract';
-import { getRequest, markSubmitted, rememberGeneration, markPending, releaseRequest, settleRequest, receipt, refundUnverified, RECONCILIATION_DEADLINE_MS, type WebRequestRow } from './store';
+import { errorBody, parseProposal, WEB_MAIN_MODEL, WEB_MODEL, WebError, type WebInput } from './contract';
+import { answerWithFallback, getRequest, markSubmitted, rememberGeneration, markPending, releaseRequest, settleRequest, receipt, refundUnverified, RECONCILIATION_DEADLINE_MS, type WebRequestRow } from './store';
 import { requireConsent } from './consent';
 import { generationCost, ProviderRejected, streamCompletion } from './provider';
 import { siteConfig } from '@/lib/site-config';
@@ -35,7 +35,8 @@ export async function reconcile(userId:string,requestId:string):Promise<WebReque
   try {const cost=await generationCost(apiKey,row.generationId);if(cost!==null){settleRequest(userId,requestId,cost);await syncExistingQuota(userId).catch(()=>undefined);}}catch{/* Unknown usage remains reserved. */}
   return overdue?refundUnverified(userId,requestId):getRequest(userId,requestId);
 }
-export function responseStream(userId:string,input:WebInput,apiKey:string) {
+/** mainAllowed asks the region rule again right before the main model gets the request. */
+export function responseStream(userId:string,input:WebInput,apiKey:string,mainAllowed:()=>boolean=()=>false) {
   const encoder=new TextEncoder(); let detached=false;
   return new ReadableStream<Uint8Array>({
     start(controller) {
@@ -45,12 +46,20 @@ export function responseStream(userId:string,input:WebInput,apiKey:string) {
         try {
           send('start',{requestId:input.requestId});
           try {await syncExistingQuota(userId,true);}catch{releaseRequest(userId,input.requestId,'quota_sync_failed');throw new WebError('quota_sync_failed',503);}
-          let generationId:string|undefined;
-          const result=await streamCompletion(apiKey,input,{onSubmit:()=>{
+          let generationId:string|undefined,submitted=false;
+          const ask=(model:string)=>streamCompletion(apiKey,input,{onSubmit:()=>{
+            if(model===WEB_MAIN_MODEL&&!mainAllowed())throw new ProviderRejected(403);
             // Quota sync and price lookup can wait on the network; the consent may have been withdrawn meanwhile.
             try {requireConsent(userId);}catch(e){releaseRequest(userId,input.requestId,'consent_required');throw e;}
-            markSubmitted(userId,input.requestId);
-          },onId:id=>{if(!generationId){generationId=id;rememberGeneration(userId,input.requestId,id);}else if(id!==generationId)throw new WebError('upstream_failed',502);},onDelta:text=>{if(input.mode==='chat')send('delta',{text});}},fetch,getRequest(userId,input.requestId)!.exchangeRate);
+            if(!submitted){markSubmitted(userId,input.requestId);submitted=true;}
+          },onId:id=>{if(!generationId){generationId=id;rememberGeneration(userId,input.requestId,id);}else if(id!==generationId)throw new WebError('upstream_failed',502);},onDelta:text=>{if(input.mode==='chat')send('delta',{text});}},fetch,getRequest(userId,input.requestId)!.exchangeRate,model);
+          const chosen=getRequest(userId,input.requestId)!.model;
+          // Only a definite refusal (nothing written, nothing billed) goes to the other model, once.
+          const result=await ask(chosen).catch(e=>{
+            if(chosen!==WEB_MAIN_MODEL||!(e instanceof ProviderRejected))throw e;
+            console.warn('[web-ai] main_model_refused',{status:e.status,requestId:input.requestId});
+            answerWithFallback(userId,input.requestId);return ask(WEB_MODEL);
+          });
           let cost=result.cost;
           if(cost===undefined && generationId){const verified=await generationCost(apiKey,generationId);if(verified!==null)cost=verified;}
           let row:WebRequestRow;
