@@ -111,6 +111,7 @@ const NO_ACCOUNT: Record<string, string[]> = {
     '账户编号在 id 列，按类型清理（verify-admin-metrics 里测）': ['internal_mark'],
     '几分钟内过期': ['captcha_challenge', 'relay_signature'],
     '只有登录会话的哈希，30 天内过期': ['terms_card_hidden'],
+    '只有后台登录会话的哈希，与用户账户无关，12 小时内过期': ['admin_session_ended'],
     '审计记录不改写': ['admin_audit'],
     '旧用户名的指纹，不连到账户': ['retired_username'],
     '注销后要人处理的事，只有占位编号与单号': ['closed_account_review'],
