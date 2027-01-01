@@ -39,7 +39,7 @@ export function CommercialLicensing({ p, leading }: {
                     </div>
                     <CardHeader>
                         <CardTitle className="text-xl text-king-forest">{p.internal.title}</CardTitle>
-                        <div className="mt-2 text-2xl font-semibold text-neutral-dark-bg">
+                        <div className="awd-num mt-2 text-2xl font-semibold text-neutral-dark-bg">
                             {p.internal.price.replace('{price}', PRICING.internalBase)}
                         </div>
                         <p className="text-sm text-neutral-gray-medium">{p.internal.desc}</p>
@@ -60,7 +60,7 @@ export function CommercialLicensing({ p, leading }: {
                 <Card className="flex flex-col rounded-xl border border-neutral-gray-light/90 transition-all duration-300 hover:border-king-forest/25 hover:shadow-[0_18px_40px_-18px_rgba(46,90,80,0.25)]">
                     <CardHeader>
                         <CardTitle className="text-xl">{p.oem.title}</CardTitle>
-                        <div className="mt-2 text-2xl font-semibold text-neutral-dark-bg">
+                        <div className="awd-num mt-2 text-2xl font-semibold text-neutral-dark-bg">
                             {p.oem.price.replace('{price}', PRICING.oemBase)}
                         </div>
                         <p className="text-sm text-neutral-gray-medium">{p.oem.desc}</p>
@@ -88,7 +88,7 @@ export function CommercialLicensing({ p, leading }: {
                         <thead>
                             <tr className="border-b-2 border-neutral-gray-light">
                                 <th className="py-2.5 pr-5 font-medium text-neutral-gray-medium">{p.tiers.colSize}</th>
-                                <th className="py-2.5 pr-5 font-medium text-neutral-gray-medium">{p.tiers.colFee}</th>
+                                <th className="py-2.5 pr-6 text-right font-medium text-neutral-gray-medium">{p.tiers.colFee}</th>
                                 <th className="py-2.5 font-medium text-neutral-gray-medium">{p.tiers.colNote}</th>
                             </tr>
                         </thead>
@@ -99,7 +99,7 @@ export function CommercialLicensing({ p, leading }: {
                                 return (
                                     <tr key={i} className="border-b border-neutral-gray-light/70 align-top">
                                         <td className="py-3 pr-5 text-neutral-gray-dark">{row.size}</td>
-                                        <td className="whitespace-nowrap py-3 pr-5 font-semibold text-neutral-dark-bg">
+                                        <td className="awd-num whitespace-nowrap py-3 pr-6 text-right font-semibold text-neutral-dark-bg">
                                             {feeTemplate.replace('{fee}', PRICING.tierFees[i])}
                                         </td>
                                         <td className="py-3 text-neutral-gray-medium">{row.note}</td>
@@ -135,7 +135,7 @@ export function CommercialLicensing({ p, leading }: {
             {/* 页脚小字。居中不走 <p> 的 mx-auto：用户浏览器里有扩展会覆盖 p 标签的
                 margin（dev-board#342，/membership 那次同一特征），父级 text-align +
                 inline-block 的居中不吃这一套，正常浏览器下渲染完全一致。 */}
-            <div className="mt-8 text-center">
+            {REPO_URL && <div className="mt-8 text-center">
                 <p className="inline-block max-w-4xl text-center text-xs leading-relaxed text-neutral-gray-medium">
                     {interpolate(p.footnote.text, {
                         license: (
@@ -160,7 +160,7 @@ export function CommercialLicensing({ p, leading }: {
                         ),
                     })}
                 </p>
-            </div>
+            </div>}
         </>
     );
 }

@@ -20,32 +20,38 @@ import { SupportDialog } from '@/components/SupportDialog';
 import { GithubStarCount } from '@/components/layout/GithubStarCount';
 import { NavAuth } from '@/components/layout/NavAuth';
 import { REPO_URL } from '@/lib/structured-data';
+import { brand, brandName, logoOf } from '@/lib/brand';
+import { DONATIONS, offeredLinks, OPEN_SOURCE_CARDS } from '@/lib/features';
 
 // Donations use the configured payment channel and do not require an account.
-const showSupport = true;
-const linkStyle = 'inline-flex min-h-11 items-center rounded-md px-2 2xl:px-3 text-sm font-medium text-neutral-gray-dark transition-colors hover:text-king-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest focus-visible:ring-offset-2';
+const showSupport = DONATIONS;
+const linkStyle = 'inline-flex min-h-11 items-center rounded-md px-2 text-sm font-medium text-neutral-gray-dark transition-colors hover:text-king-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest focus-visible:ring-offset-2 aria-[current=page]:font-bold aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8';
 
 /**
- * 导航在 1024 以上放不放得下，取决于各语种文案长短（dev-board#2842）。按实测宽度分三档，宽度不够时
+ * 导航在 1024 以上放不放得下，取决于各语种文案长短（dev-board#2842）。按实测宽度分四档，宽度不够时
  * 依次收起版本标签、Star 数、「支持」的文字；「下载」和「登录」始终在栏内。改导航文案或加语种后跑
  * scripts/verify-nav-fit.mjs。类名必须写全，Tailwind 才扫得到。
  */
 const NAV_FIT = {
     /** 1280 起全部放得下 */
     short: { version: 'lg:block', menuUntil: 1280, nav: 'xl:flex', actions: 'xl:ms-0 xl:gap-2', donate: 'xl:inline-flex', donateText: '', star: '', menuOnly: 'xl:hidden', menuDonate: 'md:max-xl:inline-flex' },
-    /** 1280 起展开导航，1440 起加 Star 数与「支持」文字 */
-    medium: { version: 'min-[1920px]:block', menuUntil: 1280, nav: 'xl:flex', actions: 'xl:ms-0 xl:gap-2', donate: 'xl:inline-flex', donateText: 'hidden min-[1440px]:inline', star: 'xl:max-[1440px]:hidden', menuOnly: 'xl:hidden', menuDonate: 'md:max-xl:inline-flex' },
-    /** 1440 以下用菜单 */
-    long: { version: 'min-[1920px]:block', menuUntil: 1440, nav: 'min-[1440px]:flex', actions: 'min-[1440px]:ms-0 min-[1440px]:gap-2', donate: 'min-[1440px]:inline-flex', donateText: 'hidden min-[1920px]:inline', star: '', menuOnly: 'min-[1440px]:hidden', menuDonate: 'md:max-[1440px]:inline-flex' },
+    /** 1280 起展开导航，1440 起加 Star 数与「支持」文字（页头最大宽 1320px，1920 不再多放副标） */
+    medium: { version: 'hidden', menuUntil: 1280, nav: 'xl:flex', actions: 'xl:ms-0 xl:gap-2', donate: 'xl:inline-flex', donateText: 'hidden min-[1440px]:inline', star: 'xl:max-[1440px]:hidden', menuOnly: 'xl:hidden', menuDonate: 'md:max-xl:inline-flex' },
+    /** 与 medium 相同，但「支持」始终只留图标，避免 ru/el 在 1440 起超出 1320px 右对齐线 */
+    mediumCompact: { version: 'hidden', menuUntil: 1280, nav: 'xl:flex', actions: 'xl:ms-0 xl:gap-2', donate: 'xl:inline-flex', donateText: 'hidden', star: 'xl:max-[1440px]:hidden', menuOnly: 'xl:hidden', menuDonate: 'md:max-xl:inline-flex' },
+    /** 1440 以下用菜单（768–1439 保留 Star 数，1440 起收起副标、Star 数与「支持」文字并微收导航间距，确保 1320px 对齐） */
+    long: { version: 'hidden', menuUntil: 1440, nav: 'min-[1440px]:flex min-[1440px]:gap-0', actions: 'min-[1440px]:ms-0 min-[1440px]:gap-1', donate: 'min-[1440px]:inline-flex', donateText: 'hidden', star: 'min-[1440px]:hidden', menuOnly: 'min-[1440px]:hidden', menuDonate: 'md:max-[1440px]:inline-flex' },
 };
 const NAV_FIT_BY_LOCALE: Partial<Record<Locale, keyof typeof NAV_FIT>> = {
     zh: 'short', 'zh-hant': 'short', ko: 'short', ar: 'short',
+    ru: 'mediumCompact', el: 'mediumCompact',
     es: 'long', nl: 'long', pt: 'long', vi: 'long',
 };
 
 function setLangCookie(value: string) {
     if (typeof document === 'undefined') return;
-    document.cookie = `${LANG_COOKIE}=${encodeURIComponent(value)}; path=/; max-age=31536000; SameSite=Lax`;
+    const secure = typeof window !== 'undefined' && window.location.protocol === 'https:' ? '; Secure' : '';
+    document.cookie = `${LANG_COOKIE}=${encodeURIComponent(value)}; path=/; max-age=31536000; SameSite=Lax${secure}`;
 }
 
 function readLangCookie(): string | null {
@@ -65,9 +71,20 @@ function detectBrowserLocale(): Locale {
     return i18n.defaultLocale;
 }
 
+type FullDict = Awaited<ReturnType<typeof getDictionary>>;
+
+export interface NavbarDict {
+    common: {
+        nav: FullDict['common']['nav'];
+        webWorkbench: { download: string };
+    };
+    featureRequestPage: { floatLabel: string };
+    supportDialog: FullDict['supportDialog'];
+}
+
 interface NavbarProps {
     lang: Locale;
-    dict: Awaited<ReturnType<typeof getDictionary>>;
+    dict: NavbarDict;
     /** 服务端缓存的仓库 Star 数；拿不到时为 null，按钮只显示「GitHub」 */
     githubStars: number | null;
 }
@@ -97,7 +114,7 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
     const nav = dict.common.nav;
     const pickerLabels = LOCALE_PICKER_LABELS[lang];
     const currentMeta = LOCALE_META[lang];
-    const communityLabel = nav.communityEdition;
+    const besideLogo = brand.besideLogo[lang] ?? (brand.isDefault ? nav.communityEdition : null);
     const fit = NAV_FIT[NAV_FIT_BY_LOCALE[lang] ?? 'medium'];
 
     useEffect(() => {
@@ -209,21 +226,21 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
         }
     };
 
-    const navLinks = [
+    const navLinks = offeredLinks([
         { href: `/${lang}/workspace`, label: nav.product },
         { href: `/${lang}/marketplace`, label: nav.marketplace },
         { href: `/${lang}/pricing`, label: nav.pricing },
         { href: `/${lang}/community`, label: nav.community },
         { href: `/${lang}/faq`, label: nav.faq },
-    ];
-    const exploreLinks = [
+    ]);
+    const exploreLinks: { href: string; label: string; external?: boolean }[] = offeredLinks([
         { href: `/${lang}/deployment`, label: nav.deployment },
         { href: `/${lang}/skills/submit`, label: nav.submit },
         { href: `/${lang}/community/chat`, label: nav.chatroom },
         { href: `/${lang}/articles`, label: nav.articles },
         { href: `/${lang}/videos`, label: nav.videos },
         { href: REPO_URL, label: nav.github, external: true },
-    ];
+    ]);
     const openSupport = () => {
         // 手机菜单里的「支持」随菜单一起消失：先把焦点交回菜单键，弹窗关闭时才有处可还
         if (isMobileMenuOpen) mobileToggle.current?.focus();
@@ -248,13 +265,13 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
     return (
         <header className="fixed inset-x-0 top-0 z-50 border-b border-king-forest/10 bg-white/95 backdrop-blur-xl" data-site-header>
             {/* 窄屏：菜单键必须在屏内（长语种的「下载」更宽）。先缩间距和标志；360px 以下不放下载键，菜单第一项就是它 */}
-            <div className="mx-auto flex h-18 max-w-[1440px] items-center gap-2 px-4 min-[390px]:gap-3 md:px-8">
+            <div className="mx-auto flex h-18 max-w-[1320px] items-center gap-2 px-4 min-[390px]:gap-3 md:px-8">
                 <Link href={`/${lang}`} className="flex min-h-11 min-w-0 items-center md:shrink-0 gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest" aria-label={nav.homeAria}>
-                    <img src="/logo.png" alt="AI WorkDeck" className="max-h-7 w-auto max-w-full" />
+                    <img src={logoOf(lang)} alt={brandName(lang)} className="max-h-7 w-auto max-w-full" />
                 </Link>
-                <span className={cn("max-w-20 shrink-0 border-s border-king-forest/15 ps-3 text-xs font-medium text-king-forest min-[360px]:max-w-none", showSupport && "hidden", showSupport && fit.version)}>
-                    {communityLabel}
-                </span>
+                {besideLogo && <span className={cn("max-w-20 shrink-0 border-s border-king-forest/15 ps-3 text-xs font-medium text-king-forest min-[360px]:max-w-none", showSupport && "hidden", showSupport && fit.version)}>
+                    {besideLogo}
+                </span>}
 
                 <nav aria-label={nav.mainNavAria} className={cn('ms-auto hidden items-center gap-1', fit.nav)}>
                     {navLinks.map(link => (
@@ -272,7 +289,7 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
                         {isExploreOpen && (
                             <div id="explore-navigation" className="absolute end-0 top-full mt-2 w-56 rounded-xl border border-king-forest/10 bg-white p-2 shadow-lg shadow-king-forest/5">
                                 {exploreLinks.map(link => (
-                                    <Link key={link.href} href={link.href} target={link.external ? '_blank' : undefined} rel={link.external ? 'noopener noreferrer' : undefined} className={cn(linkStyle, 'w-full gap-2 px-3 hover:bg-neutral-gray-pale')} onClick={closeMenus}>
+                                    <Link key={link.href} href={link.href} data-source={link.external ? '' : undefined} target={link.external ? '_blank' : undefined} rel={link.external ? 'noopener noreferrer' : undefined} className={cn(linkStyle, 'w-full gap-2 px-3 hover:bg-neutral-gray-pale')} onClick={closeMenus}>
                                         {link.external && <CodeXml aria-hidden className="h-4 w-4" />}{link.label}
                                     </Link>
                                 ))}
@@ -379,11 +396,11 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
                 <div className="hidden shrink-0 items-center gap-2 md:flex">
                     {/* 开源项目的导航右上放 GitHub 与实时 Star 数（所有者 2026-12-11 恢复；拿不到就只显示「GitHub」）。
                         在线试用仍在首页 Hero 与手机菜单里，这里只留一个主行动。 */}
-                    <a href={REPO_URL} target="_blank" rel="noopener noreferrer" aria-label={nav.starAria} className="inline-flex h-11 items-center gap-2 rounded-lg border border-king-forest/15 bg-white px-3 text-[13px] font-medium text-neutral-dark-bg transition-colors hover:border-king-forest/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest focus-visible:ring-offset-2">
+                    {OPEN_SOURCE_CARDS && REPO_URL && <a data-source href={REPO_URL} target="_blank" rel="noopener noreferrer" aria-label={nav.starAria} className="inline-flex h-11 items-center gap-2 rounded-lg border border-king-forest/15 bg-white px-3 text-[13px] font-medium text-neutral-dark-bg transition-colors hover:border-king-forest/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-king-forest focus-visible:ring-offset-2">
                         <Star aria-hidden className="h-3.5 w-3.5" />
                         GitHub
                         <GithubStarCount initial={githubStars} bcp47={currentMeta.bcp47} className={cn('border-s border-king-forest/15 ps-2 font-mono text-[12px] text-king-forest', fit.star)} />
-                    </a>
+                    </a>}
                     <Button asChild size="sm"><Link href={`/${lang}/start`}>{nav.download}</Link></Button>
                 </div>
 
@@ -400,12 +417,12 @@ function NavbarContent({ lang, dict, githubStars, pathname }: NavbarProps & { pa
                     <div className="mb-3 border-b border-king-forest/10 pb-4">
                         <Button asChild className="w-full"><Link href={`/${lang}/start`} onClick={closeMenus}>{dict.common.webWorkbench.download}</Link></Button>
                     </div>
-                    {navLinks.map(link => <Link key={link.href} href={link.href} onClick={closeMenus} className={cn(linkStyle, 'flex w-full px-2')}>{link.label}</Link>)}
+                    {navLinks.map(link => <Link key={link.href} href={link.href} aria-current={pathname === link.href ? 'page' : undefined} onClick={closeMenus} className={cn(linkStyle, 'flex w-full px-2')}>{link.label}</Link>)}
                     {showSupport && <button type="button" onClick={openSupport} className={cn(linkStyle, 'flex w-full gap-2 px-2 md:hidden')}><Heart aria-hidden className="h-4 w-4" />{nav.donate}</button>}
                     {/* 先把焦点交回菜单键，弹窗关闭时才有处可还；后台页没有这个弹窗 */}
                     {!pathname?.includes('/admin') && <button type="button" onClick={() => { mobileToggle.current?.focus(); closeMenus(); window.dispatchEvent(new Event(OPEN_FEATURE_REQUEST_EVENT)); }} className={cn(linkStyle, 'flex w-full gap-2 px-2 lg:hidden')}><MessageSquarePlus aria-hidden className="h-4 w-4" />{dict.featureRequestPage.floatLabel}</button>}
                     <div className="my-2 border-t border-king-forest/10 pt-2">
-                        {exploreLinks.map(link => <Link key={link.href} href={link.href} target={link.external ? '_blank' : undefined} rel={link.external ? 'noopener noreferrer' : undefined} onClick={closeMenus} className={cn(linkStyle, 'flex w-full px-2')}>{link.label}</Link>)}
+                        {exploreLinks.map(link => <Link key={link.href} href={link.href} data-source={link.external ? '' : undefined} target={link.external ? '_blank' : undefined} rel={link.external ? 'noopener noreferrer' : undefined} onClick={closeMenus} className={cn(linkStyle, 'flex w-full px-2')}>{link.label}</Link>)}
                     </div>
                     <div className="border-t border-king-forest/10 pt-2">
                         <button

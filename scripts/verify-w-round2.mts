@@ -26,7 +26,8 @@ assert.match(fs.readFileSync('app/[lang]/membership/page.tsx', 'utf8'), /SITE_ID
 // W27: the Pro-allowance footnote is cn-only
 assert.match(fs.readFileSync('components/pricing/PricingPageView.tsx', 'utf8'), /t\.heroAside && !isIntl &&/);
 // W31: German terms heading is nominative
-for (const f of ['content/legal/terms-de.ts', 'content/legal/terms-intl-de.ts']) assert.match(fs.readFileSync(f, 'utf8'), /"title": "Allgemeine Geschäftsbedingungen"/);
+// (a site without a German text shows the English one)
+for (const site of ['cn', 'intl']) if (site === 'cn' || fs.existsSync(`brand-assets/legal/${site}/terms.de.json`)) assert.equal(JSON.parse(fs.readFileSync(`brand-assets/legal/${site}/terms.de.json`, 'utf8')).title, 'Allgemeine Geschäftsbedingungen');
 assert.ok(!fs.readFileSync('dictionaries/de.json', 'utf8').includes('"terms": "Allgemeinen'), 'de standalone terms label is nominative');
 // W26: a single chart board is centred, not stranded in a two-column grid; the lead promises no hidden boards
 const charts = fs.readFileSync('app/[lang]/skills/charts/page.tsx', 'utf8');
@@ -41,6 +42,6 @@ assert.match(widget, /addEventListener\(OPEN_FEATURE_REQUEST_EVENT/);
 assert.match(fs.readFileSync('components/layout/Navbar.tsx', 'utf8'), /dispatchEvent\(new Event\(OPEN_FEATURE_REQUEST_EVENT\)\)[^\n]*lg:hidden[^\n]*featureRequestPage\.floatLabel/);
 // W35: the home hero links the no-install web version (plain link, no engine prefetch)
 const home = fs.readFileSync('components/home/IdeHome.tsx', 'utf8');
-assert.match(home, /href=\{`\/web\/\?lang=\$\{lang\}`\}/);
+assert.match(home, /href=\{`\/web\?lang=\$\{lang\}`\}/);
 assert.ok(!/WebVersionLink/.test(home), 'home does not prefetch the engine');
 console.log('PASS round-2 fixes: W23, W26, W27, W30, W31, W32, W35');

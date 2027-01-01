@@ -22,8 +22,8 @@ export function CommercialBrief({ p }: { /** dict.pricingPage.commercialBrief */
                         {p.disclaimer}
                     </p>
                 </div>
-                <a href={href} className="inline-flex shrink-0" data-analytics="pricing_commercial_mail">
-                    <Button className="gap-2 bg-king-forest font-bold text-white shadow-sm hover:bg-king-forest-darker">
+                <a href={href} className="inline-flex max-w-full md:shrink-0" data-analytics="pricing_commercial_mail">
+                    <Button className="h-auto min-h-11 max-w-full gap-2 whitespace-normal bg-king-forest font-bold text-white shadow-sm hover:bg-king-forest-darker">
                         <Mail className="h-4 w-4" /> {p.cta.replace('{email}', email)}
                     </Button>
                 </a>

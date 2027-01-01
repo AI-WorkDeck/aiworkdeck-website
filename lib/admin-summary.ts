@@ -68,7 +68,7 @@ export function readWork(sinceIso: string): Work[] {
     .all(sinceIso) as { who: string; service: string; at: string }[]) {
     if (GATEWAY_USE[r.service]) out.push({ who: r.who, day: beijingDay(r.at), use: GATEWAY_USE[r.service] });
   }
-  for (const r of db.prepare('SELECT DISTINCT accountId AS who, date FROM team_project_daily WHERE aiTurns > 0 AND date >= ?')
+  for (const r of db.prepare('SELECT DISTINCT accountId AS who, date FROM team_project_daily_device WHERE aiTurns > 0 AND date >= ?')
     .all(beijingDay(sinceIso)) as { who: string; date: string }[]) out.push({ who: r.who, day: r.date, use: 'ai' });
 
   // 早期与旧版客户端没有逐次记录，只有按小时汇总的扣费。汇总可能晚到、落到第二天，

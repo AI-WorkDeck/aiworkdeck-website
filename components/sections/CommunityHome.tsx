@@ -5,9 +5,12 @@ import { ArticlesPreview } from '@/components/sections/ArticlesPreview';
 import { PricingTeaser } from '@/components/sections/PricingTeaser';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { softwareApplicationJsonLd } from '@/lib/structured-data';
+import { MARKETING } from '@/lib/features';
+import { BrandHome } from '@/components/sections/BrandHome';
 
 export async function CommunityHome({ lang }: { lang: Locale }) {
   const dict = await getDictionary(lang);
+  if (!MARKETING) return <BrandHome lang={lang} dict={dict} />;
 
   return (
     <>

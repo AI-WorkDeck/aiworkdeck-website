@@ -2,7 +2,8 @@ import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { getDb, withTransaction } from '@/lib/db';
-import { siteConfigOf } from '@/lib/site-config';
+import { mailLinkOrigin, offeredBase } from '@/lib/site-config';
+import { brandName } from '@/lib/brand';
 
 /**
  * 账目公开（dev-board#611 / #612）。
@@ -525,10 +526,10 @@ export function renderReportMarkdown(period: string): string {
     const data = report.data;
     const summary = summarizeReport(data);
     const receipts = listReceipts(range.period);
-    const origin = siteConfigOf('cn').origin;
+    const origin = mailLinkOrigin('cn');
 
     const lines: string[] = [];
-    lines.push(`# AI WorkDeck 账目公开 · ${range.label}`);
+    lines.push(`# ${brandName('zh')} 账目公开 · ${range.label}`);
     lines.push('');
     // 日期按 UTC+8 展示：range.from/to 是折算后的 ISO（UTC），直接 slice 出来会
     // 显示成 2025-12-31 — 读者看到的必须是「2026-01-01 到 2026-06-30」这个自然半年
@@ -543,10 +544,10 @@ export function renderReportMarkdown(period: string): string {
     lines.push('## 口径说明');
     lines.push('');
     lines.push(
-        'AI WorkDeck 是一个开源、公益性质的项目：桌面端以 AGPLv3 开源，源码公开，软件本身免费，这份账目里的 20% 不是利润率。' +
+        `${brandName('zh')} 是一个开源、公益性质的项目：桌面端以 AGPLv3 开源，源码公开，软件本身免费，这份账目里的 20% 不是利润率。` +
             '服务器、域名等前期开销，一开始不向用户收，由发起人先行垫付；用户实际付的是第三方服务的真实成本，外加统一 20%——' +
             '这是折中各支付渠道抽成差异的结果。收到的钱扣除渠道费与第三方成本后如果有结余，优先用来摊销发起人前期垫付的费用；' +
-            `摊完之后如果还有剩余，捐给全国性慈善机构。定价说明见 ${origin}/zh/faq#pricing。`
+            `摊完之后如果还有剩余，捐给全国性慈善机构。定价说明见 ${origin}/${offeredBase('zh')}/faq#pricing。`
     );
     lines.push('');
 

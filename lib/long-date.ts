@@ -3,7 +3,12 @@
 
 import { LOCALE_META, type Locale } from '@/i18n-config';
 
-export const isDate = (date: string) => /^\d{4}-\d{2}-\d{2}$/.test(date);
+/** YYYY-MM-DD，而且真有这一天。 */
+export const isDate = (date: string): boolean => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+    const day = Date.parse(`${date}T00:00:00Z`);
+    return !Number.isNaN(day) && new Date(day).toISOString().slice(0, 10) === date;
+};
 
 /** 正文里的日期写法；还没填的日期原样返回。 */
 export function longDate(date: string, lang: Locale): string {

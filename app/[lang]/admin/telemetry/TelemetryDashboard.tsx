@@ -1,5 +1,6 @@
 'use client';
 
+import { loadFailure } from '../adminApi';
 import { useAdminSite } from '../AdminWorkspace';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -8,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { T } from '../text';
 import { MetricTile, Notice, Panel, Skeleton } from '../ui';
 import { AreaChart, HBarChart, RetentionTable } from './Charts';
+import { brandName } from '@/lib/brand';
 
 /** 管理后台使用统计看板（维护者专用，固定中文，不走 i18n 词典）。 */
 
@@ -72,7 +74,7 @@ export function TelemetryDashboard() {
         return;
       }
       if (!res.ok) {
-        setError(res.status === 503 ? copy.notConnected : copy.unavailable);
+        setError(await loadFailure(res, copy));
         return;
       }
       setData(await res.json());

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { isAdminRequest } from '@/lib/admin';
+import { adminDenied, forAdmin, isAdminRequest } from '@/lib/admin';
 import {
   earningsByCreator,
   listRecentPurchases,
@@ -18,7 +18,7 @@ export const dynamic = 'force-dynamic';
  */
 export async function GET(request: NextRequest) {
   if (!isAdminRequest(request)) {
-    return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+    return adminDenied(request, NextResponse.json({ error: 'unauthorized' }, { status: 401 }));
   }
   const purchases = listRecentPurchases(50).map(p => ({
     id: p.id,
@@ -32,7 +32,7 @@ export async function GET(request: NextRequest) {
     creator: p.creatorUserId ? findUserById(p.creatorUserId)?.username ?? p.creatorUserId : null,
     createdAt: p.createdAt,
   }));
-  return NextResponse.json({
+  return NextResponse.json(forAdmin(request, {
     purchases,
     earnings: earningsByCreator(),
     products: listFeatureProducts().map(p => ({
@@ -41,7 +41,7 @@ export async function GET(request: NextRequest) {
       priceCents: p.priceCents,
       defaultPriceCents: p.defaultPriceCents,
     })),
-  });
+  }));
 }
 
 /**
@@ -50,7 +50,7 @@ export async function GET(request: NextRequest) {
  */
 export async function POST(request: NextRequest) {
   if (!isAdminRequest(request)) {
-    return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+    return adminDenied(request, NextResponse.json({ error: 'unauthorized' }, { status: 401 }));
   }
   try {
     const body = await request.json();

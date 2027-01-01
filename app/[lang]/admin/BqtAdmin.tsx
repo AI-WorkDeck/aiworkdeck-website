@@ -537,8 +537,8 @@ function ConsumeTable({ rows, fmtTime, fmtYuan, busy, onAction }: { rows: Consum
                 <th className={TH_RIGHT}>积分</th><th className={TH_RIGHT}>金额</th><th className={TH}>状态</th><th className={TH_RIGHT}>操作</th>
             </tr></Thead>
             <tbody>
-                {rows.map(r => (
-                    <tr key={r.requestNo} className={TR}>
+                {rows.map((r, i) => (
+                    <tr key={`${r.requestNo}${i}`} className={TR}>
                         <td className={`${TD} whitespace-nowrap text-xs`}>{fmtTime(r.createdAt)}</td>
                         <td className={TD}>
                             <p className="font-mono text-xs break-all" dir="ltr">{r.requestNo}</p>

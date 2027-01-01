@@ -35,6 +35,17 @@ const ALL_LOCALES = [
 /** Locales where Han (\p{Script=Han}) characters are natural/allowed in strings. */
 const HAN_ALLOWED_LOCALES = new Set(['zh', 'zh-hant', 'ja']);
 
+/**
+ * The desktop app writes to a folder that is really called this on disk, so the 0.99.0 known issues
+ * name it as it is in every language. Only this name, and only in the list of issues.
+ */
+const HAN_FOLDER_NAME = '_交付件';
+const HAN_FOLDER_NAME_PATH = 'updatesPage.release0990.knownIssues.items[';
+
+function hasForbiddenHan(text, keyPath) {
+    return CJK_RE.test(keyPath.startsWith(HAN_FOLDER_NAME_PATH) ? text.replaceAll(HAN_FOLDER_NAME, '') : text);
+}
+
 const TSX_LINE_ALLOWLIST = [
     {
         file: 'app/[lang]/about/page.tsx',
@@ -118,7 +129,7 @@ function compareStructureAndPlaceholders(zhNode, enNode, keyPath, errors) {
                 `[placeholder-mismatch] ${keyPath}: zh has {${zhPh.join(', ')}}, en has {${enPh.join(', ')}}`
             );
         }
-        if (CJK_RE.test(enNode)) {
+        if (hasForbiddenHan(enNode, keyPath)) {
             errors.push(`[en-dict-cjk] ${keyPath}: English dictionary string contains CJK: ${JSON.stringify(enNode)}`);
         }
         return;
@@ -211,7 +222,9 @@ function validateAdditionalDictionary(baseNode, targetNode, locale, keyPath, req
     if (isPluralLeaf(targetNode)) {
         // 每个复数形式都按普通字符串校验（占位符、汉字）
         for (const [k, form] of Object.entries(targetNode)) {
-            validateAdditionalDictionary(baseNode, form, locale, `${keyPath}.${k}`, requireFullParity, errors);
+            // Arabic has a word for exactly one and exactly two of a thing, so these two forms may leave the number out
+            const wordsOnly = locale === 'ar' && (k === 'one' || k === 'two') && typeof baseNode === 'string' && !/\{(n|count)\}/.test(form);
+            validateAdditionalDictionary(wordsOnly ? baseNode.replace(/\{(n|count)\}/g, '') : baseNode, form, locale, `${keyPath}.${k}`, requireFullParity, errors);
         }
         return;
     }
@@ -230,7 +243,7 @@ function validateAdditionalDictionary(baseNode, targetNode, locale, keyPath, req
                 `[placeholder-mismatch:${locale}] ${keyPath}: en has {${basePh.join(', ')}}, ${locale} has {${targetPh.join(', ')}}`
             );
         }
-        if (!allowHan && CJK_RE.test(targetNode)) {
+        if (!allowHan && hasForbiddenHan(targetNode, keyPath)) {
             errors.push(
                 `[${locale}-dict-cjk] ${keyPath}: ${locale} dictionary string contains Han characters: ${JSON.stringify(targetNode)}`
             );
@@ -348,25 +361,14 @@ for (const slug of presentDictFiles) {
     }
 }
 
-// 3b: Zero Han characters in non-CJK content/legal/*-<slug>.ts files (outside comments)
-const nonCjkLegalFiles = walkFiles('content/legal', (p) => {
-    if (!p.endsWith('.ts')) return false;
-    const base = path.posix.basename(p, '.ts');
-    if (base === 'types' || base === 'index') return false;
-    const matchedLocale = ALL_LOCALES.find((loc) => base.endsWith(`-${loc}`));
-    if (!matchedLocale) return false;
-    return !HAN_ALLOWED_LOCALES.has(matchedLocale);
-});
+// 3b: No Han characters in the brand's legal texts of the other languages, apart from the company's registered name
+const { legalName } = JSON.parse(fs.readFileSync(path.join(ROOT, 'lib/brand.generated.json'), 'utf8')).company;
+const nonCjkLegalFiles = walkFiles('brand-assets/legal', (p) => !HAN_ALLOWED_LOCALES.has(path.posix.basename(p, '.json').split('.')[1]));
 
 for (const relFile of nonCjkLegalFiles) {
-    const raw = fs.readFileSync(path.join(ROOT, relFile), 'utf8');
-    const clean = stripComments(raw);
-    const lines = clean.split('\n');
-    lines.forEach((line, idx) => {
-        if (CJK_RE.test(line)) {
-            errors.push(`[legal-cjk] ${relFile}:${idx + 1}: ${line.trim()}`);
-        }
-    });
+    const text = fs.readFileSync(path.join(ROOT, relFile), 'utf8').replaceAll(legalName.zh, '');
+    const hit = /.{0,40}\p{Script=Han}.{0,40}/u.exec(text);
+    if (hit) errors.push(`[legal-cjk] ${relFile}: ${hit[0]}`);
 }
 
 // 4: Zero unapproved CJK in app/[lang]/**/*.tsx and components/**/*.tsx

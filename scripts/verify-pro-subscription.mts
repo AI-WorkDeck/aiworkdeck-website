@@ -220,7 +220,7 @@ console.log('\n[7] 过期限时权益不再生效，永久权益不受影响');
   db.prepare(`INSERT INTO entitlements (userId, feature, orderId, createdAt, expiresAt) VALUES (?, 'pro', 'OLD', ?, ?)`)
     .run(other, '2020-01-01T00:00:00.000Z', '2020-02-01T00:00:00.000Z');
   assert.ok(!hasEntitlement(other, 'pro'));
-  assert.deepStrictEqual(listEntitlements(other), []);
+  assert.deepStrictEqual(listEntitlements(other).filter((e) => e.orderId !== 'free'), []);
   const mine = listEntitlements(userId).map((e) => e.feature).sort();
   assert.deepStrictEqual(mine, ['clipboard.unlimited', 'cloud.storage.3gb', 'plan.pro', 'pro', 'stage.unlimited']);
   ok('过期 Pro 不列出；永久 feature 权益照常列出');

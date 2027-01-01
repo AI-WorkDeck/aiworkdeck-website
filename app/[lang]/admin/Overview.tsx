@@ -6,8 +6,8 @@ import {
     balanceOf, combine, SMALL_GROUP, todoList,
     without, type Funnel, type SiteSummary, type Step, type TodoKind, type UseCount,
 } from '@/lib/admin-metrics';
-import type { SiteId } from '@/lib/site-config';
-import type { SiteClient } from './AdminWorkspace';
+import { SITE_IDS, type SiteId } from '@/lib/site-config';
+import type { SiteClients } from './AdminWorkspace';
 import { Explain } from './Explain';
 import type { Tab } from './nav';
 import { T } from './text';
@@ -27,7 +27,7 @@ const percent = (a: number, b: number) => `${Math.round((a / b) * 100)}%`;
 type Open = (tab: Tab, scope?: Scope, toCheck?: boolean) => void;
 type Loaded = Partial<Record<SiteId, SiteSummary>>;
 
-export function Overview({ scope, clients, open }: { scope: Scope; clients: Record<SiteId, SiteClient>; open: Open }) {
+export function Overview({ scope, clients, open }: { scope: Scope; clients: SiteClients; open: Open }) {
     const [marked, setMarked] = useState(false);
     const [data, setData] = useState<Loaded | null>(null);
     const [failed, setFailed] = useState<SiteId[]>([]);
@@ -40,10 +40,11 @@ export function Overview({ scope, clients, open }: { scope: Scope; clients: Reco
         setBusy(true);
         const next: Loaded = {};
         const down: SiteId[] = [];
-        await Promise.all((['cn', 'intl'] as const).map(async site => {
+        await Promise.all(SITE_IDS.filter(site => clients[site]).map(async site => {
+            const client = clients[site]!;
             try {
-                const res = await clients[site].fetch(`/api/admin/summary${includeMarked ? '?marked=1' : ''}`);
-                if (res.status === 401) return clients[site].needLogin();
+                const res = await client.fetch(`/api/admin/summary${includeMarked ? '?marked=1' : ''}`);
+                if (res.status === 401) return client.needLogin();
                 if (!res.ok) throw new Error();
                 next[site] = await res.json();
             } catch {
@@ -58,7 +59,7 @@ export function Overview({ scope, clients, open }: { scope: Scope; clients: Reco
     }, [clients]);
     useEffect(() => { load(marked); }, [load, marked]);
 
-    const sites = useMemo(() => (['cn', 'intl'] as const)
+    const sites = useMemo(() => SITE_IDS
         .filter(s => scope === 'all' || scope === s).map(s => data?.[s]).filter((s): s is SiteSummary => !!s), [data, scope]);
     const sum = useMemo(() => combine(sites), [sites]);
     const down = failed.filter(s => scope === 'all' || scope === s);

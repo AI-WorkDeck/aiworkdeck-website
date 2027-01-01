@@ -15,16 +15,18 @@ const { generateApiKey } = await import('../lib/api-keys');
 const { getDb } = await import('../lib/db');
 const { getOrder } = await import('../lib/orders');
 const { wxpayAdapter } = await import('../lib/payments/wxpay-adapter');
-const { getFeatureProduct } = await import('../lib/products');
 const { hasEntitlement } = await import('../lib/purchases');
 const { POST } = await import('../app/api/payment/create/route');
 
-const price = getFeatureProduct('clipboard.unlimited')!.priceCents;
+const at = new Date().toISOString();
+fs.mkdirSync('data', { recursive: true });
+fs.writeFileSync('data/plugins.json', JSON.stringify(['test-one'].map(id => ({ id, name: id, version: '1.0.0', description: 'x', permissions: [], status: 'approved', authorId: 'nobody', authorName: 'x', publishedAt: at, submittedAt: at, updatedAt: at, downloads: 0, priceCents: 1990, pricingModel: 'once' }))));
+const price = 1990;
 const newUser = async (name: string) => { const { user } = await createUser({ username: name, displayName: name, email: `${name}@firm.example`, password: 'made-up-password' }); return { id: user!.id, auth: `Bearer ${generateApiKey(user!.id).key!.plaintextKey}` }; };
 const buy = async (auth: string, amount = price) => {
   const res = await workAsyncStorage.run({ forceStatic: true } as never, () => POST(new NextRequest('https://www.aiworkdeck.com/api/payment/create', {
     method: 'POST', headers: { 'content-type': 'application/json', authorization: auth },
-    body: JSON.stringify({ amount, kind: 'purchase', skuId: 'feature:clipboard.unlimited', idempotencyKey: `purchase:feature:clipboard.unlimited:${amount}`, lang: 'en' }),
+    body: JSON.stringify({ amount, kind: 'purchase', skuId: 'plugin:test-one', idempotencyKey: `purchase:plugin:test-one:${amount}`, lang: 'en' }),
   })));
   return { status: res.status, ...(await res.json()) };
 };
@@ -32,7 +34,7 @@ const orders = (id: string) => getDb().prepare('SELECT outTradeNo, status, idemp
 
 // WeChat: a number is open until it is paid or closed; then it takes no new order with that number
 type State = 'NOTPAY' | 'SUCCESS' | 'CLOSED';
-const wechat = new Map<string, State>(); let down = false, asked = 0;
+const wechat = new Map<string, State>(); let down = false, asked = 0, received = price;
 wxpayAdapter.isConfigured = () => true;
 wxpayAdapter.createCharge = async ({ outTradeNo }) => {
   if (down) throw new Error('unreachable');
@@ -45,7 +47,7 @@ wxpayAdapter.queryCharge = async no => {
   if (++asked > 200) throw new Error('asks WeChat without an end');
   if (down) throw new Error('unreachable');
   const state = wechat.get(no);
-  return { channel: 'wxpay', outTradeNo: no, paid: state === 'SUCCESS', closed: state === 'CLOSED', amountMinor: price, currency: 'CNY', transactionId: `t-${no}` };
+  return { channel: 'wxpay', outTradeNo: no, paid: state === 'SUCCESS', closed: state === 'CLOSED', amountMinor: received, currency: 'CNY', transactionId: `t-${no}` };
 };
 
 { // asked again while it is open: the same order, so nobody can pay twice
@@ -64,7 +66,7 @@ wxpayAdapter.queryCharge = async no => {
 { // closed, and the price has changed since: the old price is not kept
   const u = await newUser('price');
   const a = await buy(u.auth); wechat.set(a.outTradeNo, 'CLOSED');
-  getDb().prepare('UPDATE orders SET amountCents = ?, idempotencyKey = ? WHERE outTradeNo = ?').run(price - 100, `purchase:feature:clipboard.unlimited:${price - 100}`, a.outTradeNo);
+  getDb().prepare('UPDATE orders SET amountCents = ?, idempotencyKey = ? WHERE outTradeNo = ?').run(price - 100, `purchase:plugin:test-one:${price - 100}`, a.outTradeNo);
   const b = await buy(u.auth, price - 100);
   assert.equal(b.status, 400); assert.match(b.error, /current price/); assert.deepEqual(orders(u.id).map(o => o.status), ['closed']);
 }
@@ -72,7 +74,7 @@ wxpayAdapter.queryCharge = async no => {
   const u = await newUser('paid');
   const a = await buy(u.auth); wechat.set(a.outTradeNo, 'SUCCESS');
   const b = await buy(u.auth);
-  assert.deepEqual([b.status, b.success], ['paid', true]); assert.equal(getOrder(a.outTradeNo)!.status, 'paid'); assert.equal(hasEntitlement(u.id, 'clipboard.unlimited'), true);
+  assert.deepEqual([b.status, b.success], ['paid', true]); assert.equal(getOrder(a.outTradeNo)!.status, 'paid'); assert.equal(hasEntitlement(u.id, 'plugin:test-one'), true);
   const c = await buy(u.auth);
   assert.ok(c.status === 'paid' || c.code === 'already_owned', 'later: the window can show success'); assert.equal(orders(u.id).length, 1);
 }
@@ -97,8 +99,12 @@ wxpayAdapter.queryCharge = async no => {
 { // paid, but our own checks refuse it: a person has to look, nothing is credited and no second order made
   const u = await newUser('refused');
   const a = await buy(u.auth); wechat.set(a.outTradeNo, 'SUCCESS');
-  getDb().prepare('UPDATE orders SET currency = ? WHERE outTradeNo = ?').run('USD', a.outTradeNo);
+  received = price - 1;
   const b = await buy(u.auth); assert.equal(b.status, 409); assert.match(b.error, /manual verification/);
-  assert.equal(hasEntitlement(u.id, 'clipboard.unlimited'), false); assert.deepEqual(orders(u.id).map(o => o.status), ['pending']);
+  received = price;
+  // an order in another currency was not placed here: no payment is offered, WeChat is not asked
+  getDb().prepare('UPDATE orders SET currency = ? WHERE outTradeNo = ?').run('USD', a.outTradeNo); asked = 0;
+  const c = await buy(u.auth); assert.equal(c.status, 409); assert.equal(c.code, 'order_sold_elsewhere'); assert.equal(asked, 0);
+  assert.equal(hasEntitlement(u.id, 'plugin:test-one'), false); assert.deepEqual(orders(u.id).map(o => o.status), ['pending']);
 }
 console.log('PASS asking again for a payment code: open, closed, new price, paid, WeChat down, closed by hand, no endless loop, needs a person');

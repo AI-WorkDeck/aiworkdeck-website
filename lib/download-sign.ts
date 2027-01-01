@@ -1,9 +1,10 @@
 import 'server-only';
 
 import crypto from 'crypto';
+import { DOWNLOADS_ORIGIN } from './site-config';
 
 /**
- * dl.aiworkdeck.com（阿里云 CDN）下载直链的 URL 鉴权签名（type A，dev-board#294）。
+ * CDN 域名（品牌的 hosts.downloads）下载直链的 URL 鉴权签名（type A，dev-board#294）。
  *
  * CDN 侧开了 URL 鉴权之后，裸链接一律 403——只有带有效 auth_key 的限时链接能下载，
  * 这是防盗链/防刷流量的闸（签名只由 /api/download 服务端发出）。
@@ -26,7 +27,7 @@ export function signDownloadUrl(raw: string): string {
         return raw;
     }
     // 只签自家 CDN 域名；GitHub 兜底直链等第三方 URL 原样放行
-    if (u.hostname !== 'dl.aiworkdeck.com') return raw;
+    if (u.origin !== DOWNLOADS_ORIGIN) return raw;
 
     const ts = Math.floor(Date.now() / 1000);
     const rand = crypto.randomBytes(8).toString('hex');
