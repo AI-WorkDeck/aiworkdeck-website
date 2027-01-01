@@ -1528,6 +1528,7 @@
     "proNextWeeklyResetLabel": "Próxima redefinição semanal: {date}",
     "proPeriodEndsLabel": "Fim do período: {date}",
     "proAllowanceNote": "A cota inclusa é consumida primeiro. Ative a opção abaixo para usar o saldo de recarga quando o limite semanal ou do período for atingido.",
+    "proAllowanceNoteNoWeek": "A cota inclusa é consumida primeiro. Ative a opção abaixo para usar o saldo de recarga quando a cota acabar.",
     "proFallbackToggleLabel": "Usar o saldo de recarga quando a cota inclusa se esgotar",
     "subscriptionAllowanceEntryLabel": "Cota inclusa da assinatura",
     "developerCenterTitle": "Central do desenvolvedor de plugins e habilidades",
@@ -2633,7 +2634,8 @@
       },
       "allowance": {
         "q": "Qual a diferença entre franquia e saldo da carteira?",
-        "a": "O dinheiro recarregado não expira e você paga o que usa. O Pro inclui {monthly} de uso de AI a cada 30 dias, no máximo {weekly} por semana; o que não for usado não acumula."
+        "a": "O dinheiro recarregado não expira e você paga o que usa. O Pro inclui {monthly} de uso de AI a cada 30 dias, no máximo {weekly} por semana; o que não for usado não acumula.",
+        "aNoWeek": "O dinheiro recarregado não expira e você paga o que usa. O Pro inclui {monthly} de uso de AI a cada 30 dias; o que não for usado não acumula."
       },
       "storage": {
         "q": "Qual a diferença entre armazenamento de retransmissão e armazenamento em nuvem?",

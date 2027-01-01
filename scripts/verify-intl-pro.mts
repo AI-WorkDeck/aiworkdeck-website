@@ -2,7 +2,7 @@
  * Personal Pro on the international site (USD, Stripe Checkout one-time 30-day pass), and the mainland site unchanged.
  *
  * intl: create subscription order -> Stripe Checkout called with 199 / 1999 USD cents and return URLs on the host the
- * buyer started on -> signed webhook settles -> Pro period with the USD allowance (10000 / 2700 cents, 3 GiB) visible to
+ * buyer started on -> signed webhook settles -> Pro period with the USD allowance (2000 cents, no weekly limit, 3 GiB) visible to
  * the desktop endpoints; wrong amount / currency / session never settles; replays write nothing; intro limited to 3.
  * cn: CNY constants, allowance and the WeChat create path are unchanged.
  *
@@ -105,12 +105,12 @@ console.log('\n[1] USD prices and allowance come from lib/saas-pricing.ts');
   assert.equal(pricing.SAAS_PRICING_USD.proMonthly, `$${(1999 / 100).toFixed(2)}`);
   assert.equal(pricing.SITE_SAAS_PRICING, pricing.SAAS_PRICING_USD);
   assert.equal(pricing.SITE_PRO_PRICE_MINOR, pricing.SAAS_PRICE_CENTS_USD);
-  assert.deepEqual({ ...pricing.SUBSCRIPTION_LIMITS }, { monthlyCents: 10000, weeklyCents: 2700, cloudStorageBytes: 3 * 1024 ** 3, relayBytes: 200 * 1024 ** 2 });
+  assert.deepEqual({ ...pricing.SUBSCRIPTION_LIMITS }, { monthlyCents: 2000, weeklyCents: 2000, cloudStorageBytes: 3 * 1024 ** 3, relayBytes: 200 * 1024 ** 2 });
   assert.ok('product' in pro.validateProPurchase('pro_monthly', 1999, 'USD'));
   assert.ok('product' in pro.validateProPurchase('pro_monthly_intro', 199, 'USD'));
   assert.deepEqual(pro.validateProPurchase('pro_monthly', 14900, 'USD'), { error: 'amount_mismatch' });
   assert.deepEqual(pro.validateProPurchase('pro_yearly', 149000, 'USD'), { error: 'not_purchasable' });
-  ok('$1.99 intro / $19.99 monthly = 199 / 1999 cents; allowance 10000 / 2700 cents; yearly not sold');
+  ok('$1.99 intro / $19.99 monthly = 199 / 1999 cents; allowance 2000 / 2000 cents; yearly not sold');
 }
 
 // Intercept the Stripe SDK at its outbound boundary: no network, no real Checkout Session.
@@ -226,19 +226,19 @@ try {
     const pay = db.prepare('SELECT plan, amountCents FROM pro_payment WHERE outTradeNo = ?').get(introOrder) as { plan: string; amountCents: number };
     assert.deepEqual({ ...pay }, { plan: 'monthly', amountCents: 199 });
     const period = db.prepare('SELECT monthlyCents, weeklyCents FROM subscription_period WHERE outTradeNo = ?').get(introOrder) as { monthlyCents: number; weeklyCents: number };
-    assert.deepEqual({ ...period }, { monthlyCents: 10000, weeklyCents: 2700 });
+    assert.deepEqual({ ...period }, { monthlyCents: 2000, weeklyCents: 2000 });
     const attrs = JSON.parse((db.prepare("SELECT attrs FROM billing_event WHERE eventName = 'subscription_paid' AND outTradeNo = ?").get(introOrder) as { attrs: string }).attrs);
     assert.deepEqual([attrs.currency, attrs.channel, attrs.amount_cents], ['USD', 'stripe', 199]);
     const snap = subscriptionSnapshot(buyer);
-    assert.deepEqual([snap.active, snap.monthlyLimitCents, snap.weeklyLimitCents, snap.availableCents, snap.cloudStorageBytes], [true, 10000, 2700, 2700, 3 * 1024 ** 3]);
-    assert.equal(getSpendableBalance(buyer), 2700, 'AI quota sync funds from the USD weekly allowance');
-    ok('paid -> 30-day Pro, pro_payment 199, period allowance 10000 / 2700 USD cents, spendable 2700');
+    assert.deepEqual([snap.active, snap.monthlyLimitCents, snap.weeklyLimitCents, snap.availableCents, snap.cloudStorageBytes], [true, 2000, 2000, 2000, 3 * 1024 ** 3]);
+    assert.equal(getSpendableBalance(buyer), 2000, 'AI quota sync funds from the whole USD allowance');
+    ok('paid -> 30-day Pro, pro_payment 199, period allowance 2000 / 2000 USD cents, spendable 2000');
 
     const { GET: subscriptionGET } = await import('@/app/api/account/subscription/route');
     const { GET: entitlementsGET } = await import('@/app/api/account/entitlements/route');
     const desktop = (url: string) => new NextRequest(url, { headers: { authorization: auth } });
     const sub = (await (await subscriptionGET(desktop('https://www.aiworkdeck.us/api/account/subscription'))).json()).subscription;
-    assert.deepEqual([sub.active, sub.monthlyLimitCents, sub.weeklyLimitCents, sub.cloudStorageBytes], [true, 10000, 2700, 3 * 1024 ** 3]);
+    assert.deepEqual([sub.active, sub.monthlyLimitCents, sub.weeklyLimitCents, sub.cloudStorageBytes], [true, 2000, 2000, 3 * 1024 ** 3]);
     assert.deepEqual([sub.introOffer.priceCents, sub.introOffer.standardPriceCents, sub.introOffer.remainingMonths], [199, 1999, 2]);
     const ents = (await (await entitlementsGET(desktop('https://www.aiworkdeck.us/api/account/entitlements'))).json()).entitlements.map((e: { feature: string }) => e.feature);
     for (const f of ['pro', 'plan.pro', 'cloud.storage.3gb']) assert.ok(ents.includes(f), f);

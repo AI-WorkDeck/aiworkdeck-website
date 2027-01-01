@@ -118,6 +118,7 @@ console.log('\n[2] 按钮模式');
     assert.ok(d.pricingPage.panes.after.includes('{months}') && d.pricingPage.panes.after.includes('{standard}'), '大字价格下面就是之后的价格');
     assert.strictEqual(d.pricingPage.team.title, lang === 'zh' ? '独立部署' : 'Dedicated deployment');
     assert.ok(d.pricingPage.pro.perk1.includes('{monthly}') && d.pricingPage.pro.perk1.includes('{weekly}'));
+    assert.ok(d.pricingPage.saasFaq.allowance.a.includes('{weekly}') && d.pricingPage.saasFaq.allowance.aNoWeek.includes('{monthly}') && !d.pricingPage.saasFaq.allowance.aNoWeek.includes('{weekly}'));
     assert.ok(!('yearly' in d.pricingPage.pro.checkout), `${lang} 结账字典不再有年付项`);
   }
   ok('关 → 暂未开放（不建单）；开 → monthly-only checkout（两站同一开关）；定价页无 1490/298');

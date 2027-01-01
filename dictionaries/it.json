@@ -1520,6 +1520,7 @@
     "proNextWeeklyResetLabel": "Prossimo reset settimanale: {date}",
     "proPeriodEndsLabel": "Fine del periodo: {date}",
     "proAllowanceNote": "La quota inclusa viene consumata per prima. Attiva l'interruttore qui sotto per usare il saldo di ricarica quando viene raggiunto il limite settimanale o di periodo.",
+    "proAllowanceNoteNoWeek": "La quota inclusa viene consumata per prima. Attiva l'interruttore qui sotto per usare il saldo di ricarica quando la quota è esaurita.",
     "proFallbackToggleLabel": "Usa il saldo di ricarica quando la quota inclusa è esaurita",
     "subscriptionAllowanceEntryLabel": "Quota inclusa nell'abbonamento",
     "developerCenterTitle": "Centro sviluppatori di plugin e skill",
@@ -2625,7 +2626,8 @@
       },
       "allowance": {
         "q": "Qual è la differenza tra indennità e saldo del portafoglio?",
-        "a": "Il credito ricaricato non scade e paghi ciò che usi. Pro include {monthly} di utilizzo dell'AI ogni 30 giorni, al massimo {weekly} a settimana; ciò che non usi non si accumula."
+        "a": "Il credito ricaricato non scade e paghi ciò che usi. Pro include {monthly} di utilizzo dell'AI ogni 30 giorni, al massimo {weekly} a settimana; ciò che non usi non si accumula.",
+        "aNoWeek": "Il credito ricaricato non scade e paghi ciò che usi. Pro include {monthly} di utilizzo dell'AI ogni 30 giorni; ciò che non usi non si accumula."
       },
       "storage": {
         "q": "Qual è la differenza tra storage di inoltro e storage cloud?",

@@ -1488,6 +1488,7 @@
     "proNextWeeklyResetLabel": "Set semula mingguan seterusnya: {date}",
     "proPeriodEndsLabel": "Tempoh tamat: {date}",
     "proAllowanceNote": "Elaun termasuk akan digunakan terlebih dahulu. Aktifkan suis di bawah untuk kembali kepada baki tambahan anda apabila had mingguan atau had tempoh dicapai.",
+    "proAllowanceNoteNoWeek": "Elaun termasuk akan digunakan terlebih dahulu. Aktifkan suis di bawah untuk menggunakan baki tambahan anda apabila elaun habis.",
     "proFallbackToggleLabel": "Guna baki tambahan apabila elaun termasuk telah habis",
     "subscriptionAllowanceEntryLabel": "Elaun langganan termasuk",
     "developerCenterTitle": "Pusat pembangun Plugin & Skill",
@@ -2586,7 +2587,8 @@
       },
       "allowance": {
         "q": "Bagaimanakah elaun dan baki dompet berbeza?",
-        "a": "Wang yang ditambah tidak luput dan anda bayar apa yang diguna. Pro merangkumi penggunaan AI bernilai {monthly} setiap 30 hari, paling banyak {weekly} seminggu; yang tidak diguna tidak dibawa ke hadapan."
+        "a": "Wang yang ditambah tidak luput dan anda bayar apa yang diguna. Pro merangkumi penggunaan AI bernilai {monthly} setiap 30 hari, paling banyak {weekly} seminggu; yang tidak diguna tidak dibawa ke hadapan.",
+        "aNoWeek": "Wang yang ditambah tidak luput dan anda bayar apa yang diguna. Pro merangkumi penggunaan AI bernilai {monthly} setiap 30 hari; yang tidak diguna tidak dibawa ke hadapan."
       },
       "storage": {
         "q": "Bagaimanakah penyimpanan relay dan penyimpanan awan berbeza?",

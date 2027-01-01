@@ -52,6 +52,13 @@ const fillOrders = (suffix: string) => {
 fillOrders('');
 fillOrders('-elsewhere'); fillOrders('-othersite');
 
+// An order from before the record holds the credits of that time, also where Pro includes less today.
+createOrder({ id: 'pro-earlier', outTradeNo: 'pro-earlier', description: 'd', amount: 5000, status: 'pending', userId: 'author', kind: 'subscription', skuId: 'pro_monthly', channel, currency } as any);
+db.prepare("UPDATE orders SET terms = NULL WHERE id = 'pro-earlier'").run();
+assert.deepEqual(pay('pro-earlier', 5000), { ok: true, alreadyPaid: false });
+const earlier = one("SELECT * FROM subscription_period WHERE outTradeNo = 'pro-earlier'");
+assert.deepEqual([earlier.monthlyCents, earlier.weeklyCents], site === 'intl' ? [10000, 2700] : [74500, 20000]);
+
 // The whole price list changes, and the products disappear.
 const now = PRO_PRODUCTS.find(p => p.skuId === 'pro_monthly') as any;
 Object.assign(now, { days: 7, priceCents: 9999, priceCentsUsd: 9999 });
@@ -62,7 +69,7 @@ once('pro', 5000);
 assert.equal(daysOf('pro'), 30);
 const period = one("SELECT * FROM subscription_period WHERE outTradeNo = 'pro'");
 assert.deepEqual([period.monthlyCents, period.weeklyCents], [monthlyCents, weeklyCents], 'the credits that were sold');
-assert.equal(count('pro_payment'), 1);
+assert.equal(count("pro_payment WHERE userId = 'buyer'"), 1);
 once('pass', 700);
 assert.equal(daysOf('plugin:aifirm-partner'), 30); assert.equal(count('plugin_subscription_payment'), 1);
 once('skill', 1000);

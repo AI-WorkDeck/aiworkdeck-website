@@ -1488,6 +1488,7 @@
     "proNextWeeklyResetLabel": "Pengaturan ulang mingguan berikutnya: {date}",
     "proPeriodEndsLabel": "Periode berakhir: {date}",
     "proAllowanceNote": "Jatah yang disertakan akan dipakai terlebih dahulu. Aktifkan sakelar di bawah untuk beralih ke saldo top-up Anda saat batas mingguan atau periode tercapai.",
+    "proAllowanceNoteNoWeek": "Jatah yang disertakan akan dipakai terlebih dahulu. Aktifkan sakelar di bawah untuk memakai saldo top-up Anda saat jatah habis.",
     "proFallbackToggleLabel": "Gunakan saldo top-up saat jatah yang disertakan habis",
     "subscriptionAllowanceEntryLabel": "Jatah langganan yang disertakan",
     "developerCenterTitle": "Pusat pengembang plugin & skill",
@@ -2586,7 +2587,8 @@
       },
       "allowance": {
         "q": "Apa perbedaan antara jatah (allowance) dan saldo dompet?",
-        "a": "Saldo yang diisi tidak kedaluwarsa dan Anda membayar yang dipakai. Pro mencakup pemakaian AI senilai {monthly} per 30 hari, paling banyak {weekly} per minggu; sisanya tidak dibawa ke periode berikutnya."
+        "a": "Saldo yang diisi tidak kedaluwarsa dan Anda membayar yang dipakai. Pro mencakup pemakaian AI senilai {monthly} per 30 hari, paling banyak {weekly} per minggu; sisanya tidak dibawa ke periode berikutnya.",
+        "aNoWeek": "Saldo yang diisi tidak kedaluwarsa dan Anda membayar yang dipakai. Pro mencakup pemakaian AI senilai {monthly} per 30 hari; sisanya tidak dibawa ke periode berikutnya."
       },
       "storage": {
         "q": "Apa perbedaan antara penyimpanan relai dan penyimpanan awan?",

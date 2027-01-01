@@ -1528,6 +1528,7 @@
     "proNextWeeklyResetLabel": "Prochaine réinitialisation hebdomadaire : {date}",
     "proPeriodEndsLabel": "Fin de la période : {date}",
     "proAllowanceNote": "Le quota inclus est consommé en premier. Activez le bouton ci-dessous pour utiliser votre solde de recharge une fois le plafond hebdomadaire ou de période atteint.",
+    "proAllowanceNoteNoWeek": "Le quota inclus est consommé en premier. Activez le bouton ci-dessous pour utiliser votre solde de recharge une fois le quota épuisé.",
     "proFallbackToggleLabel": "Utiliser le solde de recharge lorsque le quota inclus est épuisé",
     "subscriptionAllowanceEntryLabel": "Quota inclus de l'abonnement",
     "developerCenterTitle": "Centre des développeurs de plugins et de compétences",
@@ -2633,7 +2634,8 @@
       },
       "allowance": {
         "q": "Quelle différence entre le quota et le solde du portefeuille ?",
-        "a": "L'argent rechargé n'expire pas et vous payez ce que vous utilisez. Pro comprend {monthly} d'utilisation de l'AI par période de 30 jours, au plus {weekly} par semaine ; le reste n'est pas reporté."
+        "a": "L'argent rechargé n'expire pas et vous payez ce que vous utilisez. Pro comprend {monthly} d'utilisation de l'AI par période de 30 jours, au plus {weekly} par semaine ; le reste n'est pas reporté.",
+        "aNoWeek": "L'argent rechargé n'expire pas et vous payez ce que vous utilisez. Pro comprend {monthly} d'utilisation de l'AI par période de 30 jours ; le reste n'est pas reporté."
       },
       "storage": {
         "q": "Quelle différence entre stockage relais et stockage cloud ?",

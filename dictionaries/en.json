@@ -1518,6 +1518,7 @@
     "proNextWeeklyResetLabel": "Next weekly reset: {date}",
     "proPeriodEndsLabel": "Period ends: {date}",
     "proAllowanceNote": "Included allowance is consumed first. Enable the toggle below to fall back to your top-up balance when the weekly or period cap is reached.",
+    "proAllowanceNoteNoWeek": "The included allowance is used first. Turn on the switch below to use your top-up balance once it is used up.",
     "proFallbackToggleLabel": "Use top-up balance when included allowance is exhausted",
     "subscriptionAllowanceEntryLabel": "Included subscription allowance",
     "developerCenterTitle": "Plugin & Skill developer center",
@@ -2622,7 +2623,8 @@
       },
       "allowance": {
         "q": "How do allowance and wallet balance differ?",
-        "a": "Money you top up never expires and you pay for what you use. Pro includes {monthly} of AI use per 30 days, up to {weekly} a week; unused AI does not carry over."
+        "a": "Money you top up never expires and you pay for what you use. Pro includes {monthly} of AI use per 30 days, up to {weekly} a week; unused AI does not carry over.",
+        "aNoWeek": "Money you top up never expires and you pay for what you use. Pro includes {monthly} of AI use per 30 days; unused AI does not carry over."
       },
       "storage": {
         "q": "How do relay storage and cloud storage differ?",

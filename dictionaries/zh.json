@@ -1490,6 +1490,7 @@
     "proNextWeeklyResetLabel": "下次周额度重置：{date}",
     "proPeriodEndsLabel": "本期截止：{date}",
     "proAllowanceNote": "订阅内含额度优先消耗；用尽或触发周上限后，开启下方开关可自动改扣上方充值余额。",
+    "proAllowanceNoteNoWeek": "订阅内含额度优先消耗；用尽后，开启下方开关可自动改扣上方充值余额。",
     "proFallbackToggleLabel": "订阅额度用尽后，自动使用充值余额继续调用",
     "subscriptionAllowanceEntryLabel": "订阅内含额度",
     "developerCenterTitle": "插件与 Skill 开发者中心",
@@ -2588,7 +2589,8 @@
       },
       "allowance": {
         "q": "订阅额度与充值余额有什么区别？",
-        "a": "充值的钱不过期，用多少扣多少。Pro 每 30 天含 {monthly} 的 AI 用量，每周最多用 {weekly}，没用完的不留到下次。"
+        "a": "充值的钱不过期，用多少扣多少。Pro 每 30 天含 {monthly} 的 AI 用量，每周最多用 {weekly}，没用完的不留到下次。",
+        "aNoWeek": "充值的钱不过期，用多少扣多少。Pro 每 30 天含 {monthly} 的 AI 用量，没用完的不留到下次。"
       },
       "storage": {
         "q": "200MB 中转与 3GB 云空间如何计算？",

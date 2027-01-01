@@ -1488,6 +1488,7 @@
     "proNextWeeklyResetLabel": "Đặt lại tuần tiếp theo: {date}",
     "proPeriodEndsLabel": "Kết thúc kỳ: {date}",
     "proAllowanceNote": "Hạn mức đi kèm sẽ được sử dụng trước. Bật công tắc bên dưới để chuyển sang số dư nạp thêm khi đạt giới hạn theo tuần hoặc theo kỳ.",
+    "proAllowanceNoteNoWeek": "Hạn mức đi kèm sẽ được sử dụng trước. Bật công tắc bên dưới để dùng số dư nạp thêm khi hết hạn mức.",
     "proFallbackToggleLabel": "Sử dụng số dư nạp thêm khi hạn mức đi kèm hết",
     "subscriptionAllowanceEntryLabel": "Hạn mức đi kèm gói đăng ký",
     "developerCenterTitle": "Trung tâm nhà phát triển plugin & skill",
@@ -2586,7 +2587,8 @@
       },
       "allowance": {
         "q": "Hạn mức và số dư ví khác nhau như thế nào?",
-        "a": "Tiền đã nạp không hết hạn và bạn dùng bao nhiêu trả bấy nhiêu. Pro gồm {monthly} sử dụng AI mỗi 30 ngày, tối đa {weekly} mỗi tuần; phần chưa dùng không chuyển sang kỳ sau."
+        "a": "Tiền đã nạp không hết hạn và bạn dùng bao nhiêu trả bấy nhiêu. Pro gồm {monthly} sử dụng AI mỗi 30 ngày, tối đa {weekly} mỗi tuần; phần chưa dùng không chuyển sang kỳ sau.",
+        "aNoWeek": "Tiền đã nạp không hết hạn và bạn dùng bao nhiêu trả bấy nhiêu. Pro gồm {monthly} sử dụng AI mỗi 30 ngày; phần chưa dùng không chuyển sang kỳ sau."
       },
       "storage": {
         "q": "Kho lưu trữ chuyển tiếp và lưu trữ đám mây khác nhau như thế nào?",

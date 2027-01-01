@@ -137,6 +137,7 @@
     "paymentResultTitle": "支付結果",
     "prevPage": "上一頁",
     "proAllowanceNote": "訂閱內含額度優先消耗；用盡或觸發週上限後，開啟下方開關可自動改扣上方充值餘額。",
+    "proAllowanceNoteNoWeek": "訂閱內含額度優先消耗；用盡後，開啟下方開關可自動改扣上方充值餘額。",
     "proAllowanceTitle": "Pro 訂閱內含額度",
     "proAvailableNowLabel": "當前可用內含額度：{avail}",
     "proFallbackToggleLabel": "訂閱額度用盡後，自動使用充值餘額繼續調用",
@@ -1696,6 +1697,7 @@
       },
       "allowance": {
         "a": "充值的錢不過期，用多少扣多少。Pro 每 30 天含 {monthly} 的 AI 用量，每週最多用 {weekly}，沒用完的不留到下次。",
+        "aNoWeek": "充值的錢不過期，用多少扣多少。Pro 每 30 天含 {monthly} 的 AI 用量，沒用完的不留到下次。",
         "q": "訂閱額度與充值餘額有什麼區別？"
       },
       "refund": {
