@@ -82,11 +82,19 @@ test('rollback path exists on server and in workflow', () => {
 test('legacy ci.yml deploy jobs still hard-fail first', () => {
   const ci = read('.github/workflows/ci.yml');
   for (const name of ['deploy-cn', 'deploy-intl']) {
-    const first = ci.split(`  ${name}:\n`)[1].split('    steps:\n')[1].split('      - ')[1];
+    const steps = ci.split(`\n  ${name}:\n`)[1].split(/\n  [a-z-]+:\n/)[0].split('    steps:\n')[1].split('      - ');
+    assert.equal(steps.length, 2, 'the hard block is the only step');
+    const first = steps[1];
     assert.ok(first.startsWith('name: Block unsafe production build path (#1648)\n'));
     assert.match(first, /\n {10}exit 1\n/);
     assert.doesNotMatch(first, /if:|continue-on-error/);
   }
+});
+
+test('only the gated promoter may use the deploy key', () => {
+  const dir = '.github/workflows';
+  const users = fs.readdirSync(path.join(repo, dir)).filter(file => read(`${dir}/${file}`).includes('DEPLOY_SSH_KEY'));
+  assert.deepEqual(users, ['promote-next-artifact.yml']);
 });
 
 test('PM2 version warnings do not corrupt health JSON or bypass the Node version check', () => {
