@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#F6F4EE">
-  <title>服务正在更新 · AI WorkDeck</title>
+  <title>正在维护 · AI WorkDeck</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='180 180 664 664'%3E%3Crect x='180' y='180' width='664' height='664' rx='148' fill='%23FCFBF7'/%3E%3Cpath fill='%232E5A50' d='M294 249H410V332H329Q315 332 315 346V677Q315 691 329 691H410V772H294Q235 772 235 713V308Q235 249 294 249Z'/%3E%3Cpath fill='%2389A8A0' d='M473 376V508L652 328L596 272Q592 268 598 268L789 254L775 446L714 385L477 624Q452 649 421 642Q386 635 386 596V478Q386 450 409 432Z'/%3E%3Cpolygon fill='%232E5A50' points='596,547 764,714 706,773 540,604'/%3E%3C/svg%3E">
   <style>
     :root {
@@ -24,7 +24,6 @@
       --bamboo: #89A8A0;
       --gold: #D7C5A1;
       --gold-line: #C9B48A;
-      --gold-ink: #7E6439;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
       --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
       --font-display: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", Georgia, serif;
@@ -131,17 +130,8 @@
     }
     .card-body { padding: 44px 48px 40px; }
 
-    .eyebrow {
-      margin: 0;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 500;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--gold-ink);
-    }
     h1 {
-      margin: 14px 0 0;
+      margin: 0;
       font-family: var(--font-display);
       font-size: clamp(32px, 5vw, 44px);
       font-weight: 600;
@@ -149,13 +139,6 @@
       letter-spacing: 0.01em;
       color: var(--ink);
       text-wrap: balance;
-    }
-    .lead {
-      margin: 20px 0 0;
-      font-size: 16px;
-      line-height: 1.78;
-      color: var(--ink-body);
-      text-wrap: pretty;
     }
 
     .actions {
@@ -187,53 +170,12 @@
     .btn-primary:hover { background: var(--pine-deep); border-color: var(--pine-deep); }
     .btn-ghost:hover { border-color: var(--gold-line); background: var(--paper); }
 
-    .facts {
-      margin: 34px 0 0;
-      padding: 0;
-      border-block: 1px solid var(--gold);
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .fact { padding: 18px 0; }
-    .fact:first-child { padding-right: 24px; }
-    .fact + .fact { padding-left: 24px; border-left: 1px solid var(--paper-2); }
-    .fact dt {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--ink);
-    }
-    .fact-indicator { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
-    .fact-indicator-muted { background: var(--gold-line); }
-    .fact dd { margin: 6px 0 0; font-size: 13.5px; line-height: 1.65; color: var(--ink-muted); }
-
     .en-band {
       padding: 22px 48px 26px;
       background: var(--paper-2);
       border-top: 1px solid var(--line);
     }
-    .en-label {
-      margin: 0 0 6px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--gold-ink);
-    }
     .en-copy { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--ink-body); }
-    .inline-link {
-      color: var(--pine);
-      font-weight: 600;
-      white-space: nowrap;
-      text-decoration: underline;
-      text-decoration-color: var(--gold-line);
-      text-underline-offset: 4px;
-      transition: text-decoration-color 160ms var(--ease), color 160ms var(--ease);
-    }
-    .inline-link:hover { color: var(--pine-deep); text-decoration-color: var(--pine); }
 
     .foot {
       max-width: 760px;
@@ -259,13 +201,9 @@
       .stage { padding: 24px 16px 24px; align-items: flex-start; }
       .card-body { padding: 30px 24px 28px; }
       .en-band { padding: 20px 24px 24px; }
-      .lead { font-size: 15px; }
-      .actions { flex-direction: column; align-items: stretch; }
+        .actions { flex-direction: column; align-items: stretch; }
       .btn { width: 100%; }
-      .facts { grid-template-columns: 1fr; }
-      .fact:first-child { padding-right: 0; }
-      .fact + .fact { padding-left: 0; border-left: 0; border-top: 1px solid var(--paper-2); }
-      .foot { padding: 0 20px 28px; flex-direction: column; align-items: flex-start; }
+            .foot { padding: 0 20px 28px; flex-direction: column; align-items: flex-start; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -297,9 +235,7 @@
     <article class="card">
       <div class="card-rule" aria-hidden="true"></div>
       <div class="card-body">
-        <p class="eyebrow">SERVICE UPDATE · 版本发布中</p>
-        <h1>服务正在更新</h1>
-        <p class="lead">我们正在发布新版本并平滑重启服务，通常一至两分钟内自动恢复。这期间您的账户与数据不受影响，请稍候重新加载页面。</p>
+        <h1>正在维护，稍后恢复。</h1>
 
         <div class="actions">
           <a class="btn btn-primary" href="">
@@ -310,22 +246,10 @@
             <span>联系技术支持</span>
           </a>
         </div>
-
-        <dl class="facts">
-          <div class="fact">
-            <dt><span class="fact-indicator" aria-hidden="true"></span>账户与数据安全</dt>
-            <dd>本次短时更新不会影响您的账号状态、项目文档与云端记录。</dd>
-          </div>
-          <div class="fact">
-            <dt><span class="fact-indicator fact-indicator-muted" aria-hidden="true"></span>预计恢复时间</dt>
-            <dd>通常在 1–2 分钟内完成切换，无需退出登录或重新配置。</dd>
-          </div>
-        </dl>
       </div>
 
       <section class="en-band" lang="en" aria-label="English notice">
-        <p class="en-label">The Service Is Updating</p>
-        <p class="en-copy">We are shipping a new version and restarting the service. This usually takes a minute or two — please reload shortly. Your account and data are unaffected. Need help? Contact <a class="inline-link" href="mailto:hi@aiworkdeck.com">hi@aiworkdeck.com</a>.</p>
+        <p class="en-copy">We're doing maintenance. Please check back soon.</p>
       </section>
     </article>
   </main>

@@ -11,6 +11,9 @@
 #   国内站 www.aiworkdeck.com  北京 CN_DEPLOY_HOST   pm2 aiworkdeck-website
 #   国际站 www.workdeck.ai     新加坡 8.222.164.103  pm2 workdeck-intl
 # 漏掉任何一台都是「上线了一半」。
+#
+# 现在这里不部署：两个部署 job 只有报错一步（#1648），不用任何部署凭据。
+# 上线只走 promote-next-artifact.yml，上线钥匙也只有它能用。
 
 name: CI 与手动部署
 
@@ -25,11 +28,6 @@ on:
         type: choice
         default: artifacts-only
         options: [artifacts-only, both, cn, intl]
-      web_ai:
-        description: Web AI 开关（preserve 保持现状；enable 要求服务器已有密钥）
-        type: choice
-        default: preserve
-        options: [preserve, enable, disable]
 
 permissions:
   contents: read
@@ -116,6 +114,8 @@ jobs:
         run: node scripts/verify-og-card.mjs
       - name: Skill charts, 404 and submit page titles
         run: npx tsx --tsconfig tsconfig.json scripts/verify-charts-and-titles.mts
+      - name: Unknown language segment gives 404, not 500
+        run: npm run test:unknown-lang
       - name: /get-app page for desktop and phone visitors
         run: npx tsx --tsconfig tsconfig.json scripts/verify-get-app.mts
       - name: zh-hant pages have no Simplified text
@@ -319,7 +319,7 @@ jobs:
         run: |
           set -e
           REPO="$PWD"
-          for s in verify-last-login verify-skill-help-service verify-contributors verify-mobile-download verify-appstore-sandbox verify-circle-bqt verify-admin-relay contract-check verify-gateway-retention verify-sms-fallback verify-sms-alert verify-gateway-charge-once verify-payments verify-plugin-billing verify-publish-plugin verify-plugin-submission-region verify-credits verify-w2 verify-w3 verify-w4 verify-profile verify-gateway verify-sms verify-mail verify-mail-notify-throttle verify-notice-links verify-password-flow verify-legacy-email-migration verify-code-throttle verify-captcha verify-captcha-challenge verify-packs verify-plugin-file-paths verify-plugin-scan verify-security-boundaries verify-web-plugins verify-mobile-billing verify-wxvp verify-wxpay-app verify-wxpay-pubkey verify-wxpay-query verify-payment-retry verify-mobile-pro verify-appstore verify-googleplay verify-wx-phone verify-team verify-team-race verify-team-usage-deletion verify-account-leftovers verify-account-closing verify-account-closing-recovery verify-account-closing-races verify-firm-audit verify-client-ip verify-attempt-reservation verify-relay-source verify-relay-disabled verify-relay-transitions verify-ai-region verify-openrouter-two-accounts verify-openrouter-closed-block verify-geoip-update verify-cost-burn verify-skill-submit verify-collab-directory verify-shared-memory verify-vault verify-vault-attachment-retry verify-migrate-gaps verify-us-entity verify-transparency verify-review-account verify-review-access verify-key-self-revoke verify-bridge-key verify-runtime-token-secret verify-sign-in-changes verify-web-agent-session verify-account-requests verify-edition-routing verify-fx-rate verify-pro-subscription verify-pro-purchase-flag verify-intl-pro verify-subscription-allowance verify-trial-api verify-pricing-click-tracking verify-web-ai verify-consent-history verify-platform-ai verify-platform-ai-queue verify-bqt-ai verify-lost-receipts verify-platform-images verify-platform-catalog-intl verify-postpaid-services verify-postpaid-shadow verify-locale-alias-and-membership verify-registry-skills-zh-hant verify-w24-w25 verify-registry-min-host-version verify-registry-en verify-intl-per-request verify-ai-carry verify-exact-service-prices verify-quota-sync-coalesce verify-quota-fast-reads verify-edit-actions-hidden verify-admin-metrics verify-admin-readonly verify-migration-versions verify-background-model-refund verify-content-check; do
+          for s in verify-last-login verify-skill-help-service verify-contributors verify-mobile-download verify-appstore-sandbox verify-circle-bqt verify-admin-relay contract-check verify-gateway-retention verify-sms-fallback verify-sms-alert verify-gateway-charge-once verify-payments verify-plugin-billing verify-publish-plugin verify-plugin-submission-region verify-credits verify-w2 verify-w3 verify-w4 verify-profile verify-gateway verify-sms verify-mail verify-mail-notify-throttle verify-notice-links verify-password-flow verify-legacy-email-migration verify-code-throttle verify-captcha verify-captcha-challenge verify-packs verify-plugin-file-paths verify-plugin-scan verify-security-boundaries verify-web-plugins verify-mobile-billing verify-wxvp verify-wxpay-app verify-wxpay-pubkey verify-wxpay-query verify-payment-retry verify-mobile-pro verify-appstore verify-googleplay verify-wx-phone verify-team verify-team-race verify-team-usage-deletion verify-account-leftovers verify-account-closing verify-account-closing-recovery verify-account-closing-races verify-firm-audit verify-client-ip verify-attempt-reservation verify-relay-source verify-relay-disabled verify-relay-transitions verify-ai-region verify-openrouter-two-accounts verify-openrouter-closed-block verify-geoip-update verify-cost-burn verify-skill-submit verify-collab-directory verify-shared-memory verify-vault verify-vault-attachment-retry verify-migrate-gaps verify-us-entity verify-transparency verify-review-account verify-review-access verify-key-self-revoke verify-bridge-key verify-runtime-token-secret verify-sign-in-changes verify-web-agent-session verify-account-requests verify-edition-routing verify-fx-rate verify-pro-subscription verify-pro-purchase-flag verify-intl-pro verify-subscription-allowance verify-trial-api verify-pricing-click-tracking verify-web-ai verify-consent-history verify-label-choice verify-platform-ai verify-platform-ai-queue verify-bqt-ai verify-lost-receipts verify-platform-images verify-platform-catalog-intl verify-postpaid-services verify-postpaid-shadow verify-locale-alias-and-membership verify-registry-skills-zh-hant verify-w24-w25 verify-registry-min-host-version verify-registry-en verify-intl-per-request verify-ai-carry verify-exact-service-prices verify-quota-sync-coalesce verify-quota-fast-reads verify-edit-actions-hidden verify-admin-metrics verify-admin-readonly verify-migration-versions verify-background-model-refund verify-content-check; do
             # 每个脚本都要一个全新空目录：它们在 cwd 下建 data/awd.db，且用固定的
             # outTradeNo。复用目录第二次必报 UNIQUE constraint failed —— 那是脏目录
             # 的假失败，不是代码坏了（DEPLOY.md 记着这个坑）。
@@ -412,9 +412,6 @@ jobs:
       github.repository_owner == 'AI-WorkDeck' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && (inputs.target == 'both' || inputs.target == 'cn')
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    environment: production-cn
-    env:
-      CN_DEPLOY_HOST: ${{ secrets.CN_DEPLOY_HOST }}
     concurrency:
       group: deploy-cn
       cancel-in-progress: false
@@ -423,124 +420,6 @@ jobs:
         run: |
           echo "::error::Server-side npm install / Next build is disabled after #1648 OOM. Use next-build-artifact.yml and the reviewed artifact promotion procedure in DEPLOY.md; this workflow will not deploy."
           exit 1
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - name: 配置 SSH
-        env:
-          CN_KNOWN_HOSTS: ${{ secrets.CN_KNOWN_HOSTS }}
-        run: |
-          set -euo pipefail
-          mkdir -p ~/.ssh && chmod 700 ~/.ssh
-          printf '%s\n' "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
-          # Reuse the pinned production-cn host configured for artifact promotion.
-          [[ "$CN_DEPLOY_HOST" =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}$ ]] || exit 1
-          line=$(printf "%s\n" "$CN_KNOWN_HOSTS" | head -n1)
-          case "$line" in "$CN_DEPLOY_HOST ssh-ed25519 AAAA"*) ;; *) exit 1 ;; esac
-          printf "%s\n" "$line" > ~/.ssh/known_hosts
-          chmod 600 ~/.ssh/known_hosts
-
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          name: web-workbench-${{ github.sha }}
-          path: web-release
-      - name: Stage verified Web artifact
-        run: |
-          set -euo pipefail
-          digest=$(cat web-release/web-workbench.sha256)
-          [[ "$digest" =~ ^[a-f0-9]{64}$ ]]
-          echo "$digest  web-release/web-workbench.tar.gz" | sha256sum -c -
-          scp -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes web-release/web-workbench.tar.gz \
-            "root@$CN_DEPLOY_HOST:/tmp/awd-web-${{ github.sha }}-${{ github.run_id }}.tar.gz"
-
-      - name: Prepare reviewed checkout and atomically install Web artifact
-        env:
-          RELEASE_SHA: ${{ github.sha }}
-          RELEASE_RUN: ${{ github.run_id }}
-          WEB_AI_ACTION: ${{ inputs.web_ai || 'preserve' }}
-        run: |
-          set -euo pipefail
-          case "$WEB_AI_ACTION" in preserve|enable|disable) ;; *) echo "Invalid Web AI action"; exit 1 ;; esac
-          digest=$(cat web-release/web-workbench.sha256)
-          [[ "$digest" =~ ^[a-f0-9]{64}$ ]]
-          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes "root@$CN_DEPLOY_HOST" \
-            bash -s -- "$RELEASE_SHA" "$RELEASE_RUN" "$digest" "$WEB_AI_ACTION" <<'REMOTE'
-          set -euo pipefail
-          export PATH=/root/.nvm/versions/node/v22.23.2/bin:$PATH
-          cd /www/wwwroot/www.aiworkdeck.com/new
-          git checkout -- package-lock.json 2>/dev/null || true
-          git pull --ff-only origin master
-          [ "$(git rev-parse HEAD)" = "$1" ] || { echo "Website HEAD differs from reviewed artifact"; exit 1; }
-          # Update only this flag; preserve is a no-op and enable requires an existing key.
-          node scripts/web-ai-flag.mjs "$4" "$2"
-          archive="/tmp/awd-web-$1-$2.tar.gz"
-          echo "$3  $archive" | sha256sum -c -
-          mkdir -p .web-releases
-          stage=$(mktemp -d "$PWD/.web-releases/.stage-XXXXXX")
-          trap 'rm -rf "$stage"' EXIT
-          tar --no-same-owner -xzf "$archive" -C "$stage"
-          node scripts/web-install-artifact.mjs "$stage" "$1-${3:0:16}" "$1"
-          rm -f "$archive"
-          REMOTE
-
-      - name: 拉取、构建、种子、重启
-        run: |
-          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o ServerAliveInterval=30 \
-            "root@$CN_DEPLOY_HOST" bash -se -- "$GITHUB_SHA" <<'REMOTE'
-          set -euo pipefail
-          # Match the Node interpreter used by PM2 when installing native modules.
-          export PATH=/root/.nvm/versions/node/v22.23.2/bin:$PATH
-          cd /www/wwwroot/www.aiworkdeck.com/new
-          # 服务器上 npm install 会往 package-lock.json 写回噪声，挡住 git pull。
-          # 那一行是 npm 生成的不是手写内容，直接还原。
-          git checkout -- package-lock.json 2>/dev/null || true
-          # 只做快进，**绝不 reset --hard**：这份 checkout 上有未提交的订单数据与
-          # certbot 的 public/.well-known/（记在案的红线）。拉不动就在这里硬失败，
-          # 让人上去看一眼——悄悄丢掉服务器上的东西比部署失败严重得多。
-          # 同理也永远不要在这里加 git clean。
-          export AWD_WEB_RELEASE_SHA="$1"
-          node scripts/web-assert-release.mjs
-          npm install
-          # **不是 `npm run build`**：就地构建会把正在服务的 .next 边写边换，
-          # 任何还没被加载过的路由整场构建期间都是 500（实测：18 秒的构建里 83 次
-          # 冷路由请求 50 次 500）。这个脚本建到暂存目录、成功后才原子换入，
-          # 于是构建期间线上完全不受影响，构建失败也不会留下残缺产物。
-          bash scripts/deploy-build-swap.sh
-          # 精选 Skill 的真数据在 data/skills.json，那个文件不在 git 里，
-          # 仓库里只有 content/seed/ 这份种子。不跑这一步，新上架的 Skill
-          # 合并了也不会出现在广场上（幂等，只增不覆盖）。
-          npm run seed
-          unset AWD_WEB_RELEASE_SHA
-          pm2 restart aiworkdeck-website --update-env
-          echo "DEPLOYED_SHA=$(git rev-parse HEAD)"
-          REMOTE
-
-      - name: 核对线上确实是这次的提交
-        run: |
-          # 「合并了却没上线」正是这套 CI 要解决的问题，所以不能只看命令有没有报错，
-          # 要回头核对服务器上的 HEAD 就是本次的 SHA。
-          remote=$(ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes "root@$CN_DEPLOY_HOST" \
-            'cd /www/wwwroot/www.aiworkdeck.com/new && git rev-parse HEAD')
-          echo "线上 $remote / 期望 $GITHUB_SHA"
-          [ "$remote" = "$GITHUB_SHA" ] || { echo "线上 HEAD 与本次提交不符"; exit 1; }
-
-      - name: 健康检查
-        run: |
-          set -e
-          # --resolve 直打北京源站，绕开新加坡那层缓存反代，测的才是刚部署的这台。
-          # -L 跟随重定向：首页 / 没有 locale，会被 i18n middleware 307 到 /zh，
-          # 不跟随就恒等于 307、健康检查永远红（国际站那条测的是 /en，自带 locale
-          # 不跳，所以只有这一侧踩到）。
-          code=$(curl -sL -o /dev/null -w '%{http_code}' --max-time 30 \
-            --resolve "www.aiworkdeck.com:443:$CN_DEPLOY_HOST" https://www.aiworkdeck.com/)
-          echo "首页 $code"; [ "$code" = "200" ]
-          # 广场 registry：既验接口活着，也验上面那步 seed 真的生效了
-          n=$(curl -s --max-time 30 --resolve "www.aiworkdeck.com:443:$CN_DEPLOY_HOST" \
-            https://www.aiworkdeck.com/api/registry/skills | node -e \
-            'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const a=JSON.parse(s);console.log(Array.isArray(a)?a.length:0)})')
-          echo "registry 条目数 $n"; [ "$n" -gt 0 ]
-
-      - name: Web artifact and response headers
-        run: bash scripts/web-healthcheck.sh www.aiworkdeck.com "$CN_DEPLOY_HOST" "$GITHUB_SHA"
 
   deploy-intl:
     name: 部署国际站（新加坡）
@@ -557,139 +436,6 @@ jobs:
         run: |
           echo "::error::Server-side npm install / Next build is disabled after #1648 OOM. Use next-build-artifact.yml and the reviewed artifact promotion procedure in DEPLOY.md; this workflow will not deploy."
           exit 1
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - name: 配置 SSH
-        run: |
-          mkdir -p ~/.ssh && chmod 700 ~/.ssh
-          printf '%s\n' "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
-          cat > ~/.ssh/known_hosts <<'EOF'
-          8.222.164.103 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHyiLXuTPwnN3VY40dWigNeosmBPT1/vShAGFj2mHZWB
-          EOF
-          chmod 600 ~/.ssh/known_hosts
-
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          name: web-workbench-${{ github.sha }}
-          path: web-release
-      - name: Stage verified Web artifact
-        run: |
-          set -euo pipefail
-          digest=$(cat web-release/web-workbench.sha256)
-          [[ "$digest" =~ ^[a-f0-9]{64}$ ]]
-          echo "$digest  web-release/web-workbench.tar.gz" | sha256sum -c -
-          scp -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes web-release/web-workbench.tar.gz \
-            root@8.222.164.103:/tmp/awd-web-${{ github.sha }}-${{ github.run_id }}.tar.gz
-
-      - name: Prepare reviewed checkout and atomically install Web artifact
-        env:
-          RELEASE_SHA: ${{ github.sha }}
-          RELEASE_RUN: ${{ github.run_id }}
-          WEB_AI_ACTION: ${{ inputs.web_ai || 'preserve' }}
-        run: |
-          set -euo pipefail
-          case "$WEB_AI_ACTION" in preserve|enable|disable) ;; *) echo "Invalid Web AI action"; exit 1 ;; esac
-          digest=$(cat web-release/web-workbench.sha256)
-          [[ "$digest" =~ ^[a-f0-9]{64}$ ]]
-          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@8.222.164.103 \
-            bash -s -- "$RELEASE_SHA" "$RELEASE_RUN" "$digest" "$WEB_AI_ACTION" <<'REMOTE'
-          set -euo pipefail
-          cd /www/wwwroot/workdeck.ai/app
-          git checkout -- package-lock.json 2>/dev/null || true
-          git pull --ff-only origin master
-          [ "$(git rev-parse HEAD)" = "$1" ] || { echo "Website HEAD differs from reviewed artifact"; exit 1; }
-          # Update only this flag; preserve is a no-op and enable requires an existing key.
-          node scripts/web-ai-flag.mjs "$4" "$2"
-          archive="/tmp/awd-web-$1-$2.tar.gz"
-          echo "$3  $archive" | sha256sum -c -
-          mkdir -p .web-releases
-          stage=$(mktemp -d "$PWD/.web-releases/.stage-XXXXXX")
-          trap 'rm -rf "$stage"' EXIT
-          tar --no-same-owner -xzf "$archive" -C "$stage"
-          node scripts/web-install-artifact.mjs "$stage" "$1-${3:0:16}" "$1"
-          rm -f "$archive"
-          REMOTE
-
-      - name: 跑服务器上的部署脚本
-        run: |
-          set -e
-          # 复用服务器上已有的 /root/deploy-intl.sh，不在这里重抄一遍它的步骤。
-          # 那个脚本里有这台机独有的三道坑（package-lock 还原、python3.11、
-          # better-sqlite3 从源码重建后覆盖 prebuilds），抄成两份必然会漂。
-          #
-          # 它跑约 10 分钟，中途 better-sqlite3 的原生编译会把 SSH 会话挤掉，
-          # 所以后台跑 + 落状态文件 + 轮询，而不是把成败押在这条连接活着上。
-          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@8.222.164.103 \
-            'export AWD_WEB_RELEASE_SHA=${{ github.sha }}
-             test -x /root/deploy-intl.sh || { echo "缺 /root/deploy-intl.sh，见 DEPLOY.md 9.3"; exit 1; }
-             rm -f /root/deploy-intl.status /root/deploy-intl.log
-             nohup setsid bash -c "/root/deploy-intl.sh > /root/deploy-intl.log 2>&1; echo \$? > /root/deploy-intl.status" >/dev/null 2>&1 &
-             echo 已启动'
-
-          for i in $(seq 1 90); do
-            sleep 20
-            st=$(ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@8.222.164.103 \
-              'cat /root/deploy-intl.status 2>/dev/null' || true)
-            if [ -n "$st" ]; then break; fi
-            echo "…部署中（第 $((i*20)) 秒）"
-          done
-
-          echo "===== deploy-intl.log ====="
-          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@8.222.164.103 \
-            'tail -40 /root/deploy-intl.log' || true
-          [ -n "${st:-}" ] || { echo "部署脚本 30 分钟未结束"; exit 1; }
-          [ "$st" = "0" ] || { echo "部署脚本退出码 $st"; exit 1; }
-
-      - name: 种子数据
-        # deploy-intl.sh 里没有这一步，而国际站同样要有精选 Skill。
-        # 不改服务器上那个脚本，在这里单独补一次（幂等）。
-        run: |
-          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@8.222.164.103 \
-            'cd /www/wwwroot/workdeck.ai/app && npm run seed && AWD_WEB_RELEASE_SHA= pm2 restart workdeck-intl --update-env'
-
-      - name: 核对线上确实是这次的提交
-        run: |
-          remote=$(ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@8.222.164.103 \
-            'cd /www/wwwroot/workdeck.ai/app && git rev-parse HEAD')
-          echo "线上 $remote / 期望 $GITHUB_SHA"
-          [ "$remote" = "$GITHUB_SHA" ] || { echo "线上 HEAD 与本次提交不符"; exit 1; }
-
-      - name: 健康检查
-        run: |
-          set -e
-          # better-sqlite3 的加载探针。这台机最阴的失败模式是：install 与 build 全绿、
-          # 页面全部正常（静态页），只有碰库的 API 500，错误只在 pm2 err 日志里。
-          # 不主动探一下，自动部署只会让这种静默故障更难发现。
-          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes root@8.222.164.103 \
-            'cd /www/wwwroot/workdeck.ai/app && node -e "const D=require(\"better-sqlite3\"); new D(\":memory:\").exec(\"create table t(a)\"); console.log(\"better-sqlite3 OK\")"'
-
-          # GitHub 托管 runner 的出口在美国，会命中 nginx 的美国 IP 分流（dev-board#569）：
-          # workdeck.ai 对非爬虫的美国访客 301 到 www.aiworkdeck.us。2026-09-10 起这一步
-          # 因此天天红，而部署本身是成功的。所以两个 Host 分开验：workdeck.ai 接受 200，
-          # 或 301 且 Location 落在 aiworkdeck.us；aiworkdeck.us 自己（同一进程）必须 200。
-          hdr=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 30 \
-            --resolve www.workdeck.ai:443:8.222.164.103 https://www.workdeck.ai/en)
-          echo "首页 workdeck.ai $hdr"
-          case "$hdr" in
-            "200 "*) ;;
-            "301 https://www.aiworkdeck.us/"*) ;;
-            *) echo "workdeck.ai 首页既不是 200 也不是到 .us 的 301"; exit 1 ;;
-          esac
-          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 \
-            --resolve www.aiworkdeck.us:443:8.222.164.103 https://www.aiworkdeck.us/en)
-          echo "首页 aiworkdeck.us $code"; [ "$code" = "200" ]
-
-          # 这条最要紧：桌面端的 JDK HttpClient 默认不跟随重定向，一个 301 会被判成
-          # 「预期外状态」→ MALFORMED。geo 分流最容易在这里做错。
-          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 -X POST \
-            -H 'Content-Type: application/json' -d '{"key":"ci-healthcheck"}' \
-            --resolve www.workdeck.ai:443:8.222.164.103 https://www.workdeck.ai/api/license/verify-key)
-          echo "verify-key $code"; [ "$code" = "200" ]
-
-      - name: Web artifact and response headers
-        run: |
-          bash scripts/web-healthcheck.sh www.workdeck.ai 8.222.164.103 "$GITHUB_SHA"
-          bash scripts/web-healthcheck.sh www.aiworkdeck.us 8.222.164.103 "$GITHUB_SHA"
 
   notify-failure:
     name: 部署失败告警

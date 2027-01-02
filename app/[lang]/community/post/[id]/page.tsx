@@ -11,6 +11,7 @@ import { pageAlternates } from '@/lib/page-metadata';
 import { PostComments } from '@/components/community/PostComments';
 import { PostActions } from './PostActions';
 import { cn } from '@/lib/utils';
+import { routeParams } from '@/lib/route-locale';
 
 /**
  * 帖子详情页（dev-board#316）：博客与讨论帖同一版式——衬线大标题的编辑排版，
@@ -24,7 +25,7 @@ export async function generateMetadata({
 }: {
     params: Promise<{ lang: Locale; id: string }>;
 }): Promise<Metadata> {
-    const { lang, id } = await params;
+    const { lang, id } = await routeParams(params);
     const post = getPost(id);
     if (!post || post.deletedAt || post.hiddenAt) return {};
     return {
@@ -39,7 +40,7 @@ export default async function CommunityPostPage({
 }: {
     params: Promise<{ lang: Locale; id: string }>;
 }) {
-    const { lang, id } = await params;
+    const { lang, id } = await routeParams(params);
     const dict = await getDictionary(lang);
     const t = dict.communityPage;
 

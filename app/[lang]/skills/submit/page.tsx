@@ -10,12 +10,13 @@ import { PageHero } from '@/components/layout/PageHero';
 import { SubmitForm } from './SubmitForm';
 import { AttributionNotice } from '@/components/contributors/AttributionNotice';
 import { NOINDEX } from '@/lib/page-metadata';
+import { routeParams } from '@/lib/route-locale';
 
 export const dynamic = 'force-dynamic';
 
 /** 投稿页：未登录访客（含爬虫）看到的永远是登录墙，不进索引。 */
 export async function generateMetadata({ params }: { params: Promise<{ lang: Locale }> }): Promise<Metadata> {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     return { title: (await getDictionary(lang)).submitPage.title, robots: NOINDEX };
 }
 
@@ -26,7 +27,7 @@ export default async function SubmitSkillPage({
     params: Promise<{ lang: Locale }>;
     searchParams: Promise<{ edit?: string }>;
 }) {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const { edit } = await searchParams;
     const dict = await getDictionary(lang);
     const t = dict.submitPage;

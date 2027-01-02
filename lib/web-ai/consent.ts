@@ -50,16 +50,16 @@ export function withdrawConsent(userId: string, now = new Date().toISOString()) 
 
 /** What the desktop app sends about one answer given there; anything else in the request is refused, so nothing more can be stored. */
 export type DesktopAnswer = Answer & { id: string; kind: 'live' | 'retry' | 'backfill' };
+/** Written back the same way, or it is not a real date: Date turns February 30 into March 2 */
+export const isIsoTime = (iso: string) => { const d = new Date(iso); return !Number.isNaN(d.getTime()) && d.toISOString() === iso; };
 const FIELDS = ['answer', 'answeredAt', 'id', 'kind', 'noticeVersion'];
 export function parseDesktopAnswer(body: unknown): DesktopAnswer | null {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
   const b = body as Record<string, unknown>;
   if (Object.keys(b).sort().join() !== FIELDS.join() || !FIELDS.every(f => typeof b[f] === 'string')) return null;
   const v = b as Record<string, string>;
-  // Written back the same way, or it is not a real date: Date turns February 30 into March 2
-  const real = (iso: string) => { const d = new Date(iso); return !Number.isNaN(d.getTime()) && d.toISOString() === iso; };
   if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(v.id) || !['yes', 'no'].includes(v.answer) || !['live', 'retry', 'backfill'].includes(v.kind)
-    || !real(v.answeredAt) || !real(`${v.noticeVersion}T00:00:00.000Z`)) return null;
+    || !isIsoTime(v.answeredAt) || !isIsoTime(`${v.noticeVersion}T00:00:00.000Z`)) return null;
   // The computer's clock may be wrong; the time is kept as sent, and receivedAt shows ours.
   return v as DesktopAnswer;
 }
@@ -86,9 +86,9 @@ export const CONSENT_KEEP_YEARS = 3;
 
 /**
  * 先不删的账户编号：有投诉、监管问询或争议时，写进 data/consent-hold.txt，一行一个，`#` 之后是说明，`*` 是全部先不删。
- * 没有这个文件就是没有；读不到、或有一行看不懂，就抛错，这一轮什么都不删。
+ * 不加可见标识的申请记录（lib/label-request.ts）用同一个文件。没有这个文件就是没有；读不到、或有一行看不懂，就抛错，这一轮什么都不删。
  */
-function heldBack(): Set<string> {
+export function heldBack(): Set<string> {
   let text = '';
   try {
     text = fs.readFileSync(path.join(process.cwd(), 'data', 'consent-hold.txt'), 'utf-8');

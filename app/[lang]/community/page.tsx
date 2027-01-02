@@ -10,6 +10,7 @@ import { PageHero } from '@/components/layout/PageHero';
 import { REPO_URL } from '@/lib/structured-data';
 import { pageAlternates } from '@/lib/page-metadata';
 import { cn } from '@/lib/utils';
+import { routeParams } from '@/lib/route-locale';
 
 /**
  * 社区信息流（dev-board#310/#316）。维护者拍板的信息架构：扁平一条流 + 固定标签，
@@ -26,7 +27,7 @@ export async function generateMetadata({
 }: {
     params: Promise<{ lang: Locale }>;
 }): Promise<Metadata> {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const dict = await getDictionary(lang);
     return {
         title: dict.communityPage.title,
@@ -48,7 +49,7 @@ export default async function CommunityPage({
     params: Promise<{ lang: Locale }>;
     searchParams: Promise<{ type?: string; tag?: string; page?: string }>;
 }) {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const { type: typeRaw, tag: tagRaw, page: pageRaw } = await searchParams;
     const dict = await getDictionary(lang);
     const t = dict.communityPage;

@@ -409,6 +409,7 @@
     "rechargeProTipCta": "看看個人 Pro",
     "paymentClosed": "你的帳戶暫時不能在網頁上付款。你可以繼續使用帳戶裡已有的餘額。",
     "dangerFactOneSite": "已購的 Skill、外掛與功能無法再取回。",
+    "dangerFactLabelRequest": "如果你申請過不加 AI 可見標識，這些申請和撤回記錄會在註銷後保留 184 天，之後刪除；遇到投訴、監管問詢或爭議時，會留到處理完。",
     "ledgerRecordedAsDebt": "記為欠款 {amount}"
   },
   "accountRequest": {

@@ -1575,6 +1575,7 @@
     "rechargeProTipCta": "Ver Personal Pro",
     "paymentClosed": "Por ahora, tu cuenta no puede realizar pagos en el sitio web. Puedes seguir usando el saldo que ya tienes.",
     "dangerFactOneSite": "Las habilidades, plugins y funciones que hayas comprado no se pueden recuperar.",
+    "dangerFactLabelRequest": "Si has solicitado que no se añada la etiqueta visible de IA, los registros de esas solicitudes y de su retirada se conservan durante 184 días tras la eliminación y después se borran. Si hay una reclamación, una consulta de un regulador o una disputa, se conservan hasta que se resuelva.",
     "ledgerRecordedAsDebt": "Registrado como deuda: {amount}"
   },
   "accountRequest": {

@@ -8,18 +8,19 @@ import { resolveAppLink } from '@/lib/mobile-stores';
 import { PageHero } from '@/components/layout/PageHero';
 import { MobileAppSection } from '../start/MobileAppSection';
 import { brandName } from '@/lib/brand';
+import { routeParams } from '@/lib/route-locale';
 
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Locale }> }): Promise<Metadata> {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const dict = await getDictionary(lang);
     return { title: dict.startPage.mobileApp.title, robots: { index: false } };
 }
 
 /** Landing for the smart /app link when the device can't be sent straight to a store. */
 export default async function GetAppPage({ params }: { params: Promise<{ lang: Locale }> }) {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const t = (await getDictionary(lang)).startPage.mobileApp;
     const ua = (await headers()).get('user-agent') ?? '';
     const decision = resolveAppLink(ua, SITE_ID);

@@ -34,7 +34,7 @@ import { CheckCircle2, Loader2, Mail, TriangleAlert } from 'lucide-react';
  * 所以标题与「写信给谁」这两句必须走本页词典——真正可执行的那部分，
  * 任何语种下都读得懂。
  */
-export function DangerZoneSection({ lang, dict, openRequest }: { lang: Locale; dict: any; openRequest: string }) {
+export function DangerZoneSection({ lang, dict, openRequest, labelRequest }: { lang: Locale; dict: any; openRequest: string; labelRequest: string }) {
     const t = dict.accountPage;
     const email = siteConfig.legalEntity.contactEmail;
 
@@ -179,7 +179,7 @@ export function DangerZoneSection({ lang, dict, openRequest }: { lang: Locale; d
                             </DialogHeader>
 
                             <p className="mt-4 text-sm text-neutral-gray-dark">{t.dangerLead}</p>
-                            <ClosingFacts facts={facts} openRequest={openRequest} />
+                            <ClosingFacts facts={facts} labelRequest={labelRequest} openRequest={openRequest} />
                             {appleRenew && (
                                 <p className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-[13px] leading-relaxed text-neutral-gray-dark">
                                     {t.dangerAppleRenew}

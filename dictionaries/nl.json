@@ -1565,6 +1565,7 @@
     "rechargeProTipCta": "Personal Pro bekijken",
     "paymentClosed": "Met uw account kunt u voorlopig niet betalen op de website. U kunt uw bestaande saldo blijven gebruiken.",
     "dangerFactOneSite": "Vaardigheden, plug-ins en functies die u heeft gekocht, kunnen niet worden hersteld.",
+    "dangerFactLabelRequest": "Als u hebt gevraagd het zichtbare AI-label niet toe te voegen, worden de gegevens over die verzoeken en de intrekking ervan na de verwijdering 184 dagen bewaard en daarna gewist. Bij een klacht, een vraag van een toezichthouder of een geschil worden ze bewaard totdat dit is opgelost.",
     "ledgerRecordedAsDebt": "Geregistreerd als openstaand bedrag: {amount}"
   },
   "accountRequest": {

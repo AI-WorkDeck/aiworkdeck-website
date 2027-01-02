@@ -6,6 +6,7 @@ import type { Locale } from '@/i18n-config';
 import { getDictionary } from '@/get-dictionary';
 import { pageAlternates } from '@/lib/page-metadata';
 import { MarketplaceHero } from '../MarketplaceHero';
+import { routeParams } from '@/lib/route-locale';
 
 // Provider-owned references only. Credentials are entered in the desktop, never here.
 const providers = [
@@ -20,7 +21,7 @@ const providers = [
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Locale }> }): Promise<Metadata> {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const dict = await getDictionary(lang);
     return {
         title: dict.mcpPage.title,
@@ -30,7 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: Loc
 }
 
 export default async function McpPage({ params }: { params: Promise<{ lang: Locale }> }) {
-    const { lang } = await params;
+    const { lang } = await routeParams(params);
     const dict = await getDictionary(lang);
     const t = dict.mcpPage;
     return (

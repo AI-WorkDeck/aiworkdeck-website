@@ -15,6 +15,7 @@ export async function register() {
         const { purgeSignInChanges } = await import('@/lib/sign-in-changes');
         const { purgeContactLogs } = await import('@/lib/contact-logs');
         const { purgeOldConsents } = await import('@/lib/web-ai/consent');
+        const { purgeLabelRequests } = await import('@/lib/label-request');
         const { finishClosings } = await import('@/lib/account-closing');
         const { clearExpiredResponses } = await import('@/lib/gateway/idempotency');
         const { purgeFinishedRequests } = await import('@/lib/account-requests');
@@ -43,5 +44,9 @@ export async function register() {
             // 发码记录满 24 小时、登录失败记录满 15 分钟就删（里面有网络地址），不等下一次触发
             try { purgeCodeSendRecords(); } catch (e) { console.error('[code-send-guard] clean-up skipped:', (e as { code?: string })?.code ?? 'error'); }
         }, 60_000).unref();
+        setInterval(() => {
+            // 撤回或注销满 184 天的「不加可见标识」申请记录
+            try { purgeLabelRequests(); } catch (e) { console.error('[label] clean-up skipped:', (e as { code?: string })?.code ?? 'error'); }
+        }, 3_600_000).unref();
     }
 }

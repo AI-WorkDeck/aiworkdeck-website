@@ -257,6 +257,27 @@ trialStartedAt, trialEndsAt, region, serverTime`（字段集由 `scripts/verify-
 - **400** `invalid_body`、**409** `id_conflict`（编号已被另一条记录使用）：重发也不会成功，桌面端不再重试。
 - **401** Key 无效；**429** `too_many`（一个账户 24 小时内 200 条）；5xx、断网：保留在本机，以后重发。
 
+### GET /api/account/ai-label（不带 Key）
+
+响应 **200** `{ termsVersion }`：国内站现行条款里标识义务的版本（`YYYY-MM-DD`，就是生效日），条款没生效时为 `null`；国际站恒为 `null`。
+`null` 或接口不存在（404）时，桌面端一律带可见标识，不提供「不加」。版本变了，原来的申请不再适用，桌面端重新询问。桌面端每 6 小时查一次。
+
+### POST /api/account/ai-label（Bearer awdk_）
+
+桌面端把「不加 AI 可见标识」的每一次申请、每一次撤回各发一条，官网只增不改地存下来（dev-board#3062）。加不加由桌面端自己决定，不看这里的记录。
+一直保留标识的人不发送。请求只能有这四项，都是字符串；多一项就 400，复制、导出的时间和内容编号都不会存进来：
+
+| 字段 | 说明 |
+|---|---|
+| id | 随机 UUID（小写），每次回答生成一次；重发用同一个 |
+| answer | `off` 申请不加；`on` 撤回申请 |
+| answeredAt | 用户作出回答的时间，UTC，固定写到毫秒。重发填原来的时间 |
+| termsVersion | 当时的条款版本，取自上面的接口；撤回时填申请时的版本 |
+
+- **200** `{ recorded, duplicate }`：新存一条 `true/false`；同一条重发 `false/true`；国际站不存，标识条款从未生效过时也不存，`false/false`。
+- **400** `invalid_body`、**400** `unknown_terms_version`（不是生效过的条款版本；已被换掉的旧版本仍收；同一账户在同一版本下有申请的，撤回一律收）、**409** `id_conflict`：重发也不会成功，桌面端不再重试。
+- **401** Key 无效：等用户重新登录后再发；**429** `too_many`（一个账户 24 小时内 200 条）；5xx、断网：保留在本机，以后重发。
+
 ### POST /api/account/ai-key（Bearer 或 Cookie）
 
 请求体为空。响应 **200**：
