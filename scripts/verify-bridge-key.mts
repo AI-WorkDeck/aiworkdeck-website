@@ -8,6 +8,7 @@ process.env.AWD_KEY_ENCRYPTION_SECRET = 'synthetic-platform-encryption';
 const { createUser } = await import('../lib/users');
 const { getDb } = await import('../lib/db');
 const { BRIDGE_KEY_TTL_MS, MAX_ACTIVE_KEYS, countActiveKeys, findUserByApiKey, issueLoginKey, listApiKeys, revokeApiKey } = await import('../lib/api-keys');
+const { listSignInChanges } = await import('../lib/sign-in-changes');
 const { resolveKeyUser } = await import('../lib/account-auth');
 const { issueRuntimeToken, resolveRuntimeUser } = await import('../lib/platform-ai/auth');
 const { NextRequest } = await import('next/server');
@@ -134,4 +135,76 @@ assert.deepEqual(all.map(s => aiWorks(s.ai, many)), all.map((_, i) => i > 0), 'O
 assert.ok(revokeApiKey(many, all[5].id));
 assert.ok(!aiWorks(all[5].ai, many) && aiWorks(all[6].ai, many));
 
-console.log('PASS: one limit of 10, phone / add-in keys go first; bridge keys have short, narrow direct use; AI tokens survive expiry and stop on revoke');
+// 7. Auto-evicting keys at the 10-key limit records one sign_in_change row per evicted key,
+//    matching single-device revocation, without touching the newly issued key or other active keys.
+const storedKey = (id: number) => getDb()
+  .prepare('SELECT keyHash AS hash, createdAt, revokedAt FROM api_keys WHERE id = ?')
+  .get(id) as { hash: string; createdAt: string; revokedAt: string | null };
+const changesFor = (userId: string) => listSignInChanges(0).changes
+  .filter(c => c.accountId === userId)
+  .map(c => ({ accountId: c.accountId, at: c.at, all: c.all, deleted: c.deleted, keys: c.keys }));
+const expectedRow = (userId: string, keyId: number) => {
+  const row = storedKey(keyId);
+  assert.ok(row.revokedAt, `evicted key ${keyId} has revokedAt`);
+  return { accountId: userId, at: row.revokedAt, all: false, deleted: false, keys: [{ hash: row.hash, createdAt: row.createdAt }] };
+};
+
+// Same format for auto-evicted all[0] and manually revoked all[5].
+assert.deepEqual(changesFor(many), [expectedRow(many, all[0].id), expectedRow(many, all[5].id)],
+  'Auto-eviction and manual revoke write identical sign_in_change rows');
+
+const evict = await newUser('evict');
+const bridge0 = issueLoginKey(evict, addinLabel, true);
+age(evict);
+const evictDesktops = Array.from({ length: MAX_ACTIVE_KEYS - 1 }, (_, i) => {
+  const k = issueLoginKey(evict, `Evict Desktop ${i} (Mac)`);
+  age(evict);
+  return k;
+});
+assert.equal(countActiveKeys(evict), MAX_ACTIVE_KEYS);
+assert.deepEqual(changesFor(evict), [], 'Issuing up to 10 keys writes no sign_in_change rows');
+
+// 7a. 11th sign-in (bridge) evicts bridge0 and records it in sign_in_change.
+const bridge1 = issueLoginKey(evict, addinLabel, true);
+assert.equal(countActiveKeys(evict), MAX_ACTIVE_KEYS);
+assert.ok(storedKey(bridge0.info.id).revokedAt);
+assert.equal(storedKey(bridge1.info.id).revokedAt, null);
+assert.ok(evictDesktops.every(d => findUserByApiKey(d.plaintextKey)?.id === evict));
+assert.deepEqual(changesFor(evict), [expectedRow(evict, bridge0.info.id)],
+  'Auto-evicting a phone/add-in key records one sign_in_change row for that key only');
+
+// 7b. 12th sign-in (desktop) keeps bridge1 (inUse) and evicts the oldest desktop (evictDesktops[0]).
+age(evict);
+const deskNext = issueLoginKey(evict, 'Evict Desktop Next (Mac)');
+assert.equal(countActiveKeys(evict), MAX_ACTIVE_KEYS);
+assert.equal(findUserByApiKey(evictDesktops[0].plaintextKey), undefined);
+assert.equal(findUserByApiKey(deskNext.plaintextKey)?.id, evict);
+assert.equal(storedKey(bridge1.info.id).revokedAt, null);
+assert.ok(evictDesktops.slice(1).every(d => findUserByApiKey(d.plaintextKey)?.id === evict));
+assert.deepEqual(changesFor(evict), [expectedRow(evict, bridge0.info.id), expectedRow(evict, evictDesktops[0].info.id)],
+  'Auto-evicting a desktop key records one sign_in_change row for that key only');
+
+// 7c. Multi-key overflow (> 1 evicted in one transaction) records one row per evicted key.
+const nowIso = new Date().toISOString();
+for (const idx of [1, 2]) {
+  getDb().prepare('INSERT INTO api_keys (userId, keyHash, prefix, createdAt, label, bridge) VALUES (?, ?, ?, ?, ?, 0)')
+    .run(evict, `synthetic-overflow-hash-${idx}`, 'awdk_overflo', nowIso, `Overflow ${idx} (Mac)`);
+}
+assert.equal(countActiveKeys(evict), MAX_ACTIVE_KEYS + 2);
+const deskAfterOverflow = issueLoginKey(evict, 'Evict Desktop After Overflow (Mac)');
+assert.equal(countActiveKeys(evict), MAX_ACTIVE_KEYS);
+assert.equal(findUserByApiKey(deskAfterOverflow.plaintextKey)?.id, evict);
+assert.equal(storedKey(bridge1.info.id).revokedAt, null);
+assert.deepEqual(
+  changesFor(evict),
+  [
+    expectedRow(evict, bridge0.info.id),
+    expectedRow(evict, evictDesktops[0].info.id),
+    expectedRow(evict, evictDesktops[1].info.id),
+    expectedRow(evict, evictDesktops[2].info.id),
+    expectedRow(evict, evictDesktops[3].info.id),
+  ],
+  'Multi-key overflow records one sign_in_change row per evicted key and none for active/new keys'
+);
+
+console.log('PASS: one limit of 10, phone / add-in keys go first; bridge keys have short, narrow direct use; AI tokens survive expiry and stop on revoke; auto-eviction records sign_in_change');
