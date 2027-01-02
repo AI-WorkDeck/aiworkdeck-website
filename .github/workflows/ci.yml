@@ -100,6 +100,8 @@ jobs:
         run: npx tsx --tsconfig tsconfig.json scripts/verify-web-engine-prefetch.mts
       - name: Web cache headers, middleware bypass, and canonical entry links
         run: npx tsx --tsconfig tsconfig.json scripts/verify-web-cache-headers.mts
+      - name: Remote page out of reach while its switch is off
+        run: npx tsx --tsconfig tsconfig.json scripts/verify-remote-page-switch.mts
       - name: Marketplace terminology (X-S3)
         run: node scripts/verify-marketplace-terms.mjs
       - name: Pricing card buttons stack
@@ -247,6 +249,20 @@ jobs:
         with:
           name: firefox-browser
           path: ${{ runner.temp }}/firefox-browser
+          if-no-files-found: ignore
+          retention-days: 3
+      - name: Remote page in Chrome
+        timeout-minutes: 5
+        env:
+          PUPPETEER_EXECUTABLE_PATH: /usr/bin/google-chrome
+          AWD_BROWSER_TEST_OUTPUT: ${{ runner.temp }}/remote-browser
+        run: npm run test:remote-browser --prefix web-workbench
+      - name: Screenshots of a failed remote page run
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: remote-browser
+          path: ${{ runner.temp }}/remote-browser
           if-no-files-found: ignore
           retention-days: 3
       # Only deployment jobs consume this package. PR/push still run every build and verification below.

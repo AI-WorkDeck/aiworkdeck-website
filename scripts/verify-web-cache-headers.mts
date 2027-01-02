@@ -98,6 +98,8 @@ for (const font of ['cjk.ttc', 'cjk-serif.otf', 'cjk-kai.ttf', 'cjk-fangsong.ttf
 const revalidatePaths = [
   '/web',
   '/web/index.html',
+  '/web/remote',
+  '/web/remote.html',
   '/web/editor/editor.html',
   '/web/editor/office_thread.js',
   '/web/editor/zeta.js',
