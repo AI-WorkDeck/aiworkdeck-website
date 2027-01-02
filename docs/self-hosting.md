@@ -17,6 +17,9 @@ npm run build
 npm start -- -p 3000
 ```
 
+The site answers on `127.0.0.1` only; visitors reach it through nginx on the same machine (see below). If your proxy runs
+somewhere else, for example in another container, start it with `npm start -- -p 3000 -H 0.0.0.0` and keep the port closed to the internet.
+
 Do not edit a file of this repo. Everything about your brand is in your folder, and an update stays a plain `git pull`.
 If the folder lacks something, `npm run build` stops and names the value and the file. To look at an unfinished brand,
 also set `AWD_BRAND_DRAFT=1`.

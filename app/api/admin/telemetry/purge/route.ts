@@ -25,16 +25,14 @@ const MAX_RETENTION_MONTHS = 120;
  * 那个任务（getBalance 本就排除过期批次），而这里没有任何「视图层兜底」，
  * 数据留在库里就是留着了。所以这条 cron 挂了要当回事。
  *
- * 鉴权沿用后台唯一凭据：awd_admin cookie 的值就是 AWD_ADMIN_TOKEN 原文，
- * 所以 cron 直接带 cookie 即可，不必为一个定时任务把 Bearer 也放进 isAdminRequest
- * （那会同时放宽全部 admin 端点的入口）。
+ * 鉴权沿用后台口令：cron 在请求头 X-Awd-Admin-Token 里带 AWD_ADMIN_TOKEN（见 lib/admin.ts）。
  *
  * 副作用提醒：清理跑完，admin 看板的「累计安装数」会变小、24 个月前的留存 cohort
  * 会整行消失。这是保留期政策的必然结果，不是数据事故，详见 summarizeTelemetry 的注释。
  *
  * crontab（每天凌晨 5 点，与 backup-db 的 3 点、credits/expire 的 4 点错开；
  * 排在备份之后，让当天的快照里还留着清理前的行，便于事后核对删了什么）：
- *   0 5 * * * curl -fsS -X POST -H "Cookie: awd_admin=$AWD_ADMIN_TOKEN" \
+ *   0 5 * * * printf 'X-Awd-Admin-Token: \%s\n' "$AWD_ADMIN_TOKEN" | curl -fsS -X POST -H @- \
  *     http://127.0.0.1:3000/api/admin/telemetry/purge >> /var/log/awd-telemetry-purge.log 2>&1
  */
 export async function POST(request: NextRequest) {

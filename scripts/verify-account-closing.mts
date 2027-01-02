@@ -299,7 +299,7 @@ await check('到期的发送记录与登录失败记录由每小时任务删除�
         db.prepare("INSERT INTO mail_send_log(scene,email,sentAt) VALUES('login',?,?)").run(who, now - age);
         db.prepare("INSERT INTO login_attempt(scope,key,failedAt) VALUES('account',?,?)").run(who, now - age);
     }
-    await quiet(() => reconcile(new Req('http://localhost/x', { method: 'POST', headers: { cookie: 'awd_admin=synthetic-admin-token' } })));
+    await quiet(() => reconcile(new Req('http://localhost/x', { method: 'POST', headers: { 'x-awd-admin-token': 'synthetic-admin-token' } })));
     for (const [t, c] of [['sms_send_log', 'phone'], ['mail_send_log', 'email'], ['login_attempt', 'key']]) assert.deepEqual(db.prepare(`SELECT ${c} AS v FROM ${t}`).all(), [{ v: 'new' }], t);
 });
 
@@ -309,7 +309,7 @@ await check('过期没用的验证码行由每小时任务删除；有效的、�
         db.prepare(`DELETE FROM ${t}`).run();
         for (const [who, at] of [['older', since - 1000], ['expired', since + 1], ['valid', Date.now() + 300_000]] as const) db.prepare(`INSERT INTO ${t}(scene,${c},codeHash,expiresAt) VALUES('login',?,'h',?)`).run(who, at);
     }
-    await quiet(() => reconcile(new Req('http://localhost/x', { method: 'POST', headers: { cookie: 'awd_admin=synthetic-admin-token' } })));
+    await quiet(() => reconcile(new Req('http://localhost/x', { method: 'POST', headers: { 'x-awd-admin-token': 'synthetic-admin-token' } })));
     for (const [t, c] of [['sms_code', 'phone'], ['mail_code', 'email']]) assert.deepEqual(db.prepare(`SELECT ${c} AS v FROM ${t} ORDER BY v`).all(), [{ v: 'older' }, { v: 'valid' }], t);
     const { oldCodes } = await import('@/lib/contact-logs');
     assert.deepEqual(oldCodes(db, false), { sms_code: 1, mail_code: 1 });
@@ -368,7 +368,7 @@ await check('AI 出境同意：注销后留作证明，满 3 年由定期清理�
     for (const odd of ['0', '1', '待核对 1', '2020-01-01', '']) { closedAt('consent-unclear', odd); assert.equal(purgeOldConsents(new Date('2031-01-01T00:00:00.000Z')), 0, `看不懂的注销时间：${odd}`); }
     assert.deepEqual(left(), ['consent-active', 'consent-almost', 'consent-nobody', 'consent-now', 'consent-unclear']);
     closedAt('consent-almost', new Date(Date.now() - 4 * 365 * 86_400_000).toISOString());
-    const { value: cron } = await quiet(() => reconcile(new Req('http://localhost/x', { method: 'POST', headers: { cookie: 'awd_admin=synthetic-admin-token' } })));
+    const { value: cron } = await quiet(() => reconcile(new Req('http://localhost/x', { method: 'POST', headers: { 'x-awd-admin-token': 'synthetic-admin-token' } })));
     const body = await cron.json();
     assert.equal(body.oldConsents, 1, '挂在现有的定期清理上');
     assert.deepEqual(left(), ['consent-active', 'consent-nobody', 'consent-now', 'consent-unclear'], '没有可用注销时间的留着待人工核对');

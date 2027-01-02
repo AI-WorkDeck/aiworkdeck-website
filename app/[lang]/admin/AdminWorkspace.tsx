@@ -147,8 +147,8 @@ export function AdminWorkspace({ initial, copy, tooMany, lang }: { initial: View
                         <button
                             type="button"
                             onClick={async () => {
-                                await window.fetch('/api/admin/login', { method: 'DELETE' });
-                                needLogin();
+                                const res = await window.fetch('/api/admin/login', { method: 'DELETE' }).catch(() => null);
+                                if (res?.ok) needLogin(); else setDenied(T.logoutFailed);
                             }}
                             className="flex h-11 w-full items-center gap-2 text-sm text-neutral-gray-medium hover:text-ink lg:h-10"
                         >

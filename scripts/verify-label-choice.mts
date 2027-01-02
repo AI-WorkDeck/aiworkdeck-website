@@ -198,7 +198,7 @@ console.log('ok clean-up: 184 days after we received the withdrawal, or after cl
 closedAt('unclear', new Date(Date.now() - 185 * DAY).toISOString());
 put('old', ids.unclear, 'off', new Date(Date.now() - 200 * DAY).toISOString());
 const { POST: reconcile } = await import('@/app/api/admin/ai/reconcile/route');
-const body = await (await reconcile(new NextRequest('http://localhost/x', { method: 'POST', headers: { cookie: 'awd_admin=synthetic-admin-token' } }))).json();
+const body = await (await reconcile(new NextRequest('http://localhost/x', { method: 'POST', headers: { 'x-awd-admin-token': 'synthetic-admin-token' } }))).json();
 assert.equal(body.oldLabelRequests, 2, JSON.stringify(body));
 const timers = fs.readFileSync(path.join(import.meta.dirname, '..', 'instrumentation.ts'), 'utf8').split('setInterval(').slice(1).filter(t => t.includes('purgeLabelRequests('));
 assert.equal(timers.length, 1);

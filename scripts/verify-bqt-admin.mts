@@ -70,7 +70,7 @@ function req(url: string, { method = 'GET', body, auth = true }: Init = {}) {
   return new NextRequest(`https://www.aiworkdeck.com${url}`, {
     method,
     headers: {
-      ...(auth ? { cookie: `awd_admin=${TOKEN}` } : {}),
+      ...(auth ? { 'x-awd-admin-token': TOKEN } : {}),
       'x-forwarded-for': '203.0.113.7',
       ...(body !== undefined ? { 'content-type': 'application/json' } : {}),
     },

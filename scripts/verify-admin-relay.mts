@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { NextRequest } from 'next/server';
+const { adminRole, newSession } = await import('@/lib/admin');
 const { relayAdmin, allowedRelayPath } = await import('@/lib/admin-relay');
 const { POST: login } = await import('@/app/api/admin/login/route');
 const { SITE_ID, siteConfigOf, siteOrigins } = await import('@/lib/site-config');
@@ -18,7 +19,7 @@ for (const configured of [undefined, '', 'short-key!!']) {
 for (const configured of ['test-key-12!', 'local-synthetic-admin-token']) {
   const accepted = await loginStatus(configured, configured);
   assert.equal(accepted.status, 200);
-  assert.equal(accepted.cookies.get('awd_admin')?.value, configured);
+  assert.equal(adminRole(new NextRequest('https://console.example/', { headers: { cookie: `awd_admin=${accepted.cookies.get('awd_admin')!.value}` } })), 'full');
   assert.equal((await loginStatus(configured, configured.slice(0, -1) + '?')).status, 401);
   assert.equal((await loginStatus(configured, '')).status, 401);
 }
@@ -32,7 +33,7 @@ const originalFetch = globalThis.fetch;
 globalThis.fetch = (async (url: URL, init: RequestInit) => { calls++; checkRequest(url, init); return response(); }) as typeof fetch;
 function request(method = 'GET', headers: Record<string, string> = {}, body?: string) {
   return new NextRequest('https://console.example/api/admin/sites/intl/admin/overview?q=one', {
-    method, headers: { cookie: 'awd_admin=test-key-12!; unrelated=private', origin: 'https://console.example', ...headers }, body,
+    method, headers: { cookie: `awd_admin=${newSession('full')}; unrelated=private`, origin: 'https://console.example', ...headers }, body,
   });
 }
 async function status(req: NextRequest, site: string, path: string[], expected: number) {
@@ -58,7 +59,8 @@ try {
     assert.equal(url.searchParams.get('q'), 'one');
     assert.equal(url.searchParams.get('site'), remote);
     const h = new Headers(init.headers);
-    assert.equal(h.get('cookie'), `awd_admin=remote-synthetic-admin-token; awd_site=${remote}`);
+    assert.equal(h.get('x-awd-admin-token'), 'remote-synthetic-admin-token');
+    assert.equal(h.get('cookie'), `awd_site=${remote}`);
     assert.equal(h.get('authorization'), null);
     assert.equal(h.get('origin'), url.origin);
     assert.equal(init.redirect, 'manual');

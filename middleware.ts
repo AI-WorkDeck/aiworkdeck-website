@@ -14,6 +14,8 @@ import { SITE_ID } from '@/lib/site-config';
 import { isWishPath, WISH_URL } from '@/lib/wish-link';
 import { isOffered } from '@/lib/features';
 
+const NOT_OFFERED_HEADER = 'x-awd-not-offered';
+
 export function resolveRequestLocale(request: NextRequest): string {
     const cookieLang = request.cookies.get(LANG_COOKIE)?.value;
     if (cookieLang && cookieLang !== 'system') {
@@ -137,9 +139,8 @@ function handleSiteOptIn(request: NextRequest) {
 export function middleware(request: NextRequest) {
     const pathname = request.nextUrl.pathname;
 
-    if (pathname === '/.well-known/security.txt') {
-        return NextResponse.rewrite(new URL('/api/security-txt', request.url));
-    }
+    // Only the branch below sets this header; from outside it would show the 404 page at any address.
+    if (request.headers.has(NOT_OFFERED_HEADER)) return new NextResponse(null, { status: 404 });
 
     // A part the brand leaves out has no API either.
     if (/^\/api\/(community|quiz)\//.test(pathname) && !isOffered(pathname.slice(4))) return NextResponse.json({ error: 'not_found' }, { status: 404 });
@@ -175,7 +176,11 @@ export function middleware(request: NextRequest) {
     // Pages the brand leaves out (lib/features.ts): show the site's own 404 page.
     const [, first = '', ...tail] = pathname.split('/');
     if ((i18n.locales as readonly string[]).includes(first) && !isOffered(`/${tail.join('/')}`)) {
-        return NextResponse.rewrite(new URL(`/${first}/not-offered`, request.url));
+        // next.config.ts rewrites on this header. A rewrite from here is an absolute URL on "localhost", which
+        // Next takes for another server when it listens on 127.0.0.1, and then calls over the network.
+        const headers = new Headers(request.headers);
+        headers.set(NOT_OFFERED_HEADER, '1');
+        return NextResponse.next({ request: { headers } });
     }
 
     // Check if there is any supported locale in the pathname
@@ -234,7 +239,6 @@ export function middleware(request: NextRequest) {
 export const config = {
     matcher: [
         '/((?!api|_next/static|_next/image|\\.well-known/|web/assets/|web/editor/|web/licenses/|favicon.ico|robots.txt|sitemap.xml|llms.txt|og.png|.*\\.(?:svg|png|jpg|jpeg|gif|webp|mp4|webm)$).*)',
-        '/.well-known/security.txt',
         '/api/admin/:path*',
         '/api/community/:path*',
         '/api/quiz/:path*',

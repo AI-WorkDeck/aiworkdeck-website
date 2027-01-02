@@ -89,7 +89,7 @@ const codeRow = (code: string) =>
 const adminReq = (body?: unknown, method = 'GET') =>
   new NextRequest('http://localhost/api/admin/gift-codes', {
     method,
-    headers: { cookie: `awd_admin=${process.env.AWD_ADMIN_TOKEN}`, 'content-type': 'application/json' },
+    headers: { 'x-awd-admin-token': process.env.AWD_ADMIN_TOKEN!, 'content-type': 'application/json' },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
 
@@ -411,7 +411,7 @@ ok('PATCH /api/admin/gift-codes：撤销生效（大小写不敏感），重复�
 // 而表头「未核销 N」是全表口径，两个数字对不上且没有任何提示。
 const adminExport = await adminGiftGET(
   new NextRequest('http://localhost/api/admin/gift-codes?export=available', {
-    headers: { cookie: `awd_admin=${process.env.AWD_ADMIN_TOKEN}` },
+    headers: { 'x-awd-admin-token': process.env.AWD_ADMIN_TOKEN! },
   })
 );
 assert.strictEqual(adminExport.status, 200);

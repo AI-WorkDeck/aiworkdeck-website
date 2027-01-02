@@ -12,7 +12,7 @@ const { siteConfig } = await import('@/lib/site-config');
 const { brandMail } = await import('@/lib/mail-template');
 const { features } = brand;
 
-const status = (path: string) => middleware(new NextRequest(`${siteConfig.origin}/en${path}`))?.headers.get('x-middleware-rewrite')?.endsWith('/not-offered') ? 404 : 200;
+const status = (path: string) => middleware(new NextRequest(`${siteConfig.origin}/en${path}`))?.headers.get('x-middleware-request-x-awd-not-offered') ? 404 : 200;
 const marketing = ['/articles', '/videos', '/videos/ep-lit-01', '/faq', '/updates', '/workspace', '/deployment'];
 for (const path of marketing) assert.equal(status(path), features.marketingContent === 'default' ? 200 : 404, path);
 for (const path of ['/contributors', '/transparency']) assert.equal(status(path), features.openSourceCards ? 200 : 404, path);

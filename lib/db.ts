@@ -2374,6 +2374,13 @@ export const MIGRATIONS: Array<{ version: number; up: (d: Database.Database) => 
       if (!cols.includes('keyId')) d.exec('ALTER TABLE platform_ai_request ADD COLUMN keyId INTEGER;');
     },
   },
+  {
+    // Admin sessions that were signed out before they expired (lib/admin.ts). digest = SHA-256 of the cookie, never the cookie itself.
+    version: 89,
+    up(d) {
+      d.exec('CREATE TABLE IF NOT EXISTS admin_session_ended (digest TEXT PRIMARY KEY, expiresAt INTEGER NOT NULL);');
+    },
+  },
 ];
 
 /**

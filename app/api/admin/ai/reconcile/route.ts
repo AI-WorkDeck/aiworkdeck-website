@@ -33,7 +33,7 @@ const STALE_IN_FLIGHT_MS = 15 * 60 * 1000;
  *    pending 会永远悬着：钱已扣、状态停在 pending。所以入口下线与本任务必须同批上线。
  *
  * crontab（每小时，与备份/到期清理错开）：
- *   17 * * * * curl -fsS -X POST -H "Cookie: awd_admin=$AWD_ADMIN_TOKEN" \
+ *   17 * * * * printf 'X-Awd-Admin-Token: \%s\n' "$AWD_ADMIN_TOKEN" | curl -fsS -X POST -H @- \
  *     http://127.0.0.1:3000/api/admin/ai/reconcile >> /var/log/awd-ai-reconcile.log 2>&1
  */
 export async function POST(request: NextRequest) {
