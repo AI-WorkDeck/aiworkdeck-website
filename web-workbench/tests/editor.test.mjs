@@ -22,3 +22,20 @@ test('the check finds an edit whose notice was dropped, and an unreadable revisi
 test('a later gesture keeps the question open: the earlier check does not settle it, nor does it shorten a menu command',async()=>{const s=barrierSession();s.revision=10;s.suspectEdit(1200);const earlier=s.suspectTimer,until=s.suspectUntil;s.suspectEdit();await s.checkSuspected(earlier);assert.equal(s.atRisk,true);assert.equal(s.suspectUntil,until);clearTimeout(s.suspectTimer)});
 test('no document or one still loading: nothing to ask about',()=>{for(const state of [{file:null},{loading:true},{disposed:true}]){const s=barrierSession();Object.assign(s,state);s.suspectEdit();assert.equal(s.atRisk,false)}});
 test('a gesture right after a width change is still checked at once, and compared before it is saved',async()=>{const s=barrierSession();s.revision=11;s.viewChangedAt=Date.now();s.suspectEdit();clearTimeout(s.suspectTimer);await s.checkSuspected();clearTimeout(s.timer);assert.equal(s.atRisk,true);assert.equal(s.edited,false)});
+test('exportBytes returns exact stored bytes when clean and exports from engine when dirty or composing',async()=>{
+ const s=barrierSession();
+ const stored=new Uint8Array([9,8,7,6]);
+ s.file={id:'a',version:1,name:'a.docx',bytes:stored};
+ s.revision=10;s.savedRevision=10;s.dirty=false;s.edited=false;s.composing=false;
+ const clean=await s.exportBytes();
+ assert.deepEqual(clean.bytes,stored);
+ assert.equal(s.commands.includes('export_document'),false);
+ s.revision=11;
+ const moved=await s.exportBytes();
+ assert.equal(moved.bytes[0],11);
+ assert.equal(s.commands.filter(c=>c==='export_document').length,1);
+ s.revision=10;s.composing=true;s.commitComposition=()=>{s.composing=false};
+ const composed=await s.exportBytes();
+ assert.equal(composed.bytes[0],10);
+ assert.equal(s.commands.filter(c=>c==='export_document').length,2);
+});

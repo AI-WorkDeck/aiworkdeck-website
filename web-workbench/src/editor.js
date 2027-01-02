@@ -252,7 +252,7 @@ export class EditorSession{
   try{const after=await this.readText();const expected=before.replace(proposal.original,()=>proposal.replacement);if(after!==expected)throw Error('REPLACEMENT_VERIFICATION_FAILED')}catch(e){await this.exec('undo',{steps:1});this.markDirty();await this.flush();throw e}
   await this.flush();return this.file;
  },{busy:true})}
- exportBytes(){return this.run(async()=>{if(!this.file)throw Error('NO_DOCUMENT');if(this.readOnly)return {name:this.file.name,bytes:this.file.bytes};this.commitComposition({refocus:true});const r=await this.exec('export_document',{name:this.file.name});return {name:this.file.name,bytes:new Uint8Array(r.bytes)}})}
+ exportBytes(){return this.run(async()=>{if(!this.file)throw Error('NO_DOCUMENT');if(this.readOnly)return {name:this.file.name,bytes:new Uint8Array(this.file.bytes)};const wasComposing=!!this.composing;this.commitComposition({refocus:true});if(!wasComposing&&!this.dirty&&!this.edited&&this.file.bytes?.length){const revision=await this.readRevision();if(revision===this.savedRevision||await this.unchanged())return {name:this.file.name,bytes:new Uint8Array(this.file.bytes)}}const r=await this.exec('export_document',{name:this.file.name});return {name:this.file.name,bytes:new Uint8Array(r.bytes)}})}
  beginAgent(){return this.agent.begin()}
  agentContext(runId,options){return this.agent.context(runId,options)}
  executeAgentTool(runId,callId,name,args){return this.agent.execute(runId,callId,name,args)}
