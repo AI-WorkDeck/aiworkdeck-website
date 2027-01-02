@@ -212,3 +212,70 @@ test('Stop and the time limit also end a run that is still starting',async t=>{
  const stopped=f.begin().catch(e=>e.code);await pause(300);f.s.endAgent('preparing');assert.equal(await within(stopped,300),'AGENT_STOPPED');
  const late=f.begin().catch(e=>e.code);if(f.s.agent.starting)f.s.agent.starting.deadline=Date.now()+200;assert.equal(await within(late,500),'AGENT_DEADLINE');
 });
+test('checkpoint and restore preserve exact pre-run file bytes even after doc_find_text flushes search bookmarks',async t=>{
+ const f=fixture(t);
+ const original=new TextEncoder().encode(JSON.stringify({paragraphs:['甲方30日付款。','删除此段','尾段'],tables:[],format:f.engine.format,originalMarker:'RAW_ORIGINAL_BYTES',padding:'o'.repeat(120)}));
+ f.s.file={id:'f',name:'合成.docx',version:1,bytes:new Uint8Array(original)};
+ const saves=[];
+ f.s.store={saveFile:async(id,bytes,version)=>{saves.push({id,bytes:new Uint8Array(bytes),version});return {...f.s.file,version:version+1,bytes:new Uint8Array(bytes)}}};
+ const ctx=await f.begin();
+ assert.equal(saves.length,0,'begin does not re-serialize an unedited document');
+ // Step 1: doc_find_text increments revision (bookmark) and flushes re-serialized bytes to store.
+ const found=await f.s.executeAgentTool(ctx.runId,'find','doc_find_text',{queries:[{text:'30日'}]});
+ assert.equal(found.ok,true);
+ assert.equal(saves.length,1);
+ assert.notDeepEqual(saves[0].bytes,original,'bookmark flush re-serialized bytes');
+ // Step 2: doc_apply_edits checkpoints from pre-run initialBytes, not the bookmark flush.
+ const exportsBeforeEdit=f.engine.commands.filter(c=>c.action==='export_document').length;
+ const result=await f.execute(ctx,[{type:'replace_text',targetId:found.result.queries[0].matches[0].targetId,newText:'45日'}],'edit');
+ assert.equal(result.ok,true);
+ assert.equal(f.engine.commands.filter(c=>c.action==='export_document').length-exportsBeforeEdit,1);
+ assert.equal(saves.length,2);
+ const restored=await f.s.restoreAgent(ctx.runId);
+ assert.equal(restored.saved,true);
+ assert.deepEqual(f.engine.paragraphs,['甲方30日付款。','删除此段','尾段']);
+ assert.equal(saves.length,3);
+ assert.deepEqual(saves[2].bytes,original,'restore persists exact pre-run bytes');
+ assert.deepEqual(f.s.file.bytes,original);
+ assert.equal(f.s.dirty,false);
+ assert.equal(f.s.edited,false);
+ assert.equal(f.s.savedRevision,f.engine.revision);
+ const loaded=f.engine.commands.filter(c=>c.action==='load_document');
+ assert.equal(loaded.length,1);
+ assert.deepEqual(new Uint8Array(loaded[0].p.bytes),original);
+ const downloaded=await f.s.exportBytes();
+ assert.deepEqual(downloaded.bytes,original,'exportBytes after undo returns exact restored bytes');
+});
+test('unsaved manual edit before AI run is flushed into checkpoint and preserved on undo',async t=>{
+ const f=fixture(t);
+ const original=new TextEncoder().encode(JSON.stringify({paragraphs:['甲方30日付款。','删除此段','尾段'],tables:[],format:f.engine.format,originalMarker:'BEFORE_MANUAL',padding:'o'.repeat(120)}));
+ f.s.file={id:'f',name:'合成.docx',version:1,bytes:new Uint8Array(original)};
+ // Simulate an unsaved manual edit made right before starting AI.
+ f.engine.paragraphs[0]='人工先改30日付款。';
+ f.engine.revision++;
+ f.s.markDirty(true);
+ const ctx=await f.begin();
+ assert.equal(f.s.file.version,2,'begin flushes pending manual edit before creating run');
+ const preAiBytes=new Uint8Array(f.s.file.bytes);
+ assert.notDeepEqual(preAiBytes,original);
+ const result=await f.execute(ctx,[{type:'replace_text',targetId:paragraph(ctx,0),newText:'AI改为45日付款。'}]);
+ assert.equal(result.ok,true);
+ assert.equal(f.engine.paragraphs[0],'AI改为45日付款。');
+ const restored=await f.s.restoreAgent(ctx.runId);
+ assert.equal(restored.saved,true);
+ assert.equal(f.engine.paragraphs[0],'人工先改30日付款。');
+ assert.deepEqual(f.s.file.bytes,preAiBytes,'undo restores post-manual-edit bytes rather than discarding manual edits');
+});
+test('restore save failure preserves recoveryBytes, checkpoint, and dirty/edited flags',async t=>{
+ const f=fixture(t);
+ const original=new TextEncoder().encode(JSON.stringify({paragraphs:['甲方30日付款。','删除此段','尾段'],tables:[],format:f.engine.format,padding:'o'.repeat(120)}));
+ f.s.file={id:'f',name:'合成.docx',version:1,bytes:new Uint8Array(original)};
+ const ctx=await f.begin();
+ assert.equal((await f.execute(ctx,[{type:'replace_text',targetId:paragraph(ctx,0),newText:'AI改'}])).ok,true);
+ f.s.store.saveFile=async()=>{throw Object.assign(new Error('QUOTA'),{code:'QUOTA'})};
+ await assert.rejects(f.s.restoreAgent(ctx.runId),/QUOTA/);
+ assert.equal(f.s.dirty,true);
+ assert.equal(f.s.edited,true);
+ assert.deepEqual(f.s.recoveryBytes,original);
+ assert.ok(f.s.agent.current.checkpoint);
+});

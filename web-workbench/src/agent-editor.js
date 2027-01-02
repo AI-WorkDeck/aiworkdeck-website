@@ -75,9 +75,11 @@ export class AgentEditor{
   if(!this.session.file||this.session.dirty)throw fail('NO_STABLE_DOCUMENT');
   if(this.session.readOnly)throw fail('FORMAT_READ_ONLY');
   const initialId=id();
+  const stored=this.session.file?.bytes;
+  const initialBytes=stored?.byteLength?(stored instanceof ArrayBuffer?new Uint8Array(stored).slice():new Uint8Array(stored)):null;
   const run={id:initialId,ids:new Set([initialId]),fileId:this.session.file.id,name:this.session.file.name,epoch:this.epoch,version:this.session.file.version,
    revision:this.session.savedRevision,generation:this.session.generation,targets:new Map(),calls:new Map(),
-   deadline:Date.now()+AGENT_LIMITS.runTimeoutMs,editCount:0,stopped:false,unknown:false,checkpoint:null};
+   deadline:Date.now()+AGENT_LIMITS.runTimeoutMs,editCount:0,stopped:false,unknown:false,initialBytes,checkpoint:null};
   this.current=run;
   const body=await this.body(run);this.active(run);
   if(body.revision!==run.revision)throw fail('DOCUMENT_CHANGED');
@@ -317,8 +319,8 @@ export class AgentEditor{
   if(run.checkpoint)return;
   this.active(run);await this.session.flush();await this.guard(run);
   const body=await this.body(run),table=await this.tableState(run);
-  const exported=await this.native(run,'export_document',{name:this.session.file.name});
-  const bytes=new Uint8Array(exported.bytes);
+  const stored=run.initialBytes||this.session.file?.bytes;
+  const bytes=stored?.byteLength?(stored instanceof ArrayBuffer?new Uint8Array(stored).slice():new Uint8Array(stored)):new Uint8Array((await this.native(run,'export_document',{name:this.session.file.name})).bytes);
   if(bytes.length<100||bytes.length>20*1024*1024)throw fail('CHECKPOINT_SIZE');
   run.checkpoint={bytes,body:body.text,tableCount:table.tables,tables:new Map()};
   if(table.table)run.checkpoint.tables.set(table.table,{table:table.table,rows:table.rows,cols:table.cols,cells:table.cells,maxRows:20,maxCols:10});run.generation=this.session.generation;
@@ -424,10 +426,19 @@ export class AgentEditor{
     const actual=await this.native(run,'table_read',{tableName:expected.table,maxRows:expected.maxRows,maxCols:expected.maxCols});
     if(actual.rows!==expected.rows||actual.cols!==expected.cols||!equal(actual.cells,expected.cells))throw fail('RESTORE_TABLE_VERIFICATION_FAILED');
    }
-   s.markDirty();await s.flush();
+   const bytes=new Uint8Array(run.checkpoint.bytes);
+   const changes=s.changes,generation=s.generation,revision=await s.readRevision();
+   s.emit('saving');
+   s.recoveryBytes=bytes;
+   const saved=await s.store.saveFile(file.id,bytes,file.version);
+   s.file=saved;s.savedRevision=revision;s.exported=null;s.edited=false;
+   s.dirty=s.generation!==generation||(await s.readRevision())!==revision;
    if(s.dirty)throw fail('DOCUMENT_CHANGED');
+   s.recoveryBytes=null;s.verified(changes);
+   s.emit(s.composing?'dirty':'saved');
    run.checkpoint=null;run.stopped=true;this.switched();
+   if(!s.readOnly)void s.rememberOpened();
    return {file:s.file,restored:true,saved:true};
-  }catch(error){s.dirty=true;s.emit('error',error.code||error.message);throw error}finally{s.loading=false}
+  }catch(error){s.dirty=true;s.edited=true;s.emit('error',error.code||error.message);throw error}finally{s.loading=false}
  },{busy:true})}
 }
