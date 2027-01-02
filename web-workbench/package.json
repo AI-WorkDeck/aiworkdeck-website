@@ -26,6 +26,7 @@
     "test:waiting-message-browser": "node tests/waiting-message-browser.mjs",
     "test:firefox-browser": "node tests/firefox-browser.mjs",
     "test:event-freeze-browser": "node tests/event-freeze-browser.mjs",
+    "test:startup-chrome-browser": "node tests/startup-chrome-browser.mjs",
     "preview": "node scripts/preview.mjs"
   },
   "dependencies": {"jszip": "3.10.1"},

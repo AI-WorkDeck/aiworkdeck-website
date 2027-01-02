@@ -217,7 +217,7 @@ export class EditorSession{
    const readOnly=await hasEmbeddedFiles(file.bytes);
    await this.exec('load_document',{name:file.name,bytes:Array.from(file.bytes),authorName:'Web user',readOnly});
    this.file=file;this.readOnly=readOnly;this.dirty=this.unverified=false;this.edited=false;this.exported=null;this.generation=0;this.recoveryBytes=null;
-   await this.exec('set_chrome',{all:false});
+   await this.exec('set_chrome',{all:false,menubar:false,statusbar:false,toolbars:false});
    await this.exec('set_zoom',{value:fitZoom(this.frame.clientWidth)});
    await this.exec('set_revision_view',{mode:'all'});
    this.savedRevision=await this.readRevision();
