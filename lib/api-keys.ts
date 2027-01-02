@@ -173,9 +173,8 @@ export function issueLoginKey(
       const phones = active.filter(isPhoneOrAddinKey);
       const inUse = isPhoneOrAddinKey({ label: label ?? null, bridge: bridge ? 1 : 0 }) ? undefined : phones.pop();
       const desktops = active.filter((k) => !isPhoneOrAddinKey(k));
-      const revoke = db.prepare('UPDATE api_keys SET revokedAt = ? WHERE id = ?');
       for (const k of [...phones, ...desktops, ...(inUse ? [inUse] : [])].slice(0, overflow)) {
-        revoke.run(new Date().toISOString(), k.id);
+        revokeApiKeyInTransaction(db, userId, k.id);
       }
     }
     const createdAt = new Date().toISOString();
@@ -222,16 +221,19 @@ export function deleteApiKeysByUser(db: Database.Database, userId: string): numb
   return db.prepare('DELETE FROM api_keys WHERE userId = ?').run(userId).changes;
 }
 
+/** 在当前事务内吊销单把未吊销的 key，并同步记一条登录变更（供单台移除与满上限自动淘汰共用）。 */
+function revokeApiKeyInTransaction(db: Database.Database, userId: string, keyId: number): boolean {
+  const at = new Date().toISOString();
+  const result = db
+    .prepare('UPDATE api_keys SET revokedAt = ? WHERE id = ? AND userId = ? AND revokedAt IS NULL')
+    .run(at, keyId, userId);
+  if (result.changes > 0) recordSignInChange(db, userId, keyId, at);
+  return result.changes > 0;
+}
+
 /** 吊销。只允许吊销本人的 key；成功返回 true。同一事务里记一条登录变更，云端后端据此同步。 */
 export function revokeApiKey(userId: string, keyId: number): boolean {
-  return withTransaction((db) => {
-    const at = new Date().toISOString();
-    const result = db
-      .prepare('UPDATE api_keys SET revokedAt = ? WHERE id = ? AND userId = ? AND revokedAt IS NULL')
-      .run(at, keyId, userId);
-    if (result.changes > 0) recordSignInChange(db, userId, keyId, at);
-    return result.changes > 0;
-  });
+  return withTransaction((db) => revokeApiKeyInTransaction(db, userId, keyId));
 }
 
 /** 密码变更：该账户所有设备都要重新登录，平台 AI Key 一并更换。必须与密码写入在同一事务里。 */
