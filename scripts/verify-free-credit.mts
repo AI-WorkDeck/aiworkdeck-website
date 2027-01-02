@@ -131,10 +131,13 @@ const call = async (id: string, body: object) => {
   assert.ok(!('freeCreditCents' in await get(await account(300, 'none'))));
 }
 { // the terms of both sites say so, in every language, with the date of the rule
-  const { i18n } = await import('../i18n-config'); const { FREE_CREDIT_RULE_DATE } = await import('../lib/site-config'); const { loadLegalDoc } = await import('../content/legal');
+  const { i18n } = await import('../i18n-config'); const { FREE_CREDIT_RULE_DATE } = await import('../lib/site-config'); const { loadLegalDoc } = await import('../content/legal'); const { laterUpdateOn } = await import('../lib/changes-cn.generated');
   assert.match(FREE_CREDIT_RULE_DATE, /^20\d\d-\d\d-\d\d$/);
+  const later = laterUpdateOn('terms');
   for (const lang of i18n.locales) {
-    const { doc } = await loadLegalDoc('terms', lang); assert.ok(doc.effectiveLabel.includes(FREE_CREDIT_RULE_DATE), `${lang}: in force from the date of the rule`);
+    const { doc } = await loadLegalDoc('terms', lang);
+    const effective = doc.effectiveLabel.match(/20\d\d-\d\d-\d\d/)?.[0];
+    assert.ok(later ? !!effective && effective > FREE_CREDIT_RULE_DATE : doc.effectiveLabel.includes(FREE_CREDIT_RULE_DATE), `${lang}: in force from the date of the rule`);
     const said = doc.sections.flatMap(x => x.blocks).filter(b => 'text' in b && b.text.includes(FREE_CREDIT_RULE_DATE));
     assert.deepEqual(said.map(b => b.type), ['callout'], `${lang}: said once, where the order of spending stands`); assert.match('text' in said[0] ? said[0].text : '', /只用于 AI 等按用量计费的服务，不能买功能、Skill 或插件|do not buy features, Skills or plugins/);
   }

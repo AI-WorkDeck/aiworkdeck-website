@@ -19,6 +19,7 @@ import { mobileDeletionCopy } from '@/content/legal/mobile-account-deletion';
 import { mobileAccountCopy } from '@/content/mobile-account';
 import { brandTexts } from '@/lib/brand-text';
 import { loadLegalDoc } from '@/content/legal';
+import { laterUpdateOn } from '@/content/legal/later-updates-cn';
 import legalLanguages from '@/lib/brand-legal.generated.json';
 import { legalShownIn, legalShownNote } from '@/content/legal/shown-language';
 
@@ -115,10 +116,11 @@ for (const lang of i18n.locales) {
         }
         const label = `${kind} ${SITE_ID} ${lang}`;
         assert.ok(legalLanguages[SITE_ID][kind].includes(lang), `${label}: the page shows this language's own text, not a fallback`);
-        // On the mainland site the page adds the new texts to this file; the version in force until then is the file itself.
+        // On the mainland site the page adds the new texts to this file; until a later update is published, the version in force is the file itself.
         const own = (await loadLegalDoc(kind, lang, 'current')).doc;
         const file = JSON.parse(fs.readFileSync(`brand-assets/legal/${SITE_ID}/${kind}.${lang}.json`, 'utf8')) as LegalDocument;
-        assert.deepEqual(own, brandTexts(file, lang), `${label}: the version in force is the brand's own text`);
+        const later = laterUpdateOn(kind);
+        if (!later) assert.deepEqual(own, brandTexts(file, lang), `${label}: the version in force is the brand's own text`);
         const text = JSON.stringify(doc);
         const section = doc.sections.find(s => s.id === (kind === 'terms' ? 'parties' : 'controller'));
         assert.ok(section, label);
@@ -150,7 +152,14 @@ for (const lang of i18n.locales) {
             if (lang !== 'zh' && lang !== 'en') assert.ok(referenceNotice, `${label}: reference notice`);
         } else {
             assert.ok(!text.includes(usNumber), `${label}: mainland text does not carry the US file number`);
-            assert.ok(own.effectiveLabel.includes(kind === 'privacy' ? '2026-12-22' : '2026-08-08') && doc.effectiveLabel.includes(kind === 'privacy' ? CLIENT_VERSION_FROM : FREE_CREDIT_RULE_DATE) && doc.effectiveLabel.includes('2026-11-16'));
+            const baseDate = kind === 'privacy' ? CLIENT_VERSION_FROM : FREE_CREDIT_RULE_DATE;
+            if (later) {
+                const ownDate = own.effectiveLabel.match(/20\d\d-\d\d-\d\d/)?.[0];
+                const docDate = doc.effectiveLabel.match(/20\d\d-\d\d-\d\d/)?.[0];
+                assert.ok(ownDate && docDate && ownDate >= baseDate && docDate > ownDate && doc.effectiveLabel.includes('2026-11-16'), `${label}: dates of current and updated mainland texts`);
+            } else {
+                assert.ok(own.effectiveLabel.includes(kind === 'privacy' ? '2026-12-22' : '2026-08-08') && doc.effectiveLabel.includes(baseDate) && doc.effectiveLabel.includes('2026-11-16'));
+            }
         }
         legalCount++;
     }
