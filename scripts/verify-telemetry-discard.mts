@@ -27,6 +27,28 @@ assert.equal(rows('telemetry_event'), intl ? 0 : 1);
 // A malformed report must not turn into an error on the international site either: errors make the app resend.
 assert.equal((await post(rollup, 'not json')).status, intl ? 200 : 400);
 assert.equal((await post(events, 'not json')).status, intl ? 200 : 400);
+// The desktop groups token use by billing source. This is its body as serialized, including how it writes a zero cost.
+const desktop = (tokens: string) => `{"installId":"${installId}","date":"2026-12-23","appVersion":"0.97.2","platform":"darwin-aarch64","counters":{"app.start":1,"ai.turn":2,"ai.turn.finished":2,"editor.action.agent":3,"file.changed":4},"byProvider":{"OPENROUTER":2},"byModel":{"deepseek/deepseek-v4":2},"byTool":{"read_document":3},"bySkill":{},"byMatterCategory":{"资本市场证券":1},"tokens":${tokens},"activeMinutes":12}`;
+const grouped = '{"platform":{"promptTokens":1200,"completionTokens":300,"cost":0.012345},"estimate":{"promptTokens":0,"completionTokens":0,"cost":0E-6}}';
+const stored = () => (getDb().prepare("SELECT payload FROM telemetry_rollup WHERE date = '2026-12-23'").get() as { payload: string } | undefined)?.payload;
+assert.deepEqual(await post(rollup, desktop(grouped)), { status: 200, body: { ok: true } }, 'the desktop daily report is accepted');
+assert.equal(stored(), intl ? undefined : desktop(grouped));
+if (!intl) {
+  const { summarizeTelemetry } = await import('../lib/telemetry-store');
+  assert.equal(summarizeTelemetry('2026-12-23', '2026-12-23').totals.tokens, 1500);
+}
+// Reports that were accepted before still are: no use that day, plain numbers, no tokens field.
+for (const ok of ['{}', '{"input":10,"output":5}']) assert.equal((await post(rollup, desktop(ok))).status, 200, ok);
+await post(rollup, desktop(grouped));
+const names = (n: number, value: string) => `{${Array.from({ length: n }, (_, i) => `"s${i}":${value}`).join(',')}}`;
+for (const bad of [
+  'null', '[]', '"1"', '{"platform":null}', '{"platform":[]}', '{"platform":"1"}',
+  '{"platform":{"promptTokens":"1"}}', '{"platform":{"promptTokens":null}}', '{"platform":{"promptTokens":{"n":1}}}',
+  '{"platform":{"promptTokens":-1}}', '{"platform":{"cost":1e999}}', '{"platform":{"promptTokens":1},"input":1}',
+  names(17, '{"promptTokens":1}'), `{"platform":${names(17, '1')}}`,
+  `{"${'s'.repeat(65)}":{"promptTokens":1}}`, `{"platform":{"${'s'.repeat(65)}":1}}`,
+]) assert.equal((await post(rollup, desktop(bad))).status, intl ? 200 : 400, bad.slice(0, 80));
+assert.equal(stored(), intl ? undefined : desktop(grouped), 'a refused report leaves the stored one alone');
 // The public accounts page must not present install figures as current once the reports are discarded.
 const page = fs.readFileSync(new URL('../app/[lang]/transparency/page.tsx', import.meta.url), 'utf8');
 const gated = page.slice(page.indexOf('{!DISCARD_TELEMETRY && <>'), page.indexOf('</>}'));

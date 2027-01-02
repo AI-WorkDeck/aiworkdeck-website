@@ -13,6 +13,22 @@ function isNumericRecord(v: unknown): v is Record<string, number> {
   return Object.values(v).every(x => typeof x === 'number' && Number.isFinite(x));
 }
 
+const MAX_TOKEN_KEYS = 16;
+const MAX_TOKEN_KEY_LENGTH = 64;
+
+function boundedValues(v: unknown): unknown[] | null {
+  if (typeof v !== 'object' || v === null || Array.isArray(v)) return null;
+  const keys = Object.keys(v);
+  return keys.length <= MAX_TOKEN_KEYS && keys.every(k => k.length <= MAX_TOKEN_KEY_LENGTH) ? Object.values(v) : null;
+}
+
+/** tokens：平铺数值，或桌面端按计费来源的分组 { platform: { promptTokens, completionTokens, cost } }。 */
+function isTokens(v: unknown): boolean {
+  if (isNumericRecord(v)) return true;
+  return boundedValues(v)?.every(group =>
+    boundedValues(group)?.every(x => typeof x === 'number' && Number.isFinite(x) && x >= 0) ?? false) ?? false;
+}
+
 function clientIp(request: NextRequest): string {
   return trustedClientIp(request) || 'unknown';
 }
@@ -54,7 +70,7 @@ export async function POST(request: NextRequest) {
     !isNumericRecord(body.byTool) ||
     !isNumericRecord(body.bySkill) ||
     !isNumericRecord(body.byMatterCategory) ||
-    !isNumericRecord(body.tokens)
+    !isTokens(body.tokens)
   ) {
     return NextResponse.json({ error: 'bad_request' }, { status: 400 });
   }
