@@ -213,6 +213,18 @@ function editorPainted(){
  for(let k=0;k<d.length;k+=4){const v=d[k]+d[k+1]+d[k+2];if(v>735)white++;else if(d[k+3]===255)surround++}
  const n=d.length/4;return white/n>0.2&&surround/n>0.02;
 }
+function editorChromeGone(){
+ const c=$('#editor-container iframe')?.contentDocument?.querySelector('#qtcanvas');if(!c?.width)return false;
+ const height=Math.min(c.height,240),g=new OffscreenCanvas(1,height).getContext('2d',{willReadFrequently:true});
+ const scale=c.width/c.clientWidth||1,startY=Math.round(16*scale),paperRun=Math.round(64*scale),paperTop=Math.round(64*scale);
+ try{g.drawImage(c,c.width>>1,0,1,height,0,0,1,height)}catch{return false}
+ const d=g.getImageData(0,0,1,height).data;let start=0,run=0;
+ for(let y=startY;y<height;y++){
+  const k=y*4,white=d[k+3]===255&&d[k]+d[k+1]+d[k+2]>735;
+  if(white){if(!run)start=y;if(++run>=paperRun)return start<=paperTop}else run=0;
+ }
+ return false;
+}
 /** The strip the engine leaves unpainted above its menu until the first resize (see layOut). */
 function darkStrip(){
  const c=$('#editor-container iframe')?.contentDocument?.querySelector('#qtcanvas');if(!c?.width)return false;
@@ -235,8 +247,8 @@ async function swapPreview(){
   for(let i=0;i<2;i++)await state.session.exec('get_ui_state').catch(()=>{});
   await new Promise(r=>setTimeout(r,1000));el.dataset.swapReason='answered';
  }else{
-  const waitStart=Date.now();while(!editorPainted()&&Date.now()-waitStart<30000)await new Promise(r=>setTimeout(r,100));
-  el.dataset.swapReason=editorPainted()?'painted':'timeout';
+  const waitStart=Date.now();let clean=false;while(Date.now()-waitStart<30000){if(editorPainted()&&editorChromeGone()){clean=true;break}await new Promise(r=>setTimeout(r,100))}
+  el.dataset.swapReason=clean?'painted':'timeout';el.dataset.chromeAtSwap=clean?'clean':'dirty';
   for(let i=0;i<10&&darkStrip();i++)await new Promise(r=>setTimeout(r,100));
  }
  // Keep the reader's place: bring the paragraph that was at the top into view, caret only (no highlight), while still covered.
