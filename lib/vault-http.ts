@@ -9,7 +9,7 @@ import { readJsonBody } from './team-http';
 import { isDeletedUser } from './users';
 import {
     VAULT_BINARY_MAX_BYTES, VAULT_PROTOCOL, VAULT_TEXT_MAX_BYTES, VaultAccess, VaultError,
-    accessibleVaults, changes, checkIdempotencyKey, deleteFile, history, idempotent, listLocks, precheckAttachment, prepareVault,
+    accessibleVaults, changes, checkIdempotencyKey, deleteFile, hasIdempotentResult, history, idempotent, listLocks, precheckAttachment, prepareVault,
     rawRevision, readFile, readRevision, readTransaction, renameFile, revertFile, setLock, tree, vaultAccess, vaultSummary, writeContent,
 } from './vault';
 import { BlobTooLargeError, vaultBlobStore } from './vault-blob-store';
@@ -90,15 +90,20 @@ export async function handleVault(request: NextRequest, context: VaultRouteConte
         }
         if (method === 'PUT' && operation === 'attachment') {
             // Everything that can reject the upload is checked before the body is read; the bytes go to a
-            // temp file and reach their content address only after the revision is committed.
+            // temp file and reach their content address only after the revision is committed. A retry of a
+            // saved upload would fail those checks against its own revision, so write() settles it by its hash.
             const vaultId = q.get('vaultId');
             const access = vaultAccess(actor, vaultId);
             if (!allowAttachmentUpload(actor)) throw new VaultError(429, 'rate_limited');
             const declared = request.headers.get('content-length');
             if (declared === null || !/^\d{1,12}$/.test(declared)) throw new VaultError(411, 'length_required');
             if (Number(declared) > VAULT_BINARY_MAX_BYTES) throw new VaultError(413, 'file_too_large');
+            const key = checkIdempotencyKey(request.headers.get('idempotency-key'));
             prepareVault(access.id);
-            readTransaction(() => precheckAttachment(vaultAccess(actor, vaultId), q.get('path'), q.get('baseRevision'), Number(declared)));
+            readTransaction(() => {
+                const a = vaultAccess(actor, vaultId);
+                if (!hasIdempotentResult(a, actor, key)) precheckAttachment(a, q.get('path'), q.get('baseRevision'), Number(declared));
+            });
             const store = vaultBlobStore();
             let staged;
             try {
