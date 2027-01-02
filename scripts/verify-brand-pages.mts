@@ -12,7 +12,7 @@ import { isOffered } from '../lib/features';
 const [base, ...langs] = process.argv.slice(2);
 const PAGES = ['', '/start', '/account', '/pricing', '/faq', '/marketplace', '/marketplace/plugins', '/plugins/submit', '/plugins/develop',
   '/community', '/community/chat', '/quiz', '/membership', '/deployment', '/workspace', '/about', '/legal/privacy', '/legal/terms', '/legal/mobile-privacy',
-  '/legal/mobile-account-deletion', '/get-app', '/admin', '/updates', '/articles', '/videos', '/transparency', '/contributors'];
+  '/legal/mobile-account-deletion', '/legal/transcription-names', '/get-app', '/admin', '/updates', '/articles', '/videos', '/transparency', '/contributors'];
 const site = process.env.NEXT_PUBLIC_AWD_SITE === 'intl' ? 'intl' : 'cn';
 const exists = (page: string) => isOffered(page) && (page !== '/legal/mobile-privacy' || !!(legal as Record<string, Record<string, string[]>>)[site]?.['mobile-privacy']?.length);
 const BROKEN: [RegExp, string][] = [

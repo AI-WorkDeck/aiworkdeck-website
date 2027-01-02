@@ -42,6 +42,8 @@ const LEFT_OUT = [
   ...(OPEN_SOURCE_CARDS ? [] : ['/contributors', '/transparency']),
   ...(SELLS_PRO || SELLS_TOP_UP || SELLS_UNLOCKS ? [] : ['/pricing']),
   ...(QUIZ ? [] : ['/quiz']), ...(MEMBERSHIP_TIERS ? [] : ['/membership']),
+  // The notice describes the default brand's own transcription gateway and provider.
+  ...(brand.isDefault ? [] : ['/legal/transcription-names']),
 ];
 
 /** false for a page the brand leaves out; path without language, for example "/faq". The middleware answers 404 for it. */
